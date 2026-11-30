@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from '../components/common/ThemeToggle';
+import { ForgotPasswordModal } from '../components/auth/ForgotPasswordModal';
 import {
   Lock,
   Mail,
@@ -28,6 +29,8 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
 
@@ -59,28 +62,28 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-fg flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-lime selection:text-ink">
+    <div className="min-h-screen bg-bg text-white flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-primary selection:text-white">
       {/* Container Chính Chia Đôi (Split-Screen) Phong cách Giấy & Mực Neobrutalism */}
-      <div className="w-full max-w-5xl rounded-3xl overflow-hidden border-2 border-line bg-surface shadow-hard-lg grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+      <div className="w-full max-w-5xl rounded-3xl overflow-hidden border border-line bg-surface shadow-md grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
         {/* =========================================================================
             CỘT TRÁI: FORM ĐĂNG NHẬP GIẤY & MỰC (7 CỘT)
             ========================================================================= */}
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6 bg-surface">
           <div>
             {/* Header: Logo, Nút xem trang ngoài & Nút đổi Theme */}
-            <div className="flex items-center justify-between mb-8 pb-4 border-b-2 border-line">
+            <div className="flex items-center justify-between mb-8 pb-4 border-b border-line">
               <div
                 className="flex items-center gap-3 cursor-pointer group"
                 onClick={() => navigate('/landing')}
                 title="Quay lại trang giới thiệu"
               >
-                <div className="w-10 h-10 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center font-black shadow-hard-xs group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition">
-                  <Sparkles className="w-5 h-5 fill-ink text-ink" />
+                <div className="w-10 h-10 rounded-xl bg-primary text-white border border-line flex items-center justify-center font-black shadow-xs group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition">
+                  <Sparkles className="w-5 h-5 fill-ink text-current" />
                 </div>
                 <div>
                   <div className="font-extrabold text-base tracking-tight text-fg flex items-center gap-1.5 font-display">
                     PeopleInsight{' '}
-                    <span className="bg-lime text-ink px-1.5 py-0.2 rounded border border-line text-xs font-mono font-bold">
+                    <span className="bg-primary text-white px-1.5 py-0.2 rounded border border-line text-xs font-mono font-bold">
                       AI
                     </span>
                   </div>
@@ -92,10 +95,10 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/landing')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-fg hover:bg-surface-2 transition py-2 px-3 rounded-xl border-2 border-line shadow-hard-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-fg hover:bg-surface-2 transition py-2 px-3 rounded-xl border border-line shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
                   title="Xem trang giới thiệu"
                 >
-                  <Globe className="w-3.5 h-3.5 text-ink dark:text-lime" />
+                  <Globe className="w-3.5 h-3.5 text-fg dark:text-lime" />
                   <span className="hidden sm:inline">Trang giới thiệu</span>
                 </button>
                 <ThemeToggle />
@@ -114,7 +117,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Thông báo lỗi */}
             {errorMsg && (
-              <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border-2 border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-start gap-2.5 shadow-hard-xs animate-fadeIn">
+              <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-start gap-2.5 shadow-xs animate-fadeIn">
                 <span className="font-bold text-rose-600 dark:text-rose-400 text-base leading-none">⚠️</span>
                 <span className="leading-relaxed">{errorMsg}</span>
               </div>
@@ -134,15 +137,27 @@ export const LoginPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ceo@peopleinsight.vn"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-ink dark:focus:border-lime shadow-hard-xs transition"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-ink dark:focus:border-lime shadow-xs transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-fg uppercase tracking-wider mb-1.5 font-mono">
-                  Mật khẩu
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-fg uppercase tracking-wider font-mono">
+                    Mật khẩu
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotEmail(email);
+                      setIsForgotOpen(true);
+                    }}
+                    className="text-xs text-muted hover:text-accent font-bold hover:underline cursor-pointer transition"
+                  >
+                    Quên mật khẩu?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -151,7 +166,7 @@ export const LoginPage: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-ink dark:focus:border-lime shadow-hard-xs transition font-mono"
+                    className="w-full pl-10 pr-10 py-3 rounded-xl border border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-ink dark:focus:border-lime shadow-xs transition font-mono"
                   />
                   <button
                     type="button"
@@ -168,7 +183,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-4 rounded-xl bg-lime text-ink border-2 border-line font-black text-sm shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition flex items-center justify-center gap-2 disabled:opacity-50 mt-3 cursor-pointer uppercase tracking-wider font-display"
+                className="w-full py-3.5 px-4 rounded-xl bg-primary text-white border border-line font-black text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 mt-3 cursor-pointer uppercase tracking-wider font-display"
               >
                 {isSubmitting ? (
                   <>
@@ -186,7 +201,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Khối Chọn Nhanh Tài Khoản Thử Nghiệm (Demo Accounts 1-Click) */}
-          <div className="pt-4 border-t-2 border-line">
+          <div className="pt-4 border-t border-line">
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-[11px] font-bold text-muted uppercase tracking-wider flex items-center gap-1.5 font-mono">
                 <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
@@ -201,9 +216,9 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleQuickDemo('ceo@peopleinsight.vn')}
-                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border-2 border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-hard-xs active:translate-x-0.5 active:translate-y-0.5"
+                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
-                <div className="w-7 h-7 rounded-lg bg-sky text-ink border-2 border-line font-bold text-xs flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/30 text-fg border border-line font-bold text-xs flex items-center justify-center shrink-0">
                   👑
                 </div>
                 <div className="truncate">
@@ -215,9 +230,9 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleQuickDemo('hr.huong@peopleinsight.vn')}
-                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border-2 border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-hard-xs active:translate-x-0.5 active:translate-y-0.5"
+                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
-                <div className="w-7 h-7 rounded-lg bg-lime text-ink border-2 border-line font-bold text-xs flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-primary text-white border border-line font-bold text-xs flex items-center justify-center shrink-0">
                   👩‍💼
                 </div>
                 <div className="truncate">
@@ -229,9 +244,9 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleQuickDemo('mgr.it@peopleinsight.vn')}
-                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border-2 border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-hard-xs active:translate-x-0.5 active:translate-y-0.5"
+                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
-                <div className="w-7 h-7 rounded-lg bg-lilac text-ink border-2 border-line font-bold text-xs flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-violet-50 dark:bg-violet-950/30 text-fg border border-line font-bold text-xs flex items-center justify-center shrink-0">
                   👨‍💻
                 </div>
                 <div className="truncate">
@@ -243,9 +258,9 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleQuickDemo('huy.do@peopleinsight.vn')}
-                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border-2 border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-hard-xs active:translate-x-0.5 active:translate-y-0.5"
+                className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
-                <div className="w-7 h-7 rounded-lg bg-peach text-ink border-2 border-line font-bold text-xs flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-fg border border-line font-bold text-xs flex items-center justify-center shrink-0">
                   🧑‍💻
                 </div>
                 <div className="truncate">
@@ -262,7 +277,7 @@ export const LoginPage: React.FC = () => {
             ========================================================================= */}
         <div className="lg:col-span-5 bg-surface-2 border-t-2 lg:border-t-0 lg:border-l-2 border-line p-6 sm:p-10 flex flex-col justify-between relative overflow-hidden">
           <div className="space-y-6 relative">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border-2 border-line text-xs font-bold text-fg shadow-hard-xs font-mono">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-line text-xs font-bold text-fg shadow-xs font-mono">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Multi-tenant Fail-Closed</span>
             </div>
@@ -273,8 +288,8 @@ export const LoginPage: React.FC = () => {
 
             {/* 4 Trụ Cột AI Cốt Lõi */}
             <div className="space-y-3 pt-1 text-xs">
-              <div className="p-3.5 rounded-2xl bg-surface border-2 border-line flex items-start gap-3 shadow-hard-xs">
-                <div className="w-8 h-8 rounded-xl bg-sky text-ink border-2 border-line flex items-center justify-center shrink-0 mt-0.5 shadow-hard-xs">
+              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <ScanFace className="w-4 h-4" />
                 </div>
                 <div>
@@ -285,8 +300,8 @@ export const LoginPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-surface border-2 border-line flex items-start gap-3 shadow-hard-xs">
-                <div className="w-8 h-8 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center shrink-0 mt-0.5 shadow-hard-xs">
+              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <Calculator className="w-4 h-4" />
                 </div>
                 <div>
@@ -297,8 +312,8 @@ export const LoginPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-surface border-2 border-line flex items-start gap-3 shadow-hard-xs">
-                <div className="w-8 h-8 rounded-xl bg-lilac text-ink border-2 border-line flex items-center justify-center shrink-0 mt-0.5 shadow-hard-xs">
+              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-violet-50 dark:bg-violet-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
@@ -309,8 +324,8 @@ export const LoginPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-surface border-2 border-line flex items-start gap-3 shadow-hard-xs">
-                <div className="w-8 h-8 rounded-xl bg-peach text-ink border-2 border-line flex items-center justify-center shrink-0 mt-0.5 shadow-hard-xs">
+              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                   <TrendingDown className="w-4 h-4" />
                 </div>
                 <div>
@@ -323,7 +338,7 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-6 border-t-2 border-line text-[11px] text-muted flex items-center justify-between font-mono font-medium">
+          <div className="pt-6 border-t border-line text-[11px] text-muted flex items-center justify-between font-mono font-medium">
             <span>Đại học Nguyễn Trãi • Khoa CNTT</span>
             <span className="px-2 py-0.5 rounded border border-line bg-surface font-bold text-fg">
               ISO/IEC 30107-3
@@ -331,6 +346,18 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal Quên mật khẩu & Đặt lại mật khẩu */}
+      <ForgotPasswordModal
+        isOpen={isForgotOpen}
+        initialEmail={forgotEmail}
+        onClose={() => setIsForgotOpen(false)}
+        onSuccess={(resetEmail, newPass) => {
+          setEmail(resetEmail);
+          setPassword(newPass);
+          setErrorMsg(null);
+        }}
+      />
     </div>
   );
 };

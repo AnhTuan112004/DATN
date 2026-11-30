@@ -591,4 +591,81 @@ ${companyName}
 
     return sendMailHelper({ to: employeeEmail, subject, text: textContent, html: htmlContent, companyName });
   }
+
+  /**
+   * 8. Gửi email chứa mã OTP xác thực đặt lại mật khẩu (Forgot Password)
+   */
+  static async sendPasswordResetOtpEmail({
+    to,
+    employeeName = 'Thành viên PeopleInsight',
+    otp,
+    companyName = 'Tập Đoàn Công Nghệ PeopleInsight Việt Nam',
+  }) {
+    const subject = `[${companyName}] 🔐 MÃ XÁC THỰC OTP ĐẶT LẠI MẬT KHẨU: ${otp}`;
+
+    const textContent = `
+Kính gửi ${employeeName},
+
+Hệ thống PeopleInsight AI nhận được yêu cầu đặt lại mật khẩu cho tài khoản: ${to}.
+
+Mã xác thực OTP của bạn là: ${otp}
+
+- Thời hạn hiệu lực: 15 phút kể từ lúc nhận thư.
+- Tuyệt đối không chia sẻ mã này cho bất kỳ ai.
+- Nếu bạn không yêu cầu đổi mật khẩu, vui lòng bỏ qua thư này hoặc thông báo cho Quản trị viên HR/IT.
+
+Trân trọng,
+Bộ phận An ninh & Quản trị Hệ thống
+${companyName}
+`;
+
+    const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mã OTP Đặt Lại Mật Khẩu</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f6f3ec; padding: 24px; margin: 0;">
+  <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 2px solid #14131a; overflow: hidden; box-shadow: 4px 4px 0px #14131a;">
+    <div style="background: #14131a; color: #ffffff; padding: 22px 26px; border-bottom: 2px solid #14131a;">
+      <h2 style="margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.5px; color: #d4f34a;">⚡ PeopleInsight AI</h2>
+      <p style="margin: 6px 0 0; font-size: 12px; color: #e4e4e7;">Phân hệ Xác thực Tài khoản & An ninh Nhân sự</p>
+    </div>
+    
+    <div style="padding: 28px 26px; font-size: 14px; color: #14131a; line-height: 1.6;">
+      <p style="margin-top: 0; font-size: 15px;">Kính gửi <strong>${employeeName}</strong>,</p>
+      <p>Hệ thống vừa nhận được yêu cầu đặt lại mật khẩu cho tài khoản liên kết với email <strong>${to}</strong>.</p>
+      
+      <div style="background: #fdfae7; border: 2px solid #14131a; border-radius: 14px; padding: 22px; margin: 24px 0; text-align: center; box-shadow: 2px 2px 0px #14131a;">
+        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #71717a; margin-bottom: 8px;">
+          MÃ XÁC THỰC OTP CỦA BẠN
+        </div>
+        <div style="font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #14131a; padding: 6px 0;">
+          ${otp}
+        </div>
+        <div style="display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; color: #b91c1c; background: #fee2e2; border: 1px solid #f87171; padding: 3px 10px; rounded: 6px; border-radius: 6px;">
+          ⏳ Hiệu lực trong vòng 15 phút
+        </div>
+      </div>
+
+      <div style="background: #f1f5f9; border-left: 4px solid #14131a; padding: 12px 14px; font-size: 12px; color: #334155; margin-bottom: 18px;">
+        🔒 <strong>Bảo mật tài khoản:</strong> Tuyệt đối không chia sẻ mã này cho người khác. Nếu bạn không gửi yêu cầu này, vui lòng bỏ qua email hoặc thông báo ngay cho ban giám đốc.
+      </div>
+
+      <p style="font-size: 13px; color: #52525b; margin-bottom: 0;">
+        Sau khi nhập mã OTP, bạn sẽ được hướng dẫn thiết lập mật khẩu mới ngay trên hệ thống.
+      </p>
+
+      <div style="margin-top: 26px; padding-top: 16px; border-top: 1px solid #e4e4e7; font-size: 11px; color: #71717a; text-align: center;">
+        Email tự động từ hệ thống PeopleInsight AI (v6.1 FINAL FREEZE) • Không trả lời thư này.
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+`;
+
+    return sendMailHelper({ to, subject, text: textContent, html: htmlContent, companyName });
+  }
 }

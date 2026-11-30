@@ -600,11 +600,7 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
     } catch (err) {
       console.warn(`[Gemini Primary Call Failed: ${err.message}]. Thử fallback model & key...`);
 
-      if (err.message.includes('429') || err.message.includes('RESOURCE_EXHAUSTED') || err.message.includes('quota')) {
-        quotaExhaustedUntil = Date.now() + 30 * 1000;
-      }
-
-      // Thử lại với Fallback Model (gemini-3.1-flash-lite) và xoay tua Key trong Pool
+      // Thử lại với Fallback Model (gemini-3.1-flash-lite / gemini-3.5-flash) và xoay tua Key trong Pool
       try {
         usedModel = getActiveModelName(true);
         const fallbackCall = await executeWithKeyRotation(async (fallbackClient) => {

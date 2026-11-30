@@ -21,7 +21,7 @@ export function UnderlineTabs<T extends string = string>({
   className = '',
 }: UnderlineTabsProps<T>) {
   return (
-    <div className={`flex items-center gap-1.5 overflow-x-auto border-b-2 border-line pb-0.5 scrollbar-thin ${className}`}>
+    <div className={`flex items-center gap-1.5 overflow-x-auto border-b border-line pb-0.5 scrollbar-thin ${className}`}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
@@ -41,7 +41,7 @@ export function UnderlineTabs<T extends string = string>({
               <span
                 className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
                   isActive
-                    ? 'bg-lime text-ink border-line font-bold'
+                    ? 'bg-primary text-white border-line font-bold'
                     : 'bg-surface-2 text-muted border-line/40'
                 }`}
               >

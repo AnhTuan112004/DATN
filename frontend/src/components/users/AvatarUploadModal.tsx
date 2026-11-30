@@ -85,18 +85,18 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-md bg-surface border-2 border-line rounded-3xl shadow-hard-lg overflow-hidden text-fg">
+      <div className="relative w-full max-w-md bg-surface border border-line rounded-3xl shadow-md overflow-hidden text-fg">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-line bg-surface">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-lime/20 border-2 border-line flex items-center justify-center text-ink shadow-hard">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <Camera className="w-4 h-4" />
             </div>
             <h3 className="font-black text-base text-fg font-display">Cập Nhật Ảnh Đại Diện</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition-colors cursor-pointer shadow-hard"
+            className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-4 h-4" />
           </button>
@@ -116,7 +116,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
           {/* Preview Circle */}
           <div className="flex justify-center">
             <div className="relative group">
-              <div className="w-36 h-36 rounded-2xl overflow-hidden border-2 border-dashed border-line bg-surface-2 flex items-center justify-center shadow-hard">
+              <div className="w-36 h-36 rounded-2xl overflow-hidden border-2 border-dashed border-line bg-surface-2 flex items-center justify-center shadow-sm">
                 {previewUrl ? (
                   <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
                 ) : user.avatarUrl ? (
@@ -131,7 +131,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute bottom-1 right-1 p-2 bg-lime text-ink border-2 border-line rounded-xl shadow-hard transition-transform hover:scale-105 cursor-pointer"
+                className="absolute bottom-1 right-1 p-2 bg-primary text-white border border-line rounded-xl shadow-sm transition-transform hover:scale-105 cursor-pointer"
                 title="Chọn ảnh mới"
               >
                 <Upload className="w-4 h-4" />
@@ -149,7 +149,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
 
           {/* File Selected Name */}
           {selectedFile && (
-            <div className="p-3 bg-surface-2 border-2 border-line rounded-xl text-xs text-fg flex items-center justify-between font-bold">
+            <div className="p-3 bg-surface-2 border border-line rounded-xl text-xs text-fg flex items-center justify-between font-bold">
               <span className="truncate max-w-[240px]">{selectedFile.name}</span>
               <span className="text-muted font-mono">{(selectedFile.size / 1024).toFixed(1)} KB</span>
             </div>
@@ -157,27 +157,27 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
 
           {/* Feedback messages */}
           {error && (
-            <div className="flex items-start space-x-2 p-3 bg-rose-500/10 border-2 border-line rounded-xl text-rose-700 text-xs font-bold">
+            <div className="flex items-start space-x-2 p-3 bg-rose-500/10 border border-line rounded-xl text-rose-700 text-xs font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="flex items-start space-x-2 p-3 bg-lime/20 border-2 border-line rounded-xl text-fg text-xs font-bold">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-ink" />
+            <div className="flex items-start space-x-2 p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-line rounded-xl text-fg text-xs font-bold">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-current" />
               <span>{successMsg}</span>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-surface-2 border-t-2 border-line">
+        <div className="flex items-center justify-end space-x-3 px-6 py-4 bg-surface-2 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-xs font-bold text-fg border-2 border-line rounded-xl hover:bg-surface transition-colors cursor-pointer shadow-hard"
+            className="px-4 py-2 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface transition-colors cursor-pointer shadow-sm"
           >
             Hủy
           </button>
@@ -185,16 +185,16 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
             type="button"
             onClick={handleUpload}
             disabled={!selectedFile || loading}
-            className="inline-flex items-center space-x-2 px-5 py-2 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard transition-all uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center space-x-2 px-5 py-2 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-ink" />
+                <Loader2 className="w-4 h-4 animate-spin text-current" />
                 <span>Đang tải lên...</span>
               </>
             ) : (
               <>
-                <Upload className="w-4 h-4 text-ink" />
+                <Upload className="w-4 h-4 text-current" />
                 <span>Lưu Ảnh</span>
               </>
             )}

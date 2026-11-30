@@ -24,7 +24,7 @@ export const ThemeToggle: React.FC = () => {
       type="button"
       aria-label={t === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
       title={t === 'dark' ? 'Giao diện Giấy & Mực' : 'Giao diện Tối'}
-      className="h-9 w-9 grid place-items-center rounded-xl border-2 border-line bg-surface text-fg shadow-hard-sm hover:bg-surface-2 transition active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
+      className="h-9 w-9 grid place-items-center rounded-xl border border-line bg-surface text-fg shadow-sm hover:bg-surface-2 transition active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
     >
       {t === 'dark' ? <Sun size={17} strokeWidth={2.2} /> : <Moon size={17} strokeWidth={2.2} />}
     </button>

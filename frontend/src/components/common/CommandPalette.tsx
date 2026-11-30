@@ -135,11 +135,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-surface border-2 border-line rounded-2xl shadow-hard overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-xl bg-surface border border-line rounded-2xl shadow-sm overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b-2 border-line bg-surface-2">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line bg-surface-2">
           <Search className="w-4 h-4 text-muted shrink-0" />
           <input
             ref={inputRef}
@@ -183,7 +183,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-surface-2 text-left transition group cursor-pointer border border-transparent hover:border-line"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-lime text-ink border border-line flex items-center justify-center font-bold text-xs">
+                      <div className="w-7 h-7 rounded-lg bg-primary text-white border border-line flex items-center justify-center font-bold text-xs">
                         {u.fullName.charAt(0)}
                       </div>
                       <div>

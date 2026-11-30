@@ -1,4 +1,10 @@
-import { loginSchema, refreshTokenSchema } from '../validations/authValidation.js';
+import {
+  loginSchema,
+  refreshTokenSchema,
+  changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from '../validations/authValidation.js';
 import * as authService from '../services/authService.js';
 import { config } from '../config/env.js';
 
@@ -145,6 +151,100 @@ export const getMe = async (req, res, next) => {
       data: user,
     });
   } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/auth/change-password (Protected)
+ */
+export const changePassword = async (req, res, next) => {
+  try {
+    const validatedData = changePasswordSchema.parse(req.body);
+    const userId = req.user.id;
+    const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    const result = await authService.changePassword({
+      userId,
+      ...validatedData,
+      ip,
+      userAgent,
+    });
+
+    // Xóa cookie refresh token vì mật khẩu đã đổi
+    res.clearCookie(REFRESH_COOKIE_NAME, {
+      httpOnly: true,
+      secure: config.env === 'production',
+      sameSite: 'lax',
+      path: '/api/auth',
+    });
+
+    res.status(200).json(result);
+  } catch (error) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({
+        success: false,
+        error: 'Dữ liệu không hợp lệ',
+        details: error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
+      });
+    }
+    next(error);
+  }
+};
+
+/**
+ * POST /api/auth/forgot-password (Public)
+ */
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const validatedData = forgotPasswordSchema.parse(req.body);
+    const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    const result = await authService.forgotPassword({
+      ...validatedData,
+      ip,
+      userAgent,
+    });
+
+    res.status(200).json(result);
+  } catch (error) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({
+        success: false,
+        error: 'Dữ liệu không hợp lệ',
+        details: error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
+      });
+    }
+    next(error);
+  }
+};
+
+/**
+ * POST /api/auth/reset-password (Public)
+ */
+export const resetPassword = async (req, res, next) => {
+  try {
+    const validatedData = resetPasswordSchema.parse(req.body);
+    const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    const result = await authService.resetPassword({
+      ...validatedData,
+      ip,
+      userAgent,
+    });
+
+    res.status(200).json(result);
+  } catch (error) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({
+        success: false,
+        error: 'Dữ liệu không hợp lệ',
+        details: error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
+      });
+    }
     next(error);
   }
 };

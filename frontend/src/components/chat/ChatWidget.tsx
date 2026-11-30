@@ -539,10 +539,10 @@ export const ChatWidget: React.FC = () => {
   const renderSessionsSidebar = (isFull: boolean) => (
     <div className={`flex flex-col h-full ${isFull ? 'w-72 bg-surface-2 border-r-2 border-line' : 'w-full bg-surface-2'}`}>
       {/* Nút Tạo Phiên Mới */}
-      <div className="p-3.5 border-b-2 border-line">
+      <div className="p-3.5 border-b border-line">
         <button
           onClick={handleNewChat}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-lime text-ink border-2 border-line font-bold text-xs shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition-all group cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-white border border-line font-bold text-xs shadow-sm transition-all group cursor-pointer"
         >
           <Plus className="w-4 h-4 transition-transform group-hover:rotate-90 stroke-[2.5]" />
           <span>Cuộc trò chuyện mới</span>
@@ -567,12 +567,12 @@ export const ChatWidget: React.FC = () => {
               }}
               className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs cursor-pointer transition-all border-2 ${
                 isActive
-                  ? 'bg-lime text-ink font-bold border-line shadow-hard-xs'
+                  ? 'bg-primary text-white font-bold border-line shadow-xs'
                   : 'text-fg border-transparent hover:border-line hover:bg-surface'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-ink' : 'text-muted'}`} />
+                <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-fg' : 'text-muted'}`} />
                 <span className="truncate">{s.title || 'Cuộc trò chuyện mới'}</span>
               </div>
               <button
@@ -589,9 +589,9 @@ export const ChatWidget: React.FC = () => {
       </div>
 
       {/* Footer Profile ở đáy sidebar */}
-      <div className="p-3 border-t-2 border-line bg-surface flex items-center justify-between">
+      <div className="p-3 border-t border-line bg-surface flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center font-black text-xs shrink-0 shadow-hard-xs">
+          <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
             {(user?.fullName || 'A')[0].toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -615,10 +615,10 @@ export const ChatWidget: React.FC = () => {
             onClick={() => setIsOpen(true)}
             aria-label="Mở trợ lý nhân sự AI"
             title="Trợ lý HR AI"
-            className="w-12 h-12 rounded-2xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition-all flex items-center justify-center cursor-pointer group relative"
+            className="w-12 h-12 rounded-2xl bg-primary text-white border border-line shadow-sm transition-all flex items-center justify-center cursor-pointer group relative"
           >
-            <Sparkles className="w-5 h-5 text-ink fill-ink group-hover:rotate-12 transition-transform" />
-            <span className="absolute right-14 px-2.5 py-1 rounded-lg bg-surface border-2 border-line text-xs font-bold text-fg shadow-hard opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            <Sparkles className="w-5 h-5 text-current fill-ink group-hover:rotate-12 transition-transform" />
+            <span className="absolute right-14 px-2.5 py-1 rounded-lg bg-surface border border-line text-xs font-bold text-fg shadow-sm opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
               Trợ lý HR AI
             </span>
           </button>
@@ -631,7 +631,7 @@ export const ChatWidget: React.FC = () => {
           className={
             isFullscreen
               ? 'fixed inset-0 z-50 bg-bg text-fg flex overflow-hidden animate-fadeIn'
-              : 'fixed bottom-16 right-4 sm:right-6 z-50 w-[94vw] sm:w-[480px] h-[660px] max-h-[85vh] bg-surface border-2 border-line rounded-3xl shadow-hard-lg flex flex-col overflow-hidden animate-fadeIn'
+              : 'fixed bottom-16 right-4 sm:right-6 z-50 w-[94vw] sm:w-[480px] h-[660px] max-h-[85vh] bg-surface border border-line rounded-3xl shadow-md flex flex-col overflow-hidden animate-fadeIn'
           }
         >
           {/* TOÀN MÀN HÌNH: CỘT SIDEBAR BÊN TRÁI Y HỆT GOOGLE GEMINI */}
@@ -640,7 +640,7 @@ export const ChatWidget: React.FC = () => {
           {/* KHUNG CHAT CHÍNH (CENTER / MAIN CHAT VIEW) */}
           <div className="flex-1 flex flex-col min-w-0 h-full relative bg-surface">
             {/* Thanh tiêu đề Header */}
-            <div className="px-4 py-3 bg-surface border-b-2 border-line flex items-center justify-between shrink-0">
+            <div className="px-4 py-3 bg-surface border-b border-line flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2 sm:gap-3">
                 {/* Nút bật/tắt Drawer lịch sử ở chế độ Widget nhỏ */}
                 {!isFullscreen && (
@@ -650,7 +650,7 @@ export const ChatWidget: React.FC = () => {
                     title="Danh sách cuộc trò chuyện"
                     className={`p-1.5 rounded-xl border-2 text-xs flex items-center gap-1 transition cursor-pointer font-bold ${
                       isSidebarOpenInWidget
-                        ? 'bg-lime text-ink border-line shadow-hard-xs'
+                        ? 'bg-primary text-white border-line shadow-xs'
                         : 'bg-surface-2 hover:bg-surface text-fg border-line shadow-xs'
                     }`}
                   >
@@ -660,13 +660,13 @@ export const ChatWidget: React.FC = () => {
                 )}
 
                 {/* Bộ Chọn Mô Hình AI (Model Selector phong cách Gemini) */}
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-2 border-2 border-line">
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-2 border border-line">
                   <button
                     type="button"
                     onClick={() => handleModelChange('gemini-3.5-flash')}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
                       selectedModel === 'gemini-3.5-flash'
-                        ? 'bg-lime text-ink border border-line shadow-xs'
+                        ? 'bg-primary text-white border border-line shadow-xs'
                         : 'text-muted hover:text-fg'
                     }`}
                   >
@@ -678,7 +678,7 @@ export const ChatWidget: React.FC = () => {
                     onClick={() => handleModelChange('gemini-3.1-flash-lite')}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
                       selectedModel === 'gemini-3.1-flash-lite'
-                        ? 'bg-sky text-ink border border-line shadow-xs'
+                        ? 'bg-blue-50 dark:bg-blue-950/30 text-fg border border-line shadow-xs'
                         : 'text-muted hover:text-fg'
                     }`}
                   >
@@ -724,7 +724,7 @@ export const ChatWidget: React.FC = () => {
 
             {/* Chế độ Widget nhỏ: Drawer danh sách phiên đè lên khi bật */}
             {!isFullscreen && isSidebarOpenInWidget && (
-              <div className="absolute inset-0 top-[57px] z-30 bg-surface border-b-2 border-line animate-fadeIn">
+              <div className="absolute inset-0 top-[57px] z-30 bg-surface border-b border-line animate-fadeIn">
                 {renderSessionsSidebar(false)}
               </div>
             )}
@@ -734,8 +734,8 @@ export const ChatWidget: React.FC = () => {
               {/* Hero Mở Đầu: Hiển thị khi phiên mới bắt đầu */}
               {messages.length <= 1 && (
                 <div className="max-w-2xl mx-auto my-auto py-8 text-center space-y-4 animate-fadeIn">
-                  <div className="inline-flex p-3 rounded-2xl bg-lime text-ink border-2 border-line shadow-hard mb-2">
-                    <Sparkles className="w-8 h-8 fill-ink text-ink" />
+                  <div className="inline-flex p-3 rounded-2xl bg-primary text-white border border-line shadow-sm mb-2">
+                    <Sparkles className="w-8 h-8 fill-ink text-fg" />
                   </div>
                   <h2 className="text-xl sm:text-3xl font-black text-fg font-display">
                     Chúng ta nên bắt đầu từ đâu?
@@ -749,7 +749,7 @@ export const ChatWidget: React.FC = () => {
                       <button
                         key={idx}
                         onClick={() => handleSendMessage(p.text)}
-                        className="p-3 rounded-xl bg-surface hover:bg-surface-2 border-2 border-line text-fg text-xs font-bold flex items-center justify-between group transition-all shadow-hard-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+                        className="p-3 rounded-xl bg-surface hover:bg-surface-2 border border-line text-fg text-xs font-bold flex items-center justify-between group transition-all shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
                       >
                         <span className="truncate">{p.label}</span>
                         <ChevronRight className="w-3.5 h-3.5 text-muted group-hover:translate-x-1 group-hover:text-primary transition-all shrink-0 ml-1" />
@@ -766,23 +766,23 @@ export const ChatWidget: React.FC = () => {
                   className={`flex gap-3 max-w-4xl mx-auto ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   {msg.sender === 'assistant' && (
-                    <div className="w-8 h-8 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center shrink-0 mt-0.5 shadow-hard-xs font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs font-bold">
                       <Bot className="w-4 h-4" />
                     </div>
                   )}
 
                   <div
-                    className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-4 text-xs leading-relaxed border-2 border-line ${
+                    className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-4 text-xs leading-relaxed border border-line ${
                       msg.sender === 'user'
-                        ? 'bg-lime text-ink font-semibold rounded-tr-none shadow-hard'
-                        : 'bg-surface text-fg rounded-tl-none shadow-hard'
+                        ? 'bg-primary text-white font-semibold rounded-tr-none shadow-sm'
+                        : 'bg-surface text-fg rounded-tl-none shadow-sm'
                     }`}
                   >
                     {msg.sender === 'user' ? (
                       <div>
                         {msg.attachment && (
-                          <div className="mb-2.5 p-2 rounded-xl bg-surface border-2 border-line flex items-center gap-2 text-fg shadow-hard-xs">
-                            <div className="w-7 h-7 rounded-lg bg-sky text-ink border border-line flex items-center justify-center shrink-0">
+                          <div className="mb-2.5 p-2 rounded-xl bg-surface border border-line flex items-center gap-2 text-fg shadow-xs">
+                            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/30 text-fg border border-line flex items-center justify-center shrink-0">
                               {(msg.attachment.name || '').match(/\.(xlsx|xls|csv)$/i) ? (
                                 <FileSpreadsheet className="w-4 h-4" />
                               ) : (
@@ -843,7 +843,7 @@ export const ChatWidget: React.FC = () => {
                   </div>
 
                   {msg.sender === 'user' && (
-                    <div className="w-8 h-8 rounded-xl bg-sky text-ink border-2 border-line flex items-center justify-center shrink-0 mt-0.5 shadow-hard-xs font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs font-bold">
                       <User className="w-4 h-4" />
                     </div>
                   )}
@@ -852,10 +852,10 @@ export const ChatWidget: React.FC = () => {
 
               {isLoading && (
                 <div className="flex gap-3 justify-start items-center max-w-4xl mx-auto">
-                  <div className="w-8 h-8 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center shrink-0 shadow-hard-xs font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line flex items-center justify-center shrink-0 shadow-xs font-bold">
                     <Bot className="w-4 h-4" />
                   </div>
-                  <div className="bg-surface border-2 border-line rounded-2xl rounded-tl-none p-3.5 shadow-hard text-xs flex items-center gap-2.5 text-fg font-semibold">
+                  <div className="bg-surface border border-line rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs flex items-center gap-2.5 text-fg font-semibold">
                     <Loader2 className="w-4 h-4 animate-spin text-primary" />
                     <span>{selectedModel === 'gemini-3.1-flash-lite' ? 'Gemini 3.1 Flash-Lite' : 'Gemini 3.5 Flash'} đang xử lý...</span>
                   </div>
@@ -866,7 +866,7 @@ export const ChatWidget: React.FC = () => {
             </div>
 
             {/* FOOTER: HỘP NHẬP LIỆU PHONG CÁCH GIẤY & MỰC NEOBRUTALISM */}
-            <div className="p-3 sm:p-5 bg-surface border-t-2 border-line shrink-0">
+            <div className="p-3 sm:p-5 bg-surface border-t border-line shrink-0">
               <div className="max-w-4xl mx-auto">
                 {/* Ẩn file input */}
                 <input
@@ -886,7 +886,7 @@ export const ChatWidget: React.FC = () => {
 
                 {/* Banner: Đang hỏi đáp theo ngữ cảnh file */}
                 {activeDocumentContext && !selectedDocFile && !sampleDoc && (
-                  <div className="mb-2.5 px-3 py-1.5 rounded-xl bg-sky text-ink border-2 border-line shadow-hard-xs flex items-center justify-between text-xs font-bold">
+                  <div className="mb-2.5 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 text-fg border border-line shadow-xs flex items-center justify-between text-xs font-bold">
                     <div className="flex items-center gap-2 min-w-0">
                       <FileText className="w-4 h-4 shrink-0" />
                       <span className="truncate">Ngữ cảnh tài liệu: <b>{activeDocumentContext.fileName}</b></span>
@@ -894,7 +894,7 @@ export const ChatWidget: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveDocumentContext(null)}
-                      className="px-2 py-0.5 rounded-lg bg-surface hover:bg-surface-2 text-ink border border-line text-[11px] font-bold flex items-center gap-1 transition shrink-0 ml-2 cursor-pointer shadow-xs"
+                      className="px-2 py-0.5 rounded-lg bg-surface hover:bg-surface-2 text-fg border border-line text-[11px] font-bold flex items-center gap-1 transition shrink-0 ml-2 cursor-pointer shadow-xs"
                     >
                       <span>Thoát file</span>
                       <X className="w-3.5 h-3.5" />
@@ -904,9 +904,9 @@ export const ChatWidget: React.FC = () => {
 
                 {/* Banner: Tệp đính kèm chờ gửi */}
                 {(selectedDocFile || sampleDoc) && (
-                  <div className="mb-2.5 p-2 rounded-xl bg-surface-2 border-2 border-line shadow-hard-xs flex items-center justify-between">
+                  <div className="mb-2.5 p-2 rounded-xl bg-surface-2 border border-line shadow-xs flex items-center justify-between">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-lime text-ink border border-line flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-primary text-white border border-line flex items-center justify-center shrink-0">
                         {(selectedDocFile?.name || sampleDoc?.fileName || '').match(/\.(xlsx|xls|csv)$/i) ? (
                           <FileSpreadsheet className="w-4 h-4" />
                         ) : (
@@ -941,7 +941,7 @@ export const ChatWidget: React.FC = () => {
                     e.preventDefault();
                     handleSendMessage();
                   }}
-                  className="rounded-2xl bg-surface-2 border-2 border-line focus-within:border-primary shadow-hard-xs p-2 sm:p-2.5 flex items-center gap-2 transition-all"
+                  className="rounded-2xl bg-surface-2 border border-line focus-within:border-primary shadow-xs p-2 sm:p-2.5 flex items-center gap-2 transition-all"
                 >
                   {/* Nút + Đính kèm */}
                   <button
@@ -960,7 +960,7 @@ export const ChatWidget: React.FC = () => {
                     title={isListening ? 'Đang lắng nghe... bấm để dừng' : 'Nói tiếng Việt qua Micro'}
                     className={`p-2 rounded-xl transition cursor-pointer shrink-0 border-2 ${
                       isListening
-                        ? 'bg-rose-500 text-white animate-pulse border-line shadow-hard-xs'
+                        ? 'bg-rose-500 text-white animate-pulse border-line shadow-xs'
                         : 'text-fg hover:bg-surface border-transparent hover:border-line'
                     }`}
                   >
@@ -991,9 +991,9 @@ export const ChatWidget: React.FC = () => {
                   <button
                     type="submit"
                     disabled={(!inputMessage.trim() && !selectedDocFile && !sampleDoc) || isLoading}
-                    className="p-2.5 rounded-xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer shrink-0"
+                    className="p-2.5 rounded-xl bg-primary text-white border border-line shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer shrink-0"
                   >
-                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-ink" /> : <Send className="w-4 h-4 text-ink" />}
+                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-current" /> : <Send className="w-4 h-4 text-current" />}
                   </button>
                 </form>
 
@@ -1018,7 +1018,7 @@ Bên B (Người lao động): Nguyễn Văn Bình (Kỹ sư phát triển phầ
 6. Quyền lợi nghỉ phép: 12 ngày phép năm nguyên lương theo Điều 113-114 BLLĐ.`,
                         });
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-2 text-fg border-2 border-line font-bold transition shadow-hard-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+                      className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-2 text-fg border border-line font-bold transition shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
                     >
                       📑 HĐ Mẫu
                     </button>
@@ -1037,7 +1037,7 @@ EMP010,Đặng Thu Trang,Frontend Dev,18000000,22,8,0,0,16110000
 Tổng cộng,,,,,,154000000,3975000,134260000`,
                         });
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-2 text-fg border-2 border-line font-bold transition shadow-hard-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+                      className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-2 text-fg border border-line font-bold transition shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
                     >
                       📊 Excel Mẫu
                     </button>

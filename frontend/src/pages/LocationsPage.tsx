@@ -45,7 +45,15 @@ export const LocationsPage: React.FC = () => {
       const res = await companiesApi.getLocations();
       setLocations(res.data);
       if (res.data?.length > 0) {
-        setSelectedMapLoc(res.data[0]);
+        // Ưu tiên chọn địa điểm đang active (isPrimary: true), nếu không có mới lấy cái đầu tiên
+        setSelectedMapLoc((prev) => {
+          if (prev) {
+            const found = res.data.find((l: LocationItem) => l.locationId === prev.locationId);
+            if (found) return found;
+          }
+          const primary = res.data.find((l: LocationItem) => l.isPrimary);
+          return primary || res.data[0];
+        });
       }
     } catch (err: unknown) {
       const errMsg =
@@ -118,14 +126,16 @@ export const LocationsPage: React.FC = () => {
     }
   };
 
-  // Set active location
+  // Set active location & sync to map view
   const handleSetActive = async (loc: LocationItem) => {
+    setSelectedMapLoc(loc); // Cập nhật ngay lập tức bản đồ sang vị trí được chọn
     if (!isCeoOrHr) return;
     setSwitchingId(loc.locationId);
     setError(null);
     try {
       await companiesApi.setActiveLocation(loc.locationId);
       await fetchLocations();
+      setSelectedMapLoc(loc); // Giữ focus vào địa điểm vừa kích hoạt
     } catch (err: unknown) {
       const errMsg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -139,7 +149,7 @@ export const LocationsPage: React.FC = () => {
   return (
     <div className="space-y-5 pb-12 font-sans text-fg">
       {/* Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b-2 border-line">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold text-muted bg-surface-2 border border-line px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1.5">
@@ -161,7 +171,7 @@ export const LocationsPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             onClick={() => fetchLocations()}
-            className="p-2.5 rounded-xl border-2 border-line bg-surface hover:bg-surface-2 text-fg shadow-hard transition cursor-pointer"
+            className="p-2.5 rounded-xl border border-line bg-surface hover:bg-surface-2 text-fg shadow-sm transition cursor-pointer"
             title="Làm mới danh sách"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-primary' : ''}`} />
@@ -171,7 +181,7 @@ export const LocationsPage: React.FC = () => {
             <>
               <button
                 onClick={handleSeedDefenseRoom}
-                className="px-3.5 py-2.5 rounded-xl border-2 border-line bg-surface hover:bg-surface-2 text-fg text-xs font-semibold shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-2.5 rounded-xl border border-line bg-surface hover:bg-surface-2 text-fg text-xs font-semibold shadow-sm transition cursor-pointer flex items-center gap-1.5"
                 title="Nạp nhanh tọa độ mẫu"
               >
                 <Compass className="w-3.5 h-3.5 text-primary" />
@@ -183,9 +193,9 @@ export const LocationsPage: React.FC = () => {
                   setLocToEdit(null);
                   setModalOpen(true);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-primary text-white border border-line shadow-sm text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-ink" strokeWidth={2.5} />
+                <Plus className="w-4 h-4 text-current" strokeWidth={2.5} />
                 <span>Thêm địa điểm</span>
               </button>
             </>
@@ -288,29 +298,40 @@ export const LocationsPage: React.FC = () => {
         </div>
 
         {/* Map Container */}
-        <div className="relative w-full h-72 sm:h-80 rounded-[var(--radius)] overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)]">
+        <div className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-line bg-surface-2">
           <iframe
+            key={`${selectedMapLoc?.latitude}-${selectedMapLoc?.longitude}`}
             title="Geofence Interactive Map"
             width="100%"
             height="100%"
-            frameBorder="0"
-            scrolling="no"
-            src={`https://www.openstreetmap.org/export/embed.html?bbox=${(selectedMapLoc?.longitude || 105.7839) - 0.008}%2C${(selectedMapLoc?.latitude || 21.0169) - 0.006}%2C${(selectedMapLoc?.longitude || 105.7839) + 0.008}%2C${(selectedMapLoc?.latitude || 21.0169) + 0.006}&layer=mapnik&marker=${selectedMapLoc?.latitude || 21.0169}%2C${selectedMapLoc?.longitude || 105.7839}`}
-            className="w-full h-full filter contrast-125 brightness-90"
+            style={{ border: 0 }}
+            loading="lazy"
+            allowFullScreen={false}
+            referrerPolicy="no-referrer-when-downgrade"
+            src={`https://maps.google.com/maps?q=${selectedMapLoc?.latitude || 21.0169},${selectedMapLoc?.longitude || 105.7839}&hl=vi&z=16&output=embed`}
+            className="w-full h-full"
           />
 
           {/* Map Overlay Badge */}
-          <div className="absolute top-3 left-3 bg-[var(--surface)] border border-[var(--border)] p-3 rounded-[var(--radius)] text-xs space-y-1 shadow-sm max-w-xs">
-            <p className="font-semibold text-[var(--text)] flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+          <div className="absolute top-3 left-3 bg-surface/95 backdrop-blur-sm border border-line p-3 rounded-xl text-xs space-y-1 shadow-md max-w-xs z-10">
+            <p className="font-semibold text-fg flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-primary" />
               {selectedMapLoc?.name || 'Trụ sở chính'}
             </p>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Tọa độ: <span className="text-[var(--text)] font-mono">{selectedMapLoc?.latitude || 21.0169}, {selectedMapLoc?.longitude || 105.7839}</span>
+            <p className="text-[11px] text-muted">
+              Tọa độ GPS: <span className="text-fg font-mono font-medium">{selectedMapLoc?.latitude || 21.0169}, {selectedMapLoc?.longitude || 105.7839}</span>
             </p>
-            <p className="text-[11px] text-[var(--success-text)] font-medium">
-              Bán kính cho phép: {formatDistance(selectedMapLoc?.radiusMeters || 100)}
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+              Vùng Geofence: {formatDistance(selectedMapLoc?.radiusMeters || 100)}
             </p>
+            <a
+              href={`https://www.google.com/maps?q=${selectedMapLoc?.latitude || 21.0169},${selectedMapLoc?.longitude || 105.7839}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline pt-0.5"
+            >
+              <ExternalLink className="w-3 h-3" /> Xem chi tiết vệ tinh
+            </a>
           </div>
         </div>
       </div>
@@ -416,13 +437,20 @@ export const LocationsPage: React.FC = () => {
                 {/* Card Footer */}
                 <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--border)] text-xs gap-2">
                   <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setSelectedMapLoc(loc)}
+                      className="inline-flex items-center space-x-1 text-primary hover:underline font-semibold cursor-pointer"
+                    >
+                      <span>Xem trên map trên</span>
+                    </button>
+
                     <a
                       href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center space-x-1 text-[var(--accent)] hover:underline font-medium"
+                      className="inline-flex items-center space-x-1 text-muted hover:text-fg hover:underline font-normal"
+                      title="Mở tab mới trên Google Maps"
                     >
-                      <span>Xem bản đồ</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
 

@@ -36,7 +36,7 @@ import { calculateHaversineDistanceMeters, formatDistance } from '../utils/forma
 
 export const AttendancePage: React.FC = () => {
   const { user, hasRole } = useAuth();
-  const canChangeLocation = hasRole(['CEO', 'HR_MANAGER']);
+  const canManageLocations = hasRole(['CEO', 'HR_MANAGER']);
 
   // Active attendance tab
   const [activeTab, setActiveTab] = useState<'GPS' | 'QR_PASS' | 'QR_SCANNER'>('GPS');
@@ -50,9 +50,6 @@ export const AttendancePage: React.FC = () => {
   // Locations of company & Active Location
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [loadingLocations, setLoadingLocations] = useState(true);
-  const [switchingLocationId, setSwitchingLocationId] = useState<string | null>(null);
-  const [locationSuccessMsg, setLocationSuccessMsg] = useState<string | null>(null);
-  const [locationErrorMsg, setLocationErrorMsg] = useState<string | null>(null);
 
   // Attendance state
   const [todayData, setTodayData] = useState<TodayAttendanceData | null>(null);
@@ -151,26 +148,6 @@ export const AttendancePage: React.FC = () => {
     acquireDeviceGps();
   }, [acquireDeviceGps]);
 
-  // 3.5. Xử lý đổi địa điểm hiện tại (Dành cho HR / CEO)
-  const handleSetActiveLocation = async (locationId: string) => {
-    if (!canChangeLocation) return;
-    setSwitchingLocationId(locationId);
-    setLocationSuccessMsg(null);
-    setLocationErrorMsg(null);
-    try {
-      await companiesApi.setActiveLocation(locationId);
-      await fetchLocations();
-      const target = locations.find((l) => l.locationId === locationId);
-      setLocationSuccessMsg(`Đã chọn "${target?.name || locationId}" làm địa điểm hiện tại (Đã liên kết Kiosk & Chấm công GPS)!`);
-      setTimeout(() => setLocationSuccessMsg(null), 5000);
-    } catch (err: any) {
-      setLocationErrorMsg(err.response?.data?.message || 'Không thể cập nhật địa điểm hiện tại');
-      setTimeout(() => setLocationErrorMsg(null), 5000);
-    } finally {
-      setSwitchingLocationId(null);
-    }
-  };
-
   // 4. Tính toán khoảng cách đến địa điểm văn phòng hiện tại (hoặc gần nhất)
   const activeLocation = locations.find((l) => l.isPrimary) || locations[0] || null;
 
@@ -249,7 +226,7 @@ export const AttendancePage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & Quick Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 pb-2 border-b-2 border-line">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 pb-4 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold text-muted bg-surface-2 border border-line px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1.5">
@@ -263,13 +240,13 @@ export const AttendancePage: React.FC = () => {
             Điểm Danh & Ghi Nhận Công
           </h1>
           <p className="text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
-            Xin chào, <strong className="text-fg font-semibold">{user?.fullName}</strong> ({user?.employeeCode}). Ca hành chính: <span className="font-mono text-fg font-bold">08:00 — 17:30</span>.
+            Xin chào, <strong className="text-fg font-semibold">{user?.fullName}</strong> ({user?.employeeCode}). Ca hành chính: <span className="font-mono text-fg font-bold">08:30 — 17:30</span>.
           </p>
         </div>
 
         {/* Đồng hồ số thời gian thực & Phím tắt FaceID Kiosk */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="px-3.5 py-2 rounded-xl bg-surface border-2 border-line shadow-hard-sm flex items-center gap-2.5">
+          <div className="px-3.5 py-2 rounded-xl bg-surface border border-line shadow-sm flex items-center gap-2.5">
             <Clock className="w-4 h-4 text-primary shrink-0" />
             <div>
               <div className="text-base font-bold font-mono text-fg leading-none">
@@ -288,24 +265,24 @@ export const AttendancePage: React.FC = () => {
 
           <Link
             to="/kiosk"
-            className="px-4 py-2.5 rounded-xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white border border-transparent shadow-sm text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
-            <ScanFace className="w-4 h-4 text-ink" strokeWidth={2.5} />
+            <ScanFace className="w-4 h-4 text-current" strokeWidth={2.5} />
             <span>Mở Kiosk FaceID</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-ink" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-fg" />
           </Link>
         </div>
       </div>
 
       {/* 2. Method Selector Segmented Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-surface border-2 border-line shadow-hard">
+      <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-surface-2 border border-line">
         <button
           type="button"
           onClick={() => setActiveTab('GPS')}
           className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
             activeTab === 'GPS'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-muted hover:text-fg hover:bg-line/30'
           }`}
         >
           <Compass className="w-3.5 h-3.5" />
@@ -317,8 +294,8 @@ export const AttendancePage: React.FC = () => {
           onClick={() => setActiveTab('QR_PASS')}
           className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
             activeTab === 'QR_PASS'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-muted hover:text-fg hover:bg-line/30'
           }`}
         >
           <QrCode className="w-3.5 h-3.5" />
@@ -330,8 +307,8 @@ export const AttendancePage: React.FC = () => {
           onClick={() => setActiveTab('QR_SCANNER')}
           className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
             activeTab === 'QR_SCANNER'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-muted hover:text-fg hover:bg-line/30'
           }`}
         >
           <ScanLine className="w-3.5 h-3.5" />
@@ -357,10 +334,10 @@ export const AttendancePage: React.FC = () => {
           )}
 
           {activeTab === 'GPS' && (
-            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-7 shadow-sm relative overflow-hidden text-white space-y-6">
+            <div className="rounded-2xl bg-surface border border-line p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-6">
               {/* Header inside Radar Card */}
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
+              <div className="flex items-center justify-between border-b border-line pb-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-muted">
                   <Navigation className="w-4 h-4 text-emerald-400" />
                   <span>Trạng Thái Định Vị Vệ Tinh (GPS)</span>
                 </div>
@@ -368,7 +345,7 @@ export const AttendancePage: React.FC = () => {
                   type="button"
                   onClick={acquireDeviceGps}
                   disabled={gpsLoading}
-                  className="px-3 py-1.5 text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="px-3 py-1.5 text-xs text-fg hover:text-fg bg-surface-2 hover:bg-line/40 border border-line rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
                   title="Lấy lại tọa độ GPS hiện tại"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${gpsLoading ? 'animate-spin text-emerald-400' : ''}`} />
@@ -386,7 +363,7 @@ export const AttendancePage: React.FC = () => {
                         ? 'border-emerald-500/40 bg-emerald-500/10 animate-ping'
                         : coords
                         ? 'border-rose-500/30 bg-rose-500/5'
-                        : 'border-slate-800 bg-slate-950/40'
+                        : 'border-line bg-surface-2'
                     }`}
                   />
                   {/* Intermediate Concentric Ring */}
@@ -403,10 +380,10 @@ export const AttendancePage: React.FC = () => {
                   <div
                     className={`relative z-10 w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 ${
                       isWithinGeofence
-                        ? 'bg-teal-700 text-white shadow-teal-700/50 scale-105'
+                        ? 'bg-primary text-white shadow-blue-600/30 scale-105'
                         : coords
                         ? 'bg-rose-600 text-white shadow-rose-600/40'
-                        : 'bg-slate-800 text-slate-400'
+                        : 'bg-surface-2 text-muted'
                     }`}
                   >
                     <MapPin className="w-8 h-8" />
@@ -416,17 +393,17 @@ export const AttendancePage: React.FC = () => {
                 {/* Status Pill */}
                 <div className="mt-5 text-center space-y-1">
                   {gpsLoading ? (
-                    <div className="flex items-center justify-center gap-2 text-xs text-slate-400">
+                    <div className="flex items-center justify-center gap-2 text-xs text-muted">
                       <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
                       <span>Đang kết nối tín hiệu vệ tinh GPS độ chính xác cao...</span>
                     </div>
                   ) : isWithinGeofence && closestLocation ? (
                     <div className="space-y-1.5 animate-fade-in">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-md">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 font-bold text-xs shadow-md">
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                         HỢP LỆ — TRONG VÙNG CHẤM CÔNG VĂN PHÒNG
                       </span>
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-fg">
                         Vị trí hiện tại cách <strong>{closestLocation.name}</strong>:{' '}
                         <span className="font-mono text-emerald-400 font-bold">{formatDistance(minDistanceMeters)}</span>{' '}
                         (Bán kính cho phép: {formatDistance(closestLocation.radiusMeters || 100)})
@@ -434,44 +411,44 @@ export const AttendancePage: React.FC = () => {
                     </div>
                   ) : coords && closestLocation ? (
                     <div className="space-y-1.5 animate-fade-in">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs shadow-md">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 font-bold text-xs shadow-md">
                         <AlertTriangle className="w-4 h-4 text-rose-400" />
                         NGOÀI VÙNG CHẤM CÔNG VĂN PHÒNG
                       </span>
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-fg">
                         Cách văn phòng <strong className="text-rose-400">{formatDistance(minDistanceMeters)}</strong> (yêu cầu ≤{' '}
                         {formatDistance(closestLocation.radiusMeters || 100)})
                       </p>
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-400">Chưa bắt được tín hiệu GPS thiết bị</span>
+                    <span className="text-xs text-muted">Chưa bắt được tín hiệu GPS thiết bị</span>
                   )}
                 </div>
               </div>
 
               {/* GPS Metrics Bar */}
-              <div className="p-3.5 rounded-2xl border border-slate-800 bg-slate-950/70 text-xs grid grid-cols-3 gap-3 text-center">
+              <div className="p-3.5 rounded-2xl border border-line bg-surface-2 text-xs grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <span className="text-[11px] text-slate-400 font-medium">Vĩ độ (Latitude)</span>
+                  <span className="text-[11px] text-muted font-medium">Vĩ độ (Latitude)</span>
                   <p className="font-mono text-white font-semibold mt-0.5 truncate">
                     {coords ? coords.lat.toFixed(5) : '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[11px] text-slate-400 font-medium">Kinh độ (Longitude)</span>
+                  <span className="text-[11px] text-muted font-medium">Kinh độ (Longitude)</span>
                   <p className="font-mono text-white font-semibold mt-0.5 truncate">
                     {coords ? coords.lng.toFixed(5) : '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[11px] text-slate-400 font-medium">Độ sai số vệ tinh</span>
+                  <span className="text-[11px] text-muted font-medium">Độ sai số vệ tinh</span>
                   <p
                     className={`font-mono font-bold mt-0.5 ${
                       coords && coords.accuracy < 50
                         ? 'text-emerald-400'
                         : coords
                         ? 'text-amber-400'
-                        : 'text-slate-400'
+                        : 'text-muted'
                     }`}
                   >
                     {coords ? `±${coords.accuracy.toFixed(1)}m` : '—'}
@@ -481,14 +458,14 @@ export const AttendancePage: React.FC = () => {
 
               {/* Error or Success Alert */}
               {gpsError && (
-                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-start gap-2.5 animate-fade-in">
+                <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
                   <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                   <div className="flex-1 leading-relaxed">{gpsError}</div>
                 </div>
               )}
 
               {actionError && (
-                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-start gap-2.5 animate-fade-in">
+                <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                   <div className="flex-1 leading-relaxed">{actionError}</div>
                 </div>
@@ -501,7 +478,7 @@ export const AttendancePage: React.FC = () => {
                     <span className="text-sm">{actionSuccess.message}</span>
                   </div>
                   <div className="text-[11px] text-emerald-300/80">
-                    Thời gian ghi nhận: <span className="font-mono font-bold text-white">{actionSuccess.data.formattedTime}</span> • Địa điểm: {actionSuccess.data.matchedLocation.name}
+                    Thời gian ghi nhận: <span className="font-mono font-bold text-fg">{actionSuccess.data.formattedTime}</span> • Địa điểm: {actionSuccess.data.matchedLocation.name}
                   </div>
                 </div>
               )}
@@ -515,9 +492,9 @@ export const AttendancePage: React.FC = () => {
                   className={`w-full py-3.5 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${
                     isWithinGeofence && coords && !submittingGps
                       ? isCheckedIn && !isCheckedOut
-                        ? 'bg-sky-700 hover:bg-sky-600 text-white active:scale-[0.99]'
-                        : 'bg-teal-700 hover:bg-teal-800 text-white active:scale-[0.99]'
-                      : 'bg-slate-800 text-slate-400 border border-slate-700/60 cursor-not-allowed'
+                        ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
+                        : 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
+                      : 'bg-surface-2 text-muted border border-line cursor-not-allowed'
                   }`}
                 >
                   {submittingGps ? (
@@ -527,7 +504,7 @@ export const AttendancePage: React.FC = () => {
                     </>
                   ) : !coords ? (
                     <>
-                      <RefreshCw className="w-5 h-5 animate-spin text-slate-400" />
+                      <RefreshCw className="w-5 h-5 animate-spin text-muted" />
                       <span>Đang tìm kiếm vệ tinh GPS...</span>
                     </>
                   ) : !isWithinGeofence ? (
@@ -548,7 +525,7 @@ export const AttendancePage: React.FC = () => {
                   )}
                 </button>
 
-                <p className="text-[11px] text-slate-400 mt-2.5 text-center flex items-center gap-1">
+                <p className="text-[11px] text-muted mt-2.5 text-center flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
                   Tọa độ được đối chiếu tức thì với bản đồ số doanh nghiệp và lưu vết chống gian lận.
                 </p>
@@ -560,35 +537,35 @@ export const AttendancePage: React.FC = () => {
         {/* Right Column: Today Status & Office Locations (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Today Attendance Card */}
-          <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-sm space-y-4 text-white">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
-              <span className="text-xs font-bold text-slate-200 flex items-center gap-2 uppercase tracking-wider">
+          <div className="rounded-2xl bg-surface border border-line p-6 shadow-sm space-y-4 text-fg">
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <span className="text-xs font-bold text-fg flex items-center gap-2 uppercase tracking-wider">
                 <Calendar className="w-4 h-4 text-emerald-400" />
                 Trạng thái hôm nay
               </span>
-              <span className="text-xs font-mono text-slate-400">
+              <span className="text-xs font-mono text-muted">
                 {currentTime.toLocaleDateString('vi-VN')}
               </span>
             </div>
 
             {loadingData ? (
-              <div className="py-8 flex flex-col items-center justify-center text-xs text-slate-400 gap-2">
+              <div className="py-8 flex flex-col items-center justify-center text-xs text-muted gap-2">
                 <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
                 <span>Đang tải thông tin điểm danh...</span>
               </div>
             ) : (
               <div className="space-y-3">
                 {/* Giờ vào */}
-                <div className="p-3.5 rounded-2xl border border-slate-800 bg-slate-950/70 flex items-center justify-between">
+                <div className="p-3.5 rounded-2xl border border-line bg-surface-2 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-slate-400">Giờ vào (Check-in)</span>
+                    <span className="text-xs text-muted">Giờ vào (Check-in)</span>
                     <p className="mt-0.5">
                       {todayData?.checkInTime ? (
                         <span className="text-base font-bold font-mono text-white">
                           {new Date(todayData.checkInTime).toLocaleTimeString('vi-VN')}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400 italic">
+                        <span className="text-xs text-muted italic">
                           Chưa ghi nhận vào ca
                         </span>
                       )}
@@ -598,8 +575,8 @@ export const AttendancePage: React.FC = () => {
                     <span
                       className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
                         isLateShift
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                          : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
                       }`}
                     >
                       {isLateShift ? 'Đi muộn' : 'Đúng giờ ✓'}
@@ -608,23 +585,23 @@ export const AttendancePage: React.FC = () => {
                 </div>
 
                 {/* Giờ ra */}
-                <div className="p-3.5 rounded-2xl border border-slate-800 bg-slate-950/70 flex items-center justify-between">
+                <div className="p-3.5 rounded-2xl border border-line bg-surface-2 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-slate-400">Giờ ra (Check-out)</span>
+                    <span className="text-xs text-muted">Giờ ra (Check-out)</span>
                     <p className="mt-0.5">
                       {todayData?.checkOutTime ? (
                         <span className="text-base font-bold font-mono text-white">
                           {new Date(todayData.checkOutTime).toLocaleTimeString('vi-VN')}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400 italic">
+                        <span className="text-xs text-muted italic">
                           Chưa ghi nhận tan ca
                         </span>
                       )}
                     </p>
                   </div>
                   {todayData?.hasCheckOut && (
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
                       Đã hoàn thành ca
                     </span>
                   )}
@@ -632,12 +609,12 @@ export const AttendancePage: React.FC = () => {
 
                 {/* Tổng thời lượng làm việc */}
                 {todayData?.workDurationMinutes ? (
-                  <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs flex items-center justify-between">
-                    <span className="text-indigo-300 font-medium flex items-center gap-1.5">
+                  <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 text-xs flex items-center justify-between">
+                    <span className="text-primary font-medium flex items-center gap-1.5">
                       <Activity className="w-3.5 h-3.5 text-indigo-400" />
                       Thời gian làm việc hôm nay:
                     </span>
-                    <span className="font-mono font-bold text-white text-sm">
+                    <span className="font-mono font-bold text-fg text-sm">
                       {Math.floor(todayData.workDurationMinutes / 60)}h {todayData.workDurationMinutes % 60}p
                     </span>
                   </div>
@@ -645,9 +622,9 @@ export const AttendancePage: React.FC = () => {
 
                 {/* Phương thức */}
                 {todayData?.method && (
-                  <div className="flex items-center justify-between text-xs text-slate-400 pt-1 border-t border-slate-800">
+                  <div className="flex items-center justify-between text-xs text-muted pt-1 border-t border-line">
                     <span>Phương thức ghi nhận:</span>
-                    <span className="font-semibold text-white flex items-center gap-1">
+                    <span className="font-semibold text-fg flex items-center gap-1">
                       {todayData.method === 'GPS' ? (
                         <>
                           <MapPin className="w-3.5 h-3.5 text-indigo-400" /> GPS Geofencing
@@ -665,71 +642,32 @@ export const AttendancePage: React.FC = () => {
           </div>
 
           {/* Danh Sách Địa Điểm Hợp Lệ Của Doanh Nghiệp */}
-          <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-sm space-y-4 text-white">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="rounded-2xl bg-surface border border-line p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
-                <span className="text-xs font-bold text-slate-200 flex items-center gap-2 uppercase tracking-wider">
-                  <Building2 className="w-4 h-4 text-indigo-400" />
+                <span className="text-xs font-bold text-fg flex items-center gap-2 uppercase tracking-wider">
+                  <Building2 className="w-4 h-4 text-primary" />
                   Văn phòng chấm công ({locations.length})
                 </span>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-muted mt-0.5">
                   Địa điểm hiện tại đang liên kết trực tiếp với máy Kiosk FaceID &amp; GPS
                 </p>
               </div>
-              <Link
-                to="/locations"
-                className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1"
-              >
-                Cấu hình <ChevronRight className="w-3 h-3" />
-              </Link>
+              {canManageLocations && (
+                <Link
+                  to="/locations"
+                  className="text-xs text-primary hover:underline font-semibold flex items-center gap-1 shrink-0"
+                >
+                  Cấu hình <ChevronRight className="w-3 h-3" />
+                </Link>
+              )}
             </div>
-
-            {/* Selector đổi địa điểm hiện tại dành riêng cho HR Manager & CEO */}
-            {canChangeLocation && (
-              <div className="p-3.5 rounded-2xl border border-slate-800 bg-slate-950 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-teal-300 flex items-center gap-1.5 uppercase tracking-wider">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    Chọn địa điểm hiện tại (HR / CEO)
-                  </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
-                    Đồng bộ Kiosk &amp; GPS
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 pt-0.5">
-                  <select
-                    value={activeLocation?.locationId || ''}
-                    onChange={(e) => handleSetActiveLocation(e.target.value)}
-                    disabled={switchingLocationId !== null}
-                    className="flex-1 bg-slate-900 border border-indigo-500/50 rounded-xl px-3 py-2 text-xs text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-                  >
-                    {locations.map((loc) => (
-                      <option key={loc.locationId} value={loc.locationId}>
-                        {loc.name} {loc.isPrimary ? '★ (Đang kích hoạt)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {locationSuccessMsg && (
-                  <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] flex items-center gap-2 animate-fade-in">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-                    <span>{locationSuccessMsg}</span>
-                  </div>
-                )}
-                {locationErrorMsg && (
-                  <div className="p-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] flex items-center gap-2 animate-fade-in">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-rose-400" />
-                    <span>{locationErrorMsg}</span>
-                  </div>
-                )}
-              </div>
-            )}
 
             <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
               {loadingLocations ? (
-                <div className="text-xs text-slate-400 text-center py-4">Đang tải danh sách địa điểm...</div>
+                <div className="text-xs text-muted text-center py-4">Đang tải danh sách địa điểm...</div>
               ) : locations.length === 0 ? (
-                <div className="text-xs text-slate-400 text-center py-4">
+                <div className="text-xs text-muted text-center py-4">
                   Chưa có địa điểm nào được cấu hình trong hệ thống.
                 </div>
               ) : (
@@ -753,19 +691,19 @@ export const AttendancePage: React.FC = () => {
                       key={loc.locationId}
                       className={`p-3 rounded-2xl border text-xs transition ${
                         isCurrentActive
-                          ? 'border-indigo-500/80 bg-indigo-500/10 shadow-md ring-1 ring-indigo-500/40'
+                          ? 'border-primary bg-blue-50/70 dark:bg-blue-950/30 border-primary/50'
                           : inRange
                           ? 'border-emerald-500/60 bg-emerald-500/10 shadow-sm'
-                          : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+                          : 'border-line bg-surface-2 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 truncate">
-                          <strong className="text-white font-bold truncate">
+                          <strong className="text-white font-bold text-fg truncate">
                             {loc.name}
                           </strong>
                           {isCurrentActive && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 shrink-0">
                               ★ Hiện tại (Kiosk &amp; GPS)
                             </span>
                           )}
@@ -773,14 +711,14 @@ export const AttendancePage: React.FC = () => {
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                             inRange
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+                              : 'bg-surface-2 text-muted'
                           }`}
                         >
                           Bán kính {formatDistance(loc.radiusMeters || 100)}
                         </span>
                       </div>
-                      <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
                         <span className="font-mono text-[10px]">
                           {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
                         </span>
@@ -788,20 +726,11 @@ export const AttendancePage: React.FC = () => {
                           {dist !== null && (
                             <span
                               className={`font-semibold ${
-                                inRange ? 'text-emerald-400' : 'text-slate-400'
+                                inRange ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'
                               }`}
                             >
                               Cách: {formatDistance(dist)}
                             </span>
-                          )}
-                          {!isCurrentActive && canChangeLocation && (
-                            <button
-                              onClick={() => handleSetActiveLocation(loc.locationId)}
-                              disabled={switchingLocationId !== null}
-                              className="px-2 py-0.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-semibold transition cursor-pointer"
-                            >
-                              {switchingLocationId === loc.locationId ? 'Đang đặt...' : 'Chọn làm điểm hiện tại'}
-                            </button>
                           )}
                         </div>
                       </div>
@@ -815,22 +744,22 @@ export const AttendancePage: React.FC = () => {
       </div>
 
       {/* 4. Bottom Section: Lịch Sử Chấm Công Hiện Đại */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 shadow-sm space-y-4 text-white">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="rounded-2xl bg-surface border border-line p-5 sm:p-6 shadow-sm space-y-4 text-fg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-teal-300">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 flex items-center justify-center text-primary">
               <History className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Nhật Ký Điểm Danh Gần Đây</h3>
-              <p className="text-[11px] text-slate-400">
+              <h3 className="text-sm font-bold text-fg">Nhật Ký Điểm Danh Gần Đây</h3>
+              <p className="text-[11px] text-muted">
                 15 lượt ghi nhận công gần nhất của {user?.fullName} ({user?.employeeCode})
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-mono">
+            <span className="text-[11px] px-2.5 py-1 rounded-lg bg-surface-2 border border-line text-muted font-mono">
               Tổng số: {history.length} bản ghi
             </span>
           </div>
@@ -839,51 +768,51 @@ export const AttendancePage: React.FC = () => {
         {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
         <div className="space-y-3 sm:hidden">
           {history.length === 0 ? (
-            <div className="py-8 text-center text-slate-400 text-xs">
+            <div className="py-8 text-center text-muted text-xs">
               Chưa có nhật ký chấm công nào được lưu trong hệ thống.
             </div>
           ) : (
             history.map((item) => (
               <div
                 key={item._id}
-                className={`p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 border-l-2 ${
+                className={`p-3.5 rounded-xl bg-surface-2 border border-line space-y-2 border-l-2 ${
                   item.isLate ? 'border-l-amber-500' : 'border-l-teal-500'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-white">{item.date}</span>
+                  <span className="font-mono text-xs font-bold text-fg">{item.date}</span>
                   <span
                     className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium ${
                       item.isLate
-                        ? 'bg-amber-950/50 text-amber-300 border border-amber-800/50'
-                        : 'bg-teal-950/50 text-teal-300 border border-teal-800/50'
+                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
                     }`}
                   >
                     {item.isLate ? 'Đi muộn' : 'Hợp lệ ✓'}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-800/50 font-mono">
+                <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-line font-mono">
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-sans">Giờ vào / ra:</span>
-                    <span className="text-slate-200">
+                    <span className="text-[10px] text-muted block font-sans">Giờ vào / ra:</span>
+                    <span className="text-fg">
                       {item.checkInTime ? new Date(item.checkInTime).toLocaleTimeString('vi-VN') : '—'}
                     </span>
-                    <span className="text-slate-400 mx-1">→</span>
-                    <span className="text-slate-200">
+                    <span className="text-muted mx-1">→</span>
+                    <span className="text-fg">
                       {item.checkOutTime ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN') : '—'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-sans">Thời lượng:</span>
-                    <span className="text-teal-300">
+                    <span className="text-[10px] text-muted block font-sans">Thời lượng:</span>
+                    <span className="text-primary">
                       {item.workDurationMinutes
                         ? `${Math.floor(item.workDurationMinutes / 60)}h ${item.workDurationMinutes % 60}p`
                         : '—'}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/50">
-                  <span className="inline-flex items-center gap-1 text-slate-300">
+                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-line">
+                  <span className="inline-flex items-center gap-1 text-fg">
                     {item.method === 'GPS' ? (
                       <>
                         <MapPin className="w-3 h-3 text-indigo-400" /> GPS
@@ -900,7 +829,7 @@ export const AttendancePage: React.FC = () => {
                       item.method
                     )}
                   </span>
-                  <span className="text-slate-400 font-mono text-[10px]">
+                  <span className="text-muted font-mono text-[10px]">
                     {item.location?.distanceMeters !== undefined && item.location?.distanceMeters !== null
                       ? formatDistance(item.location.distanceMeters)
                       : '—'}
@@ -914,7 +843,7 @@ export const AttendancePage: React.FC = () => {
         {/* Desktop View: Full Table (Hidden on sm:hidden) */}
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+            <thead className="border-b border-line text-muted text-xs font-semibold uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-3">Ngày</th>
                 <th className="py-3 px-3">Giờ vào</th>
@@ -925,32 +854,32 @@ export const AttendancePage: React.FC = () => {
                 <th className="py-3 px-3 text-right">Khoảng cách</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-line">
               {history.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                  <td colSpan={7} className="py-10 text-center text-muted">
                     Chưa có nhật ký chấm công nào được lưu trong hệ thống.
                   </td>
                 </tr>
               ) : (
                 history.map((item) => (
-                  <tr key={item._id} className="hover:bg-slate-800/40 transition">
-                    <td className="py-3.5 px-3 font-mono font-bold text-white">
+                  <tr key={item._id} className="hover:bg-surface-2/60 transition">
+                    <td className="py-3.5 px-3 font-mono font-bold text-fg">
                       {item.date}
                     </td>
-                    <td className="py-3.5 px-3 font-mono text-slate-300">
+                    <td className="py-3.5 px-3 font-mono text-fg">
                       {item.checkInTime ? new Date(item.checkInTime).toLocaleTimeString('vi-VN') : '—'}
                     </td>
-                    <td className="py-3.5 px-3 font-mono text-slate-300">
+                    <td className="py-3.5 px-3 font-mono text-fg">
                       {item.checkOutTime ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN') : '—'}
                     </td>
-                    <td className="py-3.5 px-3 font-mono text-slate-300 font-medium">
+                    <td className="py-3.5 px-3 font-mono text-fg font-medium">
                       {item.workDurationMinutes
                         ? `${Math.floor(item.workDurationMinutes / 60)}h ${item.workDurationMinutes % 60}p`
                         : '—'}
                     </td>
                     <td className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-slate-200">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-fg">
                         {item.method === 'GPS' ? (
                           <>
                             <MapPin className="w-3.5 h-3.5 text-indigo-400" /> GPS
@@ -972,14 +901,14 @@ export const AttendancePage: React.FC = () => {
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                           item.isLate
-                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
                         }`}
                       >
                         {item.isLate ? 'Đi muộn' : 'Hợp lệ ✓'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 text-right text-slate-400 font-mono">
+                    <td className="py-3.5 px-3 text-right text-muted font-mono">
                       {item.location?.distanceMeters !== undefined && item.location?.distanceMeters !== null
                         ? formatDistance(item.location.distanceMeters)
                         : '—'}

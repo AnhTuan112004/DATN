@@ -186,7 +186,7 @@ export const UsersPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & KPI Bento */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b-2 border-line">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold text-muted bg-surface-2 border border-line px-2 py-0.5 rounded uppercase tracking-wider">
@@ -207,9 +207,9 @@ export const UsersPage: React.FC = () => {
         {isCeoOrHr && (
           <button
             onClick={() => setCreateModalOpen(true)}
-            className="px-4 py-2.5 rounded-xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white border border-transparent shadow-sm text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
-            <UserPlus className="w-4 h-4 text-ink" strokeWidth={2.5} />
+            <UserPlus className="w-4 h-4 text-current" strokeWidth={2.5} />
             <span>Thêm nhân viên mới</span>
           </button>
         )}
@@ -217,31 +217,31 @@ export const UsersPage: React.FC = () => {
 
       {/* Compact Status Chips Bar */}
       <div className="flex items-center gap-2 sm:gap-3 flex-wrap text-xs">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border-2 border-line shadow-hard-sm">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-line shadow-sm">
           <span className="text-muted font-medium">Tổng nhân sự:</span>
           <span className="font-bold text-fg font-mono">{total}</span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border-2 border-line shadow-hard-sm">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-line shadow-sm">
           <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span className="text-muted font-medium">Đang làm việc:</span>
           <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">{companyStats?.activeCount ?? total}</span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border-2 border-line shadow-hard-sm">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-line shadow-sm">
           <span className="text-muted font-medium">Lãnh đạo &amp; Quản lý:</span>
           <span className="font-bold text-sky-700 dark:text-sky-300 font-mono">{companyStats?.leadershipCount ?? managers.length}</span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border-2 border-line shadow-hard-sm">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-line shadow-sm">
           <span className="text-muted font-medium">Chưa phân phòng:</span>
           <span className="font-bold text-muted font-mono">{companyStats?.unassignedDeptCount ?? 0}</span>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border-2 border-line shadow-hard-sm sm:ml-auto">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-line shadow-sm sm:ml-auto">
           <span className="text-muted font-medium">Trang:</span>
           <span className="font-bold text-primary font-mono">{page}/{totalPages || 1}</span>
         </div>
       </div>
 
       {/* 2. Filter & Search Bar */}
-      <div className="rounded-2xl bg-surface border-2 border-line p-4 shadow-hard space-y-3">
+      <div className="rounded-2xl bg-surface border border-line p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* Search Input */}
           <div className="lg:col-span-2 relative">
@@ -339,7 +339,7 @@ export const UsersPage: React.FC = () => {
 
       {/* Error Banner */}
       {error && (
-        <div className="p-3.5 bg-peach/30 border-2 border-line rounded-xl text-ink text-xs flex items-center justify-between shadow-hard-sm">
+        <div className="p-3.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-xl text-fg text-xs flex items-center justify-between shadow-sm">
           <span>{error}</span>
           <button
             onClick={fetchUsers}
@@ -351,7 +351,7 @@ export const UsersPage: React.FC = () => {
       )}
 
       {/* 3. Main Table Card */}
-      <div className="rounded-2xl bg-surface border-2 border-line overflow-hidden shadow-hard">
+      <div className="rounded-2xl bg-surface border border-line overflow-hidden shadow-sm">
         {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
         <div className="space-y-3 p-3 sm:hidden">
           {loading ? (
@@ -367,7 +367,7 @@ export const UsersPage: React.FC = () => {
             users.map((u) => (
               <div
                 key={u._id}
-                className={`p-4 rounded-xl bg-surface border-2 border-line shadow-hard-sm space-y-3 border-l-4 ${
+                className={`p-4 rounded-xl bg-surface border border-line shadow-sm space-y-3 border-l-4 ${
                   u.isActive ? 'border-l-emerald-500' : 'border-l-rose-500'
                 }`}
               >
@@ -430,7 +430,7 @@ export const UsersPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenDetail(u)}
-                    className="px-3 py-1 bg-lime text-ink border border-line rounded-lg text-xs font-semibold cursor-pointer shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition"
+                    className="px-3 py-1 bg-primary hover:bg-blue-700 text-white border border-transparent rounded-lg text-xs font-semibold cursor-pointer shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition"
                   >
                     Xem hồ sơ
                   </button>
@@ -443,7 +443,7 @@ export const UsersPage: React.FC = () => {
         {/* Desktop View: Full Data Table (Hidden on Mobile) */}
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-surface-2 border-b-2 border-line text-muted font-mono font-bold text-[10px] uppercase tracking-wider">
+            <thead className="bg-surface-2 border-b border-line text-muted font-mono font-bold text-[10px] uppercase tracking-wider">
               <tr>
                 <th className="px-5 py-3">Nhân sự</th>
                 <th className="px-4 py-3">Mã NV</th>
@@ -533,11 +533,11 @@ export const UsersPage: React.FC = () => {
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${
                           u.role === 'CEO'
-                            ? 'bg-lilac text-ink border-line'
+                            ? 'bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800'
                             : u.role === 'HR_MANAGER'
-                            ? 'bg-sky text-ink border-line'
+                            ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
                             : u.role === 'MANAGER'
-                            ? 'bg-peach text-ink border-line'
+                            ? 'bg-amber-50 dark:bg-amber-950/30 text-fg border-line'
                             : 'bg-surface-2 text-fg border-line/60 font-medium'
                         }`}
                       >
@@ -636,7 +636,7 @@ export const UsersPage: React.FC = () => {
         </div>
 
         {/* Pagination Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between px-5 py-3.5 border-t-2 border-line bg-surface-2/40 text-xs text-muted gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between px-5 py-3.5 border-t border-line bg-surface-2/40 text-xs text-muted gap-3">
           <div className="flex items-center space-x-2">
             <span>Hiển thị</span>
             <select
@@ -722,9 +722,9 @@ export const UsersPage: React.FC = () => {
       {/* Modal Chấm dứt hợp đồng / Cho thôi việc */}
       {terminateTargetUser && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="relative w-full max-w-lg bg-surface border-2 border-line rounded-3xl shadow-hard-lg p-6 text-fg">
-            <div className="flex items-center gap-3 pb-4 border-b-2 border-line">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/20 border-2 border-line flex items-center justify-center text-rose-700 shadow-hard">
+          <div className="relative w-full max-w-lg bg-surface border border-line rounded-3xl shadow-lgd-lg p-6 text-fg">
+            <div className="flex items-center gap-3 pb-4 border-b border-line">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-700 shadow-sm">
                 <UserX className="w-5 h-5" />
               </div>
               <div>
@@ -734,14 +734,14 @@ export const UsersPage: React.FC = () => {
             </div>
 
             {terminateError && (
-              <div className="mt-4 p-3 bg-rose-500/10 border-2 border-line rounded-xl text-xs font-bold text-rose-700">
+              <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 rounded-xl text-xs font-semibold text-rose-700">
                 {terminateError}
               </div>
             )}
 
             <div className="mt-4 space-y-4">
-              <div className="p-3.5 bg-surface-2 rounded-2xl border-2 border-line flex items-center gap-3 shadow-hard">
-                <div className="w-10 h-10 rounded-xl bg-lime border-2 border-line flex items-center justify-center font-black text-ink shadow-hard">
+              <div className="p-3.5 bg-surface-2 rounded-2xl border border-line flex items-center gap-3 shadow-sm">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center font-black text-fg shadow-sm">
                   {terminateTargetUser.fullName.charAt(0)}
                 </div>
                 <div>
@@ -757,7 +757,7 @@ export const UsersPage: React.FC = () => {
                   Căn cứ / Lý do kết thúc công tác <span className="text-rose-500">*</span>
                 </label>
                 <select
-                  className="w-full mb-2 bg-surface-2 border-2 border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-accent cursor-pointer font-medium shadow-hard"
+                  className="w-full mb-2 bg-surface-2 border border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-accent cursor-pointer font-medium shadow-sm"
                   onChange={(e) => setTerminateReason(e.target.value)}
                   value={terminateReason}
                 >
@@ -773,11 +773,11 @@ export const UsersPage: React.FC = () => {
                   value={terminateReason}
                   onChange={(e) => setTerminateReason(e.target.value)}
                   placeholder="Ghi rõ chi tiết lý do kết thúc công tác..."
-                  className="w-full bg-surface-2 border-2 border-line rounded-xl p-3 text-xs text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard"
+                  className="w-full bg-surface-2 border border-line rounded-xl p-3 text-xs text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>
 
-              <div className="p-3.5 bg-amber-400/20 border-2 border-line rounded-2xl flex items-start gap-2.5 text-xs text-fg shadow-hard font-medium">
+              <div className="p-3.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-2xl flex items-start gap-2.5 text-xs text-fg shadow-sm font-medium">
                 <AlertTriangle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-black text-fg font-display">Quy trình tự động của hệ thống:</p>
@@ -791,12 +791,12 @@ export const UsersPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t-2 border-line">
+            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-line">
               <button
                 type="button"
                 disabled={terminating}
                 onClick={() => setTerminateTargetUser(null)}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-fg border-2 border-line hover:bg-surface-2 transition cursor-pointer shadow-hard"
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-fg border border-line hover:bg-surface-2 transition cursor-pointer shadow-sm"
               >
                 Hủy bỏ
               </button>
@@ -804,7 +804,7 @@ export const UsersPage: React.FC = () => {
                 type="button"
                 disabled={terminating}
                 onClick={handleConfirmTerminate}
-                className="px-5 py-2.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white border-2 border-line shadow-hard transition flex items-center gap-1.5 cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white border border-line shadow-sm transition flex items-center gap-1.5 cursor-pointer uppercase tracking-wider disabled:opacity-50"
               >
                 {terminating ? 'Đang xử lý...' : 'Xác nhận chấm dứt hợp đồng'}
               </button>

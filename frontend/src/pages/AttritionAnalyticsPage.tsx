@@ -173,7 +173,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
   return (
     <div className="space-y-5 max-w-7xl mx-auto pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* Page Header - Asymmetric Text Dominant */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b-2 border-line">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted bg-surface-2 border border-line px-2 py-0.5 rounded shadow-xs">
@@ -199,7 +199,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
         {/* Toolbar Controls */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Bộ lọc phòng ban */}
-          <div className="flex items-center gap-1.5 bg-surface border-2 border-line px-3 py-2 rounded-xl text-xs shadow-hard-sm">
+          <div className="flex items-center gap-1.5 bg-surface border border-line px-3 py-2 rounded-xl text-xs shadow-sm">
             <Building2 className="w-4 h-4 text-primary" />
             <select
               value={selectedDeptId}
@@ -222,7 +222,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
             type="button"
             onClick={exportCsv}
             disabled={!data || loading || !data.allEmployees || data.allEmployees.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white border-2 border-line rounded-xl text-xs font-semibold transition cursor-pointer shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white border border-line rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed"
             title="Xuất file CSV"
           >
             <FileSpreadsheet className="w-4 h-4 text-white" />
@@ -233,7 +233,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-surface-2 text-fg border-2 border-line rounded-xl text-xs font-semibold transition cursor-pointer shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-surface-2 text-fg border border-line rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 disabled:opacity-40"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Làm mới</span>
@@ -242,13 +242,13 @@ export const AttritionAnalyticsPage: React.FC = () => {
       </div>
 
       {/* Navigation Tabs (Phòng Ban) */}
-      <div className="border-b-2 border-line">
+      <div className="border-b border-line">
         <UnderlineTabs tabs={deptTabs} activeTab={selectedDeptId} onChange={setSelectedDeptId} />
       </div>
 
       {/* Banner thông báo khi đang xem riêng 1 phòng ban */}
       {selectedDeptId !== 'ALL' && (
-        <div className="p-3.5 rounded-2xl bg-surface-2 border-2 border-line flex items-center justify-between flex-wrap gap-2 text-xs shadow-hard animate-fade-in text-fg">
+        <div className="p-3.5 rounded-2xl bg-surface-2 border border-line flex items-center justify-between flex-wrap gap-2 text-xs shadow-sm animate-fade-in text-fg">
           <div className="flex items-center gap-2.5">
             <Building2 className="w-4 h-4 text-primary shrink-0" />
             <span>
@@ -258,7 +258,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedDeptId('ALL')}
-            className="px-3 py-1.5 rounded-xl bg-lime text-ink border-2 border-line font-bold transition cursor-pointer shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 text-xs"
+            className="px-3 py-1.5 rounded-xl bg-emerald-500 text-fg border border-line font-bold transition cursor-pointer shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 text-xs"
           >
             ← Quay lại xem Toàn công ty
           </button>
@@ -298,7 +298,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
           <AttritionKpiCards summary={data.summary} />
 
           {/* 1.1. Bản Đồ Nhiệt 50 Nhân Sự — PeopleDots Signature Identity */}
-          <div className="p-5 rounded-2xl bg-surface border-2 border-line shadow-hard flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-5 rounded-2xl bg-surface border border-line shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" />
@@ -355,7 +355,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
                   return (
                     <div
                       key={dept.departmentName}
-                      className="p-4 rounded-2xl bg-surface border-2 border-line hover:border-primary transition-all shadow-hard flex flex-col justify-between gap-3 group"
+                      className="p-4 rounded-2xl bg-surface border border-line hover:border-primary transition-all shadow-sm flex flex-col justify-between gap-3 group"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
@@ -409,7 +409,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedDeptId(targetDeptId)}
-                          className="w-full py-2 rounded-xl bg-surface-2 hover:bg-lime hover:text-ink text-fg border border-line text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 shadow-xs mt-1"
+                          className="w-full py-2 rounded-xl bg-surface-2 hover:bg-emerald-500 hover:text-fg text-fg border border-line text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 shadow-xs mt-1"
                         >
                           <span>Xem riêng phòng này</span>
                           <span className="text-sm">➔</span>

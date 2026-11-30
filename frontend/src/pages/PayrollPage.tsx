@@ -214,7 +214,7 @@ export const PayrollPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & KPI Bento */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 pb-2 border-b-2 border-line">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 pb-2 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold text-muted bg-surface-2 border border-line px-2 py-0.5 rounded uppercase tracking-wider">
@@ -233,7 +233,7 @@ export const PayrollPage: React.FC = () => {
 
         {/* Controls: Chọn kỳ & Nút chuyển chế độ */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex items-center gap-2 bg-surface px-3 py-1.5 rounded-xl border-2 border-line shadow-hard-sm text-xs cursor-pointer group hover:bg-surface-2 transition">
+          <div className="relative flex items-center gap-2 bg-surface px-3 py-1.5 rounded-xl border border-line shadow-sm text-xs cursor-pointer group hover:bg-surface-2 transition">
             <Calendar className="w-3.5 h-3.5 text-primary" />
             <span className="font-medium text-muted">Kỳ lương:</span>
             <span className="font-bold text-fg font-mono">
@@ -249,13 +249,13 @@ export const PayrollPage: React.FC = () => {
           </div>
 
           {isManagerOrAdmin && (
-            <div className="flex p-0.5 bg-surface rounded-xl border-2 border-line shadow-hard-sm text-xs">
+            <div className="flex p-0.5 bg-surface-2 rounded-xl border border-line text-xs">
               <button
                 type="button"
                 onClick={() => setViewMode('company')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   viewMode === 'company'
-                    ? 'bg-lime text-ink'
+                    ? 'bg-white text-fg shadow-sm'
                     : 'text-muted hover:text-fg'
                 }`}
               >
@@ -266,7 +266,7 @@ export const PayrollPage: React.FC = () => {
                 onClick={() => setViewMode('self')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   viewMode === 'self'
-                    ? 'bg-lime text-ink'
+                    ? 'bg-white text-fg shadow-sm'
                     : 'text-muted hover:text-fg'
                 }`}
               >
@@ -279,18 +279,18 @@ export const PayrollPage: React.FC = () => {
 
       {/* 2. PAYROLL HERO MOMENT: Tổng Quỹ Lương Khổng Lồ Chiếm Trọn Tiêu Điểm */}
       {viewMode === 'company' ? (
-        <div className="p-6 sm:p-8 rounded-3xl bg-surface border-2 border-line shadow-hard-lg space-y-4 text-fg">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-line pb-3">
+        <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-line shadow-sm space-y-4 text-fg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
             <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2 font-display">
               <Calculator className="w-4 h-4 text-accent" />
               <span>Tổng Quỹ Lương Thực Nhận (Net Pay) · Kỳ {formatPeriodVN(period)}</span>
             </span>
             <div className="flex items-center gap-2">
               <span
-                className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-line shadow-hard flex items-center gap-1.5 ${
+                className={`px-3 py-1 rounded-xl text-xs font-semibold border border-line flex items-center gap-1.5 ${
                   isPeriodLocked
-                    ? 'bg-lime text-ink'
-                    : 'bg-amber-300 text-ink'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-muted'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
                 }`}
               >
                 {isPeriodLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
@@ -318,7 +318,7 @@ export const PayrollPage: React.FC = () => {
                 <button
                   onClick={handleCalculatePayroll}
                   disabled={calculating || isPeriodLocked}
-                  className="px-4 py-2.5 rounded-xl bg-lime text-ink text-xs font-black border-2 border-line shadow-hard uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   title={isPeriodLocked ? 'Kỳ lương đã khóa. Vui lòng mở khóa trước nếu cần tính lại.' : 'Chạy tính toán bảng lương toàn doanh nghiệp'}
                 >
                   <RefreshCw className={`w-4 h-4 ${calculating ? 'animate-spin' : ''}`} />
@@ -330,10 +330,10 @@ export const PayrollPage: React.FC = () => {
                   <button
                     onClick={() => setConfirmUnlockOpen(true)}
                     disabled={unlocking}
-                    className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-ink text-xs font-black border-2 border-line shadow-hard uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 cursor-pointer"
                     title="Mở khóa kỳ lương để cho phép tính toán lại hoặc điều chỉnh số liệu"
                   >
-                    <Unlock className="w-4 h-4 text-ink" />
+                    <Unlock className="w-4 h-4 text-current" />
                     <span>{unlocking ? 'Đang mở khóa...' : 'Mở Khóa Kỳ Lương'}</span>
                   </button>
                 )}
@@ -343,7 +343,7 @@ export const PayrollPage: React.FC = () => {
                   <button
                     onClick={() => setConfirmLockOpen(true)}
                     disabled={locking}
-                    className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black border-2 border-line shadow-hard uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 cursor-pointer"
                   >
                     <Lock className="w-4 h-4 text-white" />
                     <span>Khóa Kỳ Lương</span>
@@ -354,12 +354,12 @@ export const PayrollPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="p-4 rounded-2xl bg-surface border-2 border-line shadow-hard flex items-center justify-between gap-4 text-fg font-medium">
+        <div className="p-4 rounded-2xl bg-surface border border-line shadow-sm flex items-center justify-between gap-4 text-fg font-medium">
           <span
-            className={`px-3 py-1 rounded-xl text-xs font-black border-2 border-line shadow-hard flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-xl text-xs font-semibold border border-line flex items-center gap-1.5 ${
               isPeriodLocked
-                ? 'bg-lime text-ink'
-                : 'bg-amber-300 text-ink'
+                ? 'bg-slate-100 dark:bg-slate-800 text-muted'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
             }`}
           >
             {isPeriodLocked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
@@ -373,7 +373,7 @@ export const PayrollPage: React.FC = () => {
 
       {/* Thông báo Alert */}
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border-2 border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-between animate-fadeIn shadow-hard">
+        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
             <span>{error}</span>
@@ -385,7 +385,7 @@ export const PayrollPage: React.FC = () => {
       )}
 
       {successMessage && (
-        <div className="p-4 rounded-2xl bg-lime/20 border-2 border-line text-fg text-xs font-bold flex items-center justify-between animate-fadeIn shadow-hard">
+        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 text-fg text-xs font-semibold flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{successMessage}</span>
@@ -398,8 +398,8 @@ export const PayrollPage: React.FC = () => {
 
       {/* VIEW: TOÀN CÔNG TY (BẢNG QUẢN TRỊ HR/CEO) */}
       {isManagerOrAdmin && viewMode === 'company' && (
-        <div className="rounded-3xl bg-surface border-2 border-line p-5 shadow-hard-lg space-y-4 text-fg">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-line pb-3">
+        <div className="rounded-3xl bg-surface border border-line p-5 shadow-sm space-y-4 text-fg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
             <div className="relative flex-1 max-w-sm">
               <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -407,7 +407,7 @@ export const PayrollPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm theo tên, email, mã nhân viên..."
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-2 border-2 border-line text-fg placeholder:text-muted text-xs font-medium focus:outline-none focus:border-accent shadow-hard transition"
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted text-xs font-medium focus:outline-none focus:border-accent shadow-sm transition"
               />
             </div>
 
@@ -424,7 +424,7 @@ export const PayrollPage: React.FC = () => {
                 <span>Đang tải bảng lương...</span>
               </div>
             ) : filteredPayrolls.length === 0 ? (
-              <div className="py-12 text-center text-muted bg-surface-2 rounded-2xl border-2 border-line shadow-hard">
+              <div className="py-12 text-center text-muted bg-surface-2 rounded-2xl border border-line shadow-sm">
                 <p className="text-xs font-black text-fg">Không có dữ liệu bảng lương</p>
               </div>
             ) : (
@@ -437,18 +437,18 @@ export const PayrollPage: React.FC = () => {
                 const net = p.netSalary ?? 0;
 
                 return (
-                  <div key={p._id} className="p-4 rounded-2xl bg-surface-2 border-2 border-line shadow-hard space-y-2.5">
+                  <div key={p._id} className="p-4 rounded-2xl bg-surface border border-line shadow-sm space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="font-black text-fg text-xs font-display">{employeeName}</div>
                         <div className="text-[10px] font-mono font-bold text-muted">{employeeCode} • {departmentName}</div>
                       </div>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-surface border border-line text-fg shadow-hard-xs">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-surface border border-line text-fg shadow-xs">
                         {p.actualWorkingDays ?? 22}/{p.standardWorkingDays ?? 22} công
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t-2 border-line font-mono">
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-line font-mono">
                       <div>
                         <span className="text-[10px] text-muted block font-sans font-bold">Lương Gross:</span>
                         <span className="text-fg font-bold">{formatVND(gross)}</span>
@@ -459,13 +459,13 @@ export const PayrollPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t-2 border-line">
+                    <div className="flex items-center justify-between pt-2 border-t border-line">
                       <span className="text-[10px] font-mono font-bold text-muted">
                         Kỳ {p.period} {isPeriodLocked && '• Đã khóa'}
                       </span>
                       <button
                         onClick={() => setSelectedPayroll(p)}
-                        className="px-3 py-1.5 bg-lime text-ink rounded-xl text-xs font-black border-2 border-line shadow-hard cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 transition"
+                        className="px-3 py-1.5 bg-primary hover:bg-blue-700 text-white rounded-xl text-xs font-semibold border border-transparent shadow-sm cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 transition"
                       >
                         Xem phiếu lương
                       </button>
@@ -477,9 +477,9 @@ export const PayrollPage: React.FC = () => {
           </div>
 
           {/* Desktop View: Full Data Table (Hidden on Mobile) */}
-          <div className="hidden sm:block overflow-x-auto rounded-2xl border-2 border-line bg-surface shadow-hard">
+          <div className="hidden sm:block overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
             <table className="w-full text-left text-xs">
-              <thead className="border-b-2 border-line text-fg font-black tracking-wide bg-surface-2 font-display">
+              <thead className="border-b border-line text-fg font-black tracking-wide bg-surface-2 font-display">
                 <tr>
                   <th className="py-3 px-4">Nhân sự</th>
                   <th className="py-3 px-4">Phòng ban</th>
@@ -557,9 +557,9 @@ export const PayrollPage: React.FC = () => {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => handleViewPayslip(record)}
-                            className="px-3 py-1.5 rounded-xl bg-lime text-ink text-xs font-black border-2 border-line shadow-hard-xs flex items-center gap-1.5 ml-auto transition hover:translate-x-0.5 hover:translate-y-0.5 cursor-pointer uppercase tracking-wider"
+                            className="px-3 py-1.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-line shadow-xs flex items-center gap-1.5 ml-auto transition hover:translate-x-0.5 hover:translate-y-0.5 cursor-pointer uppercase tracking-wider"
                           >
-                            <Eye className="w-3.5 h-3.5 text-ink" />
+                            <Eye className="w-3.5 h-3.5 text-fg" />
                             <span>Chi tiết</span>
                           </button>
                         </td>
@@ -575,7 +575,7 @@ export const PayrollPage: React.FC = () => {
 
       {/* VIEW: PHIẾU LƯƠNG CỦA CHÍNH MÌNH (TÁCH BIỆT 2 KHỐI THEO HIẾN PHÁP GEMINI.MD) */}
       {viewMode === 'self' && (
-        <div className="rounded-3xl bg-surface border-2 border-line p-6 sm:p-8 shadow-hard-lg space-y-6 text-fg">
+        <div className="rounded-3xl bg-surface border border-line p-6 sm:p-8 shadow-sm space-y-6 text-fg">
           {loading ? (
             <div className="py-16 text-center text-muted flex flex-col items-center justify-center gap-2 font-bold">
               <RefreshCw className="w-6 h-6 animate-spin text-accent" />
@@ -591,7 +591,7 @@ export const PayrollPage: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-line pb-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
                 <div>
                   <h3 className="text-lg font-black text-fg font-display">
                     Phiếu Lương Kỳ {formatPeriodVN(myPayslip.period)}
@@ -603,16 +603,16 @@ export const PayrollPage: React.FC = () => {
 
                 <button
                   onClick={() => handleViewPayslip(myPayslip)}
-                  className="px-5 py-2.5 rounded-xl bg-lime text-ink text-xs font-black border-2 border-line shadow-hard uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shine shadow-sm uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-2 cursor-pointer"
                 >
-                  <Eye className="w-4 h-4 text-ink" />
+                  <Eye className="w-4 h-4 text-current" />
                   <span>Xem Chi Tiết Thuế &amp; BHXH</span>
                 </button>
               </div>
 
               {/* KHỐI 1: THỰC NHẬN (NET) */}
-              <div className="p-6 rounded-2xl bg-surface-2 border-2 border-line shadow-hard space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-line pb-3">
+              <div className="p-6 rounded-2xl bg-surface-2 border border-line shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-line pb-3">
                   <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2 font-display">
                     <DollarSign className="w-4 h-4 text-accent" />
                     Khối Thực Nhận (Net Salary)
@@ -621,27 +621,27 @@ export const PayrollPage: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="p-4 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                  <div className="p-4 rounded-xl bg-surface border border-line">
                     <span className="text-[11px] text-muted font-bold">Tổng thu nhập (Gross)</span>
                     <p className="text-base font-black font-mono text-fg mt-1">
                       {formatVND(myPayslip.grossIncome ?? myPayslip.incomeBreakdown?.grossIncome ?? 0)}
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                  <div className="p-4 rounded-xl bg-surface border border-line">
                     <span className="text-[11px] text-muted font-bold">Bảo hiểm khấu trừ (10.5%)</span>
                     <p className="text-base font-black font-mono text-rose-600 dark:text-rose-400 mt-1">
                       -{formatVND(myPayslip.totalInsuranceEmployee ?? myPayslip.insuranceBreakdown?.employee?.total ?? 0)}
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                  <div className="p-4 rounded-xl bg-surface border border-line">
                     <span className="text-[11px] text-muted font-bold">Thuế TNCN tạm tính</span>
                     <p className="text-base font-black font-mono text-muted mt-1">
                       -{formatVND(myPayslip.personalIncomeTax ?? myPayslip.taxBreakdown?.pitAmount ?? 0)}
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-lime/30 border-2 border-line shadow-hard-xs">
-                    <span className="text-[11px] text-ink font-black">Thực nhận về tài khoản</span>
-                    <p className="text-lg font-black font-mono text-ink mt-1">
+                  <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900">
+                    <span className="text-[11px] text-fg font-black">Thực nhận về tài khoản</span>
+                    <p className="text-lg font-black font-mono text-fg mt-1">
                       {formatVND(myPayslip.netSalary)}
                     </p>
                   </div>
@@ -649,8 +649,8 @@ export const PayrollPage: React.FC = () => {
               </div>
 
               {/* KHỐI 2: THÔNG TIN THAM CHIẾU TÍNH THUẾ TNCN (KHÔNG TRỪ VÀO LƯƠNG) */}
-              <div className="p-6 rounded-2xl bg-surface border-2 border-line shadow-hard space-y-4">
-                <div className="flex items-center justify-between border-b-2 border-line pb-3">
+              <div className="p-6 rounded-2xl bg-surface border border-line shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-line pb-3">
                   <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2 font-display">
                     <Info className="w-4 h-4 text-accent" />
                     Khối Tham Chiếu Tính Thuế TNCN (Chỉ Để Giải Trình, Tuyệt Đối Không Trừ Vào Tiền Lương)
@@ -659,19 +659,19 @@ export const PayrollPage: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-medium">
-                  <div className="p-4 rounded-xl bg-surface-2 border-2 border-line shadow-hard-xs">
+                  <div className="p-4 rounded-xl bg-surface-2 border border-line">
                     <span className="text-muted font-bold block">Giảm trừ gia cảnh bản thân:</span>
                     <span className="text-sm font-black font-mono text-fg mt-1 block">
                       {formatVND(myPayslip.personalDeductionAmount ?? (myPayslip as any).taxBreakdown?.deductions?.personal ?? 15500000)}
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-surface-2 border-2 border-line shadow-hard-xs">
+                  <div className="p-4 rounded-xl bg-surface-2 border border-line">
                     <span className="text-muted font-bold block">Giảm trừ người phụ thuộc:</span>
                     <span className="text-sm font-black font-mono text-fg mt-1 block">
                       {formatVND(myPayslip.dependentDeductionAmount ?? myPayslip.taxBreakdown?.deductions?.dependents ?? 0)}
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-surface-2 border-2 border-line shadow-hard-xs">
+                  <div className="p-4 rounded-xl bg-surface-2 border border-line">
                     <span className="text-muted font-bold block">Thu nhập tính thuế:</span>
                     <span className="text-sm font-black font-mono text-fg mt-1 block">
                       {formatVND(myPayslip.assessableIncome ?? myPayslip.taxBreakdown?.assessableIncome ?? 0)}
@@ -696,8 +696,8 @@ export const PayrollPage: React.FC = () => {
       {/* Modal xác nhận KHÓA kỳ lương */}
       {confirmLockOpen && createPortal(
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="bg-surface border-2 border-line rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-hard-lg space-y-4 text-fg">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border-2 border-line flex items-center justify-center text-rose-600 shadow-hard">
+          <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-sard-lg space-y-4 text-fg">
+            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 shadow-sm">
               <Lock className="w-6 h-6" />
             </div>
 
@@ -706,17 +706,17 @@ export const PayrollPage: React.FC = () => {
               Khi kỳ lương <strong>{formatPeriodVN(period)}</strong> được khóa, toàn bộ số liệu công, OT, bảo hiểm và tiền lương của {safePayrolls.length} nhân sự sẽ đóng băng bất biến.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-line">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
               <button
                 onClick={() => setConfirmLockOpen(false)}
-                className="px-4 py-2.5 rounded-xl border-2 border-line hover:bg-surface-2 text-fg text-xs font-bold transition cursor-pointer shadow-hard"
+                className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg text-xs font-bold transition cursor-pointer shadow-sm"
               >
                 Hủy
               </button>
               <button
                 onClick={handleLockPayroll}
                 disabled={locking}
-                className="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black border-2 border-line shadow-hard uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-selack border border-line shadow-sm uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>{locking ? 'Đang khóa...' : 'Xác Nhận Khóa'}</span>
@@ -730,8 +730,8 @@ export const PayrollPage: React.FC = () => {
       {/* Modal xác nhận MỞ KHÓA kỳ lương */}
       {confirmUnlockOpen && createPortal(
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="bg-surface border-2 border-line rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-hard-lg space-y-4 text-fg">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400 text-ink border-2 border-line flex items-center justify-center shadow-hard">
+          <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-sard-lg space-y-4 text-fg">
+            <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center shadow-sm">
               <Unlock className="w-6 h-6" />
             </div>
 
@@ -747,21 +747,21 @@ export const PayrollPage: React.FC = () => {
                 value={unlockReason}
                 onChange={(e) => setUnlockReason(e.target.value)}
                 placeholder="Ví dụ: Điều chỉnh ngày công hoặc giờ OT phát sinh..."
-                className="w-full mt-1 px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg text-xs font-medium focus:outline-none focus:border-accent shadow-hard"
+                className="w-full mt-1 px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg text-xs font-medium focus:outline-none focus:border-accent shadow-sm"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-line">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
               <button
                 onClick={() => setConfirmUnlockOpen(false)}
-                className="px-4 py-2.5 rounded-xl border-2 border-line hover:bg-surface-2 text-fg text-xs font-bold transition cursor-pointer shadow-hard"
+                className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg text-xs font-bold transition cursor-pointer shadow-sm"
               >
                 Hủy
               </button>
               <button
                 onClick={handleUnlockPayroll}
                 disabled={unlocking}
-                className="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-ink text-xs font-black border-2 border-line shadow-hard uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-selack border border-line shadow-sm uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Unlock className="w-3.5 h-3.5" />
                 <span>{unlocking ? 'Đang mở khóa...' : 'Xác Nhận Mở Khóa'}</span>

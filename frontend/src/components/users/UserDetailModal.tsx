@@ -35,6 +35,7 @@ import { UserItem, Contract, SalaryConfig, ContractType } from '../../types/user
 import { FaceStatusResponse } from '../../types/face';
 import { Role } from '../../types/auth';
 import { FaceEnrollmentModal } from './FaceEnrollmentModal';
+import { EditProfileModal } from '../auth/EditProfileModal';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface UserDetailModalProps {
@@ -68,6 +69,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const [revokingConsent, setRevokingConsent] = useState(false);
   const [revokeSuccessMsg, setRevokeSuccessMsg] = useState<string | null>(null);
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
 
   // Department & Manager transfer state
   const [selectedDeptId, setSelectedDeptId] = useState<string>('');
@@ -430,12 +432,12 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="relative w-full max-w-4xl bg-surface border-2 border-line rounded-3xl shadow-hard-lg flex flex-col max-h-[92vh] overflow-hidden text-fg"
+        className="relative w-full max-w-4xl bg-surface border border-line rounded-3xl shadow-md flex flex-col max-h-[92vh] overflow-hidden text-fg"
       >
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-line bg-surface-2 text-fg">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2 text-fg">
           <div className="flex items-center space-x-3">
-            <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-lime text-ink border border-line font-mono shadow-xs">
+            <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-white border border-line font-mono shadow-xs">
               Mã NV: {user.employeeCode}
             </span>
             <h2 id="user-detail-modal-title" className="text-sm font-bold text-fg">
@@ -453,11 +455,11 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         </div>
 
         {/* User Quick Identity Bar */}
-        <div className="p-6 bg-surface border-b-2 border-line text-fg">
+        <div className="p-6 bg-surface border-b border-line text-fg">
           <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-5">
             {/* Avatar with quick change */}
             <div className="relative group shrink-0">
-              <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-line bg-surface-2 shadow-hard-xs flex items-center justify-center">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden border border-line bg-surface-2 shadow-xs flex items-center justify-center">
                 {user.avatarUrl ? (
                   <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full object-cover" />
                 ) : (
@@ -471,7 +473,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   type="button"
                   onClick={() => onOpenAvatarUpload(user)}
                   title="Cập nhật ảnh qua Cloudinary auto-face-crop"
-                  className="absolute -bottom-1 -right-1 p-1.5 bg-lime text-ink border border-line rounded-xl shadow-hard-xs transition-all hover:scale-105 cursor-pointer"
+                  className="absolute -bottom-1 -right-1 p-1.5 bg-primary text-white border border-line rounded-xl shadow-xs transition-all hover:scale-105 cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
                 </button>
@@ -485,11 +487,11 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold border border-line shadow-xs ${
                     user.role === 'CEO'
-                      ? 'bg-sky text-ink'
+                      ? 'bg-blue-50 dark:bg-blue-950/30 text-fg'
                       : user.role === 'HR_MANAGER'
-                      ? 'bg-lime text-ink'
+                      ? 'bg-primary text-white'
                       : user.role === 'MANAGER'
-                      ? 'bg-lilac text-ink'
+                      ? 'bg-violet-50 dark:bg-violet-950/30 text-fg'
                       : 'bg-surface-2 text-fg'
                   }`}
                 >
@@ -532,12 +534,12 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center space-x-2 mt-6 border-b-2 border-line overflow-x-auto no-scrollbar">
+          <div className="flex items-center space-x-2 mt-6 border-b border-line overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab('overview')}
               className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'overview'
-                  ? 'border-line bg-lime text-ink shadow-hard-xs'
+                  ? 'border-line bg-primary text-white shadow-xs'
                   : 'border-transparent text-muted hover:text-fg hover:bg-surface-2'
               }`}
             >
@@ -548,7 +550,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               onClick={() => setActiveTab('contracts')}
               className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'contracts'
-                  ? 'border-line bg-lime text-ink shadow-hard-xs'
+                  ? 'border-line bg-primary text-white shadow-xs'
                   : 'border-transparent text-muted hover:text-fg hover:bg-surface-2'
               }`}
             >
@@ -559,7 +561,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               onClick={() => setActiveTab('salary')}
               className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'salary'
-                  ? 'border-line bg-lime text-ink shadow-hard-xs'
+                  ? 'border-line bg-primary text-white shadow-xs'
                   : 'border-transparent text-muted hover:text-fg hover:bg-surface-2'
               }`}
             >
@@ -571,7 +573,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 onClick={() => setActiveTab('admin')}
                 className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === 'admin'
-                    ? 'border-line bg-lime text-ink shadow-hard-xs'
+                    ? 'border-line bg-primary text-white shadow-xs'
                     : 'border-transparent text-muted hover:text-fg hover:bg-surface-2'
                 }`}
               >
@@ -583,7 +585,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               onClick={() => setActiveTab('biometrics')}
               className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'biometrics'
-                  ? 'border-line bg-lime text-ink shadow-hard-xs'
+                  ? 'border-line bg-primary text-white shadow-xs'
                   : 'border-transparent text-muted hover:text-fg hover:bg-surface-2'
               }`}
             >
@@ -604,7 +606,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               {/* Cards row: Leave Balances & Seniority */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Card 1: Annual Leave */}
-                <div className="p-4 bg-surface border-2 border-line rounded-2xl shadow-hard-xs text-fg">
+                <div className="p-4 bg-surface border border-line rounded-2xl shadow-xs text-fg">
                   <div className="flex items-center justify-between text-xs text-muted mb-2 font-mono font-bold">
                     <span>Phép Năm (Điều 114 BLLĐ)</span>
                     <Clock className="w-4 h-4 text-primary" />
@@ -624,7 +626,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 </div>
 
                 {/* Card 2: Sick Leave */}
-                <div className="p-4 bg-surface border-2 border-line rounded-2xl shadow-hard-xs text-fg">
+                <div className="p-4 bg-surface border border-line rounded-2xl shadow-xs text-fg">
                   <div className="flex items-center justify-between text-xs text-muted mb-2 font-mono font-bold">
                     <span>Nghỉ Ốm Hưởng BHXH</span>
                     <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -641,7 +643,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 </div>
 
                 {/* Card 3: ML Retention Indicators */}
-                <div className="p-4 bg-surface border-2 border-line rounded-2xl shadow-hard-xs text-fg">
+                <div className="p-4 bg-surface border border-line rounded-2xl shadow-xs text-fg">
                   <div className="flex items-center justify-between text-xs text-muted mb-2 font-mono font-bold">
                     <span>Đặc Trưng Thôi Việc (ML)</span>
                     <FileCheck className="w-4 h-4 text-amber-500" />
@@ -660,11 +662,21 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               </div>
 
               {/* General Information Grid */}
-              <div className="bg-surface border-2 border-line rounded-2xl p-5 space-y-4 shadow-hard-xs text-fg">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted font-mono flex items-center space-x-2">
-                  <UserIcon className="w-4 h-4 text-primary" />
-                  <span>Thông Tin Định Danh &amp; Liên Hệ</span>
-                </h4>
+              <div className="bg-surface border border-line rounded-2xl p-5 space-y-4 shadow-xs text-fg">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted font-mono flex items-center space-x-2">
+                    <UserIcon className="w-4 h-4 text-primary" />
+                    <span>Thông Tin Định Danh &amp; Liên Hệ</span>
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setEditProfileOpen(true)}
+                    className="px-3 py-1.5 bg-primary text-white border border-line rounded-xl text-xs font-black shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition flex items-center gap-1.5 cursor-pointer uppercase tracking-wider"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Đổi họ tên / SĐT</span>
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
                     <span className="text-muted block mb-1 font-mono text-[11px]">Họ và tên:</span>
@@ -724,9 +736,9 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               {showAddContract && (
                 <form
                   onSubmit={handleAddContract}
-                  className="p-5 bg-surface border-2 border-line rounded-2xl space-y-4 shadow-hard-xs text-fg animate-in fade-in duration-150"
+                  className="p-5 bg-surface border border-line rounded-2xl space-y-4 shadow-xs text-fg animate-in fade-in duration-150"
                 >
-                  <div className="flex items-center justify-between border-b-2 border-line pb-3">
+                  <div className="flex items-center justify-between border-b border-line pb-3">
                     <span className="text-xs font-bold text-fg uppercase tracking-wider font-mono">
                       Thêm Hợp Đồng Lao Động Mới
                     </span>
@@ -747,7 +759,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         value={contractForm.contractNumber}
                         onChange={(e) => setContractForm({ ...contractForm, contractNumber: e.target.value })}
                         required
-                        className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
+                        className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
                       />
                     </div>
                     <div>
@@ -757,7 +769,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         onChange={(e) =>
                           setContractForm({ ...contractForm, contractType: e.target.value as ContractType })
                         }
-                        className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
+                        className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
                       >
                         <option value="PROBATION">Thử việc (PROBATION)</option>
                         <option value="DEFINITE">Xác định thời hạn (DEFINITE)</option>
@@ -771,7 +783,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         value={contractForm.effectiveFrom}
                         onChange={(e) => setContractForm({ ...contractForm, effectiveFrom: e.target.value })}
                         required
-                        className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
+                        className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
                       />
                     </div>
                     {contractForm.contractType !== 'INDEFINITE' && (
@@ -782,7 +794,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                           value={contractForm.effectiveTo}
                           onChange={(e) => setContractForm({ ...contractForm, effectiveTo: e.target.value })}
                           required
-                          className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
+                          className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-primary font-medium"
                         />
                       </div>
                     )}
@@ -795,7 +807,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         value={contractForm.baseSalary}
                         onChange={(e) => setContractForm({ ...contractForm, baseSalary: Number(e.target.value) })}
                         required
-                        className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-primary font-mono font-bold"
+                        className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-primary font-mono font-bold"
                       />
                     </div>
                     <div>
@@ -806,13 +818,13 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         step="100000"
                         value={contractForm.allowance}
                         onChange={(e) => setContractForm({ ...contractForm, allowance: Number(e.target.value) })}
-                        className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-primary font-mono font-bold"
+                        className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-primary font-mono font-bold"
                       />
                     </div>
                   </div>
 
                   {contractError && (
-                    <div className="p-3 bg-rose-500/10 border-2 border-rose-500 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold">
+                    <div className="p-3 bg-rose-500/10 border border-rose-500 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold">
                       {contractError}
                     </div>
                   )}
@@ -828,7 +840,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <button
                       type="submit"
                       disabled={contractSubmitting}
-                      className="inline-flex items-center space-x-2 px-5 py-2 bg-lime text-ink border-2 border-line rounded-xl text-xs font-bold disabled:opacity-50 shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                      className="inline-flex items-center space-x-2 px-5 py-2 bg-primary text-white border border-line rounded-xl text-xs font-bold disabled:opacity-50 shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
                     >
                       {contractSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                       <span>Lưu Hợp Đồng</span>
@@ -838,10 +850,10 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               )}
 
               {/* Contracts List Table */}
-              <div className="border-2 border-line rounded-2xl overflow-hidden bg-surface shadow-hard-xs">
+              <div className="border border-line rounded-2xl overflow-hidden bg-surface shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-surface-2 border-b-2 border-line text-fg font-black uppercase tracking-wider text-[11px] font-mono">
+                    <thead className="bg-surface-2 border-b border-line text-fg font-black uppercase tracking-wider text-[11px] font-mono">
                       <tr>
                         <th className="px-4 py-3">Số HĐ</th>
                         <th className="px-4 py-3">Loại HĐ</th>
@@ -948,13 +960,13 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                       <span className="text-xs font-semibold">Đang tải cấu hình lương an toàn...</span>
                     </div>
                   ) : salaryError ? (
-                    <div className="p-4 bg-rose-500/10 border-2 border-rose-500 rounded-2xl text-xs text-rose-700 dark:text-rose-300 font-bold">
+                    <div className="p-4 bg-rose-500/10 border border-rose-500 rounded-2xl text-xs text-rose-700 dark:text-rose-300 font-bold">
                       {salaryError}
                     </div>
                   ) : salaryConfig ? (
                     editingSalary ? (
                       /* Form edit salary */
-                      <form onSubmit={handleUpdateSalary} className="p-5 bg-surface border-2 border-line rounded-2xl space-y-4 shadow-hard-xs text-fg">
+                      <form onSubmit={handleUpdateSalary} className="p-5 bg-surface border border-line rounded-2xl space-y-4 shadow-xs text-fg">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                           <div>
                             <label className="block text-muted font-bold mb-1 font-mono">Lương Cơ Bản Đóng BHXH (VNĐ)</label>
@@ -965,7 +977,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               value={salaryForm.baseSalary}
                               onChange={(e) => setSalaryForm({ ...salaryForm, baseSalary: Number(e.target.value) })}
                               required
-                              className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
+                              className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
                             />
                             <span className="text-[10px] text-muted mt-0.5 block font-mono">
                               Trần BHXH/BHYT: 46.8M (đến 30/6/2026) / 50.6M (từ 1/7/2026).
@@ -982,7 +994,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               onChange={(e) =>
                                 setSalaryForm({ ...salaryForm, positionAllowance: Number(e.target.value) })
                               }
-                              className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
+                              className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
                             />
                           </div>
 
@@ -994,7 +1006,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               step="50000"
                               value={salaryForm.mealAllowance}
                               onChange={(e) => setSalaryForm({ ...salaryForm, mealAllowance: Number(e.target.value) })}
-                              className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
+                              className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
                             />
                             <span className="text-[10px] text-muted mt-0.5 block font-mono">
                               Mức trần miễn thuế: 730.000đ (đến 30/6) &rarr; 1.200.000đ (từ 1/7).
@@ -1011,7 +1023,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               onChange={(e) =>
                                 setSalaryForm({ ...salaryForm, dependentsCount: Number(e.target.value) })
                               }
-                              className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
+                              className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
                             />
                           </div>
 
@@ -1024,7 +1036,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               onChange={(e) =>
                                 setSalaryForm({ ...salaryForm, contractDurationMonths: Number(e.target.value) })
                               }
-                              className="w-full px-3 py-2 bg-surface-2 border-2 border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
+                              className="w-full px-3 py-2 bg-surface-2 border border-line rounded-xl text-fg font-mono font-bold focus:outline-none focus:border-primary"
                             />
                           </div>
 
@@ -1034,7 +1046,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               id="isResident"
                               checked={salaryForm.isResident}
                               onChange={(e) => setSalaryForm({ ...salaryForm, isResident: e.target.checked })}
-                              className="w-4 h-4 rounded text-primary border-2 border-line bg-surface-2"
+                              className="w-4 h-4 rounded text-primary border border-line bg-surface-2"
                             />
                             <label htmlFor="isResident" className="text-fg font-bold cursor-pointer">
                               Cá nhân cư trú (áp dụng biểu lũy tiến 5 bậc)
@@ -1043,7 +1055,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         </div>
 
                         {salarySuccess && (
-                          <div className="p-3 bg-emerald-500/10 border-2 border-emerald-500 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                          <div className="p-3 bg-emerald-500/10 border border-emerald-500 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs font-bold">
                             {salarySuccess}
                           </div>
                         )}
@@ -1059,7 +1071,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                           <button
                             type="submit"
                             disabled={salaryLoading}
-                            className="inline-flex items-center space-x-2 px-5 py-2 bg-lime text-ink border-2 border-line rounded-xl text-xs font-bold disabled:opacity-50 shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                            className="inline-flex items-center space-x-2 px-5 py-2 bg-primary text-white border border-line rounded-xl text-xs font-bold disabled:opacity-50 shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
                           >
                             {salaryLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                             <span>Lưu Cấu Hình</span>
@@ -1068,7 +1080,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                       </form>
                     ) : (
                       /* Display salary data */
-                      <div className="bg-surface border-2 border-line rounded-2xl p-5 space-y-4 shadow-hard-xs text-fg">
+                      <div className="bg-surface border border-line rounded-2xl p-5 space-y-4 shadow-xs text-fg">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                           <div className="p-3.5 bg-surface-2 rounded-xl border border-line">
                             <span className="text-muted block mb-1 font-mono text-[11px] font-bold">Lương Cơ Bản Đóng BHXH:</span>
@@ -1096,7 +1108,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="text-[11px] text-muted pt-2 border-t-2 border-line/40 flex items-center justify-between font-mono font-medium">
+                        <div className="text-[11px] text-muted pt-2 border-t border-line/40 flex items-center justify-between font-mono font-medium">
                           <span>
                             Trạng thái thuế: {salaryConfig.isResident ? 'Cá nhân cư trú' : 'Không cư trú (20%)'} • HĐ{' '}
                             {salaryConfig.contractDurationMonths} tháng.
@@ -1531,7 +1543,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           {activeTab === 'biometrics' && (
             <div className="space-y-6">
               {/* Banner pháp lý BVDLCN */}
-              <div className="p-4 rounded-2xl bg-surface border-2 border-line flex items-start gap-3.5 shadow-hard-xs text-fg">
+              <div className="p-4 rounded-2xl bg-surface border border-line flex items-start gap-3.5 shadow-xs text-fg">
                 <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-muted leading-relaxed font-medium">
                   <strong className="text-fg font-bold">Quy chế Dữ liệu Sinh trắc học:</strong> Hệ thống tuân thủ nghiêm ngặt Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15. Chỉ lưu trữ vector toán học 128 chiều đã mã hóa <strong>AES-256-GCM</strong>, tuyệt đối không lưu ảnh chụp thô. Nhân viên có quyền rút lại đồng ý và xóa vĩnh viễn dữ liệu bất kỳ lúc nào.
@@ -1539,7 +1551,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               </div>
 
               {revokeSuccessMsg && (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>{revokeSuccessMsg}</span>
                 </div>
@@ -1551,7 +1563,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   <span className="font-semibold">Đang kiểm tra dữ liệu sinh trắc học an toàn...</span>
                 </div>
               ) : faceError ? (
-                <div className="p-4 rounded-xl bg-rose-500/10 border-2 border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
                   <span>{faceError}</span>
                   <button onClick={loadFaceStatus} className="ml-auto underline cursor-pointer">Thử lại</button>
@@ -1559,10 +1571,10 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               ) : faceStatus?.hasFaceRegistered ? (
                 /* ĐÃ ĐĂNG KÝ MẪU */
                 <div className="space-y-5">
-                  <div className="p-5 rounded-2xl bg-surface border-2 border-line relative overflow-hidden shadow-hard-xs text-fg">
+                  <div className="p-5 rounded-2xl bg-surface border border-line relative overflow-hidden shadow-xs text-fg">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center shadow-hard-xs font-bold">
+                        <div className="w-12 h-12 rounded-xl bg-primary text-white border border-line flex items-center justify-center shadow-xs font-bold">
                           <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
                         </div>
                         <div>
@@ -1570,7 +1582,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             <h4 className="text-sm font-black text-fg font-display">
                               Khuôn Mặt Đã Được Đăng Ký Hợp Lệ
                             </h4>
-                            <span className="px-2 py-0.5 rounded-full bg-lime text-ink text-[10px] font-bold border border-line">
+                            <span className="px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold border border-line">
                               {faceStatus.sampleCount} Mẫu (128D)
                             </span>
                           </div>
@@ -1586,7 +1598,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setEnrollModalOpen(true)}
-                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-fg bg-surface-2 hover:bg-surface border-2 border-line rounded-xl shadow-xs transition cursor-pointer"
+                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-fg bg-surface-2 hover:bg-surface border border-line rounded-xl shadow-xs transition cursor-pointer"
                           >
                             Lấy mẫu lại
                           </button>
@@ -1594,7 +1606,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setRevokeConfirmOpen(true)}
-                          className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border-2 border-rose-500 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Rút đồng ý &amp; Xóa mẫu</span>
@@ -1603,7 +1615,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     </div>
 
                     {/* Metadata chi tiết */}
-                    <div className="mt-5 pt-4 border-t-2 border-line/40 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="mt-5 pt-4 border-t border-line/40 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
                         <span className="text-muted font-bold font-mono text-[11px]">Thời gian chấp thuận &amp; Lấy mẫu:</span>
                         <p className="font-bold text-fg mt-0.5 font-mono">
@@ -1638,8 +1650,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 </div>
               ) : (
                 /* CHƯA ĐĂNG KÝ MẪU */
-                <div className="p-8 rounded-2xl bg-surface border-2 border-line shadow-hard-xs text-center space-y-4 text-fg">
-                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border-2 border-amber-500 text-amber-500 flex items-center justify-center mx-auto shadow-xs">
+                <div className="p-8 rounded-2xl bg-surface border border-line shadow-xs text-center space-y-4 text-fg">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500 text-amber-500 flex items-center justify-center mx-auto shadow-xs">
                     <Camera className="w-7 h-7" />
                   </div>
                   <div className="max-w-md mx-auto">
@@ -1655,13 +1667,13 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setEnrollModalOpen(true)}
-                      className="px-6 py-2.5 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition inline-flex items-center gap-2 cursor-pointer uppercase tracking-wider"
+                      className="px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition inline-flex items-center gap-2 cursor-pointer uppercase tracking-wider"
                     >
                       <UserCheck className="w-4 h-4 stroke-[2.5]" />
                       <span>Bắt đầu Lấy mẫu có HR giám sát (BVDLCN)</span>
                     </button>
                   ) : (
-                    <div className="p-3 rounded-xl bg-surface-2 border-2 border-line text-xs text-muted inline-block font-medium">
+                    <div className="p-3 rounded-xl bg-surface-2 border border-line text-xs text-muted inline-block font-medium">
                       💡 Vui lòng liên hệ Bộ phận Nhân sự (HR) để thực hiện thủ tục lấy mẫu trực tiếp tại văn phòng.
                     </div>
                   )}
@@ -1708,14 +1720,14 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-4 bg-surface-2 border-t-2 border-line">
+        <div className="flex items-center justify-between px-6 py-4 bg-surface-2 border-t border-line">
           <span className="text-xs text-muted font-mono font-bold">
             Tenant: {currentUser?.companyId || 'company_default'}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition-all cursor-pointer uppercase tracking-wider"
+            className="px-6 py-2 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider"
           >
             Đóng
           </button>
@@ -1731,6 +1743,18 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           loadFaceStatus();
         }}
       />
+
+      {/* Edit Profile (Họ tên & SĐT) Modal */}
+      {user && (
+        <EditProfileModal
+          isOpen={editProfileOpen}
+          onClose={() => setEditProfileOpen(false)}
+          user={user as any}
+          onProfileUpdated={(updated) => {
+            onUserUpdated(updated);
+          }}
+        />
+      )}
     </div>,
     document.body
   );

@@ -138,4 +138,28 @@ export const authApi = {
       setAccessToken(null);
     }
   },
+
+  changePassword: async (currentPassword: string, newPassword: string): Promise<{ success: boolean; message: string }> => {
+    const res = await apiClient.post<{ success: boolean; message: string }>('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
+    return res.data;
+  },
+
+  forgotPassword: async (email: string): Promise<{ success: boolean; message: string; debugOtp?: string }> => {
+    const res = await apiClient.post<{ success: boolean; message: string; debugOtp?: string }>('/auth/forgot-password', {
+      email,
+    });
+    return res.data;
+  },
+
+  resetPassword: async (email: string, otp: string, newPassword: string): Promise<{ success: boolean; message: string }> => {
+    const res = await apiClient.post<{ success: boolean; message: string }>('/auth/reset-password', {
+      email,
+      otp,
+      newPassword,
+    });
+    return res.data;
+  },
 };

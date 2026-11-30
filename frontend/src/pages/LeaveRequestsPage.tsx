@@ -153,8 +153,8 @@ export const LeaveRequestsPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
-      {/* 1. Header & KPI Bento */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b-2 border-line">
+      {/* 1. Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-4 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold text-muted bg-surface-2 border border-line px-2 py-0.5 rounded uppercase tracking-wider">
@@ -163,7 +163,7 @@ export const LeaveRequestsPage: React.FC = () => {
             <span className="text-muted">·</span>
             <span className="text-xs text-muted font-medium">Tổng số {totalCount} đơn</span>
           </div>
-          <h1 className="text-2xl sm:text-[1.75rem] font-bold text-fg leading-tight font-display">
+          <h1 className="text-2xl sm:text-[1.75rem] font-bold text-fg leading-tight">
             Quản Lý Đơn Từ & Phê Duyệt
           </h1>
           <p className="text-xs sm:text-sm text-muted max-w-xl leading-relaxed">
@@ -173,17 +173,16 @@ export const LeaveRequestsPage: React.FC = () => {
 
         <button
           onClick={() => setCreateModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-ink" strokeWidth={2.5} />
+          <Plus className="w-4 h-4" strokeWidth={2.5} />
           <span>Tạo Đơn Mới</span>
         </button>
       </div>
 
-      {/* Bento Approval Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        {/* Dominant Pending Approval Card */}
-        <div className="lg:col-span-7 p-4 rounded-2xl bg-surface border-2 border-line shadow-hard flex flex-col justify-between">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 p-4 rounded-2xl bg-surface border border-line shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-fg flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-500" />
@@ -193,7 +192,7 @@ export const LeaveRequestsPage: React.FC = () => {
               Tổng chờ: <strong className="text-fg font-bold">{pendingCount + managerApprovedCount}</strong> đơn
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-line/30">
+          <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-line">
             <div>
               <span className="text-[11px] text-muted block font-medium">Cần duyệt Cấp 1 (Trưởng phòng)</span>
               <span className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-0.5 block">
@@ -202,23 +201,22 @@ export const LeaveRequestsPage: React.FC = () => {
             </div>
             <div>
               <span className="text-[11px] text-muted block font-medium">Cần duyệt Cấp 2 (HR / CEO)</span>
-              <span className="text-2xl font-bold font-mono text-sky-600 dark:text-sky-400 mt-0.5 block">
+              <span className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400 mt-0.5 block">
                 {managerApprovedCount}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Secondary Completed Card */}
-        <div className="lg:col-span-5 p-4 rounded-2xl bg-surface border-2 border-line shadow-hard flex flex-col justify-between">
+        <div className="lg:col-span-5 p-4 rounded-2xl bg-surface border border-line shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-fg flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Đã hoàn tất phê duyệt</span>
             </span>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-surface-2 border border-line text-emerald-600 dark:text-emerald-400">Hợp lệ</span>
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-600 dark:text-emerald-400">Hợp lệ</span>
           </div>
-          <div className="mt-3 pt-3 border-t border-line/30 flex items-baseline justify-between">
+          <div className="mt-3 pt-3 border-t border-line flex items-baseline justify-between">
             <div>
               <span className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 block">
                 {hrApprovedCount}
@@ -233,15 +231,15 @@ export const LeaveRequestsPage: React.FC = () => {
       </div>
 
       {/* 2. Main Filter & Data Section */}
-      <div className="rounded-2xl bg-surface border-2 border-line p-4 shadow-hard space-y-3.5">
-        {/* Navigation Tabs (Scopes) */}
-        <div className="flex items-center justify-between gap-3 border-b-2 border-line pb-1">
+      <div className="rounded-2xl bg-surface border border-line p-4 shadow-sm space-y-3.5">
+        {/* Navigation Tabs */}
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-1">
           <UnderlineTabs tabs={tabItems} activeTab={scope} onChange={(s) => { setScope(s); setPage(1); }} />
 
           <button
             onClick={() => fetchRequests()}
             disabled={loading}
-            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2 text-fg transition cursor-pointer flex items-center gap-1.5 text-xs font-semibold shrink-0 shadow-xs"
+            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2 text-fg transition cursor-pointer flex items-center gap-1.5 text-xs font-semibold shrink-0"
             title="Làm mới dữ liệu"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-primary' : ''}`} />
@@ -309,14 +307,14 @@ export const LeaveRequestsPage: React.FC = () => {
         {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
         <div className="space-y-3 sm:hidden">
           {loading ? (
-            <div className="p-8 text-center text-slate-400">
-              <RefreshCw className="w-5 h-5 animate-spin text-teal-400 mx-auto mb-2" />
+            <div className="p-8 text-center text-muted">
+              <RefreshCw className="w-5 h-5 animate-spin text-primary mx-auto mb-2" />
               <span>Đang tải danh sách đơn từ...</span>
             </div>
           ) : filteredRequests.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 bg-slate-950/70 rounded-xl border border-slate-800">
+            <div className="p-8 text-center text-slate-400 bg-surface-2 rounded-xl border border-line">
               <FileText className="w-6 h-6 mx-auto text-slate-600 mb-1" />
-              <p className="text-xs font-semibold text-white">Không có đơn từ nào</p>
+              <p className="text-xs font-semibold text-fg">Không có đơn từ nào</p>
             </div>
           ) : (
             filteredRequests.map((req) => {
@@ -329,22 +327,22 @@ export const LeaveRequestsPage: React.FC = () => {
               const canApprove = canApproveStage1 || canApproveStage2;
 
               return (
-                <div key={req._id} className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                <div key={req._id} className="p-4 rounded-xl bg-surface border border-line space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-white text-xs">{req.userId?.fullName || 'Không xác định'}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{req.userId?.employeeCode}</div>
+                      <div className="font-semibold text-fg text-xs">{req.userId?.fullName || 'Không xác định'}</div>
+                      <div className="text-[10px] font-mono text-muted">{req.userId?.employeeCode}</div>
                     </div>
                     <LeaveStatusBadge status={req.status} />
                   </div>
                   <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-800/60">
                     <LeaveTypeBadge type={req.type} />
-                    <span className="font-mono text-[11px] text-slate-300">
+                    <span className="font-mono text-[11px] text-fg">
                       {req.type === 'OT' && req.otHoursRequested ? `${req.otHoursRequested}h` : `${req.durationDays || 1} ngày`}
                     </span>
                   </div>
                   {req.reason && (
-                    <p className="text-[11px] text-slate-300 line-clamp-2 italic">&quot;{req.reason}&quot;</p>
+                    <p className="text-[11px] text-muted line-clamp-2 italic">&quot;{req.reason}&quot;</p>
                   )}
                   <div className="flex items-center justify-between pt-2 border-t border-slate-800/60">
                     <span className="text-[10px] font-mono text-slate-400">
@@ -354,7 +352,7 @@ export const LeaveRequestsPage: React.FC = () => {
                       {canApprove && (
                         <button
                           onClick={() => handleOpenApproval(req)}
-                          className={`px-3 py-1 rounded-lg font-semibold text-[11px] cursor-pointer ${canApproveStage1 ? 'bg-amber-600 text-white' : 'bg-teal-700 text-white'
+                          className={`px-3 py-1 rounded-lg font-semibold text-[11px] cursor-pointer ${canApproveStage1 ? 'bg-amber-500 text-white' : 'bg-primary text-white'
                             }`}
                         >
                           {canApproveStage1 ? 'Duyệt C1' : 'Duyệt C2'}
@@ -362,7 +360,7 @@ export const LeaveRequestsPage: React.FC = () => {
                       )}
                       <button
                         onClick={() => handleOpenDetail(req)}
-                        className="px-2.5 py-1 text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] cursor-pointer"
+                        className="px-2.5 py-1 text-muted bg-surface-2 hover:bg-line/40 rounded-lg text-[11px] border border-line cursor-pointer"
                       >
                         Chi tiết
                       </button>
@@ -375,9 +373,9 @@ export const LeaveRequestsPage: React.FC = () => {
         </div>
 
         {/* Desktop View: Full Data Table (Hidden on Mobile) */}
-        <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70">
+        <div className="hidden sm:block overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400 font-medium tracking-wide bg-slate-950">
+            <thead className="border-b border-line text-muted font-medium tracking-wide bg-surface-2">
               <tr>
                 <th className="py-2.5 px-4">Nhân viên</th>
                 <th className="py-2.5 px-4">Loại đơn</th>
@@ -388,22 +386,22 @@ export const LeaveRequestsPage: React.FC = () => {
                 <th className="py-2.5 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-line">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-14 text-center text-slate-400">
+                  <td colSpan={7} className="py-14 text-center text-muted">
                     <div className="inline-flex items-center gap-2 text-xs">
-                      <RefreshCw className="w-4 h-4 animate-spin text-teal-400" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-primary" />
                       <span>Đang tải danh sách đơn từ...</span>
                     </div>
                   </td>
                 </tr>
               ) : filteredRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-14 text-center text-slate-400">
-                    <FileText className="w-7 h-7 mx-auto text-slate-600 mb-1.5" />
-                    <p className="text-xs font-semibold text-white">Không có đơn từ nào phù hợp</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                  <td colSpan={7} className="py-14 text-center text-muted">
+                    <FileText className="w-7 h-7 mx-auto text-muted/50 mb-1.5" />
+                    <p className="text-xs font-semibold text-fg">Không có đơn từ nào phù hợp</p>
+                    <p className="text-[11px] text-muted mt-0.5">
                       Bấm &quot;Tạo đơn mới&quot; để gửi đề xuất nghỉ phép hoặc giải trình chấm công.
                     </p>
                   </td>
@@ -432,36 +430,36 @@ export const LeaveRequestsPage: React.FC = () => {
                       : req.status === 'REJECTED'
                         ? 'border-l-rose-500'
                         : req.status === 'MANAGER_APPROVED'
-                          ? 'border-l-sky-500'
+                          ? 'border-l-blue-500'
                           : req.status === 'CANCELLED'
                             ? 'border-l-slate-600'
                             : 'border-l-amber-500';
 
                   return (
-                    <tr key={req._id} className="hover:bg-slate-800/30 transition">
+                    <tr key={req._id} className="hover:bg-surface-2/60 transition">
                       <td className={`py-3 px-4 border-l-2 ${statusBorderColor}`}>
-                        <div className="font-semibold text-white">
+                        <div className="font-semibold text-fg">
                           {req.userId?.fullName || 'Không xác định'}
                         </div>
-                        <div className="text-[11px] font-mono text-slate-400">
+                        <div className="text-[11px] font-mono text-muted">
                           {req.userId?.employeeCode}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         <LeaveTypeBadge type={req.type} />
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-300 text-[11px]">
+                      <td className="py-3 px-4 font-mono text-fg text-[11px]">
                         {new Date(req.startDate).toLocaleDateString('vi-VN')}
                         {req.startDate !== req.endDate && (
                           <span> → {new Date(req.endDate).toLocaleDateString('vi-VN')}</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 font-mono font-medium text-white">
+                      <td className="py-3 px-4 font-mono font-medium text-fg">
                         {req.type === 'OT' && req.otHoursRequested
                           ? `${req.otHoursRequested} giờ`
                           : `${req.durationDays || 1} ngày`}
                       </td>
-                      <td className="py-3 px-4 text-slate-300 max-w-[200px] truncate" title={req.reason}>
+                      <td className="py-3 px-4 text-muted max-w-[200px] truncate" title={req.reason}>
                         {req.reason || '—'}
                       </td>
                       <td className="py-3 px-4">
@@ -473,8 +471,8 @@ export const LeaveRequestsPage: React.FC = () => {
                             <button
                               onClick={() => handleOpenApproval(req)}
                               className={`px-2.5 py-1.5 rounded-lg font-semibold text-[11px] transition flex items-center gap-1 shadow-xs cursor-pointer ${canApproveStage1
-                                  ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                                  : 'bg-teal-700 hover:bg-teal-800 text-white'
+                                  ? 'bg-amber-500 hover:bg-amber-400 text-white'
+                                  : 'bg-primary hover:bg-blue-700 text-white'
                                 }`}
                             >
                               <CheckSquare className="w-3.5 h-3.5" />
@@ -483,7 +481,7 @@ export const LeaveRequestsPage: React.FC = () => {
                           )}
                           <button
                             onClick={() => handleOpenDetail(req)}
-                            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition cursor-pointer"
+                            className="p-1.5 text-muted hover:text-fg hover:bg-surface-2 rounded-lg border border-line transition cursor-pointer"
                             title="Xem chi tiết"
                             aria-label="Xem chi tiết đơn từ"
                           >
@@ -500,23 +498,23 @@ export const LeaveRequestsPage: React.FC = () => {
         </div>
 
         {/* Pagination Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-3 border-t border-slate-800 text-xs text-slate-400 gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-3 border-t border-line text-xs text-muted gap-3">
           <span>
-            Trang {page} / {totalPages || 1} · Tổng số <strong className="text-white">{totalCount}</strong> đơn
+            Trang {page} / {totalPages || 1} · Tổng số <strong className="text-fg">{totalCount}</strong> đơn
           </span>
 
           <div className="flex items-center space-x-1.5">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="p-1.5 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+              className="p-1.5 rounded-lg border border-line hover:bg-surface-2 text-muted hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="p-1.5 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+              className="p-1.5 rounded-lg border border-line hover:bg-surface-2 text-muted hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

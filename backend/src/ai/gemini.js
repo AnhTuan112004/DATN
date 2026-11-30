@@ -70,18 +70,27 @@ export const executeWithKeyRotation = async (fn) => {
       return await fn(client);
     } catch (err) {
       lastError = err;
-      const isQuotaOrSpikeErr =
-        err.message?.includes('429') ||
-        err.message?.includes('RESOURCE_EXHAUSTED') ||
-        err.message?.includes('quota') ||
-        err.message?.includes('rate') ||
+      const isModelBusy =
         err.message?.includes('503') ||
         err.message?.includes('UNAVAILABLE') ||
         err.message?.includes('high demand');
 
-      if (isQuotaOrSpikeErr) {
+      if (isModelBusy) {
+        // Lỗi 503 là do mô hình Google đang quá tải, không phải do key hết quota.
+        // Ném lỗi ngay để dịch vụ chuyển sang model dự phòng (Fallback Model), không khóa oan key.
+        err.isModelBusy = true;
+        throw err;
+      }
+
+      const isQuotaErr =
+        err.message?.includes('429') ||
+        err.message?.includes('RESOURCE_EXHAUSTED') ||
+        err.message?.includes('quota') ||
+        err.message?.includes('rate');
+
+      if (isQuotaErr) {
         markKeyCooldown(client, 30);
-        console.warn(`[Gemini Rotation] Key/Model gặp lỗi tạm thời (Quota/503). Chuyển ngay sang key tiếp theo trong Pool (${i + 1}/${attempts})...`);
+        console.warn(`[Gemini Rotation] Key gặp giới hạn Quota (429). Tự động chuyển sang key tiếp theo trong Pool (${i + 1}/${attempts})...`);
         continue;
       }
       throw err;

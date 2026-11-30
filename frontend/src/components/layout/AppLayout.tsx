@@ -8,6 +8,7 @@ import {
   Clock,
   FileText,
   Globe,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -23,6 +24,8 @@ import { useAuth } from '../../context/AuthContext';
 import { Role } from '../../types/auth';
 import { UserDetailModal } from '../users/UserDetailModal';
 import { AvatarUploadModal } from '../users/AvatarUploadModal';
+import { ChangePasswordModal } from '../auth/ChangePasswordModal';
+import { EditProfileModal } from '../auth/EditProfileModal';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { ChatWidget } from '../chat/ChatWidget';
 import { CommandPalette } from '../common/CommandPalette';
@@ -70,6 +73,8 @@ export const AppLayout: React.FC = () => {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [selfDetailModalOpen, setSelfDetailModalOpen] = useState(false);
   const [selfAvatarModalOpen, setSelfAvatarModalOpen] = useState(false);
+  const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
+  const [editProfileModalOpen, setEditProfileModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   // Phím tắt Ctrl+K để mở Command Palette
@@ -105,16 +110,16 @@ export const AppLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r-2 border-line bg-surface transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-surface transition-transform md:static md:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 border-b-2 border-line flex items-center justify-between bg-bg">
+        <div className="h-16 px-5 border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-lime text-ink border-2 border-line shadow-hard-sm flex items-center justify-center text-xs font-display font-extrabold">
+            <div className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-bold shadow-sm">
               PI
             </div>
-            <span className="text-sm font-display font-extrabold text-fg tracking-tight">PeopleInsight</span>
+            <span className="text-sm font-bold text-fg tracking-tight">PeopleInsight</span>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -125,7 +130,7 @@ export const AppLayout: React.FC = () => {
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto bg-surface">
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {filteredItems.map((item) => {
             const Icon = item.icon;
             const active = location.pathname === item.path;
@@ -134,38 +139,38 @@ export const AppLayout: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all ${
+                className={`flex items-center gap-3 px-3 py-2 text-xs font-medium rounded-lg transition-all ${
                   active
-                    ? 'bg-lime text-ink border-2 border-line shadow-hard-sm font-extrabold'
-                    : 'text-fg/80 hover:bg-surface-2 hover:text-fg border-2 border-transparent font-semibold'
+                    ? 'bg-blue-50 dark:bg-blue-950/40 text-primary font-semibold'
+                    : 'text-muted hover:bg-surface-2 hover:text-fg'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-ink' : 'text-fg/70'}`} strokeWidth={active ? 2.4 : 1.8} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-primary' : 'text-muted'}`} strokeWidth={active ? 2.2 : 1.8} />
                 <span>{item.name}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        <div className="px-3 py-2 border-t-2 border-line bg-bg">
+        <div className="px-3 py-2 border-t border-line">
           <NavLink
             to="/landing"
-            className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-fg hover:bg-surface border border-transparent hover:border-line transition-colors"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg transition-colors"
           >
-            <Globe className="w-4 h-4 text-status-emerald" strokeWidth={2} />
+            <Globe className="w-4 h-4 text-emerald-600" strokeWidth={1.8} />
             <span>Cổng thông tin ngoài</span>
           </NavLink>
         </div>
 
-        <div className="px-5 py-3 border-t-2 border-line/20 text-xs font-mono text-muted bg-bg">
-          PeopleInsight · Neo-Brutalist
+        <div className="px-5 py-3 border-t border-line text-[11px] font-mono text-muted">
+          PeopleInsight · Clean Minimalist
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col bg-bg">
         {/* Header */}
-        <header className="h-16 px-4 sm:px-6 border-b-2 border-line bg-surface flex items-center justify-between gap-4">
+        <header className="h-16 px-4 sm:px-6 border-b border-line bg-surface flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -176,10 +181,10 @@ export const AppLayout: React.FC = () => {
             </button>
 
             {/* Breadcrumb thật theo trang hiện tại */}
-            <nav aria-label="Đường dẫn trang" className="hidden sm:flex items-center gap-1.5 text-xs font-mono font-bold text-muted">
+            <nav aria-label="Đường dẫn trang" className="hidden sm:flex items-center gap-1.5 text-xs text-muted font-medium">
               <span>HỆ THỐNG</span>
               <span>/</span>
-              <span className="font-extrabold text-fg truncate max-w-[200px] uppercase">
+              <span className="font-semibold text-fg truncate max-w-[200px] uppercase">
                 {currentTitle}
               </span>
             </nav>
@@ -192,10 +197,10 @@ export const AppLayout: React.FC = () => {
             className="relative hidden md:flex items-center text-left"
           >
             <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <div className="w-56 lg:w-72 pl-9 pr-14 py-1.5 text-xs rounded-xl border-2 border-line bg-surface-2 text-fg/80 shadow-hard-sm hover:border-primary transition cursor-pointer font-medium">
+            <div className="w-56 lg:w-72 pl-9 pr-14 py-1.5 text-xs rounded-lg border border-line bg-surface-2 text-muted hover:border-primary transition cursor-pointer font-normal">
               Tìm nhân viên, đơn từ...
             </div>
-            <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-ink font-mono font-bold bg-lime border border-line px-1.5 py-0.5 rounded pointer-events-none">
+            <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-white font-mono font-bold bg-primary border border-line px-1.5 py-0.5 rounded pointer-events-none">
               Ctrl K
             </kbd>
           </button>
@@ -214,7 +219,7 @@ export const AppLayout: React.FC = () => {
                 onClick={() => setUserDropdownOpen((open) => !open)}
                 className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-2 transition-colors border border-transparent hover:border-line cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-xl bg-lime text-ink border-2 border-line shadow-hard-sm flex items-center justify-center text-xs font-display font-extrabold overflow-hidden shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line shadow-sm flex items-center justify-center text-xs font-display font-extrabold overflow-hidden shrink-0">
                   {user?.avatarUrl ? (
                     <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full object-cover" />
                   ) : (
@@ -234,8 +239,8 @@ export const AppLayout: React.FC = () => {
                     className="fixed inset-0 z-40"
                     onClick={() => setUserDropdownOpen(false)}
                   />
-                  <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl bg-surface border-2 border-line shadow-hard py-1.5 animate-fadeIn">
-                    <div className="px-3.5 py-2.5 border-b-2 border-line/20">
+                  <div className="absolute right-0 z-50 mt-2 w-60 rounded-2xl bg-surface border border-line shadow-sm py-1.5 animate-fadeIn">
+                    <div className="px-3.5 py-2.5 border-b border-line/20">
                       <p className="text-sm font-bold text-fg truncate">{user?.fullName}</p>
                       <p className="mt-0.5 text-xs text-muted truncate font-mono">{user?.email}</p>
                     </div>
@@ -252,14 +257,24 @@ export const AppLayout: React.FC = () => {
                     <button
                       onClick={() => {
                         setUserDropdownOpen(false);
-                        navigate('/landing');
+                        setEditProfileModalOpen(true);
                       }}
                       className="w-full px-3.5 py-2.5 flex items-center gap-2 text-left text-xs font-bold text-fg hover:bg-surface-2 transition-colors cursor-pointer"
                     >
-                      <Globe className="w-4 h-4 text-status-emerald" strokeWidth={2} />
-                      Trang giới thiệu & Tuyển dụng ngoài
+                      <UserCheck className="w-4 h-4 text-status-emerald" strokeWidth={2} />
+                      Đổi họ tên &amp; SĐT
                     </button>
-                    <div className="my-1 border-t-2 border-line/20" />
+                    <button
+                      onClick={() => {
+                        setUserDropdownOpen(false);
+                        setChangePasswordModalOpen(true);
+                      }}
+                      className="w-full px-3.5 py-2.5 flex items-center gap-2 text-left text-xs font-bold text-fg hover:bg-surface-2 transition-colors cursor-pointer"
+                    >
+                      <KeyRound className="w-4 h-4 text-accent" strokeWidth={2} />
+                      Đổi mật khẩu
+                    </button>
+                    <div className="my-1 border-t border-line/20" />
                     <button
                       onClick={() => {
                         setUserDropdownOpen(false);
@@ -325,6 +340,22 @@ export const AppLayout: React.FC = () => {
           }}
         />
       )}
+
+      {/* Modal Đổi Mật Khẩu */}
+      <ChangePasswordModal
+        isOpen={changePasswordModalOpen}
+        onClose={() => setChangePasswordModalOpen(false)}
+      />
+
+      {/* Modal Đổi Họ Tên & SĐT */}
+      <EditProfileModal
+        isOpen={editProfileModalOpen}
+        onClose={() => setEditProfileModalOpen(false)}
+        user={user}
+        onProfileUpdated={async () => {
+          await refreshUser?.();
+        }}
+      />
 
       {/* Trợ lý AI */}
       <ChatWidget />

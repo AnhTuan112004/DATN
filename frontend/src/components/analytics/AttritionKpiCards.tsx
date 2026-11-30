@@ -13,7 +13,7 @@ export const AttritionKpiCards: React.FC<AttritionKpiCardsProps> = ({ summary })
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
       {/* 1. Nhóm Nguy Cơ Cao - THẺ NỔI BẬT CHỦ ĐẠO (Dominant Bento Card 5 cols) */}
       <div
-        className={`lg:col-span-5 p-5 rounded-2xl border-2 flex flex-col justify-between transition-all shadow-hard ${
+        className={`lg:col-span-5 p-5 rounded-2xl border-2 flex flex-col justify-between transition-all shadow-sm ${
           isHighRiskAlert
             ? 'bg-rose-500/10 dark:bg-rose-950/40 border-rose-600 dark:border-rose-500'
             : 'bg-surface border-line'
@@ -67,7 +67,7 @@ export const AttritionKpiCards: React.FC<AttritionKpiCardsProps> = ({ summary })
       </div>
 
       {/* 2. Tổng nhân sự phân tích (3 cols) */}
-      <div className="lg:col-span-3 bg-surface p-5 border-2 border-line rounded-2xl shadow-hard flex flex-col justify-between">
+      <div className="lg:col-span-3 bg-surface p-5 border border-line rounded-2xl shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-muted uppercase tracking-wider">
@@ -93,7 +93,7 @@ export const AttritionKpiCards: React.FC<AttritionKpiCardsProps> = ({ summary })
       </div>
 
       {/* 3. Nhóm Nguy Cơ Trung Bình (2 cols) */}
-      <div className="lg:col-span-2 bg-surface p-5 border-2 border-line rounded-2xl shadow-hard flex flex-col justify-between">
+      <div className="lg:col-span-2 bg-surface p-5 border border-line rounded-2xl shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
@@ -117,7 +117,7 @@ export const AttritionKpiCards: React.FC<AttritionKpiCardsProps> = ({ summary })
       </div>
 
       {/* 4. Nhóm Ổn Định (2 cols) */}
-      <div className="lg:col-span-2 bg-surface p-5 border-2 border-line rounded-2xl shadow-hard flex flex-col justify-between">
+      <div className="lg:col-span-2 bg-surface p-5 border border-line rounded-2xl shadow-sm flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">

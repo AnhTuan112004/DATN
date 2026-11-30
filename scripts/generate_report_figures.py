@@ -28,43 +28,43 @@ def generate_fig1_0_hrm_architecture():
             ha='center', va='center', fontsize=8.3, fontstyle='italic', color='#334155')
 
     # Box 1: Hồ sơ & Cơ cấu tổ chức (Xanh Navy)
-    b1 = patches.FancyBboxPatch((0.03, 0.48), 0.45, 0.36, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#1E3A8A', lw=1.5)
+    b1 = patches.FancyBboxPatch((0.03, 0.52), 0.44, 0.33, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#1E3A8A', lw=1.5)
     ax.add_patch(b1)
-    h1 = patches.FancyBboxPatch((0.03, 0.77), 0.45, 0.07, boxstyle='round,pad=0.01', fc='#1E3A8A', ec='#1E3A8A', lw=1)
+    h1 = patches.FancyBboxPatch((0.03, 0.785), 0.44, 0.065, boxstyle='round,pad=0.01', fc='#1E3A8A', ec='#1E3A8A', lw=1)
     ax.add_patch(h1)
-    ax.text(0.255, 0.805, '1. QUẢN LÝ HỒ SƠ & CƠ CẤU TỔ CHỨC (CORE HR)', ha='center', va='center', fontsize=8.8, fontweight='bold', color='#FFFFFF')
+    ax.text(0.25, 0.817, '1. QUẢN LÝ HỒ SƠ & CƠ CẤU TỔ CHỨC (CORE HR)', ha='center', va='center', fontsize=8.5, fontweight='bold', color='#FFFFFF')
     
     t1 = (
         "• Sơ đồ phòng ban 2 cấp: Khối và Phòng ban trực thuộc\n"
         "• Vòng đời hợp đồng: Thử việc, xác định & không thời hạn\n"
         "• Định biên nhân sự & phân quyền vai trò (CEO, HR, Manager, Emp)\n"
         "• Quản lý thông tin định danh & cấu hình lương cơ bản\n"
-        "• Bảo mật thông tin cá nhân theo Nghị định 13/2023/NĐ-CP"
+        "• Bảo mật thông tin cá nhân theo Luật BVDLCN số 91/2025/QH15"
     )
-    ax.text(0.05, 0.62, t1, ha='left', va='center', fontsize=7.8, color='#1E293B')
+    ax.text(0.048, 0.65, t1, ha='left', va='center', fontsize=7.6, color='#1E293B')
 
     # Box 2: Quản lý Thời gian & Ngày công (Xanh Emerald)
-    b2 = patches.FancyBboxPatch((0.52, 0.48), 0.45, 0.36, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#059669', lw=1.5)
+    b2 = patches.FancyBboxPatch((0.53, 0.52), 0.44, 0.33, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#059669', lw=1.5)
     ax.add_patch(b2)
-    h2 = patches.FancyBboxPatch((0.52, 0.77), 0.45, 0.07, boxstyle='round,pad=0.01', fc='#059669', ec='#059669', lw=1)
+    h2 = patches.FancyBboxPatch((0.53, 0.785), 0.44, 0.065, boxstyle='round,pad=0.01', fc='#059669', ec='#059669', lw=1)
     ax.add_patch(h2)
-    ax.text(0.745, 0.805, '2. THỜI GIAN & NGÀY CÔNG (TIME & ATTENDANCE)', ha='center', va='center', fontsize=8.8, fontweight='bold', color='#FFFFFF')
+    ax.text(0.75, 0.817, '2. THỜI GIAN & NGÀY CÔNG (TIME & ATTENDANCE)', ha='center', va='center', fontsize=8.5, fontweight='bold', color='#FFFFFF')
 
     t2 = (
         "• Kiosk FaceID: Nhận diện khuôn mặt kiểm tra độ sống (Liveness)\n"
         "• Đa phương thức: Định vị GPS Geofencing & mã QR động\n"
         "• Quản lý ca làm việc linh hoạt, ghi nhận đi muộn, về sớm\n"
         "• Luồng duyệt đơn điện tử 2 cấp: Nghỉ phép, làm thêm (OT), WFH\n"
-        "• Tổng hợp bảng công chuẩn xác, loại bỏ 100% gian lận chấm công"
+        "• Tổng hợp bảng công chuẩn xác, hạn chế gian lận chấm công"
     )
-    ax.text(0.54, 0.62, t2, ha='left', va='center', fontsize=7.8, color='#1E293B')
+    ax.text(0.548, 0.65, t2, ha='left', va='center', fontsize=7.6, color='#1E293B')
 
     # Box 3: Tiền lương & Phúc lợi (Tím / Chàm)
-    b3 = patches.FancyBboxPatch((0.52, 0.08), 0.45, 0.36, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#4F46E5', lw=1.5)
+    b3 = patches.FancyBboxPatch((0.53, 0.08), 0.44, 0.33, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#4F46E5', lw=1.5)
     ax.add_patch(b3)
-    h3 = patches.FancyBboxPatch((0.52, 0.37), 0.45, 0.07, boxstyle='round,pad=0.01', fc='#4F46E5', ec='#4F46E5', lw=1)
+    h3 = patches.FancyBboxPatch((0.53, 0.345), 0.44, 0.065, boxstyle='round,pad=0.01', fc='#4F46E5', ec='#4F46E5', lw=1)
     ax.add_patch(h3)
-    ax.text(0.745, 0.405, '3. TIỀN LƯƠNG & PHÚC LỢI (PAYROLL & BENEFITS - C&B)', ha='center', va='center', fontsize=8.8, fontweight='bold', color='#FFFFFF')
+    ax.text(0.75, 0.377, '3. TIỀN LƯƠNG & PHÚC LỢI (PAYROLL & BENEFITS - C&B)', ha='center', va='center', fontsize=8.5, fontweight='bold', color='#FFFFFF')
 
     t3 = (
         "• Động cơ tính lương tự động hóa: Lương ngày công + Phụ cấp + Thưởng\n"
@@ -73,40 +73,41 @@ def generate_fig1_0_hrm_architecture():
         "• Trích đóng bảo hiểm 10.5% (Áp trần BHXH theo 2 mốc trước & sau 01/07)\n"
         "• Khóa sổ kỳ lương nguyên tử (Locked Snapshot), bảo vệ dữ liệu tài chính"
     )
-    ax.text(0.54, 0.22, t3, ha='left', va='center', fontsize=7.8, color='#1E293B')
+    ax.text(0.548, 0.21, t3, ha='left', va='center', fontsize=7.6, color='#1E293B')
 
     # Box 4: Đánh giá & Giữ chân Nhân sự (Cam Đậm)
-    b4 = patches.FancyBboxPatch((0.03, 0.08), 0.45, 0.36, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#D97706', lw=1.5)
+    b4 = patches.FancyBboxPatch((0.03, 0.08), 0.44, 0.33, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#D97706', lw=1.5)
     ax.add_patch(b4)
-    h4 = patches.FancyBboxPatch((0.03, 0.37), 0.45, 0.07, boxstyle='round,pad=0.01', fc='#D97706', ec='#D97706', lw=1)
+    h4 = patches.FancyBboxPatch((0.03, 0.345), 0.44, 0.065, boxstyle='round,pad=0.01', fc='#D97706', ec='#D97706', lw=1)
     ax.add_patch(h4)
-    ax.text(0.255, 0.405, '4. ĐÁNH GIÁ & DUY TRÌ NHÂN SỰ (TALENT RETENTION)', ha='center', va='center', fontsize=8.8, fontweight='bold', color='#FFFFFF')
+    ax.text(0.25, 0.377, '4. ĐÁNH GIÁ & DUY TRÌ NHÂN SỰ (TALENT RETENTION)', ha='center', va='center', fontsize=8.5, fontweight='bold', color='#FFFFFF')
 
     t4 = (
-        "• Mô hình học máy Scikit-learn (Random Forest) dự báo nguy cơ thôi việc\n"
+        "• Mô hình học máy Scikit-learn (Logistic Regression) dự báo thôi việc\n"
         "• 6 đặc trưng định lượng: Giờ OT tháng, thâm niên, thu nhập, khoảng cách\n"
         "• Loại bỏ biến nhạy cảm, chống phân biệt đối xử theo Điều 8 BLLĐ 2019\n"
         "• Cảnh báo sớm nhân sự rủi ro giúp HR chủ động điều chỉnh đãi ngộ\n"
-        "• Giảm tỷ lệ tiêu hao nhân lực (Attrition), tiết kiệm chi phí tuyển mới"
+        "• Giảm tỷ lệ biến động nhân sự (Attrition), tiết kiệm chi phí tuyển mới"
     )
-    ax.text(0.05, 0.22, t4, ha='left', va='center', fontsize=7.8, color='#1E293B')
+    ax.text(0.048, 0.21, t4, ha='left', va='center', fontsize=7.6, color='#1E293B')
 
-    # Mũi tên dòng chảy dữ liệu (Data Flow)
+    # Mũi tên dòng chảy dữ liệu (Data Flow) đặt gọn trong khe trống giữa các hộp
+    lbl_bg = dict(boxstyle='round,pad=0.14', fc='#F8FAFC', ec='none', alpha=0.92)
     # (1) -> (2): Thông tin nhân sự, ca kíp
-    ax.annotate("", xy=(0.51, 0.66), xytext=(0.49, 0.66), arrowprops=dict(arrowstyle="->", lw=2, color="#059669"))
-    ax.text(0.50, 0.69, "Hồ sơ & Ca làm", ha='center', va='bottom', fontsize=7.5, fontweight='bold', color='#059669')
+    ax.annotate("", xy=(0.515, 0.685), xytext=(0.485, 0.685), arrowprops=dict(arrowstyle="->", lw=2, color="#059669"))
+    ax.text(0.50, 0.72, "Hồ sơ &\nCa làm", ha='center', va='bottom', fontsize=7.2, fontweight='bold', color='#059669', bbox=lbl_bg)
 
-    # (2) -> (3): Bảng công, giờ OT, ngày phép
-    ax.annotate("", xy=(0.745, 0.45), xytext=(0.745, 0.47), arrowprops=dict(arrowstyle="->", lw=2, color="#4F46E5"))
-    ax.text(0.79, 0.455, "Bảng công & Giờ OT", ha='left', va='center', fontsize=7.5, fontweight='bold', color='#4F46E5')
+    # (2) -> (3): Bảng công, giờ OT, ngày phép (khe hở y=0.425..0.505)
+    ax.annotate("", xy=(0.75, 0.425), xytext=(0.75, 0.505), arrowprops=dict(arrowstyle="->", lw=2, color="#4F46E5"))
+    ax.text(0.77, 0.465, "Bảng công & Giờ OT", ha='left', va='center', fontsize=7.5, fontweight='bold', color='#4F46E5', bbox=lbl_bg)
 
     # (3) -> (4): Lịch sử thu nhập, số giờ làm thêm
-    ax.annotate("", xy=(0.49, 0.26), xytext=(0.51, 0.26), arrowprops=dict(arrowstyle="->", lw=2, color="#D97706"))
-    ax.text(0.50, 0.285, "Thu nhập & Dữ liệu công", ha='center', va='bottom', fontsize=7.5, fontweight='bold', color='#D97706')
+    ax.annotate("", xy=(0.485, 0.245), xytext=(0.515, 0.245), arrowprops=dict(arrowstyle="->", lw=2, color="#D97706"))
+    ax.text(0.50, 0.28, "Thu nhập &\nGiờ công", ha='center', va='bottom', fontsize=7.2, fontweight='bold', color='#D97706', bbox=lbl_bg)
 
-    # (4) -> (1): Cảnh báo biến động & Đề xuất điều chỉnh
-    ax.annotate("", xy=(0.255, 0.47), xytext=(0.255, 0.45), arrowprops=dict(arrowstyle="->", lw=2, color="#1E3A8A"))
-    ax.text(0.20, 0.455, "Cảnh báo & Đãi ngộ", ha='right', va='center', fontsize=7.5, fontweight='bold', color='#1E3A8A')
+    # (4) -> (1): Cảnh báo biến động & Đề xuất điều chỉnh (khe hở y=0.425..0.505)
+    ax.annotate("", xy=(0.25, 0.505), xytext=(0.25, 0.425), arrowprops=dict(arrowstyle="->", lw=2, color="#1E3A8A"))
+    ax.text(0.23, 0.465, "Cảnh báo & Đãi ngộ", ha='right', va='center', fontsize=7.5, fontweight='bold', color='#1E3A8A', bbox=lbl_bg)
 
     # Footer
     ax.text(0.5, 0.04, 'Chu trình dòng chảy dữ liệu khép kín: Bảo đảm tính nhất quán dữ liệu xuyên suốt vòng đời nhân sự trong doanh nghiệp',
@@ -123,7 +124,7 @@ def generate_fig1_1():
     fig, ax = plt.subplots(figsize=(13.2, 9.4), dpi=300)
     ax.axis('off')
 
-    bg = patches.FancyBboxPatch((0.012, 0.012), 0.976, 0.976, boxstyle='round,pad=0.015',
+    bg = patches.FancyBboxPatch((0.008, 0.012), 0.988, 0.976, boxstyle='round,pad=0.015',
                                 fc='#F8FAFC', ec='#1E293B', lw=1.6)
     ax.add_patch(bg)
 
@@ -142,7 +143,7 @@ def generate_fig1_1():
     t1 = (
         "• Thiết bị: Máy vân tay / Thẻ từ RFID tại cửa\n"
         "• Thao tác: Quẹt thẻ nhựa hoặc áp vân tay\n"
-        "• Lưu trữ: Bộ nhớ cục bộ thiết bị (Access DB)\n"
+        "• Lưu trữ: Bộ nhớ cục bộ thiết bị (file log/bộ nhớ máy)\n"
         "• Trích xuất: Cắm USB hoặc kéo dây LAN nội bộ"
     )
     ax.text(0.046, 0.795, t1, ha='left', va='center', fontsize=7.5, color='#1E293B', linespacing=1.35)
@@ -292,11 +293,11 @@ def generate_fig1_1():
     )
     ax.text(0.510, 0.082, t_out2, ha='left', va='center', fontsize=7.2, color='#881337', linespacing=1.25)
 
-    ax.plot([0.955, 0.955], [0.100, 0.770], color='#BE123C', lw=1.8, linestyle=':')
-    ax.annotate("", xy=(0.934, 0.770), xytext=(0.955, 0.770),
+    ax.plot([0.950, 0.950], [0.100, 0.770], color='#BE123C', lw=1.8, linestyle=':')
+    ax.annotate("", xy=(0.934, 0.770), xytext=(0.950, 0.770),
                 arrowprops=dict(arrowstyle="->", lw=1.8, color="#BE123C", linestyle=":"))
-    ax.text(0.970, 0.435, 'Khiếu nại &\nkiểm tra lại\nsổ sách', ha='center', va='center', fontsize=7.0, color='#BE123C', fontweight='bold', rotation=270,
-            bbox=dict(boxstyle='round,pad=0.2', fc='#FFF1F2', ec='#FDA4AF', lw=0.8))
+    ax.text(0.967, 0.435, 'Khiếu nại &\nkiểm tra lại\nsổ sách', ha='center', va='center', fontsize=6.8, color='#BE123C', fontweight='bold', rotation=270,
+            bbox=dict(boxstyle='round,pad=0.16', fc='#FFF1F2', ec='#FDA4AF', lw=0.8))
 
     ax.text(0.5, 0.024, 'ĐÁNH GIÁ CHUNG: Mô hình truyền thống dựa trên các công cụ phân mảnh gây lãng phí 3–5 ngày công mỗi kỳ, độ trễ cao và tiềm ẩn rủi ro tài chính - pháp lý lớn.',
             ha='center', va='center', fontsize=7.8, fontweight='bold', color='#0F172A')
@@ -354,8 +355,8 @@ def generate_fig1_2():
     ax.annotate("", xy=(0.36, 0.48), xytext=(0.33, 0.48), arrowprops=dict(arrowstyle="->", lw=2, color="#C00000"))
     ax.annotate("", xy=(0.67, 0.48), xytext=(0.64, 0.48), arrowprops=dict(arrowstyle="->", lw=2, color="#C00000"))
 
-    ax.text(0.5, 0.12, "Giải pháp PeopleInsight AI: Bắt buộc thử thách động (EAR chớp mắt, MAR há miệng, Yaw quay đầu) trước khi so khớp vector",
-            ha='center', va='center', fontsize=9, fontweight='bold', color='#047857')
+    ax.text(0.5, 0.115, "Giải pháp PeopleInsight AI: Bắt buộc thử thách động (EAR chớp mắt, MAR há miệng, Yaw quay đầu)\ntrước khi trích xuất và so khớp vector đặc trưng 128 chiều",
+            ha='center', va='center', fontsize=8.6, fontweight='bold', color='#047857', linespacing=1.35)
 
     plt.tight_layout()
     path = os.path.join(OUTPUT_DIR, 'hinh1_2_tan_cong_gia_mao_2d.png')
@@ -391,8 +392,8 @@ def generate_fig1_3():
     ax.text(0.83, 0.65, "So sánh sự sai khác giữa\nCây DOM ảo mới và cũ", ha='center', va='center', fontsize=8, color='#333')
 
     # Step 4: Cập nhật DOM thực
-    ax.add_patch(patches.FancyBboxPatch((0.25, 0.18), 0.50, 0.24, boxstyle="round,pad=0.01", fc="#DCFCE7", ec="#16A34A", lw=1.5))
-    ax.text(0.50, 0.32, "4. CẬP NHẬT TỐI THIỂU LÊN DOM THỰC CỦA TRÌNH DUYỆT (RECONCILIATION)", 
+    ax.add_patch(patches.FancyBboxPatch((0.15, 0.16), 0.70, 0.25, boxstyle="round,pad=0.01", fc="#DCFCE7", ec="#16A34A", lw=1.5))
+    ax.text(0.50, 0.32, "4. CẬP NHẬT TỐI THIỂU LÊN DOM THỰC (RECONCILIATION)", 
             ha='center', va='center', fontsize=9.5, fontweight='bold', color='#16A34A')
     ax.text(0.50, 0.24, "Chỉ vẽ lại chính xác các Node có thay đổi thực tế\nBảo đảm tốc độ khung hình 60 FPS mượt mà cho bảng công và camera Kiosk", 
             ha='center', va='center', fontsize=8.5, color='#1F2937')
@@ -533,7 +534,7 @@ def generate_fig1_6():
     # Step 2: Gemini
     ax.add_patch(patches.FancyBboxPatch((0.28, 0.50), 0.20, 0.30, boxstyle="round,pad=0.01", fc="#EFF6FF", ec="#2563EB", lw=1.2))
     ax.text(0.38, 0.72, "2. GOOGLE GEMINI", ha='center', va='center', fontsize=8.5, fontweight='bold', color='#1D4ED8')
-    ax.text(0.38, 0.58, "Chỉ nhận diện ý định\nTrả về lệnh gọi hàm:\n`get_payslip(period)`\n(Không sinh số liệu tự do)", ha='center', va='center', fontsize=7.8, color='#333')
+    ax.text(0.38, 0.58, "Chỉ nhận diện ý định\nTrả về lệnh gọi hàm:\nget_payslip(period)\n(Không tự bịa số liệu)", ha='center', va='center', fontsize=7.8, color='#333')
 
     # Step 3: Ngắt kết nối
     ax.add_patch(patches.FancyBboxPatch((0.53, 0.50), 0.20, 0.30, boxstyle="round,pad=0.01", fc="#FEF2F2", ec="#DC2626", lw=1.5))
@@ -543,12 +544,12 @@ def generate_fig1_6():
     # Step 4: Backend
     ax.add_patch(patches.FancyBboxPatch((0.78, 0.50), 0.18, 0.30, boxstyle="round,pad=0.01", fc="#FAF5FF", ec="#9333EA", lw=1.2))
     ax.text(0.87, 0.72, "4. MÁY CHỦ NỘI BỘ", ha='center', va='center', fontsize=8.5, fontweight='bold', color='#7E22CE')
-    ax.text(0.87, 0.58, "• Kiểm tra quyền RBAC\n• Truy vấn MongoDB\n• Đưa số liệu vào biểu mẫu\nMarkdown chuẩn", ha='center', va='center', fontsize=7.8, color='#333')
+    ax.text(0.87, 0.58, "• Kiểm tra quyền RBAC\n• Truy vấn MongoDB\n• Điền số liệu vào mẫu\nMarkdown cố định", ha='center', va='center', fontsize=7.8, color='#333')
 
     # Kết quả
-    ax.add_patch(patches.FancyBboxPatch((0.20, 0.12), 0.60, 0.24, boxstyle="round,pad=0.01", fc="#F8FAFC", ec="#0284C7", lw=1.2))
-    ax.text(0.50, 0.28, "KẾT QUẢ: TRIỆT TIÊU 100% NGUY CƠ RÒ RỈ DỮ LIỆU TÀI CHÍNH VÀ ẢO GIÁC", 
-            ha='center', va='center', fontsize=9, fontweight='bold', color='#0369A1')
+    ax.add_patch(patches.FancyBboxPatch((0.18, 0.12), 0.64, 0.24, boxstyle="round,pad=0.01", fc="#F8FAFC", ec="#0284C7", lw=1.2))
+    ax.text(0.50, 0.28, "KẾT QUẢ: BẢO VỆ DỮ LIỆU TÀI CHÍNH VÀ TRÁNH BỊA SỐ LIỆU", 
+            ha='center', va='center', fontsize=9.2, fontweight='bold', color='#0369A1')
     ax.text(0.50, 0.18, "Nhân viên nhận bảng phân tích phiếu lương chuẩn xác, minh bạch theo Điều 98 BLLĐ 2019\nĐáp ứng hoàn toàn quy định nghiêm ngặt của Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15", 
             ha='center', va='center', fontsize=8, color='#334155')
 
@@ -625,6 +626,8 @@ def generate_fig1_8():
 
     bg = patches.FancyBboxPatch((0.01, 0.02), 0.98, 0.96, boxstyle='round,pad=0.02', fc='#F9FBFA', ec='#001E2B', lw=1.5)
     ax.add_patch(bg)
+    ax.set_xlim(-0.02, 1.02)
+    ax.set_ylim(-0.01, 1.01)
 
     ax.text(0.5, 0.94, 'MÔ HÌNH DỮ LIỆU TÀI LIỆU BSON VÀ CẤU TRÚC NHÚNG TRONG MONGODB (11 COLLECTIONS)',
             ha='center', va='center', fontsize=11, fontweight='bold', color='#001E2B')
@@ -632,19 +635,19 @@ def generate_fig1_8():
             ha='center', va='center', fontsize=8.2, fontstyle='italic', color='#00684A')
 
     # Collection 'users'
-    box_user = patches.FancyBboxPatch((0.03, 0.12), 0.44, 0.72, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#00ED64', lw=2)
+    box_user = patches.FancyBboxPatch((0.03, 0.12), 0.43, 0.72, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#00ED64', lw=2)
     ax.add_patch(box_user)
-    h_user = patches.FancyBboxPatch((0.03, 0.77), 0.44, 0.07, boxstyle='round,pad=0.01', fc='#001E2B', ec='#001E2B', lw=1)
+    h_user = patches.FancyBboxPatch((0.03, 0.77), 0.43, 0.07, boxstyle='round,pad=0.01', fc='#001E2B', ec='#001E2B', lw=1)
     ax.add_patch(h_user)
-    ax.text(0.25, 0.805, 'TẬP HỢP CHÍNH: users (Hồ sơ nhân sự)', ha='center', va='center', fontsize=9.5, fontweight='bold', color='#00ED64')
+    ax.text(0.245, 0.805, 'TẬP HỢP CHÍNH: users (Hồ sơ nhân sự)', ha='center', va='center', fontsize=9.2, fontweight='bold', color='#00ED64')
 
     lines_user = [
         '{',
         '  "_id": ObjectId("66a01b2c4f1e..."),',
-        '  "companyId": ObjectId("66a00f1a..."),  // Multi-tenant Fail-Closed',
+        '  "companyId": ObjectId("66a00f1a..."),  // Cách ly Multi-tenant',
         '  "employeeCode": "NV-2026-0042",',
-        '  "fullName": "Đỗ Anh Tuấn",',
-        '  "email": "tuan.do@peopleinsight.vn",',
+        '  "fullName": "Nguyễn Văn An",',
+        '  "email": "an.nguyen@peopleinsight.vn",',
         '  "role": "EMPLOYEE",',
         '  "departmentId": ObjectId("66a02c3d..."), // Tham chiếu Department',
         '',
@@ -656,41 +659,41 @@ def generate_fig1_8():
         '    "annualTotal": 12, "annualUsed": 2.5, "annualRemaining": 9.5,',
         '    "sickTotal": 30, "sickUsed": 1.0, "sickRemaining": 29.0',
         '  },',
-        '  "salaryConfig": {                        // Cấu hình lương cơ bản (select: false)',
+        '  "salaryConfig": {                        // Cấu hình lương (select: false)',
         '    "baseSalary": 18000000, "allowances": 2000000, "dependents": 1',
         '  },',
-        '  "refreshTokens": [                       // Phiên làm việc (Grace Window 30s)',
+        '  "refreshTokens": [                       // Phiên làm việc (Grace 30s)',
         '    { "tokenHash": "...", "expiresAt": ISODate("...") }',
         '  ]',
         '}'
     ]
-    ax.text(0.045, 0.44, '\n'.join(lines_user), ha='left', va='center', fontsize=7.1, family='monospace', color='#001E2B')
+    ax.text(0.042, 0.44, '\n'.join(lines_user), ha='left', va='center', fontsize=6.9, family='monospace', color='#001E2B')
 
     # Collection 'faceTemplates'
-    box_face = patches.FancyBboxPatch((0.52, 0.58), 0.44, 0.26, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#0284C7', lw=1.5)
+    box_face = patches.FancyBboxPatch((0.54, 0.58), 0.43, 0.26, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#0284C7', lw=1.5)
     ax.add_patch(box_face)
-    h_face = patches.FancyBboxPatch((0.52, 0.77), 0.44, 0.07, boxstyle='round,pad=0.01', fc='#0369A1', ec='#0369A1', lw=1)
+    h_face = patches.FancyBboxPatch((0.54, 0.77), 0.43, 0.07, boxstyle='round,pad=0.01', fc='#0369A1', ec='#0369A1', lw=1)
     ax.add_patch(h_face)
-    ax.text(0.74, 0.805, 'TẬP HỢP TÁCH BIỆT: faceTemplates (Bảo mật sinh trắc học)', ha='center', va='center', fontsize=8.5, fontweight='bold', color='#FFFFFF')
+    ax.text(0.755, 0.805, 'TẬP HỢP TÁCH BIỆT: faceTemplates (Sinh trắc học)', ha='center', va='center', fontsize=8.3, fontweight='bold', color='#FFFFFF')
 
     lines_face = [
         '{',
         '  "_id": ObjectId("..."),',
         '  "companyId": ObjectId("..."), "userId": ObjectId("..."),',
-        '  "encryptedDescriptors": "aes256gcm:iv:tag:...", // Mã hóa AES-256-GCM',
-        '  "modelId": "MobileNet-V2", "modelVersion": "1.0.0",',
-        '  "consentVersion": "ND13-2023",  // Tuân thủ Luật BVDLCN số 91/2025',
+        '  "encryptedPayload": "aes256gcm:iv:tag:...", // Mã hóa AES-256-GCM',
+        '  "modelId": "face-api-128d", "modelVersion": "1.0.0",',
+        '  "consentPolicyVersion": "v2026.1", // Luật BVDLCN số 91/2025',
         '  "enrolledAt": ISODate("2026-03-01T...")',
         '}'
     ]
-    ax.text(0.535, 0.67, '\n'.join(lines_face), ha='left', va='center', fontsize=7.1, family='monospace', color='#001E2B')
+    ax.text(0.552, 0.67, '\n'.join(lines_face), ha='left', va='center', fontsize=6.9, family='monospace', color='#001E2B')
 
     # Collection 'payrolls'
-    box_pay = patches.FancyBboxPatch((0.52, 0.12), 0.44, 0.38, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#DC2626', lw=1.5)
+    box_pay = patches.FancyBboxPatch((0.54, 0.12), 0.43, 0.38, boxstyle='round,pad=0.015', fc='#FFFFFF', ec='#DC2626', lw=1.5)
     ax.add_patch(box_pay)
-    h_pay = patches.FancyBboxPatch((0.52, 0.43), 0.44, 0.07, boxstyle='round,pad=0.01', fc='#991B1B', ec='#991B1B', lw=1)
+    h_pay = patches.FancyBboxPatch((0.54, 0.43), 0.43, 0.07, boxstyle='round,pad=0.01', fc='#991B1B', ec='#991B1B', lw=1)
     ax.add_patch(h_pay)
-    ax.text(0.74, 0.465, 'TẬP HỢP: payrolls (Khóa sổ nguyên tử 2026)', ha='center', va='center', fontsize=8.5, fontweight='bold', color='#FFFFFF')
+    ax.text(0.755, 0.465, 'TẬP HỢP: payrolls (Khóa sổ nguyên tử 2026)', ha='center', va='center', fontsize=8.3, fontweight='bold', color='#FFFFFF')
 
     lines_pay = [
         '{',
@@ -699,18 +702,18 @@ def generate_fig1_8():
         '  "period": "2026-10",',
         '  "grossIncome": 21450000, "netSalary": 18320000,',
         '  "taxDeduction": { "self": 15500000, "dependents": 6200000 },',
-        '  "policySnapshot": { "bhxhCeiling": 50600000, "mealTaxExempt": 1200000 },',
+        '  "policySnapshot": { "bhxhCeiling": 50600000, "mealExempt": 1200000 },',
         '  "periodLockedAt": ISODate("2026-11-05T...") // KHÓA SỔ NGUYÊN TỬ',
         '}'
     ]
-    ax.text(0.535, 0.27, '\n'.join(lines_pay), ha='left', va='center', fontsize=7.1, family='monospace', color='#001E2B')
+    ax.text(0.552, 0.27, '\n'.join(lines_pay), ha='left', va='center', fontsize=6.9, family='monospace', color='#001E2B')
 
-    # Mũi tên liên kết
-    ax.annotate('', xy=(0.52, 0.70), xytext=(0.47, 0.65), arrowprops=dict(arrowstyle='->', lw=1.5, color='#0284C7'))
-    ax.text(0.485, 0.71, '1:1', fontsize=8, fontweight='bold', color='#0284C7')
+    # Mũi tên liên kết ở giữa khe x=0.46..0.54
+    ax.annotate('', xy=(0.535, 0.70), xytext=(0.465, 0.66), arrowprops=dict(arrowstyle='->', lw=1.6, color='#0284C7'))
+    ax.text(0.50, 0.715, '1:1', ha='center', va='center', fontsize=8.2, fontweight='bold', color='#0284C7')
 
-    ax.annotate('', xy=(0.52, 0.35), xytext=(0.47, 0.40), arrowprops=dict(arrowstyle='->', lw=1.5, color='#DC2626'))
-    ax.text(0.485, 0.35, '1:N', fontsize=8, fontweight='bold', color='#DC2626')
+    ax.annotate('', xy=(0.535, 0.35), xytext=(0.465, 0.39), arrowprops=dict(arrowstyle='->', lw=1.6, color='#DC2626'))
+    ax.text(0.50, 0.33, '1:N', ha='center', va='center', fontsize=8.2, fontweight='bold', color='#DC2626')
 
     # Footer
     ax.text(0.5, 0.05, 'Index Unique: { companyId: 1, userId: 1, period: 1 } | Multi-tenant Mongoose Plugin tự động chèn { companyId } vào mọi truy vấn',
@@ -793,18 +796,20 @@ def generate_fig1_10():
     rect_main = patches.FancyBboxPatch((0.01, 0.02), 0.98, 0.96, boxstyle="round,pad=0.02",
                                        fc="#FFFFFF", ec="#3178C6", lw=1.5)
     ax.add_patch(rect_main)
+    ax.set_xlim(-0.02, 1.02)
+    ax.set_ylim(-0.01, 1.01)
 
     ax.text(0.5, 0.93, "HỆ THỐNG KIỂU TĨNH TYPESCRIPT VÀ BẢO ĐẢM AN TOÀN TRONG GIAO DIỆN REACTJS", 
             ha='center', va='center', fontsize=11, fontweight='bold', color='#1E3A8A')
-    ax.text(0.5, 0.88, "Kiểm tra kiểu tại thời điểm biên dịch (Compile-time Type Safety) ngăn chặn hoàn toàn lỗi Runtime trên Kiosk", 
+    ax.text(0.5, 0.88, "Kiểm tra kiểu tại thời điểm biên dịch (Compile-time Type Safety) phát hiện lỗi sớm trước khi chạy Kiosk", 
             ha='center', va='center', fontsize=8.2, fontstyle='italic', color='#2563EB')
 
     # Khung trái: Định nghĩa Interface & Type
-    box_ts = patches.FancyBboxPatch((0.03, 0.10), 0.45, 0.74, boxstyle="round,pad=0.015", fc="#F8FAFC", ec="#3178C6", lw=1.2)
+    box_ts = patches.FancyBboxPatch((0.03, 0.10), 0.43, 0.74, boxstyle="round,pad=0.015", fc="#F8FAFC", ec="#3178C6", lw=1.2)
     ax.add_patch(box_ts)
-    h_ts = patches.FancyBboxPatch((0.03, 0.78), 0.45, 0.06, boxstyle="round,pad=0.01", fc="#3178C6", ec="#3178C6", lw=1)
+    h_ts = patches.FancyBboxPatch((0.03, 0.78), 0.43, 0.06, boxstyle="round,pad=0.01", fc="#3178C6", ec="#3178C6", lw=1)
     ax.add_patch(h_ts)
-    ax.text(0.255, 0.81, "1. ĐỊNH NGHĨA KIỂU TĨNH (TYPESCRIPT INTERFACES)", ha="center", va="center", fontsize=8.5, fontweight="bold", color="#FFFFFF")
+    ax.text(0.245, 0.81, "1. ĐỊNH NGHĨA KIỂU TĨNH (TYPESCRIPT INTERFACES)", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#FFFFFF")
 
     ts_code = [
         "// Định nghĩa hợp đồng dữ liệu chấm công FaceID Kiosk",
@@ -829,14 +834,14 @@ def generate_fig1_10():
         "  netSalary: number;",
         "}"
     ]
-    ax.text(0.045, 0.44, "\n".join(ts_code), ha="left", va="center", fontsize=7.1, family="monospace", color="#0F172A")
+    ax.text(0.042, 0.44, "\n".join(ts_code), ha="left", va="center", fontsize=6.8, family="monospace", color="#0F172A")
 
     # Khung phải: Ứng dụng trong React Component
-    box_react = patches.FancyBboxPatch((0.52, 0.10), 0.45, 0.74, boxstyle="round,pad=0.015", fc="#F0F9FF", ec="#0284C7", lw=1.2)
+    box_react = patches.FancyBboxPatch((0.54, 0.10), 0.43, 0.74, boxstyle="round,pad=0.015", fc="#F0F9FF", ec="#0284C7", lw=1.2)
     ax.add_patch(box_react)
-    h_react = patches.FancyBboxPatch((0.52, 0.78), 0.45, 0.06, boxstyle="round,pad=0.01", fc="#0284C7", ec="#0284C7", lw=1)
+    h_react = patches.FancyBboxPatch((0.54, 0.78), 0.43, 0.06, boxstyle="round,pad=0.01", fc="#0284C7", ec="#0284C7", lw=1)
     ax.add_patch(h_react)
-    ax.text(0.745, 0.81, "2. KIỂM SOÁT PROPS & HOOKS TRONG REACT COMPONENT", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#FFFFFF")
+    ax.text(0.755, 0.81, "2. KIỂM SOÁT PROPS & HOOKS TRONG REACT", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#FFFFFF")
 
     react_code = [
         "// React Component có định kiểu chặt chẽ (Props & State)",
@@ -848,24 +853,26 @@ def generate_fig1_10():
         "export const SpikeFaceBench: React.FC<SpikeFaceBenchProps> = ({",
         "  companyId, onCheckinSuccess",
         "}) => {",
-        "  const [metrics, setMetrics] = useState<IFaceBenchmarkMetrics | null>(null);",
-        "  const [challenge, setChallenge] = useState<IKioskChallenge | null>(null);",
+        "  const [metrics, setMetrics] =",
+        "    useState<IFaceBenchmarkMetrics | null>(null);",
+        "  const [challenge, setChallenge] =",
+        "    useState<IKioskChallenge | null>(null);",
         "",
         "  // Trình biên dịch TypeScript bắt lỗi ngay lập tức nếu:",
-        "  // 1. Truy cập sai tên thuộc tính (VD: metrics.fps_avg → Báo lỗi đỏ)",
+        "  // 1. Truy cập sai tên thuộc tính (VD: metrics.fps_avg -> Báo lỗi)",
         "  // 2. Chưa xử lý trường hợp null trước khi đọc thuộc tính",
         "  // 3. Truyền sai kiểu dữ liệu giữa Props và State",
         "  return <div className='kiosk-viewport'>...</div>;",
         "};"
     ]
-    ax.text(0.535, 0.44, "\n".join(react_code), ha="left", va="center", fontsize=7.1, family="monospace", color="#0F172A")
+    ax.text(0.552, 0.44, "\n".join(react_code), ha="left", va="center", fontsize=6.7, family="monospace", color="#0F172A")
 
-    # Mũi tên tương hỗ
-    ax.annotate("", xy=(0.52, 0.50), xytext=(0.48, 0.50), arrowprops=dict(arrowstyle="<->", lw=1.8, color="#2563EB"))
-    ax.text(0.50, 0.53, "Type Safe", ha="center", va="center", fontsize=7.5, fontweight="bold", color="#2563EB")
+    # Mũi tên tương hỗ nằm gọn trong khe x=0.475..0.525
+    ax.annotate("", xy=(0.525, 0.50), xytext=(0.475, 0.50), arrowprops=dict(arrowstyle="<->", lw=1.8, color="#2563EB"))
+    ax.text(0.50, 0.545, "Type\nSafe", ha="center", va="center", fontsize=7.5, fontweight="bold", color="#2563EB")
 
     # Footer
-    ax.text(0.5, 0.05, "Lợi ích: Triệt tiêu 100% lỗi runtime TypeError: Cannot read property of undefined trên thiết bị Kiosk hoạt động 24/7", 
+    ax.text(0.5, 0.05, "Lợi ích: Phát hiện sớm lỗi kiểu dữ liệu (TypeError) ngay lúc biên dịch, giúp Kiosk vận hành ổn định 24/7", 
             ha="center", va="center", fontsize=8.2, fontweight="bold", color="#0369A1")
 
     plt.tight_layout()

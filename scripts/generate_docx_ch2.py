@@ -182,7 +182,7 @@ def render_inline_markdown(paragraph, text, font_size=Pt(13), default_color=None
     if not text:
         return
     text = text.replace('-->', '→').replace('->', '→')
-    pattern = r'(\[.*?\]\(https?://[^\s)]+\)|\[\d+\]|https?://[^\s,;\)\]]+|\*\*.*?\*\*|\*.*?\*)'
+    pattern = r'(\[.*?\]\(https?://[^\s)]+\)|\[\d+\]|https?://[^\s,;\)\]]+|\*\*.*?\*\*|`.*?`|\*.*?\*)'
     tokens = re.split(pattern, text)
 
     for token in tokens:
@@ -220,6 +220,13 @@ def render_inline_markdown(paragraph, text, font_size=Pt(13), default_color=None
             r.font.bold = True
             if default_color:
                 r.font.color.rgb = default_color
+            continue
+
+        if token.startswith('`') and token.endswith('`') and len(token) >= 2:
+            r = paragraph.add_run(token[1:-1])
+            r.font.name = 'Consolas'
+            r.font.size = Pt(max(font_size.pt - 1.5, 9.5))
+            r.font.color.rgb = RGBColor(30, 41, 59)
             continue
 
         if token.startswith('*') and token.endswith('*') and len(token) >= 2:
@@ -295,10 +302,17 @@ def parse_markdown_to_doc(doc, md_content, base_dir=r'c:\K23CNT1\DANT\DATN\docs\
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
 
+        headers_clean = [h.strip().replace('*', '') for h in rows_data[0]] if rows_data else []
         if num_cols == 2:
-            widths = [Inches(1.8), Inches(4.5)]
+            if headers_clean == ['Phương thức', 'Thuộc tính'] or headers_clean == ['Thuộc tính', 'Phương thức']:
+                widths = [Inches(3.15), Inches(3.15)]
+            else:
+                widths = [Inches(1.8), Inches(4.5)]
         elif num_cols == 3:
-            widths = [Inches(0.8), Inches(2.0), Inches(3.5)]
+            if len(headers_clean) >= 3 and headers_clean[0] == 'Trường':
+                widths = [Inches(1.85), Inches(1.25), Inches(3.20)]
+            else:
+                widths = [Inches(0.8), Inches(2.0), Inches(3.5)]
         else:
             widths = [Inches(6.3 / num_cols)] * num_cols
 
@@ -837,6 +851,7 @@ def add_sub_cover_page(doc):
 
 def main():
     output_dir = r'c:\K23CNT1\DANT\DATN\docs\report'
+    ch3_md_path = os.path.join(output_dir, 'ch3_thiet_ke_he_thong.md')
     ch2_md_path = os.path.join(output_dir, 'ch2_khao_sat_va_phan_tich.md')
     ch1_md_path = os.path.join(output_dir, 'ch1_tong_quan.md')
     mo_dau_path = os.path.join(output_dir, 'mo_dau.md')
@@ -848,7 +863,22 @@ def main():
     danh_muc_hinh_anh_path = os.path.join(output_dir, 'danh_muc_hinh_anh.md')
     tai_lieu_path = os.path.join(output_dir, 'tai_lieu_tham_khao.md')
 
-    # 1. FILE ĐỘC LẬP: CHƯƠNG 2 KHẢO SÁT VÀ PHÂN TÍCH HỆ THỐNG
+    # 1. FILE ĐỘC LẬP: CHƯƠNG 3 THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU
+    if os.path.exists(ch3_md_path):
+        doc_ch3 = Document()
+        setup_page(doc_ch3)
+        with open(ch3_md_path, 'r', encoding='utf-8') as f:
+            parse_markdown_to_doc(doc_ch3, f.read(), base_dir=output_dir)
+        file_ch3 = os.path.join(output_dir, 'CHƯƠNG_3_THIET_KE_HE_THONG_PEOPLEINSIGHT_AI.docx')
+        try:
+            doc_ch3.save(file_ch3)
+            print(f"Created: {file_ch3}")
+        except PermissionError:
+            file_ch3_new = os.path.join(output_dir, 'CHƯƠNG_3_THIET_KE_HE_THONG_PEOPLEINSIGHT_AI_NEW.docx')
+            doc_ch3.save(file_ch3_new)
+            print(f"File locked by Word. Saved to: {file_ch3_new}")
+
+    # 2. FILE ĐỘC LẬP: CHƯƠNG 2 KHẢO SÁT VÀ PHÂN TÍCH HỆ THỐNG
     doc_ch2 = Document()
     setup_page(doc_ch2)
     with open(ch2_md_path, 'r', encoding='utf-8') as f:
@@ -917,6 +947,11 @@ def main():
 
     with open(ch2_md_path, 'r', encoding='utf-8') as f:
         parse_markdown_to_doc(doc_full, f.read(), base_dir=output_dir)
+
+    if os.path.exists(ch3_md_path):
+        doc_full.add_page_break()
+        with open(ch3_md_path, 'r', encoding='utf-8') as f:
+            parse_markdown_to_doc(doc_full, f.read(), base_dir=output_dir)
 
     if os.path.exists(tai_lieu_path):
         doc_full.add_page_break()

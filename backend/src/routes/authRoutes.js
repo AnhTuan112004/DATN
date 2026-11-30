@@ -10,8 +10,15 @@ const router = Router();
 router.post('/login', authLimiter, authController.login);
 router.post('/refresh', authController.refresh);
 
+// Quên mật khẩu & Đặt lại mật khẩu
+router.post('/forgot-password', authLimiter, authController.forgotPassword);
+router.post('/reset-password', authLimiter, authController.resetPassword);
+
 // Endpoint đăng xuất (hỗ trợ cả có token và đã hết hạn access token)
 router.post('/logout', optionalAuthenticate, authController.logout);
+
+// Endpoint đổi mật khẩu (yêu cầu Access Token)
+router.post('/change-password', authenticate, authController.changePassword);
 
 // Endpoint thông tin tài khoản hiện tại (yêu cầu Access Token)
 router.get('/me', authenticate, authController.getMe);

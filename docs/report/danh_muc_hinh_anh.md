@@ -30,4 +30,10 @@
 | **Hình 2.11** | Biểu đồ hoạt động: Quy trình phê duyệt đơn từ 2 cấp & trừ phép nguyên tử | 32 |
 | **Hình 2.12** | Biểu đồ hoạt động: Quy trình suy luận & dự báo nguy cơ thôi việc Machine Learning | 33 |
 | **Hình 2.13** | Biểu đồ hoạt động: Quy trình ứng tuyển, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn | 34 |
+| **Hình 3.1** | Thiết kế tổng quát gói kiến trúc phân tầng hệ thống PeopleInsight AI | 35 |
+| **Hình 3.2** | Thiết kế chi tiết các gói cấu trúc mã nguồn Frontend và Backend | 36 |
+| **Hình 3.3** | Thiết kế giao diện Wireframe trang chủ Bảng điều khiển Desktop | 38 |
+| **Hình 3.4** | Thiết kế giao diện Wireframe Mobile Responsive và Kiosk FaceID | 39 |
+| **Hình 3.5** | Sơ đồ lớp tổng quát hệ thống PeopleInsight AI (UML 2.5) | 43 |
+| **Hình 3.6** | Biểu đồ thực thể liên kết (E-R Diagram) 11 Collections hệ thống PeopleInsight AI | 50 |
 

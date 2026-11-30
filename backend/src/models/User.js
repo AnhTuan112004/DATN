@@ -55,6 +55,11 @@ const RoleProposalSchema = new Schema({
   comment: { type: String, default: '' },
 }, { _id: false });
 
+const PasswordResetSchema = new Schema({
+  otpHash: { type: String, required: true },
+  expiresAt: { type: Date, required: true },
+}, { _id: false });
+
 const UserSchema = new Schema({
   companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true, immutable: true },
   departmentId: { type: Schema.Types.ObjectId, ref: 'Department', default: null, index: true },
@@ -76,6 +81,7 @@ const UserSchema = new Schema({
   leaveBalance: { type: LeaveBalanceSchema, default: () => ({}) },
   salaryConfig: { type: SalaryConfigSchema, default: () => ({}), select: false },
   refreshTokens: { type: [RefreshTokenSchema], default: [], select: false },
+  passwordReset: { type: PasswordResetSchema, default: null, select: false },
   roleProposal: { type: RoleProposalSchema, default: null },
 
   // ML Retention Feature Support

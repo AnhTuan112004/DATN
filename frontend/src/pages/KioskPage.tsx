@@ -887,7 +887,7 @@ export const KioskPage: React.FC = () => {
 
           {/* CẢNH BÁO NHIỀU KHUÔN MẶT */}
           {faceCount > 1 && !attendanceResult && !checkInError && (
-            <div className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-rose-950/95 backdrop-blur-xl border-2 border-rose-500/80 rounded-2xl p-4 shadow-2xl z-30 animate-fade-in">
+            <div className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-rose-950/95 backdrop-blur-xl border border-rose-500/80 rounded-2xl p-4 shadow-2xl z-30 animate-fade-in">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-500 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/30">
                   <AlertTriangle className="w-6 h-6 text-rose-400 animate-bounce" />

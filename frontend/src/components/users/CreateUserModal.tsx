@@ -93,18 +93,18 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-2xl bg-surface border-2 border-line rounded-3xl shadow-hard-lg overflow-hidden flex flex-col max-h-[90vh] text-fg">
+      <div className="relative w-full max-w-2xl bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col max-h-[90vh] text-fg">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-line bg-surface shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface shrink-0">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-lime/20 border-2 border-line flex items-center justify-center text-ink shadow-hard">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <UserPlus className="w-5 h-5" />
             </div>
             <h3 className="font-black text-lg text-fg font-display">Thêm Mới Hồ Sơ Nhân Sự</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition-colors cursor-pointer shadow-hard"
+            className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5" />
           </button>
@@ -114,7 +114,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Section 1: Thông tin cơ bản */}
           <div className="space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-wider text-fg border-b-2 border-line pb-2 font-display">
+            <h4 className="text-xs font-black uppercase tracking-wider text-fg border-b border-line pb-2 font-display">
               1. Thông Tin Định Danh Nhân Viên
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -128,7 +128,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   placeholder="Ví dụ: Nguyễn Văn An"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>
 
@@ -142,7 +142,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   placeholder="an.nguyen@company.vn"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>
 
@@ -155,7 +155,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   placeholder="Để trống = tự động NV00xx"
                   value={form.employeeCode}
                   onChange={(e) => setForm({ ...form, employeeCode: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted font-mono focus:outline-none focus:border-accent font-medium shadow-hard"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted font-mono focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>
 
@@ -166,7 +166,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   placeholder="0912345678"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>
 
@@ -175,7 +175,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                 <select
                   value={form.departmentId}
                   onChange={(e) => setForm({ ...form, departmentId: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                 >
                   <option value="">-- Chưa phân bổ --</option>
                   {departments.map((dept) => (
@@ -191,7 +191,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                 <select
                   value={form.managerId}
                   onChange={(e) => setForm({ ...form, managerId: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                 >
                   <option value="">-- BOD / Không có --</option>
                   {managers.map((mgr) => (
@@ -208,7 +208,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   type="text"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg font-mono focus:outline-none focus:border-accent font-medium shadow-hard"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg font-mono focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>
 
@@ -218,7 +218,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   type="date"
                   value={form.hireDate}
                   onChange={(e) => setForm({ ...form, hireDate: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                 />
               </div>
             </div>
@@ -226,7 +226,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
 
           {/* Section 2: Hợp đồng khởi tạo */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center justify-between border-b-2 border-line pb-2">
+            <div className="flex items-center justify-between border-b border-line pb-2">
               <h4 className="text-xs font-black uppercase tracking-wider text-fg font-display">
                 2. Hợp Đồng Lao Động Ban Đầu
               </h4>
@@ -235,20 +235,20 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   type="checkbox"
                   checked={form.includeContract}
                   onChange={(e) => setForm({ ...form, includeContract: e.target.checked })}
-                  className="w-4 h-4 rounded border-2 border-line accent-lime cursor-pointer"
+                  className="w-4 h-4 rounded border border-line accent-lime cursor-pointer"
                 />
                 <span>Kèm hợp đồng ban đầu</span>
               </label>
             </div>
 
             {form.includeContract && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-surface-2 p-4 border-2 border-line rounded-2xl shadow-hard">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-surface-2 p-4 border border-line rounded-2xl shadow-sm">
                 <div>
                   <label className="block text-fg font-bold mb-1">Loại Hợp Đồng</label>
                   <select
                     value={form.contractType}
                     onChange={(e) => setForm({ ...form, contractType: e.target.value as ContractType })}
-                    className="w-full px-3 py-2 bg-surface border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                   >
                     <option value="PROBATION">Thử việc (PROBATION)</option>
                     <option value="DEFINITE">Xác định thời hạn (DEFINITE)</option>
@@ -264,7 +264,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                     step="500000"
                     value={form.baseSalary}
                     onChange={(e) => setForm({ ...form, baseSalary: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-surface border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm"
                   />
                 </div>
 
@@ -276,7 +276,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                     step="100000"
                     value={form.allowance}
                     onChange={(e) => setForm({ ...form, allowance: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-surface border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm"
                   />
                 </div>
 
@@ -286,7 +286,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                     type="date"
                     value={form.effectiveFrom}
                     onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })}
-                    className="w-full px-3 py-2 bg-surface border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                   />
                 </div>
 
@@ -297,7 +297,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                       type="date"
                       value={form.effectiveTo}
                       onChange={(e) => setForm({ ...form, effectiveTo: e.target.value })}
-                      className="w-full px-3 py-2 bg-surface border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                     />
                   </div>
                 )}
@@ -306,35 +306,35 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
           </div>
 
           {error && (
-            <div className="flex items-start space-x-2 p-3.5 bg-rose-500/10 border-2 border-line rounded-2xl text-rose-700 text-xs font-bold">
+            <div className="flex items-start space-x-2 p-3.5 bg-rose-500/10 border border-line rounded-2xl text-rose-700 text-xs font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end space-x-3 pt-3 border-t-2 border-line">
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 text-xs font-bold text-fg border-2 border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-hard"
+              className="px-4 py-2.5 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-sm"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center space-x-2 px-6 py-2.5 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard transition-all cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50"
+              className="inline-flex items-center space-x-2 px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-ink" />
+                  <Loader2 className="w-4 h-4 animate-spin text-current" />
                   <span>Đang xử lý...</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-ink" />
+                  <CheckCircle2 className="w-4 h-4 text-current" />
                   <span>Tạo Nhân Viên</span>
                 </>
               )}

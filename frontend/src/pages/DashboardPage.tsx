@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   Clock,
   FileText,
-  Check,
-  X,
   ChevronRight,
   CheckCircle2,
   Activity,
@@ -48,7 +46,7 @@ const initialManagementTasks: PendingTask[] = [
     type: 'Nghỉ phép năm',
     detail: 'Xin nghỉ phép 2 ngày (28/10 - 29/10) giải quyết việc gia đình',
     timeAgo: '2 giờ trước',
-    avatarBg: 'bg-lime text-ink',
+    avatarBg: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
   },
   {
     id: 'req_2',
@@ -58,7 +56,7 @@ const initialManagementTasks: PendingTask[] = [
     type: 'Giải trình quên công',
     detail: 'Quên chấm công ca chiều ngày 26/10 do họp trực tuyến với đối tác',
     timeAgo: '4 giờ trước',
-    avatarBg: 'bg-sky text-ink',
+    avatarBg: 'bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300',
   },
   {
     id: 'req_3',
@@ -68,7 +66,7 @@ const initialManagementTasks: PendingTask[] = [
     type: 'Làm thêm giờ (OT)',
     detail: 'Làm thêm 3.5 giờ hoàn thiện hồ sơ ứng viên quý 4',
     timeAgo: 'Hôm qua',
-    avatarBg: 'bg-lilac text-ink',
+    avatarBg: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
   },
 ];
 
@@ -250,37 +248,37 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6 animate-fadeIn pb-12 font-sans select-none">
 
-      {/* Toast thông báo phong cách Giấy & Mực */}
+      {/* Toast thông báo phong cách Clean Minimalist */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-lime border-2 border-line shadow-hard text-xs font-bold text-ink animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-ink shrink-0" />
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface border border-line shadow-lg text-xs font-semibold text-fg animate-fadeIn">
+          <CheckCircle2 className="w-4 h-4 text-status-emerald shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════
-          HEADER — Neo-brutalist "Giấy & Mực", Text Dominant
+          HEADER — Clean SaaS, Nhẹ nhàng & Tinh tế
           ═══════════════════════════════════════════════════════════════ */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b-2 border-line">
+      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b border-line">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-md bg-surface border-2 border-line font-mono text-[11px] font-bold uppercase tracking-wider text-fg shadow-hard-sm">
+            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 font-mono text-[11px] font-semibold uppercase tracking-wider">
               <span className="sm:hidden">QUẢN TRỊ DOANH NGHIỆP</span>
               <span className="hidden sm:inline">HỆ THỐNG QUẢN TRỊ DOANH NGHIỆP</span>
             </span>
-            <span className="text-xs font-mono font-medium text-muted">
+            <span className="text-xs font-medium text-muted">
               · {formatDate()}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-fg leading-tight tracking-tight text-balance">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-fg leading-tight tracking-tight text-balance">
             Chào buổi {getGreeting()},{' '}
-            <span className="underline decoration-lime decoration-8 underline-offset-4 text-fg">
+            <span className="text-primary">
               {user?.fullName?.split(' ').slice(-1)[0] || 'bạn'}
             </span>!
           </h1>
 
-          <p className="text-sm sm:text-base text-muted font-medium max-w-2xl leading-relaxed">
+          <p className="text-sm text-muted font-normal max-w-2xl leading-relaxed">
             {isManager
               ? tasks.length > 0
                 ? `Hôm nay có ${tasks.length} đơn đang chờ bạn phê duyệt. Toàn doanh nghiệp có 48/50 nhân sự đã có mặt đúng giờ.`
@@ -292,14 +290,14 @@ export const DashboardPage: React.FC = () => {
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => navigate('/leave-requests')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-fg bg-surface hover:bg-surface-2 border-2 border-line shadow-hard transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer focus-visible:outline-2 outline-offset-2 outline-primary"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium text-fg bg-surface hover:bg-surface-2 border border-line shadow-sm transition-all cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-fg" />
+            <FileText className="w-4 h-4 text-muted" />
             Tạo đơn từ
           </button>
           <button
             onClick={() => navigate('/attendance')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-on-primary bg-primary border-2 border-line shadow-hard transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer focus-visible:outline-2 outline-offset-2 outline-primary"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-blue-700 border border-transparent shadow-sm transition-all cursor-pointer"
           >
             <Clock className="w-4 h-4" />
             Chấm công ngay
@@ -308,174 +306,176 @@ export const DashboardPage: React.FC = () => {
       </header>
 
       {/* ═══════════════════════════════════════════════════════════════
-          BENTO KHOẢNH KHẮC CHÍNH: Ô LIME (DONUT 48/50 CỠ 7XL) + Ô SKY + Ô PEACH
+          BENTO KHOẢNH KHẮC CHÍNH: CÁC THẺ CARD TRẮNG SẠCH SẼ, DỊU MẮT
           ═══════════════════════════════════════════════════════════════ */}
       {isManager ? (
         <section className="grid grid-cols-12 gap-5">
 
-          {/* ── 1. Ô LIME LỚN: DONUT CHẤM CÔNG 48/50 Ở GIỮA VÒNG (TIÊU ĐIỂM) ── */}
-          <div className="col-span-12 lg:col-span-6 bg-lime border-2 border-ink rounded-2xl p-6 sm:p-7 shadow-hard flex flex-col justify-between">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-ink/20 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink flex items-center gap-2">
-                <Clock className="w-4 h-4 text-ink shrink-0" />
+          {/* ── 1. CARD CHẤM CÔNG HÔM NAY (Nền trắng, viền nhẹ, donut tinh tế) ── */}
+          <div className="col-span-12 lg:col-span-6 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-line pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary shrink-0" />
                 Chấm công hôm nay · Ca sáng
               </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-white border-2 border-ink text-xs font-mono font-bold text-ink shadow-hard-sm self-start sm:self-auto whitespace-nowrap">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 text-xs font-mono font-bold self-start sm:self-auto whitespace-nowrap">
                 48/50 CÓ MẶT (96%)
               </span>
             </div>
 
-            {/* Vòng Donut SVG chuẩn mực có số 48/50 ở trung tâm */}
-            <div className="my-5 flex flex-col sm:flex-row items-center justify-center gap-6">
+            {/* Vòng Donut SVG chuẩn mực */}
+            <div className="my-5 flex flex-col sm:flex-row items-center justify-center gap-8">
               <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center shrink-0">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
-                  {/* Nền vòng trắng */}
+                  {/* Nền vòng xám mờ */}
                   <circle
                     cx="80"
                     cy="80"
                     r="62"
                     fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="13"
+                    stroke="var(--line)"
+                    strokeWidth="11"
                   />
-                  {/* Cung Đúng Giờ: 45/50 (90%) — Cobalt rực rỡ */}
+                  {/* Cung Đúng Giờ: 45/50 (90%) — Xanh Primary */}
                   <circle
                     cx="80"
                     cy="80"
                     r="62"
                     fill="none"
-                    stroke="#2D4BFF"
-                    strokeWidth="13"
+                    stroke="#2563EB"
+                    strokeWidth="11"
                     strokeDasharray="350.6 389.55"
                     strokeDashoffset="0"
+                    strokeLinecap="round"
                   />
-                  {/* Cung Đi Muộn: 2/50 (4%) — Peach */}
+                  {/* Cung Đi Muộn: 2/50 (4%) — Hổ phách Amber */}
                   <circle
                     cx="80"
                     cy="80"
                     r="62"
                     fill="none"
-                    stroke="#FFB48A"
-                    strokeWidth="13"
+                    stroke="#F59E0B"
+                    strokeWidth="11"
                     strokeDasharray="15.58 389.55"
                     strokeDashoffset="-350.6"
+                    strokeLinecap="round"
                   />
-                  {/* Cung Nghỉ Phép: 3/50 (6%) — Lilac dịu */}
+                  {/* Cung Nghỉ Phép: 3/50 (6%) — Tím dịu Indigo */}
                   <circle
                     cx="80"
                     cy="80"
                     r="62"
                     fill="none"
-                    stroke="#CBB8FF"
-                    strokeWidth="13"
+                    stroke="#8B5CF6"
+                    strokeWidth="11"
                     strokeDasharray="23.37 389.55"
                     strokeDashoffset="-366.18"
+                    strokeLinecap="round"
                   />
-                  {/* Viền mực ink mỏng bao bọc donut bên ngoài và bên trong */}
-                  <circle cx="80" cy="80" r="69" fill="none" stroke="#14131A" strokeWidth="1.5" />
-                  <circle cx="80" cy="80" r="55" fill="none" stroke="#14131A" strokeWidth="1.5" />
                 </svg>
 
-                {/* Số 48/50 đặt giữa vòng, vừa vặn không tràn viền */}
+                {/* Nhãn 48/50 ở giữa vòng */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                   <div className="flex items-baseline justify-center">
-                    <span className="text-4xl sm:text-5xl font-display font-extrabold text-ink leading-none tracking-tight">
+                    <span className="text-4xl sm:text-5xl font-extrabold text-fg font-mono tracking-tight">
                       48
                     </span>
-                    <span className="text-base sm:text-lg font-display font-bold text-ink/70 ml-1">
+                    <span className="text-base sm:text-lg font-bold text-muted ml-1">
                       /50
                     </span>
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-ink/80 mt-1">
+                  <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-muted mt-0.5">
                     CÓ MẶT
                   </span>
                 </div>
               </div>
 
-              {/* Chú giải phân bổ trên ô Lime: Không ngắt dòng */}
+              {/* Chú giải phân bổ */}
               <div className="space-y-2.5 w-full sm:w-auto min-w-[210px]">
-                <div className="flex items-center justify-between gap-4 bg-white border-2 border-ink px-3.5 py-2 rounded-xl shadow-hard-sm">
+                <div className="flex items-center justify-between gap-4 bg-surface-2 border border-line px-3.5 py-2 rounded-xl">
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-3 h-3 rounded-full bg-cobalt border border-ink shrink-0" />
-                    <span className="text-xs font-bold text-ink whitespace-nowrap">Đúng giờ</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
+                    <span className="text-xs font-semibold text-fg whitespace-nowrap">Đúng giờ</span>
                   </div>
-                  <span className="text-xs font-mono font-extrabold text-ink whitespace-nowrap">45 người (90%)</span>
+                  <span className="text-xs font-mono font-bold text-fg whitespace-nowrap">45 người (90%)</span>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 bg-white border-2 border-ink px-3.5 py-2 rounded-xl shadow-hard-sm">
+                <div className="flex items-center justify-between gap-4 bg-surface-2 border border-line px-3.5 py-2 rounded-xl">
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-3 h-3 rounded-full bg-peach border border-ink shrink-0" />
-                    <span className="text-xs font-bold text-ink whitespace-nowrap">Đi muộn</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
+                    <span className="text-xs font-semibold text-fg whitespace-nowrap">Đi muộn</span>
                   </div>
-                  <span className="text-xs font-mono font-extrabold text-ink whitespace-nowrap">2 người (4%)</span>
+                  <span className="text-xs font-mono font-bold text-fg whitespace-nowrap">2 người (4%)</span>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 bg-white border-2 border-ink px-3.5 py-2 rounded-xl shadow-hard-sm">
+                <div className="flex items-center justify-between gap-4 bg-surface-2 border border-line px-3.5 py-2 rounded-xl">
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-3 h-3 rounded-full bg-lilac border border-ink shrink-0" />
-                    <span className="text-xs font-bold text-ink whitespace-nowrap">Nghỉ phép</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0" />
+                    <span className="text-xs font-semibold text-fg whitespace-nowrap">Nghỉ phép</span>
                   </div>
-                  <span className="text-xs font-mono font-extrabold text-ink whitespace-nowrap">3 người (6%)</span>
+                  <span className="text-xs font-mono font-bold text-fg whitespace-nowrap">3 người (6%)</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-ink/20 flex items-center justify-between text-xs font-medium text-ink/80">
+            <div className="pt-3 border-t border-line flex items-center justify-between text-xs font-medium text-muted">
               <span>Ca hành chính: 08:30 – 17:30 · Ân hạn: 08:45</span>
               <button
                 onClick={() => navigate('/attendance')}
-                className="font-bold underline text-ink hover:text-ink/70 transition cursor-pointer"
+                className="font-bold text-primary hover:underline transition cursor-pointer"
               >
                 Nhật ký chi tiết →
               </button>
             </div>
           </div>
 
-          {/* ── 2. Ô SKY NHỎ: ĐƠN CHỜ PHÊ DUYỆT ── */}
-          <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-sky border-2 border-ink rounded-2xl p-6 shadow-hard flex flex-col justify-between">
+          {/* ── 2. CARD ĐƠN CHỜ PHÊ DUYỆT ── */}
+          <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between border-b border-ink/20 pb-3">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-ink" />
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
                   Chờ phê duyệt
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-ink animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
               </div>
 
               <div className="mt-4">
-                <p className="text-6xl sm:text-7xl font-display font-extrabold text-ink font-mono tracking-tight leading-none">
+                <p className="text-5xl sm:text-6xl font-extrabold text-fg font-mono tracking-tight leading-none">
                   {tasks.length}
                 </p>
-                <p className="text-xs font-bold text-ink/80 mt-2 uppercase tracking-wide">
+                <p className="text-xs font-bold text-fg mt-2 uppercase tracking-wide">
                   {tasks.length > 0 ? `${tasks.length} đơn cần xử lý hôm nay` : 'Đã duyệt toàn bộ đơn'}
                 </p>
-                <p className="text-xs text-ink/80 mt-2 leading-relaxed font-medium">
+                <p className="text-xs text-muted mt-2 leading-relaxed font-normal">
                   Bao gồm nghỉ phép năm, giải trình chấm công và làm thêm giờ (OT) từ các phòng ban.
                 </p>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-ink/20 mt-4">
+            <div className="pt-4 border-t border-line mt-4">
               <button
                 onClick={() => navigate('/leave-requests')}
-                className="w-full py-2.5 bg-white hover:bg-paper text-ink font-bold text-xs rounded-xl border-2 border-ink shadow-hard-sm flex items-center justify-center gap-1.5 transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                className="w-full py-2.5 bg-surface-2 hover:bg-line/40 text-fg font-semibold text-xs rounded-xl border border-line flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>Xem hàng đợi duyệt</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4 text-muted" />
               </button>
             </div>
           </div>
 
-          {/* ── 3. Ô PEACH NHỎ: KỲ BẢNG LƯƠNG 2026 ── */}
-          <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-peach border-2 border-ink rounded-2xl p-6 shadow-hard flex flex-col justify-between">
+          {/* ── 3. CARD KỲ BẢNG LƯƠNG 2026 ── */}
+          <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between border-b border-ink/20 pb-3">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                  <Briefcase className="w-4 h-4 text-ink" />
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                  <Briefcase className="w-4 h-4 text-primary" />
                   Bảng lương 2026
                 </span>
-                <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border-2 border-ink shadow-hard-sm flex items-center gap-1 ${
-                  isPeriodLocked ? 'bg-white text-ink' : 'bg-lime text-ink'
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border flex items-center gap-1 ${
+                  isPeriodLocked 
+                    ? 'bg-slate-100 dark:bg-slate-800 text-muted border-line' 
+                    : 'bg-emerald-50 text-emerald-600 border-emerald-200'
                 }`}>
                   {isPeriodLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
                   {isPeriodLocked ? 'ĐÃ KHÓA KỲ' : 'ĐANG MỞ'}
@@ -483,96 +483,96 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               <div className="mt-4">
-                <p className="text-3xl sm:text-4xl font-display font-extrabold text-ink leading-tight tracking-tight">
+                <p className="text-2xl sm:text-3xl font-extrabold text-fg leading-tight tracking-tight">
                   Tháng 11/2026
                 </p>
-                <p className="text-xs font-bold text-ink/80 mt-1">
+                <p className="text-xs font-medium text-muted mt-1">
                   Khóa kỳ: {lockedDate}
                 </p>
-                <div className="mt-3 p-3 bg-white/90 border-2 border-ink rounded-xl text-xs space-y-1">
-                  <p className="font-bold text-ink text-xs">Luật Thuế 2026:</p>
-                  <p className="text-ink text-xs leading-relaxed font-medium">
+                <div className="mt-3 p-3 bg-surface-2 border border-line rounded-xl text-xs space-y-1">
+                  <p className="font-bold text-fg text-xs">Luật Thuế 2026:</p>
+                  <p className="text-muted text-xs leading-relaxed font-normal">
                     Biểu 5 bậc · Giảm trừ 15.5M/6.2M · Toàn bộ tiền OT Điều 98 miễn thuế TNCN.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-ink/20 mt-4">
+            <div className="pt-4 border-t border-line mt-4">
               <button
-                onClick={() => navigate('/payroll')}
-                className="w-full py-2.5 bg-white hover:bg-paper text-ink font-bold text-xs rounded-xl border-2 border-ink shadow-hard-sm flex items-center justify-center gap-1.5 transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                onClick={() => navigate('/payrolls')}
+                className="w-full py-2.5 bg-surface-2 hover:bg-line/40 text-fg font-semibold text-xs rounded-xl border border-line flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>Chi tiết bảng lương</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4 text-muted" />
               </button>
             </div>
           </div>
         </section>
       ) : (
-        /* ── Employee view: Ô LIME (Checkin), Ô SKY (Phép năm), Ô PEACH (Phiếu lương) ── */
+        /* ── Employee view: Cards trắng dịu mắt ── */
         <section className="grid grid-cols-12 gap-5">
-          {/* Ô Lime: Chấm công hôm nay */}
-          <div className="col-span-12 sm:col-span-5 bg-lime border-2 border-ink rounded-2xl p-6 shadow-hard flex flex-col justify-between">
-            <div className="flex items-center justify-between border-b-2 border-ink/20 pb-2.5">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                <Clock className="w-4 h-4" /> Vào ca hôm nay
+          {/* Chấm công hôm nay */}
+          <div className="col-span-12 sm:col-span-5 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-primary" /> Vào ca hôm nay
               </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-white border-2 border-ink text-[11px] font-mono font-bold text-ink shadow-hard-sm">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 text-[11px] font-mono font-bold">
                 ĐÚNG GIỜ
               </span>
             </div>
             <div className="my-3">
-              <p className="text-6xl sm:text-7xl font-display font-extrabold text-ink font-mono tracking-tight leading-none">08:24</p>
-              <p className="text-xs font-bold text-ink/80 mt-2">Ca hành chính: 08:30 – 17:30 · Ân hạn đến 08:45</p>
+              <p className="text-5xl sm:text-6xl font-extrabold text-fg font-mono tracking-tight leading-none">08:24</p>
+              <p className="text-xs font-medium text-muted mt-2">Ca hành chính: 08:30 – 17:30 · Ân hạn đến 08:45</p>
             </div>
-            <div className="pt-3 border-t-2 border-ink/20 text-xs font-medium text-ink/75">
+            <div className="pt-3 border-t border-line text-xs font-medium text-muted">
               Ghi nhận qua: Kiosk FaceID • Keangnam 72
             </div>
           </div>
 
-          {/* Ô Sky: Số dư phép năm */}
-          <div className="col-span-6 sm:col-span-3 bg-sky border-2 border-ink rounded-2xl p-6 shadow-hard flex flex-col justify-between">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink block border-b-2 border-ink/20 pb-2.5">
+          {/* Số dư phép năm */}
+          <div className="col-span-6 sm:col-span-3 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted block border-b border-line pb-2.5">
               Phép năm còn lại
             </span>
             <div className="my-2">
-              <p className="text-5xl sm:text-6xl font-display font-extrabold text-ink font-mono leading-none">
+              <p className="text-4xl sm:text-5xl font-extrabold text-fg font-mono leading-none">
                 {user?.leaveBalance?.annualRemaining ?? 10}
-                <span className="text-2xl font-bold text-ink/60 ml-1">ngày</span>
+                <span className="text-xl font-bold text-muted ml-1">ngày</span>
               </p>
-              <p className="text-xs font-bold text-ink/80 mt-2">
+              <p className="text-xs font-medium text-muted mt-2">
                 Đã dùng {user?.leaveBalance?.annualUsed ?? 2} / {user?.leaveBalance?.annualTotal ?? 12} ngày
               </p>
             </div>
-            <div className="pt-3 border-t-2 border-ink/20">
+            <div className="pt-3 border-t border-line">
               <button
                 onClick={() => navigate('/leave-requests')}
-                className="text-xs font-bold underline text-ink hover:text-ink/70 transition cursor-pointer"
+                className="text-xs font-bold text-primary hover:underline transition cursor-pointer"
               >
                 Gửi đơn xin nghỉ phép →
               </button>
             </div>
           </div>
 
-          {/* Ô Peach: Phiếu lương tháng này */}
-          <div className="col-span-6 sm:col-span-4 bg-peach border-2 border-ink rounded-2xl p-6 shadow-hard flex flex-col justify-between">
-            <div className="flex items-center justify-between border-b-2 border-ink/20 pb-2.5">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-ink" /> Phiếu lương T11
+          {/* Phiếu lương tháng này */}
+          <div className="col-span-6 sm:col-span-4 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="flex items-center justify-between border-b border-line pb-2.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                <Zap className="w-4 h-4 text-primary" /> Phiếu lương T11
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-white border-2 border-ink text-[10px] font-mono font-bold text-ink shadow-hard-sm">
+              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-muted border border-line text-[10px] font-mono font-bold">
                 {isPeriodLocked ? 'ĐÃ KHÓA' : 'ĐANG MỞ'}
               </span>
             </div>
             <div className="my-2">
-              <p className="text-2xl sm:text-3xl font-display font-extrabold text-ink leading-tight">Bảng Lương 2026</p>
-              <p className="text-xs font-medium text-ink/80 mt-1">Biểu 5 bậc mới · Miễn thuế OT Điều 98</p>
+              <p className="text-xl sm:text-2xl font-extrabold text-fg leading-tight">Bảng Lương 2026</p>
+              <p className="text-xs font-medium text-muted mt-1">Biểu 5 bậc mới · Miễn thuế OT Điều 98</p>
             </div>
-            <div className="pt-3 border-t-2 border-ink/20">
+            <div className="pt-3 border-t border-line">
               <button
-                onClick={() => navigate('/payroll')}
-                className="w-full py-2 bg-white hover:bg-paper text-ink font-bold text-xs rounded-xl border-2 border-ink shadow-hard-sm flex items-center justify-center gap-1 transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                onClick={() => navigate('/payrolls')}
+                className="w-full py-2 bg-surface-2 hover:bg-line/40 text-fg font-semibold text-xs rounded-xl border border-line flex items-center justify-center gap-1 transition cursor-pointer"
               >
                 Xem chi tiết phiếu lương <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
@@ -589,28 +589,28 @@ export const DashboardPage: React.FC = () => {
         {/* CỘT TRÁI (7 CỘT): DANH SÁCH PHÊ DUYỆT / ĐƠN TỪ + DÒNG THỜI GIAN */}
         <div className="lg:col-span-7 space-y-6">
           {isManager ? (
-            <section className="bg-surface border-2 border-line rounded-2xl shadow-hard overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-line bg-surface-2 flex items-center justify-between">
+            <section className="bg-surface border border-line rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-display font-bold text-fg flex items-center gap-2">
+                  <h2 className="text-base font-bold text-fg flex items-center gap-2">
                     Việc cần phê duyệt
                     {tasks.length > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-mono font-extrabold bg-sky text-ink border border-line rounded shadow-hard-sm">
+                      <span className="px-2 py-0.5 text-xs font-mono font-bold bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 rounded-full">
                         {tasks.length}
                       </span>
                     )}
                   </h2>
-                  <p className="text-xs text-muted mt-0.5 font-medium">Nghỉ phép năm, OT, và giải trình chấm công của cấp dưới</p>
+                  <p className="text-xs text-muted mt-0.5 font-normal">Nghỉ phép năm, OT, và giải trình chấm công của cấp dưới</p>
                 </div>
                 <button
                   onClick={() => navigate('/leave-requests')}
-                  className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 transition cursor-pointer"
+                  className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 transition cursor-pointer"
                 >
                   Xem tất cả <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="divide-y-2 divide-line/15">
+              <div className="divide-y divide-line">
                 {tasks.length === 0 ? (
                   <div className="py-12 text-center space-y-2 bg-surface">
                     <CheckCircle2 className="w-8 h-8 mx-auto text-status-emerald" />
@@ -621,7 +621,7 @@ export const DashboardPage: React.FC = () => {
                   tasks.map((task) => (
                     <div key={task.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-2/60 transition">
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <div className={`w-9 h-9 rounded-xl ${task.avatarBg} border-2 border-line shadow-hard-sm flex items-center justify-center font-display font-extrabold text-sm shrink-0 mt-0.5`}>
+                        <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-sm shrink-0 mt-0.5">
                           {task.name.charAt(0)}
                         </div>
                         <div className="min-w-0 space-y-1">
@@ -629,26 +629,26 @@ export const DashboardPage: React.FC = () => {
                             <span className="font-bold text-sm text-fg">{task.name}</span>
                             <span className="text-muted">·</span>
                             <span className="text-xs font-medium text-muted">{task.department}</span>
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-surface-2 text-fg border border-line">
+                            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-muted border border-line">
                               {task.type}
                             </span>
                           </div>
-                          <p className="text-xs text-fg/80 leading-relaxed font-medium">{task.detail}</p>
+                          <p className="text-xs text-muted leading-relaxed font-normal">{task.detail}</p>
                           <p className="text-[11px] font-mono text-muted">Gửi {task.timeAgo}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+                      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                         <button
                           onClick={() => handleReject(task.id, task.name)}
-                          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-status-rose bg-surface hover:bg-surface-2 border-2 border-line shadow-hard-sm transition flex items-center gap-1 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg border border-line text-xs font-medium text-fg hover:bg-surface-2 transition cursor-pointer"
                         >
-                          <X className="w-3.5 h-3.5" /> Từ chối
+                          Từ chối
                         </button>
                         <button
                           onClick={() => handleApprove(task.id, task.name)}
-                          className="px-4 py-1.5 rounded-xl text-xs font-bold text-ink bg-lime hover:bg-lime-hover border-2 border-line shadow-hard-sm transition flex items-center gap-1 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-xs font-medium text-white shadow-sm transition cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" /> Phê duyệt
+                          Phê duyệt
                         </button>
                       </div>
                     </div>
@@ -657,21 +657,21 @@ export const DashboardPage: React.FC = () => {
               </div>
             </section>
           ) : (
-            <section className="bg-surface border-2 border-line rounded-2xl shadow-hard overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-line bg-surface-2 flex items-center justify-between">
+            <section className="bg-surface border border-line rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-display font-bold text-fg">Đơn từ gần đây của tôi</h2>
-                  <p className="text-xs text-muted mt-0.5 font-medium">Tiến độ phê duyệt nghỉ phép & làm thêm giờ OT</p>
+                  <h2 className="text-base font-bold text-fg">Đơn từ gần đây của tôi</h2>
+                  <p className="text-xs text-muted mt-0.5 font-normal">Tiến độ phê duyệt nghỉ phép & làm thêm giờ OT</p>
                 </div>
                 <button
                   onClick={() => navigate('/leave-requests')}
-                  className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 transition cursor-pointer"
+                  className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 transition cursor-pointer"
                 >
                   Xem tất cả <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="divide-y-2 divide-line/15">
+              <div className="divide-y divide-line">
                 {myDemoRequests.map((req) => (
                   <div
                     key={req.id}
@@ -692,45 +692,45 @@ export const DashboardPage: React.FC = () => {
                 ))}
               </div>
 
-              <div className="px-6 py-3.5 border-t-2 border-line bg-surface-2 flex items-center justify-between">
+              <div className="px-6 py-3.5 border-t border-line bg-surface-2 flex items-center justify-between">
                 <span className="text-xs text-muted font-medium">Cần nộp đơn nghỉ phép hoặc giải trình chấm công?</span>
                 <button
                   onClick={() => navigate('/leave-requests')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-surface hover:bg-surface-2 text-fg text-xs font-bold border-2 border-line shadow-hard-sm transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5 text-primary" /> Gửi đơn mới
+                  <Send className="w-3.5 h-3.5" /> Gửi đơn mới
                 </button>
               </div>
             </section>
           )}
 
-          {/* Dòng thời gian hoạt động Neo-brutalist */}
-          <section className="bg-surface border-2 border-line rounded-2xl p-6 shadow-hard">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-line">
-              <h2 className="text-base font-display font-bold text-fg flex items-center gap-2">
+          {/* Dòng thời gian hoạt động */}
+          <section className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-line">
+              <h2 className="text-base font-bold text-fg flex items-center gap-2">
                 <Activity className="w-4 h-4 text-primary" />
                 {isManager ? 'Hoạt động toàn doanh nghiệp' : 'Lịch sử hoạt động của tôi'}
               </h2>
-              <span className="px-2 py-0.5 rounded-md bg-lime text-ink border border-line font-mono font-bold text-[10px] shadow-hard-sm">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 font-mono font-bold text-[10px]">
                 TRỰC TIẾP
               </span>
             </div>
 
             <div className="space-y-0 relative">
-              <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-line/20" />
+              <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-line" />
               {(isManager ? companyActivities : personalActivities).map((act: any) => (
                 <div key={act.id} className="flex items-start gap-4 py-3 relative">
-                  <span className={`w-3.5 h-3.5 rounded-full border-2 border-line shrink-0 mt-0.5 z-10 ${act.dot}`} />
+                  <span className={`w-3.5 h-3.5 rounded-full border border-line shrink-0 mt-0.5 z-10 ${act.dot}`} />
                   <div className="flex items-start justify-between gap-3 w-full min-w-0">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-fg leading-snug">
-                        {isManager ? <><span className="text-primary font-extrabold">{act.user}</span> — {act.action}</> : act.action}
+                        {isManager ? <><span className="text-primary font-semibold">{act.user}</span> — {act.action}</> : act.action}
                       </p>
-                      <p className="text-[11px] text-muted mt-0.5 font-medium">
+                      <p className="text-[11px] text-muted mt-0.5 font-normal">
                         {isManager ? act.method : act.detail}
                       </p>
                     </div>
-                    <span className="text-[11px] text-muted shrink-0 font-mono font-bold pt-0.5">
+                    <span className="text-[11px] text-muted shrink-0 font-mono pt-0.5">
                       {act.time}
                     </span>
                   </div>
@@ -742,26 +742,26 @@ export const DashboardPage: React.FC = () => {
 
         {/* CỘT PHẢI (5 CỘT): BIỂU ĐỒ BARCHART */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="bg-surface border-2 border-line rounded-2xl p-6 shadow-hard">
-            <div className="mb-4 pb-3 border-b-2 border-line">
-              <h2 className="text-base font-display font-bold text-fg">
+          <section className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
+            <div className="mb-4 pb-3 border-b border-line">
+              <h2 className="text-base font-bold text-fg">
                 {isManager ? 'Chấm công 7 ngày qua' : 'Giờ công tuần này'}
               </h2>
-              <p className="text-xs text-muted mt-0.5 font-medium">
+              <p className="text-xs text-muted mt-0.5 font-normal">
                 {isManager ? 'Đúng giờ, đi muộn và nghỉ phép toàn doanh nghiệp' : 'Giờ làm việc thực tế ghi nhận qua Kiosk FaceID & GPS'}
               </p>
             </div>
 
             {isManager && (
-              <div className="flex items-center gap-4 mb-4 text-xs font-semibold">
+              <div className="flex items-center gap-4 mb-4 text-xs font-medium">
                 <div className="flex items-center gap-1.5 text-fg">
-                  <span className="w-3 h-3 rounded bg-primary border border-line" /> Đúng giờ
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600" /> Đúng giờ
                 </div>
                 <div className="flex items-center gap-1.5 text-fg">
-                  <span className="w-3 h-3 rounded bg-peach border border-line" /> Đi muộn
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Đi muộn
                 </div>
                 <div className="flex items-center gap-1.5 text-fg">
-                  <span className="w-3 h-3 rounded bg-lilac border border-line" /> Nghỉ phép
+                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" /> Nghỉ phép
                 </div>
               </div>
             )}
@@ -770,26 +770,26 @@ export const DashboardPage: React.FC = () => {
               <ResponsiveContainer width="100%" height="100%">
                 {isManager ? (
                   <BarChart data={companyWeeklyAttendance} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" strokeOpacity={0.15} />
-                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--fg)', fontWeight: 600 }} axisLine={{ stroke: 'var(--line)', strokeWidth: 1.5 }} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
+                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--muted)', fontWeight: 500 }} axisLine={{ stroke: 'var(--line)', strokeWidth: 1 }} tickLine={false} />
                     <YAxis allowDecimals={false} domain={[0, 55]} tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      cursor={{ fill: 'var(--lime)', opacity: 0.2 }}
+                      cursor={{ fill: 'var(--surface-2)', opacity: 0.5 }}
                       content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
                           return (
-                            <div className="p-3 rounded-xl bg-surface border-2 border-line shadow-hard text-xs space-y-1.5 font-sans">
-                              <p className="font-display font-extrabold text-fg border-b border-line/20 pb-1">{label}</p>
-                              <p className="text-fg font-bold flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-primary border border-line shrink-0" /> Đúng giờ:</span>
+                            <div className="p-3 rounded-xl bg-surface border border-line shadow-lg text-xs space-y-1.5 font-sans">
+                              <p className="font-bold text-fg border-b border-line pb-1">{label}</p>
+                              <p className="text-fg font-medium flex items-center justify-between gap-4">
+                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" /> Đúng giờ:</span>
                                 <strong className="font-mono text-fg">{payload[0]?.value}</strong>
                               </p>
-                              <p className="text-fg font-bold flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-peach border border-line shrink-0" /> Đi muộn:</span>
+                              <p className="text-fg font-medium flex items-center justify-between gap-4">
+                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" /> Đi muộn:</span>
                                 <strong className="font-mono text-fg">{payload[1]?.value}</strong>
                               </p>
-                              <p className="text-fg font-bold flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-lilac border border-line shrink-0" /> Nghỉ phép:</span>
+                              <p className="text-fg font-medium flex items-center justify-between gap-4">
+                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" /> Nghỉ phép:</span>
                                 <strong className="font-mono text-fg">{payload[2]?.value}</strong>
                               </p>
                             </div>
@@ -798,24 +798,24 @@ export const DashboardPage: React.FC = () => {
                         return null;
                       }}
                     />
-                    <Bar dataKey="onTime" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={22} stroke="var(--line)" strokeWidth={1} />
-                    <Bar dataKey="late" fill="var(--peach)" radius={[4, 4, 0, 0]} maxBarSize={22} stroke="var(--line)" strokeWidth={1} />
-                    <Bar dataKey="leave" fill="var(--lilac)" radius={[4, 4, 0, 0]} maxBarSize={22} stroke="var(--line)" strokeWidth={1} />
+                    <Bar dataKey="onTime" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                    <Bar dataKey="late" fill="#F59E0B" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                    <Bar dataKey="leave" fill="#8B5CF6" radius={[4, 4, 0, 0]} maxBarSize={18} />
                   </BarChart>
                 ) : (
                   <BarChart data={personalWeeklyAttendance} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" strokeOpacity={0.15} />
-                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--fg)', fontWeight: 600 }} axisLine={{ stroke: 'var(--line)', strokeWidth: 1.5 }} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
+                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--muted)', fontWeight: 500 }} axisLine={{ stroke: 'var(--line)', strokeWidth: 1 }} tickLine={false} />
                     <YAxis allowDecimals={false} domain={[0, 10]} tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      cursor={{ fill: 'var(--lime)', opacity: 0.2 }}
+                      cursor={{ fill: 'var(--surface-2)', opacity: 0.5 }}
                       content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
                           const h = Number(payload[0]?.value);
                           return (
-                            <div className="p-3 rounded-xl bg-surface border-2 border-line shadow-hard text-xs font-sans">
-                              <p className="font-display font-extrabold text-fg mb-1">{label}</p>
-                              <p className="text-primary font-bold">
+                            <div className="p-3 rounded-xl bg-surface border border-line shadow-lg text-xs font-sans">
+                              <p className="font-bold text-fg mb-1">{label}</p>
+                              <p className="text-primary font-semibold">
                                 {h > 0 ? `${h} giờ làm việc` : 'Nghỉ ca'}
                               </p>
                             </div>
@@ -824,22 +824,22 @@ export const DashboardPage: React.FC = () => {
                         return null;
                       }}
                     />
-                    <Bar dataKey="hours" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={28} stroke="var(--line)" strokeWidth={1} />
+                    <Bar dataKey="hours" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={24} />
                   </BarChart>
                 )}
               </ResponsiveContainer>
             </div>
           </section>
 
-          {/* Quick info card phong cách Giấy & Mực */}
-          <div className="p-5 rounded-2xl bg-lilac border-2 border-ink shadow-hard space-y-2">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-ink px-2 py-0.5 rounded bg-white border border-ink shadow-hard-sm inline-block">
+          {/* Quick info card phong cách tinh tế */}
+          <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50 space-y-2">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-primary px-2.5 py-0.5 rounded-full bg-white dark:bg-surface border border-blue-200 dark:border-blue-800 inline-block">
               ĐIỂM NHẤN PHÁP LÝ 2026
             </span>
-            <p className="text-sm font-display font-bold text-ink">
+            <p className="text-sm font-bold text-fg">
               Áp dụng Biểu thuế lũy tiến 5 bậc &amp; Điều 98 BLLĐ
             </p>
-            <p className="text-xs text-ink/80 leading-relaxed font-medium">
+            <p className="text-xs text-muted leading-relaxed font-normal">
               Toàn bộ tiền lương làm thêm giờ (OT) hợp lệ được miễn thuế TNCN. Các khoản giảm trừ bản thân (15.5M) và người phụ thuộc (6.2M) tự động tính toán chính xác trên từng kỳ lương.
             </p>
           </div>

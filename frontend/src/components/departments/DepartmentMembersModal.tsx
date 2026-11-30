@@ -49,11 +49,11 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-3xl bg-surface border-2 border-line rounded-3xl shadow-hard-lg overflow-hidden flex flex-col max-h-[88vh] text-fg">
+      <div className="relative w-full max-w-3xl bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col max-h-[88vh] text-fg">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-line bg-surface shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface shrink-0">
           <div className="flex items-center space-x-3">
-            <span className="px-2.5 py-1 text-xs font-black rounded-xl bg-lime text-ink border-2 border-line font-mono shadow-hard">
+            <span className="px-2.5 py-1 text-xs font-black rounded-xl bg-primary text-white border border-line font-mono shadow-sm">
               {department.code}
             </span>
             <div>
@@ -66,7 +66,7 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition-colors cursor-pointer shadow-hard"
+            className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5" />
           </button>
@@ -76,9 +76,9 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Manager Spotlight Card */}
           {department.managerId ? (
-            <div className="p-4 bg-lime/10 border-2 border-line rounded-2xl flex items-center justify-between shadow-hard">
+            <div className="p-4 bg-emerald-50/50 dark:bg-emerald-950/20 border border-line rounded-2xl flex items-center justify-between shadow-sm">
               <div className="flex items-center space-x-3.5">
-                <div className="w-11 h-11 rounded-xl bg-lime border-2 border-line flex items-center justify-center text-ink font-bold shadow-hard">
+                <div className="w-11 h-11 rounded-xl bg-primary border border-line flex items-center justify-center text-white font-bold shadow-sm">
                   <UserCheck className="w-6 h-6" />
                 </div>
                 <div>
@@ -114,7 +114,7 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
                 <span className="text-xs font-bold">Đang tải danh sách nhân sự...</span>
               </div>
             ) : error ? (
-              <div className="p-3.5 bg-rose-500/10 border-2 border-line rounded-2xl text-rose-700 text-xs font-bold">
+              <div className="p-3.5 bg-rose-500/10 border border-line rounded-2xl text-rose-700 text-xs font-bold">
                 {error}
               </div>
             ) : members.length === 0 ? (
@@ -122,9 +122,9 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
                 Chưa có nhân viên nào được phân bổ vào phòng ban này.
               </div>
             ) : (
-              <div className="border-2 border-line rounded-2xl overflow-hidden bg-surface shadow-hard">
+              <div className="border border-line rounded-2xl overflow-hidden bg-surface shadow-sm">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-surface-2 border-b-2 border-line text-fg font-black uppercase tracking-wider text-[11px]">
+                  <thead className="bg-surface-2 border-b border-line text-fg font-black uppercase tracking-wider text-[11px]">
                     <tr>
                       <th className="px-4 py-3">Nhân Sự</th>
                       <th className="px-4 py-3">Mã NV</th>
@@ -142,7 +142,7 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
                       >
                         <td className="px-4 py-3 font-bold text-fg group-hover:text-accent transition-colors">
                           <div className="flex items-center space-x-2.5">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden border-2 border-line bg-surface-2 flex items-center justify-center text-xs font-bold text-fg shrink-0 shadow-hard">
+                            <div className="w-8 h-8 rounded-lg overflow-hidden border border-line bg-surface-2 flex items-center justify-center text-xs font-bold text-fg shrink-0 shadow-sm">
                               {m.avatarUrl ? (
                                 <img src={m.avatarUrl} alt={m.fullName} className="w-full h-full object-cover" />
                               ) : (
@@ -190,12 +190,12 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 bg-surface-2 border-t-2 border-line">
+        <div className="flex items-center justify-between px-6 py-4 bg-surface-2 border-t border-line">
           <span className="text-xs text-muted font-bold">Bấm vào hàng nhân sự để xem chi tiết hồ sơ</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition-all cursor-pointer uppercase tracking-wider"
+            className="px-6 py-2 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider"
           >
             Đóng
           </button>

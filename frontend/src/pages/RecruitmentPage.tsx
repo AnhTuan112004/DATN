@@ -51,18 +51,18 @@ const scoreTone = (score: number) =>
 
 const statusTone = (status: string) => {
   if (status === 'REJECTED') {
-    return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-2 border-line font-bold';
+    return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-line font-bold';
   }
   if (status === 'INTERVIEW') {
-    return 'bg-lime text-ink border-2 border-line font-black';
+    return 'bg-primary text-white border border-line font-black';
   }
   if (status === 'OFFER') {
-    return 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-2 border-line font-black';
+    return 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-line font-black';
   }
   if (status === 'SCREENED') {
-    return 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-2 border-line font-bold';
+    return 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border border-line font-bold';
   }
-  return 'bg-surface-2 text-fg border-2 border-line font-medium';
+  return 'bg-surface-2 text-fg border border-line font-medium';
 };
 
 export const RecruitmentPage: React.FC = () => {
@@ -347,7 +347,7 @@ export const RecruitmentPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* Header - Asymmetric Text Dominant */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b-2 border-line">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted bg-surface-2 border border-line px-2 py-0.5 rounded shadow-xs">
@@ -369,7 +369,7 @@ export const RecruitmentPage: React.FC = () => {
             href="/landing#jobs"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-surface hover:bg-surface-2 text-fg border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-surface hover:bg-surface-2 text-fg border border-line shadow-sm transition cursor-pointer"
             title="Mở Cổng thông tin nghề nghiệp công khai để ứng viên nộp hồ sơ"
           >
             <Globe className="w-4 h-4 text-accent" />
@@ -378,16 +378,16 @@ export const RecruitmentPage: React.FC = () => {
           </a>
           <button
             onClick={() => setIsCreateJobOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-surface hover:bg-surface-2 text-fg border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-surface hover:bg-surface-2 text-fg border border-line shadow-sm transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-accent" strokeWidth={2.5} />
             <span>Tạo tin tuyển dụng</span>
           </button>
           <button
             onClick={() => openApply()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-primary text-white border border-line shadow-sm transition cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-ink" strokeWidth={2.5} />
+            <Plus className="w-4 h-4 text-current" strokeWidth={2.5} />
             <span>Thêm ứng viên</span>
           </button>
         </div>
@@ -396,7 +396,7 @@ export const RecruitmentPage: React.FC = () => {
       {/* Main Content Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5">
         {/* Cột trái: Danh sách vị trí tuyển dụng */}
-        <aside className="bg-surface rounded-2xl border-2 border-line shadow-hard p-3.5 h-fit space-y-2">
+        <aside className="bg-surface rounded-2xl border border-line shadow-sm p-3.5 h-fit space-y-2">
           <div className="px-2 py-1.5 text-xs font-black text-fg uppercase tracking-wider flex items-center justify-between font-display">
             <span>Vị trí tuyển dụng ({jobs.length})</span>
             {jobs.some((j) => j.status === 'CLOSED') && (
@@ -406,7 +406,7 @@ export const RecruitmentPage: React.FC = () => {
           {loading ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 rounded-xl bg-surface-2 animate-pulse border-2 border-line" />
+                <div key={i} className="h-16 rounded-xl bg-surface-2 animate-pulse border border-line" />
               ))}
             </div>
           ) : (
@@ -422,8 +422,8 @@ export const RecruitmentPage: React.FC = () => {
                   onClick={() => setSelectedJob(job)}
                   className={`w-full text-left p-3.5 rounded-xl transition-all cursor-pointer ${
                     active
-                      ? 'bg-lime/20 border-2 border-line text-fg font-black shadow-hard translate-x-1'
-                      : 'bg-surface border-2 border-line hover:bg-surface-2 text-fg shadow-hard'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg font-black shadow-sm translate-x-1'
+                      : 'bg-surface border border-line hover:bg-surface-2 text-fg shadow-sm'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -433,7 +433,7 @@ export const RecruitmentPage: React.FC = () => {
                         ĐÃ ĐÓNG
                       </span>
                     ) : (
-                      <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded bg-lime text-ink border border-line">
+                      <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded bg-primary text-white border border-line">
                         MỞ
                       </span>
                     )}
@@ -441,7 +441,7 @@ export const RecruitmentPage: React.FC = () => {
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted font-medium">
                     <span className="line-clamp-1">{job.departmentId?.name || 'Phòng ban'}</span>
                     <span
-                      className={`font-mono px-2 py-0.5 rounded-lg border-2 border-line text-[10px] font-black ${
+                      className={`font-mono px-2 py-0.5 rounded-lg border border-line text-[10px] font-black ${
                         candCount > 0 ? 'bg-surface-2 text-fg shadow-xs' : 'bg-surface text-muted'
                       }`}
                     >
@@ -455,17 +455,17 @@ export const RecruitmentPage: React.FC = () => {
         </aside>
 
         {/* Cột phải: Chi tiết vị trí & Danh sách ứng viên đã lọc */}
-        <section className="bg-surface min-w-0 rounded-2xl border-2 border-line shadow-hard overflow-hidden">
+        <section className="bg-surface min-w-0 rounded-2xl border border-line shadow-sm overflow-hidden">
           {loading ? (
             <div className="p-8 space-y-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-14 rounded-xl bg-surface-2 animate-pulse border-2 border-line" />
+                <div key={i} className="h-14 rounded-xl bg-surface-2 animate-pulse border border-line" />
               ))}
             </div>
           ) : selectedJob ? (
             <>
               {/* Banner Vị trí Tuyển Dụng */}
-              <div className="p-6 border-b-2 border-line bg-surface space-y-4">
+              <div className="p-6 border-b border-line bg-surface space-y-4">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="space-y-1.5 max-w-xl">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -474,12 +474,12 @@ export const RecruitmentPage: React.FC = () => {
                         {selectedJob.departmentId?.name || 'Phòng ban'}
                       </span>
                       {selectedJob.status === 'OPEN' ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lime text-ink text-xs font-black border-2 border-line shadow-hard">
-                          <Check className="w-3.5 h-3.5 text-ink" />
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-white text-xs font-black border border-line shadow-sm">
+                          <Check className="w-3.5 h-3.5 text-fg" />
                           Đang tuyển dụng
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-2 text-muted text-xs font-black border-2 border-line shadow-hard">
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-2 text-muted text-xs font-black border border-line shadow-sm">
                           <Lock className="w-3.5 h-3.5 text-muted" />
                           Đã đóng tuyển (Đủ người)
                         </span>
@@ -497,7 +497,7 @@ export const RecruitmentPage: React.FC = () => {
                       href="/landing#jobs"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border-2 border-line bg-surface hover:bg-surface-2 text-fg shadow-hard transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-line bg-surface hover:bg-surface-2 text-fg shadow-sm transition cursor-pointer"
                       title="Xem tin này hiển thị trên Cổng tuyển dụng công khai"
                     >
                       <Globe className="w-3.5 h-3.5 text-accent" />
@@ -509,20 +509,20 @@ export const RecruitmentPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleToggleJobStatus(selectedJob)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border-2 border-line bg-amber-400 text-ink hover:bg-amber-500 shadow-hard transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border border-line bg-amber-400 text-fg hover:bg-amber-500 shadow-sm transition cursor-pointer"
                         title="Đóng nhận hồ sơ vị trí này khi đã tuyển đủ người"
                       >
-                        <Lock className="w-3.5 h-3.5 text-ink" />
+                        <Lock className="w-3.5 h-3.5 text-fg" />
                         <span>Đóng tuyển (Đủ người)</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleToggleJobStatus(selectedJob)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border-2 border-line bg-lime text-ink hover:bg-lime/90 shadow-hard transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border border-line bg-primary text-white hover:bg-primary/90 shadow-sm transition cursor-pointer"
                         title="Mở lại đợt tuyển dụng cho vị trí này"
                       >
-                        <Unlock className="w-3.5 h-3.5 text-ink" />
+                        <Unlock className="w-3.5 h-3.5 text-fg" />
                         <span>Mở lại tuyển</span>
                       </button>
                     )}
@@ -530,7 +530,7 @@ export const RecruitmentPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDeleteJob(selectedJob)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border-2 border-line bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 shadow-hard transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-line bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 shadow-sm transition cursor-pointer"
                       title="Gỡ vĩnh viễn tin tuyển dụng này khỏi hệ thống"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-rose-600" />
@@ -539,13 +539,13 @@ export const RecruitmentPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t-2 border-line flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-fg">Kỹ năng yêu cầu:</span>
                     {selectedJob.requirements.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="px-2.5 py-0.5 rounded-lg border-2 border-line text-[11px] font-bold bg-surface-2 text-fg shadow-xs"
+                        className="px-2.5 py-0.5 rounded-lg border border-line text-[11px] font-bold bg-surface-2 text-fg shadow-xs"
                       >
                         {skill}
                       </span>
@@ -553,11 +553,11 @@ export const RecruitmentPage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-3">
                     {selectedJob.salaryRange && (
-                      <span className="font-bold font-mono text-fg bg-surface-2 px-2.5 py-1 rounded-xl border-2 border-line shadow-xs">
+                      <span className="font-bold font-mono text-fg bg-surface-2 px-2.5 py-1 rounded-xl border border-line shadow-xs">
                         💰 {selectedJob.salaryRange.min.toLocaleString('vi-VN')} - {selectedJob.salaryRange.max.toLocaleString('vi-VN')} đ
                       </span>
                     )}
-                    <span className="px-3 py-1 rounded-xl bg-lime text-ink font-mono font-black text-xs border-2 border-line shadow-hard">
+                    <span className="px-3 py-1 rounded-xl bg-primary text-white font-mono font-black text-xs border border-line shadow-sm">
                       Điểm sàn AI: {selectedJob.requirements.passingScore}%
                     </span>
                   </div>
@@ -590,7 +590,7 @@ export const RecruitmentPage: React.FC = () => {
                           <div
                             key={cand._id}
                             onClick={() => setActiveCandidate(cand)}
-                            className="p-4 rounded-2xl bg-surface border-2 border-line space-y-3 border-l-4 cursor-pointer hover:bg-surface-2 transition shadow-hard"
+                            className="p-4 rounded-2xl bg-surface border border-line space-y-3 border-l-4 cursor-pointer hover:bg-surface-2 transition shadow-sm"
                             style={{
                               borderLeftColor: isRecommended ? '#10b981' : '#f43f5e',
                             }}
@@ -607,40 +607,40 @@ export const RecruitmentPage: React.FC = () => {
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-between text-xs pt-2 border-t-2 border-line">
+                            <div className="flex items-center justify-between text-xs pt-2 border-t border-line">
                               <div>
                                 {isRecommended ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black bg-lime text-ink border-2 border-line shadow-xs">
-                                    <Check className="w-3 h-3 text-ink" /> Nên tuyển
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black bg-primary text-white border border-line shadow-xs">
+                                    <Check className="w-3 h-3 text-current" /> Nên tuyển
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black bg-rose-500/10 text-rose-700 border-2 border-line shadow-xs">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black bg-rose-500/10 text-rose-700 border border-line shadow-xs">
                                     <X className="w-3 h-3 text-rose-600" /> Không nên
                                   </span>
                                 )}
                               </div>
                               <div>
                                 {cand.status === 'INTERVIEW' ? (
-                                  <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-lime text-ink border-2 border-line shadow-xs">
+                                  <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-primary text-white border border-line shadow-xs">
                                     Đã mời PV
                                   </span>
                                 ) : cand.status === 'REJECTED' ? (
-                                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface-2 text-muted border-2 border-line">
+                                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface-2 text-muted border border-line">
                                     Đã từ chối
                                   </span>
                                 ) : cand.status === 'OFFER' ? (
-                                  <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-2 border-line shadow-xs">
+                                  <span className="px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-line shadow-xs">
                                     Đã chốt tuyển
                                   </span>
                                 ) : (
-                                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold text-fg bg-surface-2 border-2 border-line">
+                                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold text-fg bg-surface-2 border border-line">
                                     Chờ HR xem xét
                                   </span>
                                 )}
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-end gap-2 pt-2 border-t-2 border-line">
+                            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
                               {cand.status !== 'INTERVIEW' && (
                                 <button
                                   type="button"
@@ -648,7 +648,7 @@ export const RecruitmentPage: React.FC = () => {
                                     e.stopPropagation();
                                     handleOpenInterviewModal(cand);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl text-xs font-black bg-lime text-ink border-2 border-line shadow-hard cursor-pointer hover:translate-x-0.5 hover:translate-y-0.5 transition"
+                                  className="px-3 py-1.5 rounded-xl text-xs font-black bg-primary text-white border border-line shadow-sm cursor-pointer hover:translate-x-0.5 hover:translate-y-0.5 transition"
                                 >
                                   Mời PV
                                 </button>
@@ -659,7 +659,7 @@ export const RecruitmentPage: React.FC = () => {
                                   e.stopPropagation();
                                   setActiveCandidate(cand);
                                 }}
-                                className="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-line hover:bg-surface-2 text-fg shadow-hard cursor-pointer transition"
+                                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-line hover:bg-surface-2 text-fg shadow-sm cursor-pointer transition"
                               >
                                 Chi tiết
                               </button>
@@ -670,9 +670,9 @@ export const RecruitmentPage: React.FC = () => {
                     </div>
 
                     {/* Desktop View: Full Data Table (Hidden on Mobile) */}
-                    <div className="hidden sm:block overflow-x-auto border-2 border-line rounded-2xl bg-surface shadow-hard">
+                    <div className="hidden sm:block overflow-x-auto border border-line rounded-2xl bg-surface shadow-sm">
                       <table className="w-full text-xs">
-                        <thead className="bg-surface-2 border-b-2 border-line text-left font-black text-fg uppercase tracking-wider text-[11px]">
+                        <thead className="bg-surface-2 border-b border-line text-left font-black text-fg uppercase tracking-wider text-[11px]">
                           <tr>
                             <th className="py-3 px-3.5 whitespace-nowrap">Ứng viên</th>
                             <th className="py-3 px-2.5 whitespace-nowrap">Đánh giá AI</th>
@@ -714,12 +714,12 @@ export const RecruitmentPage: React.FC = () => {
                                 {/* Đề xuất tự động từ AI: Do thuật toán quyết định, HR không tự sửa */}
                                 <td className="py-3 px-2 whitespace-nowrap">
                                   {isRecommended ? (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-lime text-ink border-2 border-line shadow-xs">
-                                      <Check className="w-3 h-3 text-ink" />
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-primary text-white border border-line shadow-xs">
+                                      <Check className="w-3 h-3 text-current" />
                                       <span>Nên tuyển</span>
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500/10 text-rose-700 border-2 border-line shadow-xs">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500/10 text-rose-700 border border-line shadow-xs">
                                       <X className="w-3 h-3 text-rose-600" />
                                       <span>Không nên</span>
                                     </span>
@@ -730,8 +730,8 @@ export const RecruitmentPage: React.FC = () => {
                                 <td className="py-3 px-2 whitespace-nowrap">
                                   {cand.status === 'INTERVIEW' ? (
                                     <div className="space-y-0.5">
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-lime text-ink border-2 border-line shadow-xs">
-                                        <Calendar className="w-3 h-3 text-ink" />
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-primary text-white border border-line shadow-xs">
+                                        <Calendar className="w-3 h-3 text-current" />
                                         Đã mời PV
                                       </span>
                                       {cand.interviewDetails?.interviewDate && (
@@ -741,15 +741,15 @@ export const RecruitmentPage: React.FC = () => {
                                       )}
                                     </div>
                                   ) : cand.status === 'REJECTED' ? (
-                                    <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-bold bg-surface-2 text-muted border-2 border-line">
+                                    <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-bold bg-surface-2 text-muted border border-line">
                                       Đã từ chối
                                     </span>
                                   ) : cand.status === 'OFFER' ? (
-                                    <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-2 border-line shadow-xs">
+                                    <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-line shadow-xs">
                                       Đã chốt tuyển
                                     </span>
                                   ) : (
-                                    <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-bold text-fg bg-surface-2 border-2 border-line">
+                                    <span className="inline-flex px-2.5 py-1 rounded-lg text-[11px] font-bold text-fg bg-surface-2 border border-line">
                                       Chờ HR xem xét
                                     </span>
                                   )}
@@ -765,10 +765,10 @@ export const RecruitmentPage: React.FC = () => {
                                           e.stopPropagation();
                                           handleOpenInterviewModal(cand);
                                         }}
-                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-black bg-lime text-ink border-2 border-line shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-black bg-primary text-white border border-line shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
                                         title="Gửi thư mời phỏng vấn"
                                       >
-                                        <Mail className="w-3 h-3 text-ink" />
+                                        <Mail className="w-3 h-3 text-current" />
                                         <span>Mời PV</span>
                                       </button>
                                     )}
@@ -780,7 +780,7 @@ export const RecruitmentPage: React.FC = () => {
                                           e.stopPropagation();
                                           handleQuickStatusChange(cand._id, 'REJECTED');
                                         }}
-                                        className="px-2 py-1 rounded-lg text-[11px] font-bold border-2 border-line text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 shadow-xs transition cursor-pointer"
+                                        className="px-2 py-1 rounded-lg text-[11px] font-bold border border-line text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 shadow-xs transition cursor-pointer"
                                         title="Từ chối hồ sơ này"
                                       >
                                         Từ chối
@@ -793,7 +793,7 @@ export const RecruitmentPage: React.FC = () => {
                                         e.stopPropagation();
                                         setActiveCandidate(cand);
                                       }}
-                                      className="px-2 py-1 rounded-lg text-[11px] font-bold border-2 border-line hover:bg-surface-2 text-fg shadow-xs transition cursor-pointer"
+                                      className="px-2 py-1 rounded-lg text-[11px] font-bold border border-line hover:bg-surface-2 text-fg shadow-xs transition cursor-pointer"
                                       title="Xem chi tiết hồ sơ & AI chấm điểm"
                                     >
                                       Chi tiết
@@ -805,7 +805,7 @@ export const RecruitmentPage: React.FC = () => {
                                         e.stopPropagation();
                                         handleDeleteCandidate(cand._id, cand.fullName);
                                       }}
-                                      className="p-1 rounded-lg border-2 border-line hover:bg-rose-500/20 text-muted hover:text-rose-600 shadow-xs transition cursor-pointer"
+                                      className="p-1 rounded-lg border border-line hover:bg-rose-500/20 text-muted hover:text-rose-600 shadow-xs transition cursor-pointer"
                                       title="Xóa vĩnh viễn hồ sơ này"
                                     >
                                       <Trash2 className="w-3 h-3" />
@@ -820,7 +820,7 @@ export const RecruitmentPage: React.FC = () => {
                     </div>
                   </>
                 ) : (
-                  <div className="py-14 text-center bg-surface-2 rounded-2xl border-2 border-line shadow-hard space-y-2">
+                  <div className="py-14 text-center bg-surface-2 rounded-2xl border border-line shadow-sm space-y-2">
                     <UserRound className="mx-auto w-10 h-10 text-muted opacity-60 mb-2" />
                     <div className="text-base font-black text-fg font-display">Chưa có ứng viên nộp hồ sơ</div>
                     <p className="text-xs text-muted max-w-md mx-auto font-medium leading-relaxed">
@@ -841,8 +841,8 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 1: Lên Lịch Phỏng Vấn & Tự Động Gửi Email */}
       {interviewCandidate && selectedJob && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="bg-surface border-2 border-line rounded-3xl max-w-lg w-full shadow-hard-lg overflow-hidden flex flex-col text-xs text-fg">
-            <div className="px-6 py-4 border-b-2 border-line bg-surface flex items-center justify-between">
+          <div className="bg-surface border border-line rounded-3xl max-w-lg w-full shadow-md overflow-hidden flex flex-col text-xs text-fg">
+            <div className="px-6 py-4 border-b border-line bg-surface flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black text-fg font-display">Lên lịch & Gửi email mời phỏng vấn</h3>
                 <div className="text-xs text-muted font-bold mt-0.5">
@@ -851,7 +851,7 @@ export const RecruitmentPage: React.FC = () => {
               </div>
               <button
                 onClick={() => setInterviewCandidate(null)}
-                className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition cursor-pointer shadow-hard"
+                className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -859,14 +859,14 @@ export const RecruitmentPage: React.FC = () => {
 
             <form onSubmit={handleConfirmInterview} className="p-6 space-y-4">
               {actionSuccessMessage ? (
-                <div className="p-4 rounded-2xl bg-lime/20 border-2 border-line text-fg text-center space-y-2 py-6 shadow-hard">
-                  <CheckCircle2 className="w-10 h-10 text-ink mx-auto" />
+                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg text-center space-y-2 py-6 shadow-sm">
+                  <CheckCircle2 className="w-10 h-10 text-fg mx-auto" />
                   <div className="font-black text-base text-fg font-display">Đã gửi thư mời phỏng vấn thành công!</div>
                   <p className="text-xs leading-relaxed text-fg font-medium">{actionSuccessMessage}</p>
                 </div>
               ) : (
                 <>
-                  <div className="p-3.5 rounded-2xl bg-surface-2 border-2 border-line text-fg leading-relaxed font-medium shadow-hard">
+                  <div className="p-3.5 rounded-2xl bg-surface-2 border border-line text-fg leading-relaxed font-medium shadow-sm">
                     💡 Hệ thống sẽ tự động chuyển trạng thái của ứng viên sang <strong>"ĐÃ MỜI PHỎNG VẤN"</strong> và phát đi thư mời trang trọng có đầy đủ ngày, giờ, địa điểm và hướng dẫn chuẩn bị tới email: <strong>{interviewCandidate.email}</strong>.
                   </div>
 
@@ -878,7 +878,7 @@ export const RecruitmentPage: React.FC = () => {
                         required
                         value={interviewDate}
                         onChange={(e) => setInterviewDate(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-hard cursor-pointer"
+                        className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-sm cursor-pointer"
                       />
                     </div>
                     <div className="space-y-1">
@@ -889,7 +889,7 @@ export const RecruitmentPage: React.FC = () => {
                         value={interviewTime}
                         onChange={(e) => setInterviewTime(e.target.value)}
                         placeholder="Ví dụ: 09:30 AM"
-                        className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-hard"
+                        className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-sm"
                       />
                     </div>
                   </div>
@@ -899,7 +899,7 @@ export const RecruitmentPage: React.FC = () => {
                     <select
                       value={interviewType}
                       onChange={(e) => setInterviewType(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                      className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                     >
                       <option value="Trực tiếp tại văn phòng">Trực tiếp tại văn phòng công ty</option>
                       <option value="Trực tuyến qua Google Meet">Trực tuyến qua Google Meet / Zoom</option>
@@ -914,7 +914,7 @@ export const RecruitmentPage: React.FC = () => {
                       required
                       value={interviewLocation}
                       onChange={(e) => setInterviewLocation(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-hard"
+                      className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-sm"
                     />
                   </div>
 
@@ -924,28 +924,28 @@ export const RecruitmentPage: React.FC = () => {
                       rows={2}
                       value={interviewNotes}
                       onChange={(e) => setInterviewNotes(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-hard resize-none"
+                      className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-sm resize-none"
                     />
                   </div>
 
-                  <div className="pt-3 border-t-2 border-line flex items-center justify-end gap-3">
+                  <div className="pt-3 border-t border-line flex items-center justify-end gap-3">
                     <button
                       type="button"
                       onClick={() => setInterviewCandidate(null)}
-                      className="px-4 py-2.5 rounded-xl border-2 border-line hover:bg-surface-2 text-fg font-bold transition cursor-pointer shadow-hard"
+                      className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg font-bold transition cursor-pointer shadow-sm"
                     >
                       Hủy
                     </button>
                     <button
                       type="submit"
                       disabled={isSendingEmail}
-                      className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-lime text-ink font-black border-2 border-line shadow-hard uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-primary text-white font-black border border-line shadow-sm uppercase tracking-wider disabled:opacity-50 transition cursor-pointer"
                     >
                       {isSendingEmail ? (
                         <span>Đang gửi thư mời…</span>
                       ) : (
                         <>
-                          <Send className="w-4 h-4 text-ink" />
+                          <Send className="w-4 h-4 text-current" />
                           <span>Duyệt & Gửi Email thư mời</span>
                         </>
                       )}
@@ -962,19 +962,19 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 2: Chi Tiết Đánh Giá Hồ Sơ Ứng Viên (AI Screening Result) */}
       {activeCandidate && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="bg-surface border-2 border-line rounded-3xl max-w-lg w-full shadow-hard-lg overflow-hidden flex flex-col text-xs max-h-[85vh] text-fg">
-            <div className="px-6 py-4 border-b-2 border-line bg-surface flex items-center justify-between">
+          <div className="bg-surface border border-line rounded-3xl max-w-lg w-full shadow-md overflow-hidden flex flex-col text-xs max-h-[85vh] text-fg">
+            <div className="px-6 py-4 border-b border-line bg-surface flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black text-fg font-display">{activeCandidate.fullName}</h3>
                 <div className="text-xs text-muted font-medium mt-0.5">{activeCandidate.email} • {activeCandidate.phone || 'Chưa có SĐT'}</div>
               </div>
-              <button onClick={() => setActiveCandidate(null)} className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition cursor-pointer shadow-hard">
+              <button onClick={() => setActiveCandidate(null)} className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4">
-              <div className="p-4 rounded-2xl bg-surface-2 border-2 border-line flex items-center justify-between shadow-hard">
+              <div className="p-4 rounded-2xl bg-surface-2 border border-line flex items-center justify-between shadow-sm">
                 <div>
                   <div className="text-xs font-bold text-muted">Điểm phù hợp sàng lọc AI</div>
                   <div className="text-3xl font-black text-fg font-display">{activeCandidate.aiScore}%</div>
@@ -983,12 +983,12 @@ export const RecruitmentPage: React.FC = () => {
                 <div className="text-right space-y-1">
                   <div className="text-xs font-bold text-muted">Đề xuất của AI:</div>
                   {activeCandidate.aiScore >= (selectedJob?.requirements?.passingScore || 70) ? (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-lime text-ink border-2 border-line shadow-hard">
-                      <Check className="w-3.5 h-3.5 text-ink" />
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-primary text-white border border-line shadow-sm">
+                      <Check className="w-3.5 h-3.5 text-fg" />
                       Nên tuyển dụng
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-rose-500 text-white border-2 border-line shadow-hard">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black bg-rose-500 text-white border border-line shadow-sm">
                       <X className="w-3.5 h-3.5 text-white" />
                       Không nên tuyển
                     </span>
@@ -998,7 +998,7 @@ export const RecruitmentPage: React.FC = () => {
 
               {/* Cảnh báo nếu không đạt điểm sàn AI */}
               {activeCandidate.aiScore < (selectedJob?.requirements?.passingScore || 70) && (
-                <div className="p-3.5 rounded-2xl bg-amber-400/20 border-2 border-line text-fg flex items-start gap-2.5 shadow-hard font-medium">
+                <div className="p-3.5 rounded-2xl bg-amber-400/20 border border-line text-fg flex items-start gap-2.5 shadow-sm font-medium">
                   <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <div className="font-black text-fg font-display">Cảnh báo: Hồ sơ không đạt điểm sàn AI</div>
@@ -1011,9 +1011,9 @@ export const RecruitmentPage: React.FC = () => {
               )}
 
               {activeCandidate.interviewDetails?.interviewDate && (
-                <div className="p-3.5 rounded-2xl bg-lime/20 border-2 border-line text-fg space-y-1 shadow-hard font-medium">
+                <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg space-y-1 shadow-sm font-medium">
                   <div className="font-black flex items-center gap-1.5 text-xs text-fg font-display">
-                    <Calendar className="w-4 h-4 text-ink" />
+                    <Calendar className="w-4 h-4 text-current" />
                     Lịch phỏng vấn đã xếp:
                   </div>
                   <div>Thời gian: <strong>{activeCandidate.interviewDetails.interviewTime} — Ngày {activeCandidate.interviewDetails.interviewDate}</strong></div>
@@ -1024,7 +1024,7 @@ export const RecruitmentPage: React.FC = () => {
 
               <div className="space-y-1.5">
                 <div className="font-black text-fg font-display">Tóm tắt đánh giá AI:</div>
-                <div className="p-3.5 rounded-2xl bg-surface-2 border-2 border-line text-fg leading-relaxed font-medium shadow-hard">
+                <div className="p-3.5 rounded-2xl bg-surface-2 border border-line text-fg leading-relaxed font-medium shadow-sm">
                   {activeCandidate.aiSummary || 'Hồ sơ đã được phân tích từ khóa và kinh nghiệm so với bản mô tả công việc.'}
                 </div>
               </div>
@@ -1033,23 +1033,23 @@ export const RecruitmentPage: React.FC = () => {
                 <div className="font-black text-fg font-display">Kỹ năng phân tích:</div>
                 <div className="flex flex-wrap gap-1.5">
                   {(activeCandidate.aiScreening?.matchedSkills || []).map((s, idx) => (
-                    <span key={idx} className="px-2.5 py-1 rounded-xl bg-lime text-ink border-2 border-line font-black text-xs shadow-hard">
+                    <span key={idx} className="px-2.5 py-1 rounded-xl bg-primary text-white border border-line font-black text-xs shadow-sm">
                       ✓ {s}
                     </span>
                   ))}
                   {(activeCandidate.aiScreening?.missingSkills || []).map((s, idx) => (
-                    <span key={idx} className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 border-2 border-line font-bold text-xs shadow-hard">
+                    <span key={idx} className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 border border-line font-bold text-xs shadow-sm">
                       ✗ Thiếu: {s}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t-2 border-line">
+              <div className="space-y-2 pt-2 border-t border-line">
                 <div className="font-black text-fg flex items-center justify-between font-display">
                   <span>Hồ sơ & File CV đính kèm:</span>
                   {activeCandidate.cvUrl && !activeCandidate.cvUrl.includes('example.com') && (
-                    <span className="text-[10px] text-ink bg-lime px-2.5 py-0.5 rounded-md border border-line font-black">
+                    <span className="text-[10px] text-white bg-primary px-2.5 py-0.5 rounded-md border border-line font-black">
                       Tệp tải lên
                     </span>
                   )}
@@ -1059,9 +1059,9 @@ export const RecruitmentPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPreviewCvCandidate(activeCandidate)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-lime text-ink border-2 border-line hover:translate-x-0.5 hover:translate-y-0.5 transition shadow-hard cursor-pointer uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-primary text-white border border-line hover:translate-x-0.5 hover:translate-y-0.5 transition shadow-sm cursor-pointer uppercase tracking-wider"
                   >
-                    <FileText className="w-4 h-4 text-ink" />
+                    <FileText className="w-4 h-4 text-current" />
                     <span>Xem Bản Số Hóa CV & Bóc Tách AI</span>
                   </button>
 
@@ -1070,7 +1070,7 @@ export const RecruitmentPage: React.FC = () => {
                       href={activeCandidate.cvUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-surface-2 border-2 border-line text-fg hover:bg-surface transition shadow-hard cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-surface-2 border border-line text-fg hover:bg-surface transition shadow-sm cursor-pointer"
                     >
                       <span>Mở tệp gốc (.pdf)</span>
                       <ExternalLink className="w-3.5 h-3.5 text-muted" />
@@ -1084,13 +1084,13 @@ export const RecruitmentPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t-2 border-line bg-surface-2 flex items-center justify-between flex-wrap gap-2">
+            <div className="px-6 py-4 border-t border-line bg-surface-2 flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 {activeCandidate.status !== 'REJECTED' && (
                   <button
                     type="button"
                     onClick={() => handleQuickStatusChange(activeCandidate._id, 'REJECTED')}
-                    className="px-4 py-2 rounded-xl border-2 border-line text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 font-bold shadow-hard cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-line text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 font-bold shadow-sm cursor-pointer"
                   >
                     Từ chối hồ sơ
                   </button>
@@ -1098,7 +1098,7 @@ export const RecruitmentPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleDeleteCandidate(activeCandidate._id, activeCandidate.fullName)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-line text-fg hover:bg-rose-500/10 hover:text-rose-700 shadow-hard cursor-pointer font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line text-fg hover:bg-rose-500/10 hover:text-rose-700 shadow-sm cursor-pointer font-bold transition"
                   title="Xóa vĩnh viễn hồ sơ ứng viên"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-600" />
@@ -1115,9 +1115,9 @@ export const RecruitmentPage: React.FC = () => {
                       setActiveCandidate(null);
                       handleOpenInterviewModal(c);
                     }}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-black rounded-xl bg-lime text-ink border-2 border-line shadow-hard uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-black rounded-xl bg-primary text-white border border-line shadow-sm uppercase tracking-wider cursor-pointer"
                   >
-                    <Mail className="w-4 h-4 text-ink" />
+                    <Mail className="w-4 h-4 text-current" />
                     <span>Lên lịch & Mời phỏng vấn</span>
                   </button>
                 )}
@@ -1131,10 +1131,10 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 3: Thêm ứng viên nội bộ */}
       {isApplyOpen && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg bg-surface border-2 border-line rounded-3xl shadow-hard-lg p-6 text-xs text-fg">
-            <div className="flex items-center justify-between border-b-2 border-line pb-4">
+          <div className="w-full max-w-lg bg-surface border border-line rounded-3xl shadow-md p-6 text-xs text-fg">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <h2 className="text-base font-black text-fg font-display">Thêm hồ sơ ứng viên nội bộ</h2>
-              <button onClick={closeApply} className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition cursor-pointer shadow-hard">
+              <button onClick={closeApply} className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1144,7 +1144,7 @@ export const RecruitmentPage: React.FC = () => {
                 <select
                   value={applyTargetJobId || selectedJob?._id || ''}
                   onChange={(e) => setApplyTargetJobId(e.target.value)}
-                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
                 >
                   {jobs.map((j) => (
                     <option key={j._id} value={j._id}>{j.title}</option>
@@ -1158,7 +1158,7 @@ export const RecruitmentPage: React.FC = () => {
                     required
                     value={applicantName}
                     onChange={(e) => setApplicantName(e.target.value)}
-                    className="w-full mt-1 px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard"
+                    className="w-full mt-1 px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
                     placeholder="Nguyễn Văn A"
                   />
                 </div>
@@ -1169,7 +1169,7 @@ export const RecruitmentPage: React.FC = () => {
                     type="email"
                     value={applicantEmail}
                     onChange={(e) => setApplicantEmail(e.target.value)}
-                    className="w-full mt-1 px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-mono font-medium shadow-hard"
+                    className="w-full mt-1 px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-mono font-medium shadow-sm"
                     placeholder="nguyenvana@gmail.com"
                   />
                 </div>
@@ -1179,7 +1179,7 @@ export const RecruitmentPage: React.FC = () => {
                 <input
                   value={applicantPhone}
                   onChange={(e) => setApplicantPhone(e.target.value)}
-                  className="w-full mt-1 px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-mono font-medium shadow-hard"
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-mono font-medium shadow-sm"
                   placeholder="0912 345 678"
                 />
               </div>
@@ -1189,22 +1189,22 @@ export const RecruitmentPage: React.FC = () => {
                   rows={3}
                   value={applicantCVText}
                   onChange={(e) => setApplicantCVText(e.target.value)}
-                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium resize-none shadow-hard"
+                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium resize-none shadow-sm"
                   placeholder="Liệt kê kỹ năng và số năm kinh nghiệm để AI phân tích..."
                 />
               </div>
 
               {applyMessage && (
-                <div className="p-3.5 rounded-xl bg-lime/20 text-fg border-2 border-line font-bold shadow-hard">
+                <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-fg border border-line font-bold shadow-sm">
                   {applyMessage}
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-3 border-t-2 border-line">
-                <button type="button" onClick={closeApply} className="px-4 py-2.5 rounded-xl border-2 border-line hover:bg-surface-2 text-fg font-bold transition cursor-pointer shadow-hard">
+              <div className="flex justify-end gap-3 pt-3 border-t border-line">
+                <button type="button" onClick={closeApply} className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg font-bold transition cursor-pointer shadow-sm">
                   Hủy
                 </button>
-                <button disabled={submitting} className="px-6 py-2.5 rounded-xl bg-lime text-ink font-black border-2 border-line shadow-hard uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer disabled:opacity-50">
+                <button disabled={submitting} className="px-6 py-2.5 rounded-xl bg-primary text-white font-black border border-line shadow-sm uppercase tracking-wider transition cursor-pointer disabled:opacity-50">
                   {submitting ? 'Đang phân tích AI…' : 'Lưu hồ sơ'}
                 </button>
               </div>
@@ -1217,21 +1217,21 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 4: Giải thích quy tắc AI Sàng Lọc */}
       {showScoring && createPortal(
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="h-full w-full max-w-sm bg-surface p-6 shadow-hard-lg border-l-2 border-line space-y-4 text-xs text-fg">
-            <div className="flex items-center justify-between border-b-2 border-line pb-3">
+          <div className="h-full w-full max-w-sm bg-surface p-6 shadow-md border-l-2 border-line space-y-4 text-xs text-fg">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <h2 className="text-sm font-black text-fg font-display">Cơ chế AI sàng lọc hồ sơ (ATS-lite)</h2>
-              <button onClick={() => setShowScoring(false)} className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition cursor-pointer shadow-hard">
+              <button onClick={() => setShowScoring(false)} className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="space-y-3.5 text-fg leading-relaxed font-medium">
-              <p className="p-3 bg-surface-2 border-2 border-line rounded-xl shadow-hard">
+              <p className="p-3 bg-surface-2 border border-line rounded-xl shadow-sm">
                 <strong className="text-accent font-bold">1. Phân tích đối chiếu từ khóa:</strong> Hệ thống tự động trích xuất các kỹ năng chuyên môn từ hồ sơ ứng viên và so khớp với danh mục kỹ năng yêu cầu trong bản mô tả công việc (Job Description).
               </p>
-              <p className="p-3 bg-surface-2 border-2 border-line rounded-xl shadow-hard">
-                <strong className="text-accent font-bold">2. Chấm điểm độ phù hợp (Match Score %):</strong> Ứng viên đạt từ điểm sàn ({selectedJob?.requirements.passingScore || 70}%) trở lên sẽ được phân loại vào nhóm <span className="font-black text-emerald-700 bg-lime px-2 py-0.5 rounded border border-line">ĐÃ SÀNG LỌC (ACCEPTED)</span> để ưu tiên phỏng vấn.
+              <p className="p-3 bg-surface-2 border border-line rounded-xl shadow-sm">
+                <strong className="text-accent font-bold">2. Chấm điểm độ phù hợp (Match Score %):</strong> Ứng viên đạt từ điểm sàn ({selectedJob?.requirements.passingScore || 70}%) trở lên sẽ được phân loại vào nhóm <span className="font-black text-emerald-700 bg-primary px-2 py-0.5 rounded border border-line">ĐÃ SÀNG LỌC (ACCEPTED)</span> để ưu tiên phỏng vấn.
               </p>
-              <p className="p-3 bg-surface-2 border-2 border-line rounded-xl shadow-hard">
+              <p className="p-3 bg-surface-2 border border-line rounded-xl shadow-sm">
                 <strong className="text-accent font-bold">3. Quyền quyết định cuối cùng:</strong> Điểm số AI chỉ mang tính chất tham mưu, hỗ trợ lọc hàng trăm hồ sơ trong vài giây. Quyết định duyệt mời phỏng vấn hoặc tuyển dụng thuộc thẩm quyền của <strong>HR Manager và CEO</strong>.
               </p>
             </div>
@@ -1243,8 +1243,8 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 5: Tạo Tin Tuyển Dụng Thật */}
       {isCreateJobOpen && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="bg-surface border-2 border-line rounded-3xl max-w-lg w-full shadow-hard-lg overflow-hidden flex flex-col text-xs max-h-[90vh] text-fg">
-            <div className="px-6 py-4 border-b-2 border-line bg-surface-2 flex items-center justify-between">
+          <div className="bg-surface border border-line rounded-3xl max-w-lg w-full shadow-md overflow-hidden flex flex-col text-xs max-h-[90vh] text-fg">
+            <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black text-fg flex items-center gap-2 font-display">
                   <Plus className="w-5 h-5 text-accent" />
@@ -1254,7 +1254,7 @@ export const RecruitmentPage: React.FC = () => {
                   Vị trí sẽ tự động hiển thị ra Cổng nghề nghiệp công khai để ứng viên nộp hồ sơ.
                 </p>
               </div>
-              <button onClick={() => setIsCreateJobOpen(false)} className="p-1.5 text-fg hover:bg-surface border-2 border-line rounded-xl transition cursor-pointer shadow-hard">
+              <button onClick={() => setIsCreateJobOpen(false)} className="p-1.5 text-fg hover:bg-surface border border-line rounded-xl transition cursor-pointer shadow-sm">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1267,7 +1267,7 @@ export const RecruitmentPage: React.FC = () => {
                   required
                   value={newJobTitle}
                   onChange={(e) => setNewJobTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-bold shadow-hard"
+                  className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-bold shadow-sm"
                   placeholder="Ví dụ: Kỹ Sư Trí Tuệ Nhân Tạo (AI Engineer)"
                 />
               </div>
@@ -1278,7 +1278,7 @@ export const RecruitmentPage: React.FC = () => {
                   required
                   value={newJobDeptId}
                   onChange={(e) => setNewJobDeptId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-hard cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-sm cursor-pointer"
                 >
                   {departments.length > 0 ? (
                     departments.map((dept) => (
@@ -1298,7 +1298,7 @@ export const RecruitmentPage: React.FC = () => {
                   rows={3}
                   value={newJobDesc}
                   onChange={(e) => setNewJobDesc(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent resize-none shadow-hard"
+                  className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent resize-none shadow-sm"
                   placeholder="Mô tả trách nhiệm công việc, yêu cầu dự án..."
                 />
               </div>
@@ -1309,7 +1309,7 @@ export const RecruitmentPage: React.FC = () => {
                   type="text"
                   value={newJobSkills}
                   onChange={(e) => setNewJobSkills(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-mono shadow-hard"
+                  className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg placeholder:text-muted focus:outline-none focus:border-accent font-mono shadow-sm"
                   placeholder="React, TypeScript, Python, PyTorch, MongoDB..."
                 />
                 <div className="text-[11px] text-muted font-medium">AI ATS sẽ dùng danh sách kỹ năng này để chấm điểm khớp % với CV của ứng viên.</div>
@@ -1323,7 +1323,7 @@ export const RecruitmentPage: React.FC = () => {
                     min="0"
                     value={newJobExp}
                     onChange={(e) => setNewJobExp(parseInt(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-hard"
+                    className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-sm"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1334,7 +1334,7 @@ export const RecruitmentPage: React.FC = () => {
                     max="100"
                     value={newJobScore}
                     onChange={(e) => setNewJobScore(parseInt(e.target.value) || 70)}
-                    className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg font-mono font-bold focus:outline-none focus:border-accent shadow-hard"
+                    className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg font-mono font-bold focus:outline-none focus:border-accent shadow-sm"
                   />
                 </div>
               </div>
@@ -1347,7 +1347,7 @@ export const RecruitmentPage: React.FC = () => {
                     step="1000000"
                     value={newJobMinSalary}
                     onChange={(e) => setNewJobMinSalary(parseInt(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-hard"
+                    className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-sm"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1357,23 +1357,23 @@ export const RecruitmentPage: React.FC = () => {
                     step="1000000"
                     value={newJobMaxSalary}
                     onChange={(e) => setNewJobMaxSalary(parseInt(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl border-2 border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-hard"
+                    className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-sm"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t-2 border-line">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsCreateJobOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border-2 border-line hover:bg-surface-2 text-fg font-bold transition cursor-pointer shadow-hard"
+                  className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg font-bold transition cursor-pointer shadow-sm"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={isCreatingJob}
-                  className="px-6 py-2.5 rounded-xl bg-lime text-ink font-black border-2 border-line shadow-hard uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50 transition cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-primary text-white font-black border border-line shadow-sm uppercase tracking-wider disabled:opacity-50 transition cursor-pointer"
                 >
                   {isCreatingJob ? 'Đang tạo…' : 'Tạo vị trí tuyển dụng'}
                 </button>
@@ -1387,12 +1387,12 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 6: Xem Bản Số Hóa CV Ứng Viên */}
       {previewCvCandidate && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-          <div className="bg-surface border-2 border-line rounded-3xl max-w-2xl w-full shadow-hard-lg overflow-hidden flex flex-col text-fg max-h-[90vh]">
+          <div className="bg-surface border border-line rounded-3xl max-w-2xl w-full shadow-md overflow-hidden flex flex-col text-fg max-h-[90vh]">
             {/* Header thanh công cụ */}
-            <div className="px-6 py-4 border-b-2 border-line bg-surface-2 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-lime border-2 border-line text-ink flex items-center justify-center shadow-hard shrink-0">
-                  <FileText className="w-5 h-5 text-ink" />
+                <div className="w-10 h-10 rounded-xl bg-primary border border-line text-white flex items-center justify-center shadow-sm shrink-0">
+                  <FileText className="w-5 h-5 text-current" />
                 </div>
                 <div>
                   <h3 className="text-base font-black text-fg font-display">Bản Số Hóa CV — {previewCvCandidate.fullName}</h3>
@@ -1403,7 +1403,7 @@ export const RecruitmentPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-line bg-surface hover:bg-surface-2 text-fg shadow-hard transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-line bg-surface hover:bg-surface-2 text-fg shadow-sm transition cursor-pointer"
                   title="In hoặc lưu file PDF"
                 >
                   <Printer className="w-3.5 h-3.5" />
@@ -1412,7 +1412,7 @@ export const RecruitmentPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPreviewCvCandidate(null)}
-                  className="p-1.5 rounded-xl border-2 border-line hover:bg-surface-2 text-fg cursor-pointer transition shadow-hard"
+                  className="p-1.5 rounded-xl border border-line hover:bg-surface-2 text-fg cursor-pointer transition shadow-sm"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1422,7 +1422,7 @@ export const RecruitmentPage: React.FC = () => {
             {/* Nội dung CV chi tiết */}
             <div className="p-6 sm:p-8 overflow-y-auto space-y-5 text-xs sm:text-sm leading-relaxed font-medium">
               {/* Thẻ ứng viên */}
-              <div className="p-5 rounded-2xl bg-surface-2 border-2 border-line shadow-hard flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-5 rounded-2xl bg-surface-2 border border-line shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-black text-fg font-display">{previewCvCandidate.fullName}</h2>
                   <div className="text-xs text-muted mt-1 space-y-0.5">
@@ -1434,7 +1434,7 @@ export const RecruitmentPage: React.FC = () => {
                 <div className="text-right sm:border-l-2 sm:border-line sm:pl-6">
                   <div className="text-xs font-bold text-muted uppercase tracking-wider">Điểm phù hợp AI</div>
                   <div className="text-3xl font-black text-fg font-display">{previewCvCandidate.aiScore}%</div>
-                  <span className={`inline-block mt-1 px-3 py-1 rounded-xl text-xs font-black border-2 border-line shadow-hard ${statusTone(previewCvCandidate.status)}`}>
+                  <span className={`inline-block mt-1 px-3 py-1 rounded-xl text-xs font-black border border-line shadow-sm ${statusTone(previewCvCandidate.status)}`}>
                     {statusLabel(previewCvCandidate.status)}
                   </span>
                 </div>
@@ -1446,7 +1446,7 @@ export const RecruitmentPage: React.FC = () => {
                   <Briefcase className="w-4 h-4 text-accent" />
                   Tóm Tắt Năng Lực &amp; Kinh Nghiệm Làm Việc
                 </h4>
-                <div className="p-4 rounded-xl bg-surface-2 border-2 border-line text-fg leading-relaxed text-xs shadow-hard font-medium">
+                <div className="p-4 rounded-xl bg-surface-2 border border-line text-fg leading-relaxed text-xs shadow-sm font-medium">
                   {previewCvCandidate.aiSummary || 'Ứng viên có kinh nghiệm chuyên môn phù hợp với vị trí công việc, đã hoàn thành sàng lọc năng lực tự động qua hệ thống PeopleInsight AI.'}
                 </div>
               </div>
@@ -1457,7 +1457,7 @@ export const RecruitmentPage: React.FC = () => {
                   <GraduationCap className="w-4 h-4 text-accent" />
                   Kỹ Năng Đối Chiếu Với Yêu Cầu Công Việc
                 </h4>
-                <div className="p-4 rounded-xl bg-surface-2 border-2 border-line space-y-3 shadow-hard">
+                <div className="p-4 rounded-xl bg-surface-2 border border-line space-y-3 shadow-sm">
                   <div>
                     <div className="text-xs font-bold text-fg mb-2 flex items-center gap-1">
                       <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1466,7 +1466,7 @@ export const RecruitmentPage: React.FC = () => {
                     <div className="flex flex-wrap gap-2">
                       {(previewCvCandidate.aiScreening?.matchedSkills || []).length > 0 ? (
                         previewCvCandidate.aiScreening?.matchedSkills.map((s, idx) => (
-                          <span key={idx} className="px-2.5 py-1 rounded-xl bg-lime text-ink font-bold text-xs border-2 border-line shadow-hard">
+                          <span key={idx} className="px-2.5 py-1 rounded-xl bg-primary text-white font-bold text-xs border border-line shadow-sm">
                             ✓ {s}
                           </span>
                         ))
@@ -1477,13 +1477,13 @@ export const RecruitmentPage: React.FC = () => {
                   </div>
 
                   {(previewCvCandidate.aiScreening?.missingSkills || []).length > 0 && (
-                    <div className="pt-3 border-t-2 border-line">
+                    <div className="pt-3 border-t border-line">
                       <div className="text-xs font-bold text-rose-600 dark:text-rose-400 mb-2">
                         Kỹ năng còn thiếu ({previewCvCandidate.aiScreening?.missingSkills?.length}):
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {previewCvCandidate.aiScreening?.missingSkills.map((s, idx) => (
-                          <span key={idx} className="px-2.5 py-1 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 font-bold text-xs border-2 border-line shadow-hard">
+                          <span key={idx} className="px-2.5 py-1 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 font-bold text-xs border border-line shadow-sm">
                             ✗ {s}
                           </span>
                         ))}
@@ -1494,7 +1494,7 @@ export const RecruitmentPage: React.FC = () => {
               </div>
 
               {/* Nhận xét AI ATS */}
-              <div className="p-4 rounded-xl bg-lime/20 border-2 border-line space-y-1.5 text-xs text-fg shadow-hard font-medium">
+              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-line space-y-1.5 text-xs text-fg shadow-sm font-medium">
                 <div className="font-black text-fg font-display">Kết luận sàng lọc hồ sơ tự động:</div>
                 <div className="text-fg space-y-1">
                   {previewCvCandidate.aiScreening?.strengths && (
@@ -1508,11 +1508,11 @@ export const RecruitmentPage: React.FC = () => {
             </div>
 
             {/* Footer modal */}
-            <div className="px-6 py-4 border-t-2 border-line bg-surface-2 flex items-center justify-end">
+            <div className="px-6 py-4 border-t border-line bg-surface-2 flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => setPreviewCvCandidate(null)}
-                className="px-6 py-2.5 rounded-xl bg-lime text-ink font-black border-2 border-line shadow-hard uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 cursor-pointer transition"
+                className="px-6 py-2.5 rounded-xl bg-primary text-white font-black border border-line shadow-sm uppercase tracking-wider cursor-pointer transition"
               >
                 Đóng
               </button>

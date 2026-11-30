@@ -89,12 +89,12 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface border-2 border-line rounded-3xl shadow-hard-lg p-6 text-fg custom-scrollbar"
+        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface border border-line rounded-3xl shadow-md p-6 text-fg custom-scrollbar"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b-2 border-line">
+        <div className="flex items-center justify-between pb-4 border-b border-line">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-lime/20 border-2 border-line flex items-center justify-center text-ink shadow-hard">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -108,7 +108,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng chi tiết đơn"
-            className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border-2 border-line shadow-hard transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border border-line shadow-sm transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -349,7 +349,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
               </div>
             </form>
           ) : (
-            <div className="flex items-center justify-between pt-3 border-t-2 border-line">
+            <div className="flex items-center justify-between pt-3 border-t border-line">
               {canCancel ? (
                 <button
                   type="button"
@@ -365,7 +365,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition-all cursor-pointer uppercase tracking-wider"
+                className="px-6 py-2 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider"
               >
                 Đóng
               </button>

@@ -168,6 +168,7 @@ Nếu bạn muốn tra cứu thông tin của bản thân, cứ nhắn em nhé! 
 
   return `Dạ chào **${name}**! 
 
+### 💡 Hướng Dẫn Yêu Cầu Hợp Lệ
 Em là **Trợ Lý Nhân Sự AI PeopleInsight**. Em có thể hỗ trợ bạn:
 - 💬 **Trò chuyện & Hỗ trợ công việc:** Tâm sự, chào hỏi, chia sẻ mẹo làm việc hiệu quả, kể chuyện vui giải tỏa áp lực.
 - 📎 **Đọc & Phân tích tài liệu:** Bấm biểu tượng kẹp ghim 📎 tải file Word (\`.docx\`) hoặc Excel (\`.xlsx\`) để em tóm tắt và đối soát.

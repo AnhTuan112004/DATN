@@ -33,6 +33,7 @@ export const sendChatMessage = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         error: 'Nội dung tin nhắn không hợp lệ. Vui lòng thử lại.',
+        details: err.errors ? err.errors.map((e) => e.message) : [],
       });
     }
     // Trả về câu trả lời tự nhiên thân thiện, không rò rỉ mã lỗi kỹ thuật ra ngoài màn hình chat

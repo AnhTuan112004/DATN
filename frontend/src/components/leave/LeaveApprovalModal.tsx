@@ -103,11 +103,11 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
-      <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface border-2 border-line rounded-3xl shadow-hard-lg p-6 text-fg custom-scrollbar">
+      <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface border border-line rounded-3xl shadow-md p-6 text-fg custom-scrollbar">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b-2 border-line">
+        <div className="flex items-center justify-between pb-4 border-b border-line">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-lime/20 border-2 border-line flex items-center justify-center text-ink shadow-hard">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
@@ -119,7 +119,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border-2 border-line shadow-hard transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border border-line shadow-sm transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -186,9 +186,9 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
 
         <div className="mt-5 space-y-4">
           {/* Card Thông tin nhân sự */}
-          <div className="p-4 bg-surface-2 border-2 border-line rounded-2xl flex items-center justify-between shadow-hard">
+          <div className="p-4 bg-surface-2 border border-line rounded-2xl flex items-center justify-between shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-lime border-2 border-line overflow-hidden flex items-center justify-center font-black text-ink shadow-hard">
+              <div className="w-11 h-11 rounded-2xl bg-primary border border-line overflow-hidden flex items-center justify-center font-black text-white shadow-sm">
                 {request.userId?.avatarUrl ? (
                   <img
                     src={request.userId.avatarUrl}
@@ -196,7 +196,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <User className="w-5 h-5 text-ink" />
+                  <User className="w-5 h-5 text-current" />
                 )}
               </div>
               <div>
@@ -213,7 +213,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
           </div>
 
           {/* Chi tiết nội dung đơn */}
-          <div className="p-4 bg-surface-2 border-2 border-line rounded-2xl space-y-3.5 shadow-hard">
+          <div className="p-4 bg-surface-2 border border-line rounded-2xl space-y-3.5 shadow-sm">
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-muted font-bold block mb-1">Thời gian đề xuất:</span>
@@ -230,14 +230,14 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
               </div>
               <div>
                 <span className="text-muted font-bold block mb-1">Tổng thời lượng:</span>
-                <span className="text-ink font-black bg-lime px-2 py-0.5 rounded-md border border-line text-xs inline-block">
+                <span className="text-white font-black bg-primary px-2 py-0.5 rounded-md border border-line text-xs inline-block">
                   {request.type === 'OT' ? `${request.otHoursRequested} giờ OT` : `${request.durationDays} ngày`}
                 </span>
               </div>
             </div>
 
             {request.type === 'FORGOT_CHECKIN' && request.forgotDetails && (
-              <div className="p-3 bg-surface border-2 border-line rounded-xl text-xs space-y-1 shadow-hard">
+              <div className="p-3 bg-surface border border-line rounded-xl text-xs space-y-1 shadow-sm">
                 <p className="text-fg font-black">Chi tiết giải trình công:</p>
                 <p className="text-muted font-medium">
                   Ngày quên công: <span className="font-mono font-bold text-fg">{request.forgotDetails.targetDate}</span> •{' '}
@@ -249,16 +249,16 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
 
             <div>
               <span className="text-fg font-bold text-xs block mb-1">Lý do trình bày:</span>
-              <p className="text-xs text-fg bg-surface p-3 rounded-xl border-2 border-line leading-relaxed font-medium shadow-hard">
+              <p className="text-xs text-fg bg-surface p-3 rounded-xl border border-line leading-relaxed font-medium shadow-sm">
                 {request.reason}
               </p>
             </div>
 
             {request.attachmentUrl && (
-              <div className="p-3 bg-lime/20 border-2 border-line rounded-2xl space-y-2 shadow-hard">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-line rounded-2xl space-y-2 shadow-sm">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-fg font-black flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-ink" />
+                    <FileText className="w-4 h-4 text-current" />
                     Văn bản / Đơn đính kèm của nhân viên:
                   </span>
                   <a
@@ -266,10 +266,10 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
                     target="_blank"
                     rel="noreferrer"
                     download
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-lime text-ink border-2 border-line font-black text-xs transition shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 cursor-pointer uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-white border border-line font-black text-xs transition shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 cursor-pointer uppercase tracking-wider"
                   >
                     <span>Mở / Tải văn bản</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-ink" />
+                    <ExternalLink className="w-3.5 h-3.5 text-fg" />
                   </a>
                 </div>
                 <div className="text-[11px] text-fg font-mono font-bold truncate">
@@ -280,13 +280,13 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
           </div>
 
           {/* Tiến trình 2 Cấp (Timeline) */}
-          <div className="p-4 bg-surface-2 border-2 border-line rounded-2xl space-y-3.5 shadow-hard">
+          <div className="p-4 bg-surface-2 border border-line rounded-2xl space-y-3.5 shadow-sm">
             <h4 className="text-xs font-black uppercase tracking-wider text-fg font-display">
               Quy Trình Phê Duyệt 2 Cấp
             </h4>
             <div className="space-y-3">
               {/* Cấp 1: Quản lý */}
-              <div className="flex items-start gap-3 text-xs bg-surface p-3 rounded-xl border-2 border-line shadow-hard">
+              <div className="flex items-start gap-3 text-xs bg-surface p-3 rounded-xl border border-line shadow-sm">
                 <div className="mt-0.5">
                   {request.managerApproval?.decision === 'MANAGER_APPROVED' ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 font-bold" />
@@ -317,7 +317,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
               </div>
 
               {/* Cấp 2: HR Manager */}
-              <div className="flex items-start gap-3 text-xs bg-surface p-3 rounded-xl border-2 border-line shadow-hard">
+              <div className="flex items-start gap-3 text-xs bg-surface p-3 rounded-xl border border-line shadow-sm">
                 <div className="mt-0.5">
                   {request.hrApproval?.decision === 'HR_APPROVED' ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 font-bold" />
@@ -360,18 +360,18 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
                 onChange={(e) => setComment(e.target.value)}
                 rows={2}
                 placeholder="Ghi chú thêm cho người nộp đơn hoặc lý do từ chối..."
-                className="w-full bg-surface-2 border-2 border-line rounded-2xl px-3.5 py-2.5 text-xs text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard resize-none"
+                className="w-full bg-surface-2 border border-line rounded-2xl px-3.5 py-2.5 text-xs text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm resize-none"
               />
             </div>
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-4 border-t-2 border-line">
+          <div className="flex items-center justify-between pt-4 border-t border-line">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 text-xs font-bold text-fg border-2 border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-hard"
+              className="px-4 py-2.5 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-sm"
             >
               Đóng
             </button>
@@ -382,7 +382,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
                   type="button"
                   onClick={() => handleAction('REJECT')}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 border-2 border-line rounded-xl shadow-hard transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-rose-700 bg-rose-500/10 hover:bg-rose-500/20 border border-line rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-50"
                 >
                   {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />}
                   Từ Chối Đơn
@@ -391,12 +391,12 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
                   type="button"
                   onClick={() => handleAction('APPROVE')}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-6 py-2.5 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard transition-all cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider disabled:opacity-50"
                 >
                   {loading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-ink" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-fg" />
                   ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-ink" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-fg" />
                   )}
                   {isStage1 ? 'Duyệt Cấp 1 (Chuyển lên HR/CEO)' : 'Phê Duyệt Cấp Cuối (Quyết toán)'}
                 </button>

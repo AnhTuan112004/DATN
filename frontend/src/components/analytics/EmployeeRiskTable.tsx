@@ -75,9 +75,9 @@ export const EmployeeRiskTable: React.FC<EmployeeRiskTableProps> = ({
   };
 
   return (
-    <div className="bg-surface rounded-2xl border-2 border-line overflow-hidden shadow-hard">
+    <div className="bg-surface rounded-2xl border border-line overflow-hidden shadow-sm">
       {/* Header & Bộ Lọc */}
-      <div className="p-4 sm:p-5 border-b-2 border-line bg-surface-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 border-b border-line bg-surface-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-fg flex items-center gap-2 font-display">
             <span>Danh sách đánh giá nguy cơ thôi việc</span>
@@ -171,7 +171,7 @@ export const EmployeeRiskTable: React.FC<EmployeeRiskTableProps> = ({
       {/* Bảng dữ liệu */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b-2 border-line bg-surface-2 text-muted text-[10px] font-mono font-bold uppercase tracking-wider">
+          <thead className="border-b border-line bg-surface-2 text-muted text-[10px] font-mono font-bold uppercase tracking-wider">
             <tr>
               <th className="py-3 px-4">Nhân sự</th>
               <th className="py-3 px-4">Phòng ban / Vị trí</th>
@@ -194,10 +194,10 @@ export const EmployeeRiskTable: React.FC<EmployeeRiskTableProps> = ({
               paginatedEmployees.map((emp) => {
                 const colors = [
                   'bg-surface-2 text-primary border border-line',
-                  'bg-sky/20 text-sky-800 dark:text-sky-300 border border-sky-400',
-                  'bg-lilac/20 text-indigo-800 dark:text-indigo-300 border border-indigo-400',
-                  'bg-peach/20 text-amber-800 dark:text-amber-300 border border-amber-400',
-                  'bg-lime/20 text-ink border border-lime',
+                  'bg-blue-50 dark:bg-blue-950/20 text-sky-800 dark:text-sky-300 border border-sky-400',
+                  'bg-violet-50 dark:bg-violet-950/20 text-indigo-800 dark:text-indigo-300 border border-indigo-400',
+                  'bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 border border-amber-400',
+                  'bg-emerald-50 dark:bg-emerald-950/30 text-fg border border-lime',
                 ];
                 let hash = 0;
                 for (let i = 0; i < emp.fullName.length; i++) hash += emp.fullName.charCodeAt(i);
@@ -313,10 +313,10 @@ export const EmployeeRiskTable: React.FC<EmployeeRiskTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectEmployee(emp)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-lime text-ink border border-line shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-white border border-line shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
                       >
                         <span>Chi tiết</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-ink" strokeWidth={2.5} />
+                        <ChevronRight className="w-3.5 h-3.5 text-fg" strokeWidth={2.5} />
                       </button>
                     </td>
                   </tr>
@@ -329,7 +329,7 @@ export const EmployeeRiskTable: React.FC<EmployeeRiskTableProps> = ({
 
       {/* Phân trang */}
       {totalPages > 1 && (
-        <div className="p-4 border-t-2 border-line bg-surface-2 flex items-center justify-between text-xs text-muted">
+        <div className="p-4 border-t border-line bg-surface-2 flex items-center justify-between text-xs text-muted">
           <div>
             Trang <span className="font-mono font-bold text-fg">{currentPage}</span> / {totalPages}
           </div>

@@ -311,13 +311,20 @@ export const seedDefenseLocation = async (companyId, currentUser) => {
     isPrimary: true,
   };
 
+  // Tách 2 bước updateOne để tránh lỗi MongoDB path conflict khi dùng $[] cùng lúc với $[elem] hoặc $push
+  if (company.settings?.locations?.length > 0) {
+    await Company.updateOne(
+      { _id: companyId },
+      { $set: { 'settings.locations.$[].isPrimary': false } }
+    );
+  }
+
   const existingLoc = company.settings?.locations?.find((loc) => loc.locationId === 'loc_defense');
   if (existingLoc) {
     await Company.updateOne(
       { _id: companyId },
       {
         $set: {
-          'settings.locations.$[].isPrimary': false,
           'settings.activeLocationId': 'loc_defense',
           'settings.locations.$[elem].name': defenseLocation.name,
           'settings.locations.$[elem].latitude': defenseLocation.latitude,
@@ -332,10 +339,7 @@ export const seedDefenseLocation = async (companyId, currentUser) => {
     await Company.updateOne(
       { _id: companyId },
       {
-        $set: {
-          'settings.locations.$[].isPrimary': false,
-          'settings.activeLocationId': 'loc_defense',
-        },
+        $set: { 'settings.activeLocationId': 'loc_defense' },
         $push: { 'settings.locations': defenseLocation },
       }
     );

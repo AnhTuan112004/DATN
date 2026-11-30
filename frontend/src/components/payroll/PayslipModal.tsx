@@ -83,13 +83,13 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="bg-surface rounded-3xl shadow-hard-lg border-2 border-line w-full max-w-4xl my-8 overflow-hidden text-fg"
+        className="bg-surface rounded-3xl shadow-md border border-line w-full max-w-4xl my-8 overflow-hidden text-fg"
       >
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b-2 border-line bg-surface-2 flex items-center justify-between text-fg">
+        <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between text-fg">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-lime border-2 border-line text-ink flex items-center justify-center shadow-hard shrink-0">
-              <FileText className="w-5 h-5 text-ink" />
+            <div className="w-10 h-10 rounded-xl bg-primary border border-line text-white flex items-center justify-center shadow-sm shrink-0">
+              <FileText className="w-5 h-5 text-current" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -97,11 +97,11 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
                   Phiếu Lương Chi Tiết Kỳ {period}
                 </h3>
                 {isPeriodLocked ? (
-                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-xl text-xs font-black bg-lime text-ink border-2 border-line shadow-hard">
+                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-xl text-xs font-black bg-primary text-white border border-line shadow-sm">
                     <Lock className="w-3.5 h-3.5" /> Đã Khóa Kỳ
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-xl text-xs font-black bg-amber-300 text-ink border-2 border-line shadow-hard">
+                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-xl text-xs font-black bg-amber-300 text-fg border border-line shadow-sm">
                     <Unlock className="w-3.5 h-3.5" /> Dự Tính (Chưa Khóa)
                   </span>
                 )}
@@ -114,7 +114,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl border-2 border-line hover:bg-surface text-fg cursor-pointer transition shadow-hard"
+            className="p-1.5 rounded-xl border border-line hover:bg-surface text-fg cursor-pointer transition shadow-sm"
             aria-label="Đóng"
           >
             <X className="w-5 h-5" />
@@ -124,7 +124,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
         {/* Modal Body */}
         <div className="p-6 max-h-[80vh] overflow-y-auto space-y-5 text-fg font-medium">
           {/* Employee Info Header Card */}
-          <div className="p-4 rounded-2xl bg-surface-2 border-2 border-line shadow-hard grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div className="p-4 rounded-2xl bg-surface-2 border border-line shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
               <span className="text-muted font-bold block">Họ và tên</span>
               <span className="font-black text-fg text-sm font-display">{employeeName}</span>
@@ -147,30 +147,30 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
           </div>
 
           {/* Dữ liệu công & làm thêm giờ */}
-          <div className="p-4 rounded-2xl border-2 border-line bg-surface shadow-hard space-y-3">
+          <div className="p-4 rounded-2xl border border-line bg-surface shadow-sm space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-fg flex items-center gap-1.5 font-display">
               <Clock className="w-4 h-4 text-accent" /> Tổng hợp ngày công &amp; giờ làm thêm
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="bg-surface-2 p-3.5 rounded-xl border-2 border-line shadow-hard-xs">
+              <div className="bg-surface-2 p-3.5 rounded-xl border border-line shadow-xs">
                 <span className="text-muted font-bold block">Công thực tế / Chuẩn</span>
                 <span className="font-black text-fg text-base font-mono">
                   {actualDays} / {standardDays} ngày
                 </span>
               </div>
-              <div className="bg-surface-2 p-3.5 rounded-xl border-2 border-line shadow-hard-xs">
+              <div className="bg-surface-2 p-3.5 rounded-xl border border-line shadow-xs">
                 <span className="text-muted font-bold block">Nghỉ phép hưởng lương</span>
                 <span className="font-black text-fg text-base font-mono">
                   {paidLeaveDays} ngày
                 </span>
               </div>
-              <div className="bg-surface-2 p-3.5 rounded-xl border-2 border-line shadow-hard-xs">
+              <div className="bg-surface-2 p-3.5 rounded-xl border border-line shadow-xs">
                 <span className="text-muted font-bold block">Nghỉ ốm hưởng BHXH</span>
                 <span className="font-black text-fg text-base font-mono">
                   {sickLeaveDays} ngày
                 </span>
               </div>
-              <div className="bg-surface-2 p-3.5 rounded-xl border-2 border-line shadow-hard-xs">
+              <div className="bg-surface-2 p-3.5 rounded-xl border border-line shadow-xs">
                 <span className="text-muted font-bold block">Tổng giờ làm thêm (OT)</span>
                 <span className="font-black text-fg text-base font-mono">
                   {totalOtHours}h
@@ -183,11 +183,11 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
           </div>
 
           {/* KHỐI 1: KHỐI THỰC NHẬN (NET SALARY) - BẮT BUỘC THEO PHƯƠNG ÁN A */}
-          <div className="rounded-2xl border-2 border-line bg-surface-2 p-5 space-y-4 shadow-hard text-fg">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-line pb-3">
+          <div className="rounded-2xl border border-line bg-surface-2 p-5 space-y-4 shadow-sm text-fg">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-lime border-2 border-line text-ink flex items-center justify-center shadow-hard shrink-0">
-                  <DollarSign className="w-4 h-4 text-ink" />
+                <div className="w-8 h-8 rounded-xl bg-primary border border-line text-white flex items-center justify-center shadow-sm shrink-0">
+                  <DollarSign className="w-4 h-4 text-current" />
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-fg font-display">
@@ -257,7 +257,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
             </div>
 
             {/* Chi tiết Khấu trừ */}
-            <div className="space-y-2 pt-3 border-t-2 border-line">
+            <div className="space-y-2 pt-3 border-t border-line">
               <div className="flex items-center justify-between text-xs font-black text-rose-600 dark:text-rose-400 font-display">
                 <span>2. Tổng các khoản giảm trừ vào lương</span>
                 <span className="font-mono text-sm">
@@ -292,15 +292,15 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
           </div>
 
           {/* KHỐI 2: KHỐI THÔNG TIN TÍNH THUẾ TNCN (GIẢI TRÌNH/THAM CHIẾU - KHÔNG TRỪ VÀO LƯƠNG) */}
-          <div className="rounded-2xl border-2 border-line bg-surface p-5 space-y-4 shadow-hard text-fg">
+          <div className="rounded-2xl border border-line bg-surface p-5 space-y-4 shadow-sm text-fg">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-amber-400 text-ink border-2 border-line flex items-center justify-center shadow-hard shrink-0 mt-0.5">
-                <AlertCircle className="w-4 h-4 text-ink" />
+              <div className="w-8 h-8 rounded-xl bg-amber-400 text-fg border border-line flex items-center justify-center shadow-sm shrink-0 mt-0.5">
+                <AlertCircle className="w-4 h-4 text-current" />
               </div>
               <div className="flex-1">
                 <h4 className="text-xs font-black text-fg flex flex-wrap items-center gap-2 font-display">
                   KHỐI THÔNG TIN TÍNH THUẾ TNCN 2026 (CHỈ MANG TÍNH CHẤT GIẢI TRÌNH)
-                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-amber-300 text-ink border border-line">
+                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-amber-300 text-fg border border-line">
                     KHÔNG TRỪ VÀO LƯƠNG THỰC NHẬN
                   </span>
                 </h4>
@@ -311,7 +311,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              <div className="p-3.5 rounded-xl border-2 border-line bg-surface-2 space-y-2 shadow-hard-xs">
+              <div className="p-3.5 rounded-xl border border-line bg-surface-2 space-y-2 shadow-xs">
                 <span className="font-black text-fg block text-xs font-display">
                   A. Thu nhập chịu thuế &amp; các khoản miễn thuế
                 </span>
@@ -331,7 +331,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl border-2 border-line bg-surface-2 space-y-2 shadow-hard-xs">
+              <div className="p-3.5 rounded-xl border border-line bg-surface-2 space-y-2 shadow-xs">
                 <span className="font-black text-fg block text-xs font-display">
                   B. Các khoản giảm trừ thuế TNCN
                 </span>
@@ -354,7 +354,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
                       {formatVND(totalInsurance)}
                     </span>
                   </div>
-                  <div className="pt-1.5 border-t-2 border-line flex justify-between font-black text-fg">
+                  <div className="pt-1.5 border-t border-line flex justify-between font-black text-fg">
                     <span>= Thu nhập tính thuế (Sau giảm trừ):</span>
                     <span className="font-mono">{formatVND(assessableIncome)}</span>
                   </div>
@@ -363,28 +363,28 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
             </div>
 
             {/* Bảng biểu thuế 5 bậc mới */}
-            <div className="bg-surface-2 p-3.5 rounded-xl border-2 border-line shadow-hard-xs">
+            <div className="bg-surface-2 p-3.5 rounded-xl border border-line shadow-xs">
               <span className="text-xs font-black text-fg block mb-2 font-display">
                 Biểu thuế lũy tiến từng phần 5 bậc mới 2026 áp dụng cho kỳ này:
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] text-center font-bold">
-                <div className="p-2 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                <div className="p-2 rounded-xl bg-surface border border-line shadow-xs">
                   <span className="text-muted block text-[10px]">Bậc 1 (5%)</span>
                   <span className="font-black text-fg">Đến 10 triệu</span>
                 </div>
-                <div className="p-2 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                <div className="p-2 rounded-xl bg-surface border border-line shadow-xs">
                   <span className="text-muted block text-[10px]">Bậc 2 (10%)</span>
                   <span className="font-black text-fg">10M - 30M</span>
                 </div>
-                <div className="p-2 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                <div className="p-2 rounded-xl bg-surface border border-line shadow-xs">
                   <span className="text-muted block text-[10px]">Bậc 3 (20%)</span>
                   <span className="font-black text-fg">30M - 60M</span>
                 </div>
-                <div className="p-2 rounded-xl bg-surface border-2 border-line shadow-hard-xs">
+                <div className="p-2 rounded-xl bg-surface border border-line shadow-xs">
                   <span className="text-muted block text-[10px]">Bậc 4 (30%)</span>
                   <span className="font-black text-fg">60M - 100M</span>
                 </div>
-                <div className="p-2 rounded-xl bg-surface border-2 border-line shadow-hard-xs col-span-2 sm:col-span-1">
+                <div className="p-2 rounded-xl bg-surface border border-line shadow-xs col-span-2 sm:col-span-1">
                   <span className="text-muted block text-[10px]">Bậc 5 (35%)</span>
                   <span className="font-black text-fg">Trên 100M</span>
                 </div>

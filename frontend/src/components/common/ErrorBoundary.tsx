@@ -34,9 +34,9 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="p-6 md:p-12 max-w-2xl mx-auto my-8">
-          <div className="bg-surface border-2 border-line rounded-2xl p-6 md:p-8 shadow-hard text-fg space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-peach border-2 border-line flex items-center justify-center text-ink">
-              <AlertCircle className="w-6 h-6 text-ink" strokeWidth={2.5} />
+          <div className="bg-surface border border-line rounded-2xl p-6 md:p-8 shadow-sm text-fg space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-line flex items-center justify-center text-fg">
+              <AlertCircle className="w-6 h-6 text-fg" strokeWidth={2.5} />
             </div>
 
             <div className="space-y-1">
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-lime text-ink font-semibold text-xs rounded-xl border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white font-semibold text-xs rounded-xl border border-line shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Tải lại trang</span>
@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
               <a
                 href="/"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-surface text-fg font-semibold text-xs rounded-xl border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-surface text-fg font-semibold text-xs rounded-xl border border-line shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>Về Bảng điều khiển</span>

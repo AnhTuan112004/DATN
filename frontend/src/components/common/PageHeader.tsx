@@ -18,7 +18,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   icon,
 }) => {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-3 border-b-2 border-line">
+    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-3 border-b border-line">
       <div className="space-y-1.5">
         {(eyebrow || badge) && (
           <div className="flex items-center gap-2 flex-wrap">

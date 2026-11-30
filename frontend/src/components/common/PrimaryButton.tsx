@@ -18,14 +18,14 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 }) => {
   const variantStyles =
     variant === 'lime'
-      ? 'bg-lime text-ink hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1'
-      : 'bg-primary text-on-primary hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1';
+      ? 'bg-primary text-white'
+      : 'bg-primary text-on-primary';
 
   return (
     <button
       {...props}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border-2 border-line shadow-hard transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${variantStyles} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-line shadow-sm transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${variantStyles} ${className}`}
     >
       {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : icon}
       <span>{children}</span>

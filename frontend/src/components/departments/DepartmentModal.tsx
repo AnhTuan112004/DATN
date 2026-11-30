@@ -100,11 +100,11 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-lg bg-surface border-2 border-line rounded-3xl shadow-hard-lg overflow-hidden flex flex-col text-fg">
+      <div className="relative w-full max-w-lg bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col text-fg">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-line bg-surface">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface">
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-lime/20 border-2 border-line flex items-center justify-center text-ink shadow-hard">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <Building2 className="w-5 h-5" />
             </div>
             <h3 className="font-black text-lg text-fg font-display">
@@ -113,7 +113,7 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-fg hover:bg-surface-2 border-2 border-line rounded-xl transition-colors cursor-pointer shadow-hard"
+            className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5" />
           </button>
@@ -132,7 +132,7 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
                 placeholder="Ví dụ: Khối Kỹ Thuật hoặc Phòng Frontend"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
               />
             </div>
 
@@ -146,7 +146,7 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
                 placeholder="TECH, DEV, HR, FIN..."
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted font-mono focus:outline-none focus:border-accent font-medium shadow-hard"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted font-mono focus:outline-none focus:border-accent font-medium shadow-sm"
               />
               <span className="text-[11px] text-muted font-medium mt-1 block">
                 Mã viết hoa, duy nhất trong toàn công ty.
@@ -160,7 +160,7 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
               <select
                 value={form.parentDepartmentId}
                 onChange={(e) => setForm({ ...form, parentDepartmentId: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
               >
                 <option value="">-- Là Khối Cấp 1 (Trực thuộc BOD) --</option>
                 {rootDepartments
@@ -181,7 +181,7 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
               <select
                 value={form.managerId}
                 onChange={(e) => setForm({ ...form, managerId: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-hard cursor-pointer"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg focus:outline-none focus:border-accent font-medium shadow-sm cursor-pointer"
               >
                 <option value="">-- Chưa bổ nhiệm --</option>
                 {managers.map((mgr) => (
@@ -199,41 +199,41 @@ export const DepartmentModal: React.FC<DepartmentModalProps> = ({
                 placeholder="Mô tả chức năng, nhiệm vụ chính của bộ phận..."
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-surface-2 border-2 border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium resize-none shadow-hard"
+                className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium resize-none shadow-sm"
               />
             </div>
           </div>
 
           {error && (
-            <div className="flex items-start space-x-2 p-3 bg-rose-500/10 border-2 border-line rounded-xl text-rose-700 text-xs font-bold">
+            <div className="flex items-start space-x-2 p-3 bg-rose-500/10 border border-line rounded-xl text-rose-700 text-xs font-bold">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end space-x-3 pt-3 border-t-2 border-line">
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 text-xs font-bold text-fg border-2 border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-hard"
+              className="px-4 py-2.5 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-sm"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center space-x-2 px-6 py-2.5 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard transition-all cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50"
+              className="inline-flex items-center space-x-2 px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-ink" />
+                  <Loader2 className="w-4 h-4 animate-spin text-current" />
                   <span>Đang lưu...</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-ink" />
+                  <CheckCircle2 className="w-4 h-4 text-current" />
                   <span>{isEditing ? 'Cập Nhật' : 'Tạo Phòng Ban'}</span>
                 </>
               )}

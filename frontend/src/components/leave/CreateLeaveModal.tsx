@@ -247,13 +247,13 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border-2 border-line rounded-3xl shadow-hard-lg p-6 text-fg custom-scrollbar"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line rounded-3xl shadow-md p-6 text-fg custom-scrollbar"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b-2 border-line">
+        <div className="flex items-center justify-between pb-4 border-b border-line">
           <div>
             <h2 id="create-leave-modal-title" className="text-xl font-black text-fg flex items-center gap-2 font-display">
-              <div className="w-8 h-8 rounded-lg bg-lime/20 border-2 border-line flex items-center justify-center text-ink shadow-hard">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
                 <Calendar className="w-4 h-4" />
               </div>
               Tạo Đơn Nghỉ Phép & Đề Xuất Công
@@ -266,7 +266,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ tạo đơn"
-            className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border-2 border-line shadow-hard transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border border-line shadow-sm transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -294,23 +294,23 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                     key={item.type}
                     type="button"
                     onClick={() => setSelectedType(item.type)}
-                    className={`relative p-3.5 rounded-2xl border-2 border-line text-left transition-all duration-150 flex flex-col justify-between cursor-pointer shadow-hard ${
+                    className={`relative p-3.5 rounded-2xl border border-line text-left transition-all duration-150 flex flex-col justify-between cursor-pointer shadow-sm ${
                       isSelected
-                        ? 'bg-lime text-ink font-bold'
+                        ? 'bg-primary text-white font-bold'
                         : 'bg-surface-2 text-fg hover:bg-surface'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <IconComponent className={`w-5 h-5 ${isSelected ? 'text-ink' : 'text-accent'}`} />
-                        {isSelected && <CheckCircle2 className="w-4 h-4 text-ink font-black" />}
+                        <IconComponent className={`w-5 h-5 ${isSelected ? 'text-fg' : 'text-accent'}`} />
+                        {isSelected && <CheckCircle2 className="w-4 h-4 text-current font-black" />}
                       </div>
-                      <p className={`text-xs font-black font-display ${isSelected ? 'text-ink' : 'text-fg'}`}>{item.title}</p>
-                      <p className={`text-[11px] line-clamp-1 mt-0.5 font-medium ${isSelected ? 'text-ink/80' : 'text-muted'}`}>{item.desc}</p>
+                      <p className={`text-xs font-black font-display ${isSelected ? 'text-fg' : 'text-fg'}`}>{item.title}</p>
+                      <p className={`text-[11px] line-clamp-1 mt-0.5 font-medium ${isSelected ? 'text-fg/80' : 'text-muted'}`}>{item.desc}</p>
                     </div>
                     {item.badge && (
                       <span className={`mt-2 inline-block text-[10px] px-2 py-0.5 rounded-md border border-line font-bold font-mono ${
-                        isSelected ? 'bg-surface text-ink' : 'bg-surface text-fg'
+                        isSelected ? 'bg-surface text-fg' : 'bg-surface text-fg'
                       }`}>
                         {item.badge}
                       </span>
@@ -323,7 +323,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
 
           {/* 2. Cấu hình chi tiết theo từng loại đơn */}
           {selectedType === 'FORGOT_CHECKIN' ? (
-            <div className="p-4 bg-surface-2 border-2 border-line rounded-2xl space-y-4 shadow-hard">
+            <div className="p-4 bg-surface-2 border border-line rounded-2xl space-y-4 shadow-sm">
               <div className="flex items-center gap-2 text-xs font-black text-fg font-display">
                 <FileQuestion className="w-4 h-4 text-accent" />
                 Thông tin giải trình quên chấm công
@@ -336,7 +336,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                     value={targetDate}
                     max={new Date().toISOString().slice(0, 10)}
                     onChange={(e) => setTargetDate(e.target.value)}
-                    className="w-full bg-surface border-2 border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-hard cursor-pointer"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm cursor-pointer"
                     required
                   />
                 </div>
@@ -345,7 +345,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                   <select
                     value={checkType}
                     onChange={(e) => setCheckType(e.target.value as 'CHECK_IN' | 'CHECK_OUT' | 'BOTH')}
-                    className="w-full bg-surface border-2 border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-hard cursor-pointer"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm cursor-pointer"
                   >
                     <option value="CHECK_IN">Quên Check-in (Vào ca)</option>
                     <option value="CHECK_OUT">Quên Check-out (Hết ca)</option>
@@ -358,20 +358,20 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                     type="time"
                     value={requestedTime}
                     onChange={(e) => setRequestedTime(e.target.value)}
-                    className="w-full bg-surface border-2 border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-hard"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm"
                     required
                   />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="p-4 bg-surface-2 border-2 border-line rounded-2xl space-y-4 shadow-hard">
+            <div className="p-4 bg-surface-2 border border-line rounded-2xl space-y-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-fg flex items-center gap-1.5 font-display">
                   <Calendar className="w-4 h-4 text-accent" />
                   Khoảng thời gian áp dụng
                 </span>
-                <span className="text-xs text-ink font-black bg-lime px-2.5 py-0.5 rounded-md border border-line shadow-hard">
+                <span className="text-xs text-white font-black bg-primary px-2.5 py-0.5 rounded-md border border-line shadow-sm">
                   Tổng: {durationDays} ngày
                 </span>
               </div>
@@ -382,7 +382,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full bg-surface border-2 border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-hard cursor-pointer"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm cursor-pointer"
                     required
                   />
                 </div>
@@ -393,7 +393,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                     value={endDate}
                     min={startDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full bg-surface border-2 border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-hard cursor-pointer"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm cursor-pointer"
                     required
                   />
                 </div>
@@ -404,9 +404,9 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDurationDays(0.5)}
-                  className={`text-xs px-3 py-1.5 rounded-xl border-2 border-line transition-all cursor-pointer font-bold shadow-hard ${
+                  className={`text-xs px-3 py-1.5 rounded-xl border border-line transition-all cursor-pointer font-bold shadow-sm ${
                     durationDays === 0.5
-                      ? 'bg-lime text-ink font-black'
+                      ? 'bg-primary text-white font-black'
                       : 'bg-surface text-fg hover:bg-surface-2'
                   }`}
                 >
@@ -415,9 +415,9 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDurationDays(1)}
-                  className={`text-xs px-3 py-1.5 rounded-xl border-2 border-line transition-all cursor-pointer font-bold shadow-hard ${
+                  className={`text-xs px-3 py-1.5 rounded-xl border border-line transition-all cursor-pointer font-bold shadow-sm ${
                     durationDays === 1
-                      ? 'bg-lime text-ink font-black'
+                      ? 'bg-primary text-white font-black'
                       : 'bg-surface text-fg hover:bg-surface-2'
                   }`}
                 >
@@ -427,7 +427,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
 
               {/* Nếu là OT: Cấu hình số giờ OT */}
               {selectedType === 'OT' && (
-                <div className="pt-3 border-t-2 border-line">
+                <div className="pt-3 border-t border-line">
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs text-fg font-bold flex items-center gap-1.5">
                       <Clock className="w-4 h-4 text-accent" />
@@ -442,7 +442,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                     max="12"
                     value={otHours}
                     onChange={(e) => setOtHours(parseFloat(e.target.value) || 0)}
-                    className="w-full bg-surface border-2 border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-hard"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm"
                     required
                   />
                   {otHours > 4 && (
@@ -457,7 +457,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
           )}
 
           {/* 2.5 Đính kèm văn bản Word (.docx, .doc) hoặc PDF */}
-          <div className="p-4 bg-surface-2 border-2 border-line rounded-2xl space-y-3 shadow-hard">
+          <div className="p-4 bg-surface-2 border border-line rounded-2xl space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black text-fg flex items-center gap-1.5 font-display">
                 <FileText className="w-4 h-4 text-accent" />
@@ -465,7 +465,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                 {selectedType === 'CUSTOM' && <span className="text-rose-500 font-bold">*</span>}
               </label>
               {selectedType === 'CUSTOM' ? (
-                <span className="text-[10px] px-2 py-0.5 rounded-md bg-lime text-ink border border-line font-black">
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-primary text-white border border-line font-black">
                   Tải tệp Word lên đây
                 </span>
               ) : (
@@ -474,15 +474,15 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
             </div>
 
             {selectedType === 'CUSTOM' && (
-              <p className="text-[11px] text-fg leading-relaxed bg-surface p-3 rounded-xl border-2 border-line font-medium shadow-hard">
+              <p className="text-[11px] text-fg leading-relaxed bg-surface p-3 rounded-xl border border-line font-medium shadow-sm">
                 💡 <strong>Hướng dẫn:</strong> Bạn có thể viết đơn bằng Microsoft Word trên máy tính, sau đó tải tệp lên đây. Trưởng phòng và HR Manager sẽ đọc trực tiếp văn bản này để phê duyệt.
               </p>
             )}
 
             {attachmentUrl ? (
-              <div className="p-3 bg-lime/20 border-2 border-line rounded-2xl flex items-center justify-between gap-3 animate-fadeIn shadow-hard">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-line rounded-2xl flex items-center justify-between gap-3 animate-fadeIn shadow-sm">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-lime border-2 border-line flex items-center justify-center shrink-0 text-ink shadow-hard font-bold">
+                  <div className="w-9 h-9 rounded-xl bg-primary border border-line flex items-center justify-center shrink-0 text-white shadow-sm font-bold">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
@@ -505,7 +505,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
               </div>
             ) : (
               <div>
-                <label className="border-2 border-dashed border-line hover:border-accent rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface-2 transition group shadow-hard">
+                <label className="border-2 border-dashed border-line hover:border-accent rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer bg-surface hover:bg-surface-2 transition group shadow-sm">
                   <input
                     type="file"
                     accept=".doc,.docx,.pdf,.odt,.txt,image/*"
@@ -550,29 +550,29 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               placeholder="Ghi rõ lý do xin nghỉ hoặc giải trình công tác..."
-              className="w-full bg-surface-2 border-2 border-line rounded-2xl p-3.5 text-xs text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-hard resize-none"
+              className="w-full bg-surface-2 border border-line rounded-2xl p-3.5 text-xs text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm resize-none"
               required
             />
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-line">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 text-xs font-bold text-fg border-2 border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-hard"
+              className="px-4 py-2.5 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition-colors cursor-pointer shadow-sm"
             >
               Hủy Bỏ
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-xs font-black text-ink bg-lime border-2 border-line rounded-xl shadow-hard transition-all cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm transition-all cursor-pointer uppercase tracking-wider disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-ink" />
+                  <Loader2 className="w-4 h-4 animate-spin text-current" />
                   Đang Gửi Đơn...
                 </>
               ) : (

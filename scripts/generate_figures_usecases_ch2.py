@@ -59,17 +59,24 @@ def draw_usecase_diagram(filename, title, subtitle, actor_left, actor_right, ucs
     for (src, dst) in includes:
         sx, sy = pos_map[src]
         dx, dy = pos_map[dst]
-        ax.annotate("", xy=(dx, dy + 0.04), xytext=(sx, sy - 0.04), arrowprops=dict(arrowstyle="->", color='#2563EB', lw=1.2, linestyle='--'))
+        ax.annotate("", xy=(dx, dy + 0.042), xytext=(sx, sy - 0.042), arrowprops=dict(arrowstyle="->", color='#2563EB', lw=1.3, linestyle='--'))
         mid_x, mid_y = (sx + dx)/2, (sy + dy)/2
-        ax.text(mid_x + 0.01, mid_y, "«include»", fontsize=7.2, fontweight='bold', color='#2563EB', ha='left', va='center')
+        ax.text(mid_x + 0.015, mid_y, "«include»", fontsize=7.5, fontweight='bold', color='#2563EB', ha='left', va='center',
+                bbox=dict(boxstyle='round,pad=0.12', facecolor='#F8FAFC', edgecolor='none', alpha=0.85))
 
-    # <<extend>>
+    # <<extend>> (route cleanly around right side so line never cuts through middle boxes)
     for (src, dst) in extends:
         sx, sy = pos_map[src]
         dx, dy = pos_map[dst]
-        ax.annotate("", xy=(dx, dy + 0.04), xytext=(sx, sy - 0.04), arrowprops=dict(arrowstyle="->", color='#DC2626', lw=1.2, linestyle=':'))
-        mid_x, mid_y = (sx + dx)/2, (sy + dy)/2
-        ax.text(mid_x + 0.01, mid_y, "«extend»", fontsize=7.2, fontweight='bold', color='#DC2626', ha='left', va='center')
+        ax.annotate(
+            "",
+            xy=(dx + 0.125, dy),
+            xytext=(sx + 0.125, sy),
+            arrowprops=dict(arrowstyle="->", color='#DC2626', lw=1.3, linestyle=':', connectionstyle="arc3,rad=0.45")
+        )
+        mid_y = (sy + dy) / 2
+        ax.text(sx + 0.215, mid_y, "«extend»", fontsize=7.5, fontweight='bold', color='#DC2626', ha='left', va='center',
+                bbox=dict(boxstyle='round,pad=0.12', facecolor='#F8FAFC', edgecolor='none', alpha=0.85))
 
     plt.tight_layout()
     path = os.path.join(OUTPUT_DIR, filename)
@@ -95,18 +102,18 @@ def draw_chatbot_usecase_diagram(filename):
     ax.add_patch(boundary)
 
     # Actors
-    draw_actor(ax, 0.08, 0.65, 'Người dùng\n(Nhân viên/Quản lý/HR)', '#1D4ED8')
-    draw_actor(ax, 0.92, 0.70, 'Mô hình AI\n(Google Gemini)', '#059669')
-    draw_actor(ax, 0.92, 0.38, 'Bộ phân tích tệp\n(Mammoth / XLSX)', '#D97706')
+    draw_actor(ax, 0.08, 0.80, 'Người dùng\n(Nhân viên/Quản lý/HR)', '#1D4ED8')
+    draw_actor(ax, 0.08, 0.42, 'Bộ phân tích tệp\n(Mammoth / XLSX)', '#D97706')
+    draw_actor(ax, 0.92, 0.56, 'Mô hình AI\n(Google Gemini)', '#059669')
 
-    # Use Cases
+    # Use Cases (2 clean columns inside wide boundary: left x=0.31, right x=0.69)
     ucs = [
-        ('UC04', 'Tương tác Trợ lý ảo HR AI\n(Khung chat thời gian thực)', 0.50, 0.78, 0.28, 0.08, '#EFF6FF', '#1D4ED8'),
-        ('UC04.1', 'Trò chuyện tự nhiên\n& Tư vấn công việc, nội quy', 0.29, 0.56, 0.20, 0.075, '#F0FDF4', '#047857'),
-        ('UC04.2', 'Đọc & Phân tích tài liệu\n(Word .docx, Excel .xlsx)', 0.50, 0.56, 0.20, 0.075, '#FEF3C7', '#D97706'),
-        ('UC04.3', 'Tra cứu dữ liệu cá nhân\n(Phiếu lương, phép, công)', 0.71, 0.56, 0.20, 0.075, '#EFF6FF', '#2563EB'),
-        ('UC04.3.1', 'Trích xuất tham số hàm\n(Function Calling ANY)', 0.71, 0.36, 0.20, 0.075, '#F5F3FF', '#7C3AED'),
-        ('UC04.3.2', 'Render Template tĩnh\n(Bảo vệ PII & Chống ảo giác)', 0.71, 0.16, 0.20, 0.075, '#FEF2F2', '#DC2626'),
+        ('UC04', 'Tương tác Trợ lý ảo HR AI\n(Khung chat thời gian thực)', 0.50, 0.80, 0.28, 0.075, '#EFF6FF', '#1D4ED8'),
+        ('UC04.1', 'Trò chuyện tự nhiên\n& Tư vấn công việc, nội quy', 0.31, 0.60, 0.22, 0.075, '#F0FDF4', '#047857'),
+        ('UC04.2', 'Đọc & Phân tích tài liệu\n(Word .docx, Excel .xlsx)', 0.31, 0.36, 0.22, 0.075, '#FEF3C7', '#D97706'),
+        ('UC04.3', 'Tra cứu dữ liệu cá nhân\n(Phiếu lương, phép, công)', 0.69, 0.60, 0.22, 0.075, '#EFF6FF', '#2563EB'),
+        ('UC04.3.1', 'Trích xuất tham số hàm\n(Function Calling ANY)', 0.69, 0.38, 0.22, 0.075, '#F5F3FF', '#7C3AED'),
+        ('UC04.3.2', 'Render Template tĩnh\n(Bảo vệ dữ liệu & Chống bịa số)', 0.69, 0.16, 0.22, 0.075, '#FEF2F2', '#DC2626'),
     ]
 
     pos_map = {}
@@ -116,48 +123,55 @@ def draw_chatbot_usecase_diagram(filename):
         ax.text(x, y, f"{code}\n{name}", ha='center', va='center', fontsize=7.4, fontweight='bold', color=ec)
         pos_map[code] = (x, y, w, h)
 
-    # Actor lines
+    # Actor lines (routed cleanly without crossing other boxes)
     # User to UC04
-    ax.plot([0.12, pos_map['UC04'][0] - pos_map['UC04'][2]/2], [0.65, pos_map['UC04'][1]], color='#64748B', lw=1.2)
+    ax.plot([0.125, pos_map['UC04'][0] - pos_map['UC04'][2]/2 - 0.012], [0.80, pos_map['UC04'][1]], color='#64748B', lw=1.2)
 
-    # Gemini to UC04.1, UC04.2, UC04.3.1
-    ax.plot([0.88, pos_map['UC04.1'][0] + pos_map['UC04.1'][2]/2], [0.70, pos_map['UC04.1'][1] + 0.02], color='#059669', lw=1.0, linestyle=':')
-    ax.plot([0.88, pos_map['UC04.2'][0] + pos_map['UC04.2'][2]/2], [0.70, pos_map['UC04.2'][1]], color='#059669', lw=1.0, linestyle=':')
-    ax.plot([0.88, pos_map['UC04.3.1'][0] + pos_map['UC04.3.1'][2]/2], [0.70, pos_map['UC04.3.1'][1]], color='#059669', lw=1.2)
+    # Parser to UC04.2 (clean left-side connection)
+    ax.plot([0.125, pos_map['UC04.2'][0] - pos_map['UC04.2'][2]/2 - 0.012], [0.42, pos_map['UC04.2'][1]], color='#D97706', lw=1.3)
 
-    # Parser to UC04.2
-    ax.plot([0.88, pos_map['UC04.2'][0] + pos_map['UC04.2'][2]/2], [0.38, pos_map['UC04.2'][1] - 0.02], color='#D97706', lw=1.2)
+    # Gemini to UC04.1 (curved through open y=0.69 corridor cleanly above UC04.3)
+    ax.annotate("", xy=(pos_map['UC04.1'][0] + pos_map['UC04.1'][2]/2 + 0.01, pos_map['UC04.1'][1] + 0.015),
+                xytext=(0.875, 0.60),
+                arrowprops=dict(arrowstyle="-", color='#059669', lw=1.0, linestyle=':', connectionstyle="arc3,rad=0.27"))
+    # Gemini to UC04.2 (straight through open y=0.47 corridor between UC04.3 and UC04.3.1)
+    ax.plot([0.875, pos_map['UC04.2'][0] + pos_map['UC04.2'][2]/2 + 0.012],
+            [0.525, pos_map['UC04.2'][1] + 0.025], color='#059669', lw=1.0, linestyle=':')
+    # Gemini to UC04.3.1 (direct right-side connection)
+    ax.plot([0.875, pos_map['UC04.3.1'][0] + pos_map['UC04.3.1'][2]/2 + 0.012], [0.51, pos_map['UC04.3.1'][1]], color='#059669', lw=1.3)
 
     # Relationships
-    # UC04 -> UC04.1 <<extend>>
-    ax.annotate("", xy=(pos_map['UC04.1'][0] + 0.05, pos_map['UC04.1'][1] + pos_map['UC04.1'][3]/2),
-                xytext=(pos_map['UC04'][0] - 0.08, pos_map['UC04'][1] - pos_map['UC04'][3]/2),
-                arrowprops=dict(arrowstyle="->", color='#047857', lw=1.2, linestyle=':'))
-    ax.text(0.36, 0.69, "«extend»", fontsize=7.2, fontweight='bold', color='#047857', ha='center', va='center')
+    lbl_bg = dict(boxstyle='round,pad=0.12', facecolor='#FFFFFF', edgecolor='none', alpha=0.88)
 
-    # UC04 -> UC04.2 <<extend>>
-    ax.annotate("", xy=(pos_map['UC04.2'][0], pos_map['UC04.2'][1] + pos_map['UC04.2'][3]/2),
-                xytext=(pos_map['UC04'][0], pos_map['UC04'][1] - pos_map['UC04'][3]/2),
-                arrowprops=dict(arrowstyle="->", color='#D97706', lw=1.2, linestyle=':'))
-    ax.text(0.50, 0.68, "«extend»", fontsize=7.2, fontweight='bold', color='#D97706', ha='center', va='center')
+    # UC04 -> UC04.1 <<extend>>
+    ax.annotate("", xy=(pos_map['UC04.1'][0] + 0.04, pos_map['UC04.1'][1] + pos_map['UC04.1'][3]/2 + 0.012),
+                xytext=(pos_map['UC04'][0] - 0.06, pos_map['UC04'][1] - pos_map['UC04'][3]/2 - 0.012),
+                arrowprops=dict(arrowstyle="->", color='#047857', lw=1.2, linestyle=':'))
+    ax.text(0.36, 0.71, "«extend»", fontsize=7.3, fontweight='bold', color='#047857', ha='center', va='center', bbox=lbl_bg)
+
+    # UC04 -> UC04.2 <<extend>> (routed through open center gap between x=0.42 and x=0.58)
+    ax.annotate("", xy=(pos_map['UC04.2'][0] + 0.08, pos_map['UC04.2'][1] + pos_map['UC04.2'][3]/2 + 0.012),
+                xytext=(pos_map['UC04'][0] - 0.01, pos_map['UC04'][1] - pos_map['UC04'][3]/2 - 0.012),
+                arrowprops=dict(arrowstyle="->", color='#D97706', lw=1.2, linestyle=':', connectionstyle="arc3,rad=-0.15"))
+    ax.text(0.49, 0.56, "«extend»", fontsize=7.3, fontweight='bold', color='#D97706', ha='center', va='center', bbox=lbl_bg)
 
     # UC04 -> UC04.3 <<include>>
-    ax.annotate("", xy=(pos_map['UC04.3'][0] - 0.05, pos_map['UC04.3'][1] + pos_map['UC04.3'][3]/2),
-                xytext=(pos_map['UC04'][0] + 0.08, pos_map['UC04'][1] - pos_map['UC04'][3]/2),
+    ax.annotate("", xy=(pos_map['UC04.3'][0] - 0.04, pos_map['UC04.3'][1] + pos_map['UC04.3'][3]/2 + 0.012),
+                xytext=(pos_map['UC04'][0] + 0.06, pos_map['UC04'][1] - pos_map['UC04'][3]/2 - 0.012),
                 arrowprops=dict(arrowstyle="->", color='#2563EB', lw=1.2, linestyle='--'))
-    ax.text(0.64, 0.69, "«include»", fontsize=7.2, fontweight='bold', color='#2563EB', ha='center', va='center')
+    ax.text(0.585, 0.725, "«include»", fontsize=7.3, fontweight='bold', color='#2563EB', ha='center', va='center', bbox=lbl_bg)
 
     # UC04.3 -> UC04.3.1 <<include>>
-    ax.annotate("", xy=(pos_map['UC04.3.1'][0], pos_map['UC04.3.1'][1] + pos_map['UC04.3.1'][3]/2),
-                xytext=(pos_map['UC04.3'][0], pos_map['UC04.3'][1] - pos_map['UC04.3'][3]/2),
+    ax.annotate("", xy=(pos_map['UC04.3.1'][0], pos_map['UC04.3.1'][1] + pos_map['UC04.3.1'][3]/2 + 0.012),
+                xytext=(pos_map['UC04.3'][0], pos_map['UC04.3'][1] - pos_map['UC04.3'][3]/2 - 0.012),
                 arrowprops=dict(arrowstyle="->", color='#7C3AED', lw=1.2, linestyle='--'))
-    ax.text(0.71, 0.46, "«include»", fontsize=7.2, fontweight='bold', color='#7C3AED', ha='center', va='center')
+    ax.text(0.69, 0.49, "«include»", fontsize=7.3, fontweight='bold', color='#7C3AED', ha='center', va='center', bbox=lbl_bg)
 
     # UC04.3.1 -> UC04.3.2 <<include>>
-    ax.annotate("", xy=(pos_map['UC04.3.2'][0], pos_map['UC04.3.2'][1] + pos_map['UC04.3.2'][3]/2),
-                xytext=(pos_map['UC04.3.1'][0], pos_map['UC04.3.1'][1] - pos_map['UC04.3.1'][3]/2),
+    ax.annotate("", xy=(pos_map['UC04.3.2'][0], pos_map['UC04.3.2'][1] + pos_map['UC04.3.2'][3]/2 + 0.012),
+                xytext=(pos_map['UC04.3.1'][0], pos_map['UC04.3.1'][1] - pos_map['UC04.3.1'][3]/2 - 0.012),
                 arrowprops=dict(arrowstyle="->", color='#DC2626', lw=1.2, linestyle='--'))
-    ax.text(0.71, 0.26, "«include»", fontsize=7.2, fontweight='bold', color='#DC2626', ha='center', va='center')
+    ax.text(0.69, 0.27, "«include»", fontsize=7.3, fontweight='bold', color='#DC2626', ha='center', va='center', bbox=lbl_bg)
 
     plt.tight_layout()
     path = os.path.join(OUTPUT_DIR, filename)
@@ -192,7 +206,7 @@ def main():
         [
             ('UC02', 'Nộp đơn nghỉ phép\n(ANNUAL, SICK, OT, WFH)', 0.50, 0.72, '#EFF6FF', '#1D4ED8'),
             ('UC02.1', 'Kiểm tra số dư phép\nleaveBalance còn lại', 0.50, 0.48, '#F0FDF4', '#047857'),
-            ('UC02.2', 'Phê duyệt 2 cấp\nManager -> HR Manager', 0.50, 0.24, '#FFF7ED', '#C2410C'),
+            ('UC02.2', 'Phê duyệt 2 cấp\n(PENDING -> MANAGER_APPROVED\n-> HR_APPROVED)', 0.50, 0.24, '#FFF7ED', '#C2410C'),
         ],
         [('UC02', 'UC02.1')],
         [('UC02.2', 'UC02')]
@@ -221,13 +235,13 @@ def main():
     draw_usecase_diagram(
         'hinh2_6_usecase_attrition.png',
         'HÌNH 2.6. SƠ ĐỒ USE CASE PHÂN RÃ: DỰ BÁO NGUY CƠ THÔI VIỆC MACHINE LEARNING',
-        'Phân tích 6 biến định lượng khách quan và hiển thị bảng phân tích rủi ro XAI',
+        'Phân tích 6 biến định lượng khách quan và bảng giải thích nguyên nhân (XAI)',
         (0.50, 'HR Manager\n& Ban Giám đốc', '#C2410C', ['UC05']),
         None,
         [
             ('UC05', 'Xem Dashboard rủi ro\n(Phân tích biến động nhân sự)', 0.50, 0.72, '#FFF7ED', '#C2410C'),
             ('UC05.1', 'Trích xuất 6 đặc trưng\n(OT, thâm niên, thu nhập,...)', 0.50, 0.48, '#EFF6FF', '#1D4ED8'),
-            ('UC05.2', 'Suy luận Logistic Regression\n& Bóc tách nguyên nhân XAI', 0.50, 0.24, '#F0FDF4', '#047857'),
+            ('UC05.2', 'Suy luận Logistic Regression\n& Giải thích nguyên nhân (XAI)', 0.50, 0.24, '#F0FDF4', '#047857'),
         ],
         [('UC05', 'UC05.1'), ('UC05.1', 'UC05.2')],
         []

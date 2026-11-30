@@ -47,16 +47,16 @@
 | 2.4.1 Biểu đồ hành động: Quy trình phê duyệt đơn từ 2 cấp & trừ phép nguyên tử | 32 |
 | 2.4.2 Biểu đồ hành động: Quy trình suy luận và cảnh báo nguy cơ thôi việc ML | 33 |
 | 2.4.3 Biểu đồ hành động: Quy trình ứng tuyển, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn | 34 |
-| **CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU** | **34** |
-| 3.1 Thiết kế kiến trúc | 34 |
-| 3.1.1 Thiết kế tổng quan (Biểu đồ gói UML Package Diagram) | 34 |
+| **CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU** | **35** |
+| 3.1 Thiết kế kiến trúc | 35 |
+| 3.1.1 Thiết kế tổng quan | 35 |
 | 3.1.2 Thiết kế chi tiết các gói | 36 |
-| 3.2 Thiết kế giao diện | 38 |
-| 3.3 Thiết kế lớp | 41 |
-| 3.3.1 Một số biểu đồ lớp | 41 |
-| 3.3.2 Sơ đồ lớp | 44 |
-| 3.4 Thiết kế cơ sở dữ liệu | 45 |
-| 3.4.1 Danh sách bảng (11 Collections MongoDB) | 45 |
+| 3.2 Thiết kế giao diện | 37 |
+| 3.3 Thiết kế lớp | 39 |
+| 3.3.1 Một số lớp chủ đạo | 39 |
+| 3.3.2 Sơ đồ lớp | 42 |
+| 3.4 Thiết kế cơ sở dữ liệu | 43 |
+| 3.4.1 Danh sách bảng (11 Collections) | 43 |
 | 3.4.2 Biểu đồ thực thể liên kết (E-R Diagram) | 49 |
 | **CHƯƠNG 4. XÂY DỰNG ỨNG DỤNG** | **51** |
 | 4.1 Các công cụ, ngôn ngữ nền tảng | 51 |

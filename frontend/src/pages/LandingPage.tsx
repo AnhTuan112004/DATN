@@ -22,7 +22,6 @@ import {
   Radio,
   Tent,
   Heart,
-  Flame,
   Check,
   Play,
   Volume2,
@@ -271,67 +270,63 @@ export const LandingPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-bg text-fg flex flex-col font-sans selection:bg-lime selection:text-ink transition-colors">
-      {/* 1. TOP LIVE TICKER — NĂNG ĐỘNG VÀ BẮT MẮT */}
-      <div className="bg-primary text-on-primary border-b-2 border-line text-xs py-2 px-4 font-mono font-semibold">
+    <div className="min-h-screen bg-bg text-white flex flex-col font-sans selection:bg-primary selection:text-white transition-colors">
+      {/* 1. TOP LIVE TICKER — TINH TẾ, THANH LỊCH */}
+      <div className="bg-slate-900 text-white text-xs py-2 px-4 font-mono font-medium">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-hidden">
-            <span className="flex h-2.5 w-2.5 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime opacity-80"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-lime"></span>
+            <span className="flex h-2 w-2 relative shrink-0">
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
             </span>
-            <span className="font-bold uppercase tracking-wider text-lime shrink-0">TUYỂN DỤNG 2026:</span>
-            <span className="truncate">
+            <span className="font-semibold text-slate-300 shrink-0">TUYỂN DỤNG 2026:</span>
+            <span className="truncate text-slate-200">
               Chào đón {jobs.length > 0 ? `${jobs.length} vị trí việc làm` : 'các tài năng công nghệ'} tại {locationDisplayText} • Đãi ngộ cạnh tranh, OT miễn thuế 100%
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-4 shrink-0 text-xs">
+          <div className="hidden md:flex items-center gap-4 shrink-0 text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-lime shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-slate-300 shrink-0" />
               <span>{locationDisplayText}</span>
             </span>
             <span>•</span>
-            <span className="text-lime font-bold">tuyendung@peopleinsight.vn</span>
+            <span className="text-white font-medium">tuyendung@peopleinsight.vn</span>
           </div>
         </div>
       </div>
 
-      {/* 2. HEADER NAVBAR NEOBRUTALISM ĐẬM CHẤT NGHỆ THUẬT */}
-      <header className="sticky top-0 z-40 bg-surface border-b-2 border-line transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      {/* 2. HEADER NAVBAR CHUẨN MỰC DOANH NGHIỆP HIỆN ĐẠI */}
+      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-line transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           <div
-            className="flex items-center gap-3.5 cursor-pointer"
+            className="flex items-center gap-3 cursor-pointer"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             title="Cuộn lên đầu trang"
           >
-            <div className="w-11 h-11 rounded-2xl bg-lime text-ink border-2 border-line flex items-center justify-center shadow-hard-sm">
-              <Sparkles className="w-6 h-6 text-ink" strokeWidth={2.5} />
+            <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+              <Sparkles className="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <div>
-              <div className="font-extrabold text-xl tracking-tight text-fg font-display flex items-center gap-2">
-                PeopleInsight <span className="text-primary">AI</span>
+              <div className="font-bold text-lg tracking-tight text-fg flex items-center gap-1.5">
+                PeopleInsight <span className="text-primary font-extrabold">AI</span>
               </div>
-              <div className="text-[11px] text-muted hidden sm:block font-medium">
-                Môi trường công nghệ nhân sự chuẩn mực pháp lý 2026
+              <div className="text-[11px] text-muted hidden sm:block font-normal">
+                Hệ sinh thái Quản trị Nhân sự 2026
               </div>
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-bold text-fg uppercase tracking-wider font-mono">
-            <a href="#about" className="hover:text-primary transition-colors">Về chúng tôi</a>
-            <a href="#culture" className="hover:text-primary transition-colors flex items-center gap-1.5">
-              <span>Đời sống &amp; Văn hóa</span>
-              <span className="w-2 h-2 rounded-full bg-lime border border-line"></span>
-            </a>
-            <a href="#perks" className="hover:text-primary transition-colors">Đãi ngộ 2026</a>
-            <a href="#jobs" className="hover:text-primary transition-colors text-primary flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold text-muted tracking-wide">
+            <a href="#about" className="hover:text-fg transition-colors">Về chúng tôi</a>
+            <a href="#culture" className="hover:text-fg transition-colors">Đời sống &amp; Văn hóa</a>
+            <a href="#perks" className="hover:text-fg transition-colors">Đãi ngộ 2026</a>
+            <a href="#jobs" className="hover:text-fg transition-colors text-primary flex items-center gap-1">
               <span>Việc làm</span>
-              <span className="px-1.5 py-0.2 rounded bg-primary text-on-primary text-[10px] font-bold">
+              <span className="px-1.5 py-0.2 rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 text-[10px] font-bold">
                 {jobs.length}
               </span>
             </a>
-            <a href="#testimonials" className="hover:text-primary transition-colors">Người thật việc thật</a>
+            <a href="#testimonials" className="hover:text-fg transition-colors">Người thật việc thật</a>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -341,18 +336,18 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-ink bg-lime border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-blue-700 shadow-sm transition cursor-pointer"
               >
-                <LayoutDashboard className="w-4 h-4 text-ink" strokeWidth={2.2} />
+                <LayoutDashboard className="w-4 h-4 text-white" />
                 <span>Vào Bảng điều khiển</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-ink bg-lime border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-blue-700 shadow-sm transition cursor-pointer"
               >
-                <LogIn className="w-4 h-4 text-ink" strokeWidth={2.2} />
+                <LogIn className="w-4 h-4 text-white" />
                 <span>Đăng nhập nhân viên</span>
               </button>
             )}
@@ -360,76 +355,76 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* 3. HERO SECTION: BÙNG NỔ NĂNG LƯỢNG — SÔI ĐỘNG & NỔI BẬT */}
-      <section id="about" className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 border-b-2 border-line bg-bg">
+      {/* 3. HERO SECTION: TINH GIẢN, TRANG NHÃ */}
+      <section id="about" className="relative overflow-hidden pt-14 pb-20 lg:pt-24 lg:pb-28 border-b border-line bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-7 space-y-6">
               {/* Eyebrow Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-peach text-ink border-2 border-line text-xs font-bold shadow-hard-sm uppercase tracking-wider">
-                <Flame className="w-4 h-4 text-rose-600 animate-bounce" />
-                <span>Nơi công nghệ AI chạm vào cảm xúc &amp; con người</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 text-xs font-semibold tracking-wide">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <span>Hệ thống Quản trị Doanh nghiệp Thông minh Thế hệ Mới</span>
               </div>
 
-              {/* Huge Bold Title */}
-              <h1 className="text-4xl sm:text-6xl lg:text-[4rem] font-black text-fg font-display tracking-tight leading-[1.08]">
+              {/* Huge Clean Title */}
+              <h1 className="text-3xl sm:text-5xl lg:text-5xl font-extrabold text-fg tracking-tight leading-[1.15]">
                 Kiến tạo tương lai nhân sự cùng đội ngũ{' '}
-                <span className="bg-lime text-ink border-2 border-line px-3 py-1 rounded-2xl shadow-hard inline-block rotate-[-1.5deg] mt-1">
+                <span className="text-primary">
                   PeopleInsight AI
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-muted font-medium leading-relaxed max-w-2xl">
-                Không chỉ là một công việc. Đây là hành trình phát triển cùng đội ngũ kỹ sư phần mềm, chuyên gia thị giác máy tính và AI Agents tại <strong className="text-fg font-bold">{locationDisplayText}</strong>. Trải nghiệm văn hóa minh bạch, tôn trọng tự do sáng tạo và chính sách đãi ngộ chuẩn mực pháp lý 2026.
+              <p className="text-base text-muted font-normal leading-relaxed max-w-2xl">
+                Không chỉ là một công việc. Đây là hành trình phát triển cùng đội ngũ kỹ sư phần mềm, chuyên gia thị giác máy tính và AI Agents tại <strong className="text-fg font-semibold">{locationDisplayText}</strong>. Trải nghiệm văn hóa minh bạch, tôn trọng tự do sáng tạo và chính sách đãi ngộ chuẩn mực pháp lý 2026.
               </p>
 
               {/* Call to action buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <a
                   href="#jobs"
-                  className="inline-flex items-center gap-3 px-7 py-3.5 rounded-2xl text-sm font-bold text-on-primary bg-primary border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold text-white bg-primary hover:bg-blue-700 shadow-sm transition cursor-pointer"
                 >
-                  <Briefcase className="w-4 h-4" strokeWidth={2.5} />
+                  <Briefcase className="w-4 h-4" />
                   <span>Khám phá các vị trí tuyển dụng</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                  <ArrowRight className="w-4 h-4" />
                 </a>
 
                 <a
                   href="#culture"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-bold border-2 border-line bg-surface hover:bg-surface-2 text-fg shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium border border-line bg-surface hover:bg-surface-2 text-fg shadow-sm transition cursor-pointer"
                 >
-                  <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
+                  <Heart className="w-4 h-4 text-rose-500" />
                   <span>Trải nghiệm văn hóa nội bộ</span>
                 </a>
               </div>
 
-              {/* 4 Thống kê ấn tượng dạng Bento box */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6">
-                <div className="p-3.5 rounded-2xl bg-lime text-ink border-2 border-line shadow-hard">
-                  <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">98.4%</div>
-                  <div className="text-[11px] font-bold mt-0.5 opacity-90 leading-tight">Nhân sự gắn bó &gt; 2 năm</div>
+              {/* 4 Thống kê thanh lịch dạng Clean Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-6">
+                <div className="p-4 rounded-xl bg-surface-2 border border-line">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">98.4%</div>
+                  <div className="text-xs text-muted font-medium mt-1 leading-tight">Nhân sự gắn bó &gt; 2 năm</div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-sky text-ink border-2 border-line shadow-hard">
-                  <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">22 ngày</div>
-                  <div className="text-[11px] font-bold mt-0.5 opacity-90 leading-tight">Phép năm &amp; WFH linh hoạt</div>
+                <div className="p-4 rounded-xl bg-surface-2 border border-line">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">22 ngày</div>
+                  <div className="text-xs text-muted font-medium mt-1 leading-tight">Phép năm &amp; WFH linh hoạt</div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-peach text-ink border-2 border-line shadow-hard">
-                  <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">100%</div>
-                  <div className="text-[11px] font-bold mt-0.5 opacity-90 leading-tight">OT miễn thuế TNCN 2026</div>
+                <div className="p-4 rounded-xl bg-surface-2 border border-line">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">100%</div>
+                  <div className="text-xs text-muted font-medium mt-1 leading-tight">OT miễn thuế TNCN 2026</div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-lilac text-ink border-2 border-line shadow-hard">
-                  <div className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">Top 10</div>
-                  <div className="text-[11px] font-bold mt-0.5 opacity-90 leading-tight">Môi trường HR Tech VN</div>
+                <div className="p-4 rounded-xl bg-surface-2 border border-line">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">Top 10</div>
+                  <div className="text-xs text-muted font-medium mt-1 leading-tight">Môi trường HR Tech VN</div>
                 </div>
               </div>
             </div>
 
             {/* Visual Bento Mosaic bên phải */}
             <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl overflow-hidden border-2 border-line shadow-hard-lg bg-surface p-2.5">
+              <div className="relative rounded-3xl overflow-hidden border border-line shadow-sm-lg bg-surface p-2.5">
                 <div className="relative rounded-2xl overflow-hidden">
                   <img
                     src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80"
@@ -438,13 +433,13 @@ export const LandingPage: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
 
-                  <div className="absolute bottom-3 left-3 right-3 p-3.5 rounded-xl bg-surface border-2 border-line shadow-hard text-fg">
-                    <div className="flex items-center justify-between text-xs pb-1.5 border-b-2 border-line">
+                  <div className="absolute bottom-3 left-3 right-3 p-3.5 rounded-xl bg-surface border border-line shadow-sm text-fg">
+                    <div className="flex items-center justify-between text-xs pb-1.5 border-b border-line">
                       <span className="font-extrabold flex items-center gap-1.5 text-fg">
-                        <Sparkles className="w-3.5 h-3.5 text-ink dark:text-lime fill-ink dark:fill-lime" />
+                        <Sparkles className="w-3.5 h-3.5 text-fg dark:text-lime fill-ink dark:fill-lime" />
                         Không gian làm việc {locationDisplayText}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-lime text-ink font-mono font-bold border border-line">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary text-white font-mono font-bold border border-line">
                         LIVE • HÀ NỘI
                       </span>
                     </div>
@@ -456,8 +451,8 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Floating Badge chân thực Neobrutalism Giấy & Mực */}
-              <div className="absolute -top-3 -left-3 p-3 rounded-2xl bg-surface text-fg border-2 border-line shadow-hard hidden sm:flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center font-black font-mono shadow-hard-xs">
+              <div className="absolute -top-3 -left-3 p-3 rounded-2xl bg-surface text-fg border border-line shadow-sm hidden sm:flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary text-white border border-line flex items-center justify-center font-black font-mono shadow-xs">
                   AI
                 </div>
                 <div>
@@ -471,10 +466,10 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 4. KHỐI ĐỜI SỐNG & VĂN HÓA DOANH NGHIỆP: TƯƠNG TÁC SỐNG ĐỘNG */}
-      <section id="culture" className="py-20 lg:py-28 border-b-2 border-line bg-surface-2">
+      <section id="culture" className="py-20 lg:py-28 border-b border-line bg-surface-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky text-ink border-2 border-line text-xs font-bold uppercase tracking-wider shadow-hard-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500 text-fg border border-line text-xs font-bold uppercase tracking-wider shadow-sm">
               Văn hóa &amp; Con người
             </div>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">
@@ -494,7 +489,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveCultureTab('learning')}
                 className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${
                   activeCultureTab === 'learning'
-                    ? 'bg-surface border-line text-fg shadow-hard scale-[1.02]'
+                    ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
                     : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
                 }`}
               >
@@ -517,7 +512,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveCultureTab('pantry')}
                 className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${
                   activeCultureTab === 'pantry'
-                    ? 'bg-surface border-line text-fg shadow-hard scale-[1.02]'
+                    ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
                     : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
                 }`}
               >
@@ -540,7 +535,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveCultureTab('radio')}
                 className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${
                   activeCultureTab === 'radio'
-                    ? 'bg-surface border-line text-fg shadow-hard scale-[1.02]'
+                    ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
                     : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
                 }`}
               >
@@ -563,7 +558,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveCultureTab('travel')}
                 className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${
                   activeCultureTab === 'travel'
-                    ? 'bg-surface border-line text-fg shadow-hard scale-[1.02]'
+                    ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
                     : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
                 }`}
               >
@@ -586,7 +581,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveCultureTab('sports')}
                 className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${
                   activeCultureTab === 'sports'
-                    ? 'bg-surface border-line text-fg shadow-hard scale-[1.02]'
+                    ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
                     : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
                 }`}
               >
@@ -607,8 +602,8 @@ export const LandingPage: React.FC = () => {
 
             {/* Cột phải: Khung hiển thị ĐỘNG hình ảnh thực tế */}
             <div className="lg:col-span-7">
-              <div className="rounded-3xl border-2 border-line bg-surface p-6 sm:p-8 space-y-6 shadow-hard-lg">
-                <div className="relative rounded-2xl overflow-hidden h-[280px] sm:h-[340px] border-2 border-line">
+              <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 space-y-6 shadow-sm-lg">
+                <div className="relative rounded-2xl overflow-hidden h-[280px] sm:h-[340px] border border-line">
                   <img
                     src={cultureData[activeCultureTab].image}
                     alt={cultureData[activeCultureTab].title}
@@ -617,7 +612,7 @@ export const LandingPage: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 
                   <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 rounded-xl bg-lime text-ink text-xs font-bold border-2 border-line shadow-hard-sm">
+                    <span className="px-3 py-1 rounded-xl bg-primary text-white text-xs font-bold border border-line shadow-sm">
                       {cultureData[activeCultureTab].tag}
                     </span>
                   </div>
@@ -650,7 +645,7 @@ export const LandingPage: React.FC = () => {
 
                   {/* Widget Radio Retro */}
                   {activeCultureTab === 'radio' && (
-                    <div className="p-4 rounded-2xl bg-peach text-ink border-2 border-line shadow-hard flex items-center justify-between text-xs mt-4">
+                    <div className="p-4 rounded-2xl bg-amber-100 text-fg border border-line shadow-sm flex items-center justify-between text-xs mt-4">
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
@@ -660,7 +655,7 @@ export const LandingPage: React.FC = () => {
                           {isRadioPlaying ? <Volume2 className="w-5 h-5 animate-pulse" /> : <Play className="w-5 h-5 ml-0.5" />}
                         </button>
                         <div>
-                          <div className="font-bold text-sm text-ink font-display">Insight Station #42: Chuyện người làm AI &amp; Mùa deadline</div>
+                          <div className="font-bold text-sm text-fg font-display">Insight Station #42: Chuyện người làm AI &amp; Mùa deadline</div>
                           <div className="text-[11px] font-mono font-semibold">{isRadioPlaying ? '🔴 Đang phát sóng trực tuyến...' : '▶ Bấm để nghe thử bản tin'}</div>
                         </div>
                       </div>
@@ -675,10 +670,10 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 5. ĐẶC QUYỀN ĐÃI NGỘ & CHÍNH SÁCH CHUẨN 2026 */}
-      <section id="perks" className="py-20 lg:py-24 border-b-2 border-line bg-bg">
+      <section id="perks" className="py-20 lg:py-24 border-b border-line bg-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime text-ink border-2 border-line text-xs font-bold uppercase tracking-wider shadow-hard-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary text-white border border-line text-xs font-bold uppercase tracking-wider shadow-sm">
               Đãi ngộ thực chất
             </div>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">
@@ -690,8 +685,8 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-6 rounded-3xl border-2 border-line bg-surface hover:-translate-y-1 transition-all shadow-hard space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-sky text-ink border-2 border-line flex items-center justify-center font-bold">
+            <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-500 text-fg border border-line flex items-center justify-center font-bold">
                 <DollarSign className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-base text-fg font-display">Thu nhập cạnh tranh &amp; Thưởng quý</h3>
@@ -700,8 +695,8 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl border-2 border-line bg-surface hover:-translate-y-1 transition-all shadow-hard space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-400 text-ink border-2 border-line flex items-center justify-center font-bold">
+            <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-400 text-fg border border-line flex items-center justify-center font-bold">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-base text-fg font-display">Bảo hiểm sức khỏe Care Premium</h3>
@@ -710,8 +705,8 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl border-2 border-line bg-surface hover:-translate-y-1 transition-all shadow-hard space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-lilac text-ink border-2 border-line flex items-center justify-center font-bold">
+            <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-violet-300 text-fg border border-line flex items-center justify-center font-bold">
                 <Clock className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-base text-fg font-display">Thời gian linh hoạt &amp; Hybrid Work</h3>
@@ -720,8 +715,8 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl border-2 border-line bg-surface hover:-translate-y-1 transition-all shadow-hard space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-peach text-ink border-2 border-line flex items-center justify-center font-bold">
+            <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-fg border border-line flex items-center justify-center font-bold">
                 <Sparkles className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-base text-fg font-display">Chế độ OT miễn thuế 100%</h3>
@@ -734,10 +729,10 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 6. NGƯỜI THẬT VIỆC THẬT (TESTIMONIALS) */}
-      <section id="testimonials" className="py-20 lg:py-24 border-b-2 border-line bg-surface-2">
+      <section id="testimonials" className="py-20 lg:py-24 border-b border-line bg-surface-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lilac text-ink border-2 border-line text-xs font-bold uppercase tracking-wider shadow-hard-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-300 text-fg border border-line text-xs font-bold uppercase tracking-wider shadow-sm">
               Chia sẻ từ nội bộ
             </div>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">
@@ -749,7 +744,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-3xl bg-surface border-2 border-line shadow-hard flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-3xl bg-surface border border-line shadow-sm flex flex-col justify-between space-y-4">
               <p className="text-xs sm:text-sm text-fg leading-relaxed italic font-medium">
                 "Ở PeopleInsight, bạn không bị bó buộc trong các quy trình cứng nhắc. Mọi ý tưởng về Generative AI hay thị giác máy tính đều được đưa vào thử nghiệm trên sản phẩm thật chỉ sau vài tuần chạy sprint."
               </p>
@@ -757,7 +752,7 @@ export const LandingPage: React.FC = () => {
                 <img
                   src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
                   alt="Trần Minh Đức"
-                  className="w-10 h-10 rounded-full object-cover border-2 border-line"
+                  className="w-10 h-10 rounded-full object-cover border border-line"
                 />
                 <div>
                   <div className="text-xs font-bold text-fg">Trần Minh Đức</div>
@@ -766,7 +761,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface border-2 border-line shadow-hard flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-3xl bg-surface border border-line shadow-sm flex flex-col justify-between space-y-4">
               <p className="text-xs sm:text-sm text-fg leading-relaxed italic font-medium">
                 "Chính sách lương minh bạch và chuẩn mực 2026 giúp phòng HR chúng mình tự tin đối thoại công bằng với từng ứng viên. Không bao giờ có chuyện mập mờ lương gross-net hay làm thêm giờ không được tính đúng."
               </p>
@@ -774,7 +769,7 @@ export const LandingPage: React.FC = () => {
                 <img
                   src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80"
                   alt="Lê Thu Thảo"
-                  className="w-10 h-10 rounded-full object-cover border-2 border-line"
+                  className="w-10 h-10 rounded-full object-cover border border-line"
                 />
                 <div>
                   <div className="text-xs font-bold text-fg">Lê Thu Thảo</div>
@@ -783,7 +778,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-surface border-2 border-line shadow-hard flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-3xl bg-surface border border-line shadow-sm flex flex-col justify-between space-y-4">
               <p className="text-xs sm:text-sm text-fg leading-relaxed italic font-medium">
                 "Văn hóa làm việc linh hoạt, đồng nghiệp trẻ trung, sếp luôn lắng nghe và sẵn sàng mời pizza mỗi khi hoàn thành sprint lớn. Đặc biệt khu Pantry pha cà phê hạt cực đỉnh giúp mình luôn tỉnh táo sáng tạo."
               </p>
@@ -791,7 +786,7 @@ export const LandingPage: React.FC = () => {
                 <img
                   src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
                   alt="Đặng Hoàng Nam"
-                  className="w-10 h-10 rounded-full object-cover border-2 border-line"
+                  className="w-10 h-10 rounded-full object-cover border border-line"
                 />
                 <div>
                   <div className="text-xs font-bold text-fg">Đặng Hoàng Nam</div>
@@ -820,7 +815,7 @@ export const LandingPage: React.FC = () => {
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder="Tìm vị trí, kỹ năng (AI, React, Python)..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border-2 border-line bg-surface text-xs text-fg placeholder:text-muted focus:outline-none focus:border-primary shadow-hard-sm font-medium"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-line bg-surface text-xs text-fg placeholder:text-muted focus:outline-none focus:border-primary shadow-sm font-medium"
               />
             </div>
           </div>
@@ -830,10 +825,10 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border-2 border-line ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border border-line ${
                 selectedCategory === 'ALL'
-                  ? 'bg-primary text-on-primary shadow-hard'
-                  : 'bg-surface text-fg hover:bg-surface-2 shadow-hard-sm'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'bg-surface text-fg hover:bg-surface-2 shadow-sm'
               }`}
             >
               Tất cả các vị trí ({jobs.length})
@@ -841,10 +836,10 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedCategory('TECH')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border-2 border-line ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border border-line ${
                 selectedCategory === 'TECH'
-                  ? 'bg-primary text-on-primary shadow-hard'
-                  : 'bg-surface text-fg hover:bg-surface-2 shadow-hard-sm'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'bg-surface text-fg hover:bg-surface-2 shadow-sm'
               }`}
             >
               Công nghệ &amp; AI (Software &amp; MLOps)
@@ -852,10 +847,10 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedCategory('HR')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border-2 border-line ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border border-line ${
                 selectedCategory === 'HR'
-                  ? 'bg-primary text-on-primary shadow-hard'
-                  : 'bg-surface text-fg hover:bg-surface-2 shadow-hard-sm'
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'bg-surface text-fg hover:bg-surface-2 shadow-sm'
               }`}
             >
               Quản trị Nhân sự &amp; Vận hành
@@ -864,12 +859,12 @@ export const LandingPage: React.FC = () => {
 
           {/* Danh sách thẻ công việc */}
           {isLoadingJobs ? (
-            <div className="p-16 text-center text-muted space-y-3 bg-surface rounded-3xl border-2 border-line shadow-hard">
+            <div className="p-16 text-center text-muted space-y-3 bg-surface rounded-3xl border border-line shadow-sm">
               <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
               <p className="text-xs font-semibold">Đang tải danh sách cơ hội nghề nghiệp mới nhất...</p>
             </div>
           ) : filteredJobs.length === 0 ? (
-            <div className="p-16 text-center text-muted bg-surface rounded-3xl border-2 border-line shadow-hard space-y-3">
+            <div className="p-16 text-center text-muted bg-surface rounded-3xl border border-line shadow-sm space-y-3">
               <FileText className="w-10 h-10 text-muted mx-auto opacity-50" />
               <p className="text-sm font-bold text-fg">Không tìm thấy vị trí tuyển dụng phù hợp với từ khóa "{searchKeyword}"</p>
               <button
@@ -885,7 +880,7 @@ export const LandingPage: React.FC = () => {
               {filteredJobs.map((job) => (
                 <div
                   key={job._id}
-                  className="p-6 rounded-3xl border-2 border-line bg-surface hover:-translate-y-1 transition-all flex flex-col justify-between space-y-5 shadow-hard group"
+                  className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all flex flex-col justify-between space-y-5 shadow-sm group"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -897,7 +892,7 @@ export const LandingPage: React.FC = () => {
                           {job.title}
                         </h3>
                       </div>
-                      <span className="text-xs font-mono font-bold bg-lime text-ink px-3 py-1 rounded-xl border-2 border-line shadow-hard-sm whitespace-nowrap">
+                      <span className="text-xs font-mono font-bold bg-primary text-white px-3 py-1 rounded-xl border border-line shadow-sm whitespace-nowrap">
                         {job.salaryRange ? `${formatVND(job.salaryRange.min)} - ${formatVND(job.salaryRange.max)}` : 'Thỏa thuận'}
                       </span>
                     </div>
@@ -921,7 +916,7 @@ export const LandingPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t-2 border-line/40 flex items-center justify-between">
+                  <div className="pt-4 border-t border-line/40 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs text-muted font-medium">
                       <MapPin className="w-3.5 h-3.5 text-primary" />
                       <span>{companyLocations.length > 0 ? companyLocations[0].name : 'Văn phòng chính'}</span>
@@ -930,10 +925,10 @@ export const LandingPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenApplyModal(job)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-ink bg-lime border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-primary border border-line shadow-sm transition cursor-pointer"
                     >
                       <span>Ứng tuyển ngay</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-ink" strokeWidth={2.5} />
+                      <ArrowRight className="w-3.5 h-3.5 text-fg" strokeWidth={2.5} />
                     </button>
                   </div>
                 </div>
@@ -946,8 +941,8 @@ export const LandingPage: React.FC = () => {
       {/* 8. MODAL ỨNG TUYỂN TRỰC TUYẾN KÈM AI ATS */}
       {isApplyModalOpen && selectedJob && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-xl bg-surface border-2 border-line rounded-3xl shadow-hard-lg p-6 sm:p-8 space-y-6 max-h-[92vh] overflow-y-auto text-fg">
-            <div className="flex items-center justify-between pb-4 border-b-2 border-line">
+          <div className="w-full max-w-xl bg-surface border border-line rounded-3xl shadow-sm-lg p-6 sm:p-8 space-y-6 max-h-[92vh] overflow-y-auto text-fg">
+            <div className="flex items-center justify-between pb-4 border-b border-line">
               <div>
                 <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">Nộp hồ sơ ứng tuyển</span>
                 <h3 className="text-xl font-bold text-fg mt-0.5 font-display">{selectedJob.title}</h3>
@@ -962,13 +957,13 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {applySuccessMessage ? (
-              <div className="p-5 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm space-y-4 text-center">
+              <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm space-y-4 text-center">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
                 <p className="leading-relaxed font-semibold">{applySuccessMessage}</p>
                 <button
                   type="button"
                   onClick={() => setIsApplyModalOpen(false)}
-                  className="px-6 py-2.5 rounded-xl bg-lime text-ink border-2 border-line font-bold text-xs shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-primary text-white border border-line font-bold text-xs shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
                 >
                   Đóng cửa sổ
                 </button>
@@ -1081,7 +1076,7 @@ export const LandingPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="pt-4 flex items-center justify-end gap-3 border-t-2 border-line">
+                <div className="pt-4 flex items-center justify-end gap-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => setIsApplyModalOpen(false)}
@@ -1092,7 +1087,7 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-6 py-2.5 rounded-xl bg-lime text-ink border-2 border-line font-bold shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 transition disabled:opacity-50 cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-primary text-white border border-line font-bold shadow-sm transition disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? 'Đang phân tích CV qua AI ATS...' : 'Gửi hồ sơ ứng tuyển'}
                   </button>
@@ -1104,13 +1099,13 @@ export const LandingPage: React.FC = () => {
       )}
 
       {/* 9. CHÂN TRANG THÔNG TIN DOANH NGHIỆP */}
-      <footer className="bg-surface-2 border-t-2 border-line text-xs text-muted py-16">
+      <footer className="bg-surface-2 border-t border-line text-xs text-muted py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-4 md:col-span-1">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-lime text-ink border-2 border-line flex items-center justify-center shadow-hard-sm">
-                  <Sparkles className="w-5 h-5 text-ink" strokeWidth={2.5} />
+                <div className="w-9 h-9 rounded-xl bg-primary text-white border border-line flex items-center justify-center shadow-sm">
+                  <Sparkles className="w-5 h-5 text-fg" strokeWidth={2.5} />
                 </div>
                 <span className="font-extrabold text-base text-fg font-display">PeopleInsight AI</span>
               </div>
@@ -1148,7 +1143,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-8 border-t-2 border-line/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted font-medium">
+          <div className="pt-8 border-t border-line/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted font-medium">
             <div>© 2026 PeopleInsight AI. Mọi quyền được bảo lưu theo Luật Bảo vệ dữ liệu cá nhân.</div>
             <div className="flex items-center gap-6 font-mono font-bold">
               <a href="#about" className="hover:text-primary transition">Về chúng tôi</a>

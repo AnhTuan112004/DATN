@@ -118,14 +118,14 @@ export const NotificationBell: React.FC = () => {
 
         {/* Badge số lượng chưa đọc */}
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-black text-[10px] flex items-center justify-center border-2 border-line shadow-xs animate-pulse">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-black text-[10px] flex items-center justify-center border border-line shadow-xs animate-pulse">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         ) : (
           /* Chấm nhỏ trạng thái kết nối realtime */
           <span
             className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full border border-line ${
-              isConnected ? 'bg-lime' : 'bg-amber-400 animate-ping'
+              isConnected ? 'bg-primary' : 'bg-amber-400 animate-ping'
             }`}
           />
         )}
@@ -133,9 +133,9 @@ export const NotificationBell: React.FC = () => {
 
       {/* Floating Toast Alert Khi Có Thông Báo Mới Đến */}
       {latestAlert && (
-        <div className="fixed top-20 right-6 z-50 max-w-sm w-full bg-surface border-2 border-line rounded-2xl p-4 shadow-hard-lg backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-300 text-fg">
+        <div className="fixed top-20 right-6 z-50 max-w-sm w-full bg-surface border border-line rounded-2xl p-4 shadow-md backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-300 text-fg">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-xl bg-surface-2 border-2 border-line shrink-0 shadow-xs">
+            <div className="p-2 rounded-xl bg-surface-2 border border-line shrink-0 shadow-xs">
               {getNotificationIcon(latestAlert.type)}
             </div>
             <div className="flex-1 min-w-0">
@@ -168,9 +168,9 @@ export const NotificationBell: React.FC = () => {
 
       {/* Dropdown Popover Danh Sách Thông Báo */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border-2 border-line rounded-2xl shadow-hard-lg overflow-hidden z-50 text-fg animate-fadeIn">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border border-line rounded-2xl shadow-md overflow-hidden z-50 text-fg animate-fadeIn">
           {/* Header Popover */}
-          <div className="px-4 py-3 border-b-2 border-line flex items-center justify-between bg-surface-2">
+          <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-surface-2">
             <div className="flex items-center gap-2">
               <span className="text-sm font-black text-fg font-display">Thông báo</span>
               {unreadCount > 0 && (
@@ -225,10 +225,10 @@ export const NotificationBell: React.FC = () => {
                     key={item._id}
                     onClick={() => handleNotificationClick(item)}
                     className={`p-3.5 hover:bg-surface-2/70 transition cursor-pointer flex items-start gap-3 relative ${
-                      !item.isRead ? 'bg-lime/15' : ''
+                      !item.isRead ? 'bg-primary/15' : ''
                     }`}
                   >
-                    <div className="p-2 rounded-xl bg-surface-2 border-2 border-line shrink-0 mt-0.5 shadow-xs">
+                    <div className="p-2 rounded-xl bg-surface-2 border border-line shrink-0 mt-0.5 shadow-xs">
                       {getNotificationIcon(item.type)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -242,7 +242,7 @@ export const NotificationBell: React.FC = () => {
                             {item.title}
                           </h4>
                           {isActionRequired && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-ink border border-line shrink-0 shadow-xs">
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-fg border border-line shrink-0 shadow-xs">
                               Cần duyệt
                             </span>
                           )}
@@ -256,7 +256,7 @@ export const NotificationBell: React.FC = () => {
                       </p>
                     </div>
                     {!item.isRead && (
-                      <span className="w-2.5 h-2.5 rounded-full bg-lime border border-line shrink-0 mt-1.5 shadow-xs" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-primary border border-line shrink-0 mt-1.5 shadow-xs" />
                     )}
                   </div>
                 );
@@ -265,7 +265,7 @@ export const NotificationBell: React.FC = () => {
           </div>
 
           {/* Footer Popover */}
-          <div className="p-3 border-t-2 border-line bg-surface-2 flex items-center justify-between px-4 text-xs font-bold">
+          <div className="p-3 border-t border-line bg-surface-2 flex items-center justify-between px-4 text-xs font-bold">
             <button
               onClick={() => {
                 setIsOpen(false);

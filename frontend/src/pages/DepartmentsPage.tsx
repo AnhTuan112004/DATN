@@ -185,7 +185,7 @@ export const DepartmentsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b-2 border-line">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2 pb-2 border-b border-line">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-mono font-bold text-muted bg-surface-2 border border-line px-2 py-0.5 rounded uppercase tracking-wider">
@@ -210,7 +210,7 @@ export const DepartmentsPage: React.FC = () => {
         <div className="flex items-center space-x-2 shrink-0">
           <button
             onClick={() => fetchDepartments()}
-            className="p-2.5 rounded-xl border-2 border-line bg-surface hover:bg-surface-2 text-fg shadow-hard transition cursor-pointer"
+            className="p-2.5 rounded-xl border border-line bg-surface hover:bg-surface-2 text-fg shadow-sm-hard transition cursor-pointer"
             title="Làm mới sơ đồ"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-primary' : ''}`} />
@@ -219,9 +219,9 @@ export const DepartmentsPage: React.FC = () => {
           {isCeoOrHr && (
             <button
               onClick={handleOpenCreateRoot}
-              className="px-4 py-2.5 rounded-xl bg-lime text-ink border-2 border-line shadow-hard hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1 text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white border border-transparent shadow-sm text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-ink" strokeWidth={2.5} />
+              <Plus className="w-4 h-4 text-fg" strokeWidth={2.5} />
               <span>Thêm Khối Cấp 1</span>
             </button>
           )}
@@ -229,7 +229,7 @@ export const DepartmentsPage: React.FC = () => {
       </div>
 
       {/* Horizontal Stats Strip */}
-      <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-xl bg-surface border-2 border-line shadow-hard-sm text-xs">
+      <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-xl bg-surface border border-line shadow-sm text-xs">
         <span className="flex items-center gap-1.5 text-muted font-medium">
           <Layers className="w-3.5 h-3.5 text-muted" />
           <span>Tổng đơn vị: <strong className="font-mono text-fg font-bold">{totalDepts}</strong></span>
@@ -252,7 +252,7 @@ export const DepartmentsPage: React.FC = () => {
       </div>
 
       {/* 2. Control Bar: View Mode & Search */}
-      <div className="rounded-2xl bg-surface border-2 border-line p-3.5 shadow-hard flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="rounded-2xl bg-surface border border-line p-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         {/* Search */}
         <div className="relative w-full sm:w-80">
           <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -278,14 +278,14 @@ export const DepartmentsPage: React.FC = () => {
 
       {/* Notification / Error alerts */}
       {error && (
-        <div className="p-4 bg-peach/30 border-2 border-line rounded-2xl text-ink text-xs flex items-center space-x-2 shadow-hard-sm">
-          <AlertCircle className="w-4 h-4 shrink-0 text-ink" strokeWidth={2.5} />
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-2xl text-fg text-xs flex items-center space-x-2 shadow-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-fg" strokeWidth={2.5} />
           <span className="font-medium">{error}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="p-4 bg-emerald-500/10 border-2 border-line rounded-2xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2 shadow-hard-sm">
+        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 rounded-2xl text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2 shadow-sm">
           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span className="font-semibold">{successMsg}</span>
         </div>
@@ -295,7 +295,7 @@ export const DepartmentsPage: React.FC = () => {
       {viewMode === 'tree' && (
         <div className="space-y-5">
           {loading ? (
-            <div className="py-20 flex flex-col items-center justify-center text-muted space-y-2 bg-surface border-2 border-line rounded-2xl shadow-hard">
+            <div className="py-20 flex flex-col items-center justify-center text-muted space-y-2 bg-surface border border-line rounded-2xl shadow-sm">
               <RefreshCw className="w-8 h-8 animate-spin text-primary" />
               <span className="text-xs">Đang tải và dựng cây phân cấp phòng ban...</span>
             </div>
@@ -322,7 +322,7 @@ export const DepartmentsPage: React.FC = () => {
               return (
                 <div
                   key={root._id}
-                  className={`rounded-2xl bg-surface border-2 border-line p-5 shadow-hard space-y-4 border-l-4 ${deptTheme.borderLeft}`}
+                  className={`rounded-2xl bg-surface border border-line p-5 shadow-sm space-y-4 border-l-4 ${deptTheme.borderLeft}`}
                 >
                   {/* Root Department Card (Cấp 1) */}
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl border border-line bg-surface-2 hover:border-primary transition">
@@ -512,7 +512,7 @@ export const DepartmentsPage: React.FC = () => {
           {filteredTree.map((root) => (
             <div
               key={root._id}
-              className="rounded-2xl bg-surface border-2 border-line p-5 shadow-hard flex flex-col justify-between hover:translate-x-0.5 hover:translate-y-0.5 transition"
+              className="rounded-2xl bg-surface border border-line p-5 shadow-sm flex flex-col justify-between hover:translate-x-0.5 hover:translate-y-0.5 transition"
             >
               <div className="space-y-4">
                 {/* Header */}
@@ -529,7 +529,7 @@ export const DepartmentsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-lime text-ink border border-line shadow-xs">
+                  <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 border-line shadow-xs">
                     Khối Cấp 1
                   </span>
                 </div>
@@ -581,7 +581,7 @@ export const DepartmentsPage: React.FC = () => {
               </div>
 
               {/* Card Footer */}
-              <div className="flex items-center justify-between pt-4 mt-4 border-t-2 border-line text-xs">
+              <div className="flex items-center justify-between pt-4 mt-4 border-t border-line text-xs">
                 <button
                   type="button"
                   onClick={() => handleOpenMembers(root)}

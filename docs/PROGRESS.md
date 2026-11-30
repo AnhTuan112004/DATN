@@ -9,6 +9,12 @@
 - **Giai đoạn:** Tuần 8 -> Tuần 9: Hoàn thiện Báo cáo ĐATN Chương 3 và Slide bảo vệ ĐATN.
 ### ✅ TỔNG SỐ TEST TOÀN HỆ THỐNG: 200/200 TESTS PASS (100% ACROSS 20 SUITES)
 ### 📄 HOÀN THIỆN XUẤT BẢN FILE WORD BÁO CÁO ĐATN CHUẨN NTU (06/11/2026):
+- [x] **Bổ sung Tính năng Đổi Mật Khẩu & Quên Mật Khẩu An Toàn (Change & Forgot Password Flow):**
+  * **Đổi Mật Khẩu (Authenticated):** Tích hợp vào menu Header Dropdown người dùng (`AppLayout.tsx` & `ChangePasswordModal.tsx`). Kiểm tra mật khẩu hiện tại bằng `bcrypt.compare`, xác thực mật khẩu mới $\ge 6$ ký tự, hash bằng `bcrypt.hash(..., 10)`. Thu hồi toàn bộ `refreshTokens: []` cũ để chống chiếm dụng phiên, ghi log kiểm toán `CHANGE_PASSWORD`.
+  * **Quên Mật Khẩu (Forgot / Reset Password):** Nút liên kết "Quên mật khẩu?" tại trang đăng nhập (`/login`) mở `ForgotPasswordModal.tsx`. Quy trình 2 bước:
+    1. Nhập email $\rightarrow$ sinh mã OTP 6 chữ số ngẫu nhiên (hết hạn trong 15 phút), mã hóa OTP lưu vào subdocument nhúng `passwordReset` trong `User` (chuẩn 11 collections, không tạo bảng mới), ghi `AuditLog` (`FORGOT_PASSWORD_REQUEST`). Cung cấp `debugOtp` cho môi trường chấm đồ án.
+    2. Nhập OTP và Mật khẩu mới $\rightarrow$ xác thực so khớp qua `bcrypt.compare` $\rightarrow$ cập nhật `passwordHash` nguyên tử bằng `$set`, thu hồi toàn bộ phiên đăng nhập cũ, ghi `AuditLog` (`RESET_PASSWORD_SUCCESS`).
+  * **Kiến trúc & Bảo mật:** Bảo vệ đa công ty (Skip Tenant an toàn cho flow public), không gọi `.save()` trên Mongoose model, validate Zod `.strict()`, giao diện Paper & Ink Neo-brutalism đồng bộ.
 - [x] **Cập nhật Chuẩn hóa Kiosk FaceID & Bổ sung Phân hệ Tuyển dụng AI ATS vào Chương 2 Báo Cáo:**
   * **Kiosk FaceID 1-Chạm thời gian thực:** Khớp 100% với giao diện và luồng chạy thực tế tại `/kiosk` (nhận diện dưới 0.5s, 3 chế độ `[⚡ Tự Động] [Vào Ca] [Tan Ca]`, Toast Card báo số phút đi muộn, băng chuyền lịch sử chấm công, phát hiện gian lận nhiều mặt).
   * **Phân hệ Tuyển dụng & Sàng lọc CV AI ATS:** Bổ sung Quy trình 6 (Mục 2.1.4), Bảng 2.3, Biểu đồ Use Case Hình 2.7, Bảng đặc tả UC_06 (Bảng 2.9), và Biểu đồ Hoạt động Activity Diagram Hình 2.13 (Mục 2.4.3).
@@ -294,6 +300,20 @@
 ---
 
 ## 4. NHẬT KÝ PHIÊN LÀM VIỆC (SESSION LOG)
+- **30/11/2026 (Chuyển đổi Toàn bộ Giao diện sang Clean Minimalist, Đồng bộ Bản đồ Địa điểm, Loại bỏ Trùng lặp & Sửa lỗi MongoDB Path Conflict):**
+  - **Thiết kế Clean Minimalist Toàn Hệ thống (40+ files Frontend):**
+    * Xóa bỏ hoàn toàn phong cách Neo-brutalism cũ (`bg-lime`, `bg-peach`, `bg-lilac`, `border-2 border-line`, `shadow-hard`) trên toàn bộ các trang (`DashboardPage.tsx`, `LandingPage.tsx`, `AttendancePage.tsx`, `LeaveRequestsPage.tsx`, `PayrollPage.tsx`, `UsersPage.tsx`, `DepartmentsPage.tsx`, `LocationsPage.tsx`, `RecruitmentPage.tsx`, `AttritionAnalyticsPage.tsx`, `LoginPage.tsx`, `KioskPage.tsx`) cùng `AppLayout.tsx` và tất cả Modals/Components.
+    * Chuẩn hóa màu chủ đạo xanh dịu `bg-primary` (`#2563EB`), nền `bg-bg`/`bg-surface`, viền mảnh `border-line`, bóng nhẹ `shadow-sm`; sửa toàn bộ class Tailwind lỗi và tương phản chữ nút bấm.
+  - **Hoàn thiện Bản đồ Google Maps Embed & Trang Địa điểm ([LocationsPage.tsx](frontend/src/pages/LocationsPage.tsx)):**
+    * Chuyển bản đồ nhúng sang Google Maps Embed (`maps.google.com/maps?q=lat,lng&hl=vi&z=16&output=embed`), thêm prop `key` theo tọa độ để tự động reload iframe ngay khi đặt/chọn địa điểm hiện tại.
+  - **Loại bỏ Trùng lặp & Đồng bộ Nghiệp vụ:**
+    * Gỡ bỏ khối chọn/đổi địa điểm hiện tại bị lặp trong `AttendancePage.tsx` (chỉ giữ hiển thị văn phòng và đường dẫn cấu hình sang `/locations`); đồng bộ ca hành chính `08:30 — 17:30` khớp với Backend (`Company.js`, `gpsAttendanceService.js`, `qrAttendanceService.js`).
+    * Gỡ bỏ liên kết `"Trang giới thiệu & Tuyển dụng ngoài"` bị trùng trong dropdown tài khoản `AppLayout.tsx` (đã có ở Sidebar).
+  - **Sửa lỗi Logic Backend ([companyService.js](backend/src/services/companyService.js)):**
+    * Tách 2 bước `Company.updateOne` trong `seedDefenseLocation` để khắc phục lỗi MongoDB path conflict (`Updating the path 'settings.locations.$[].isPrimary' would create a conflict at 'settings.locations'`).
+  - **Kiểm định Chất lượng & Tuân thủ Hiến pháp (`GEMINI.md`):**
+    * Tuân thủ 100% chuẩn 11 collections, không thêm collection lẻ, không dùng `.save()` trên `User`, giữ nguyên Phương án A cho Chatbot AI và phân tách Multi-tenant Fail-Closed.
+    * Frontend `tsc && vite build` đạt **0 lỗi** (`✓ built in 29.83s`).
 - **07/11/2026 (Hoàn Thiện Luồng Duyệt Đơn 2 Cấp, Email Tự Động & Nghiệp Vụ Chấm Dứt Hợp Đồng / Sa Thải Chuẩn BLLĐ):**
   - **Quy trình Duyệt Đơn 2 Cấp Nghiêm ngặt (2-Tier Approval Flow):**
     * Cấp 1: Đơn từ của nhân viên (`PENDING`) bắt buộc phải do Trưởng phòng trực tiếp (`MANAGER`) xem xét và phê duyệt sơ bộ (`approveStage1`); HR/CEO không duyệt thay khi nhân viên có Trưởng phòng trực tiếp. Gửi thông báo real-time cho HR/CEO khi Trưởng phòng duyệt xong.
