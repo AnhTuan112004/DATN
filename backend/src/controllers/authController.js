@@ -102,6 +102,14 @@ export const refresh = async (req, res, next) => {
         details: error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
       });
     }
+    if (error.statusCode === 401) {
+      res.clearCookie(REFRESH_COOKIE_NAME, {
+        httpOnly: true,
+        secure: config.env === 'production',
+        sameSite: 'lax',
+        path: '/api/auth',
+      });
+    }
     next(error);
   }
 };
