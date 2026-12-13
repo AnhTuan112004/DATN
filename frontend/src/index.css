@@ -3,6 +3,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keep semantic foreground colors readable across all six selectable themes. */
+[data-theme] .text-primary { color: var(--primary-text, var(--primary)); }
+[data-theme] .bg-primary.text-white { color: var(--on-primary); }
+
+.career-hero-scene { perspective: 1100px; perspective-origin: 50% 45%; touch-action: pan-y; }
+.career-hero-scene__depth {
+  transform: translateY(var(--hero-scroll-y, 0px)) rotateX(var(--hero-tilt-y, 0deg)) rotateY(var(--hero-tilt-x, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--ease-ui);
+  will-change: transform;
+}
+.career-hero-scene__art { transform: translateZ(-36px) scale(1.04); }
+.career-hero-scene__orbit { transform: translateZ(4px); }
+.career-hero-scene__light { transform: translateZ(-18px); opacity: var(--hero-scroll-light, 0.62); }
+.career-hero-scene__core { transform: translateZ(46px); }
+.career-hero-scene__satellite { transform: translateZ(62px); }
+.career-hero-scene__assistant { transform: translateZ(78px); }
+@media (max-width: 640px) {
+  .career-hero-scene__art { transform: translateZ(-20px) scale(1.02); }
+  .career-hero-scene__core { transform: translateZ(24px); }
+  .career-hero-scene__satellite { transform: translateZ(30px); }
+  .career-hero-scene__assistant { transform: translateZ(38px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career-hero-scene__depth { transform: none; transition: none; will-change: auto; }
+  .career-hero-scene__light { opacity: 0.62; }
+}
+
 :root {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   color: var(--fg);
@@ -44,25 +72,124 @@ body {
 
 button, input, select, textarea { font: inherit; }
 
-:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus, var(--primary)); outline-offset: 2px; }
 
-::selection { background: #DBEAFE; color: #1E3A8A; }
+::selection { background: #E0E7FF; color: #312E81; }
 
-@layer components {
-  .app-surface { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-card, 0 1px 3px rgba(0,0,0,0.05)); }
-  .app-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 16px; border-radius: 8px; background: var(--primary); color: var(--on-primary); font-size: 13px; font-weight: 600; border: 1px solid transparent; transition: all .15s ease; }
-  .app-button:hover { filter: brightness(1.05); }
-  .app-button:active { transform: translateY(1px); }
-  .app-button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--fg); background: var(--surface); font-size: 13px; font-weight: 500; transition: all .15s ease; }
-  .app-button-secondary:hover { background: var(--surface-2); }
-  .app-button-secondary:active { transform: translateY(1px); }
-  .app-input { width: 100%; min-height: 38px; padding: 6px 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; transition: border-color .15s ease; }
-  .app-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  body * { visibility: hidden !important; }
+  .payslip-print-root,
+  .payslip-print-root * { visibility: visible !important; }
+  .payslip-print-root {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111827 !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+  }
+  .payslip-print-dialog {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111827 !important;
+  }
+  .payslip-print-content {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 12px 0 0 !important;
+  }
+  .payslip-print-root [data-print-hide] { display: none !important; }
+  .payslip-print-root [class*="bg-"] { background-color: #fff !important; }
+  .payslip-print-root [class*="text-"] { color: #111827 !important; }
+  .payslip-print-root [class*="border-"] { border-color: #cbd5e1 !important; }
+  .payslip-print-root h3,
+  .payslip-print-root h4,
+  .payslip-print-root section,
+  .payslip-print-root table,
+  .payslip-print-root .grid { break-inside: avoid; }
 }
 
-/* ─── Animate fadeIn ─── */
+@layer components {
+  .app-surface { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-card, 0 1px 3px rgba(15, 23, 42, 0.05)); transition: border-color var(--motion-hover) var(--ease-ui), box-shadow var(--motion-tab) var(--ease-ui); }
+  .app-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 16px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-size: 13px; font-weight: 600; border: 1px solid transparent; transition: filter var(--motion-hover) var(--ease-ui), transform var(--motion-press) var(--ease-ui); }
+  .app-button:hover { filter: brightness(1.06); }
+  .app-button:active { transform: translateY(1px); }
+  .app-button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--fg); background: var(--surface); font-size: 13px; font-weight: 500; transition: background var(--motion-hover) var(--ease-ui), transform var(--motion-press) var(--ease-ui); }
+  .app-button-secondary:hover { background: var(--surface-2); }
+  .app-button-secondary:active { transform: translateY(1px); }
+  .app-input { width: 100%; min-height: 38px; padding: 6px 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; transition: border-color var(--motion-hover) var(--ease-ui), box-shadow var(--motion-hover) var(--ease-ui); }
+  .app-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.16); }
+}
+
+/* ─── Animate fadeIn & PeopleAI Orb ─── */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-fadeIn { animation: fadeIn 0.2s ease-out both; }
+.animate-fadeIn { animation: fadeIn 0.2s var(--ease-ui) both; }
+
+@keyframes orbBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+@keyframes orbSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-orb-breathe { animation: orbBreathe 3s ease-in-out infinite; }
+.animate-orb-spin { animation: orbSpinSlow 5s linear infinite; }
+
+@keyframes motionReveal { from { opacity: 0; transform: scale(.72) rotate(-12deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes motionWave { 0%, 100% { transform: translateY(0) scaleX(1); } 50% { transform: translateY(-5px) scaleX(1.08); } }
+@keyframes motionGlass { from { background-position: -150% center; } to { background-position: 150% center; } }
+@keyframes motionChapter { from { opacity: .35; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes motionJob { 0% { transform: translateY(3px); } 55% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+@keyframes motionUpload { from { transform: translateY(-5px); box-shadow: 0 0 0 0 rgba(99,91,255,.28); } to { transform: translateY(0); box-shadow: 0 0 0 6px rgba(99,91,255,0); } }
+@keyframes motionSuccess { 0% { transform: scale(.72) rotate(-8deg); } 65% { transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes motionScan { from { transform: translateY(-16px); } to { transform: translateY(16px); } }
+@keyframes motionChart { from { transform: scaleY(.45); opacity: .55; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes motionSkeleton { from { background-position: 150% center; } to { background-position: -150% center; } }
+@keyframes motionEmpty { from { transform: scale(.8); opacity: .55; } to { transform: scale(1); opacity: 1; } }
+@keyframes motionToast { from { transform: translateY(8px); opacity: .45; } to { transform: translateY(0); opacity: 1; } }
+@keyframes motionDropdown { from { transform: scaleY(.75); opacity: .5; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes motionTab { from { transform: scaleX(.45); } to { transform: scaleX(1); } }
+@keyframes motionDialog { from { transform: scale(.88) translateY(5px); opacity: .5; } to { transform: scale(1) translateY(0); opacity: 1; } }
+@keyframes motionBadge { 0% { transform: scale(.7) rotate(-12deg); } 70% { transform: scale(1.12) rotate(5deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes motionOrbit { to { transform: rotate(360deg); } }
+@keyframes motionProgress { from { transform: scaleX(.12); } to { transform: scaleX(1); } }
+@keyframes motionSecurity { 50% { box-shadow: 0 0 0 7px rgba(99,91,255,.14); } }
+.motion-preview:hover .motion-logo, .motion-preview:focus-visible .motion-logo { animation: motionReveal 700ms var(--ease-ui) both; }
+.motion-preview:hover .motion-pulse, .motion-preview:focus-visible .motion-pulse { animation: orbBreathe 800ms ease-in-out both; }
+.motion-preview:hover .motion-wave, .motion-preview:focus-visible .motion-wave { animation: motionWave 900ms ease-in-out both; }
+.motion-preview:hover .motion-glass, .motion-preview:focus-visible .motion-glass { background-image: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.82) 48%, transparent 72%); background-size: 220% 100%; animation: motionGlass 800ms ease-out both; }
+.motion-preview:hover .motion-chapter, .motion-preview:focus-visible .motion-chapter { animation: motionChapter 500ms var(--ease-ui) both; }
+.motion-preview:hover .motion-job, .motion-preview:focus-visible .motion-job { animation: motionJob 350ms var(--ease-ui) both; }
+.motion-preview:hover .motion-upload, .motion-preview:focus-visible .motion-upload { animation: motionUpload 600ms var(--ease-ui) both; }
+.motion-preview:hover .motion-success, .motion-preview:focus-visible .motion-success { animation: motionSuccess 400ms var(--ease-ui) both; }
+.motion-preview:hover .motion-scan, .motion-preview:focus-visible .motion-scan { position: relative; overflow: hidden; }
+.motion-preview:hover .motion-scan::after, .motion-preview:focus-visible .motion-scan::after { position: absolute; top: 50%; left: 10%; right: 10%; height: 2px; border-radius: 999px; background: #38BDF8; box-shadow: 0 0 8px #38BDF8; content: ''; animation: motionScan 1.2s ease-in-out both; }
+.motion-preview:hover .motion-chart, .motion-preview:focus-visible .motion-chart { transform-origin: center bottom; animation: motionChart 500ms ease-out both; }
+.motion-preview:hover .motion-skeleton, .motion-preview:focus-visible .motion-skeleton { background-image: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.85) 48%, transparent 74%); background-size: 220% 100%; animation: motionSkeleton 1.4s ease-in-out both; }
+.motion-preview:hover .motion-empty, .motion-preview:focus-visible .motion-empty { animation: motionEmpty 450ms var(--ease-ui) both; }
+.motion-preview:hover .motion-toast, .motion-preview:focus-visible .motion-toast { animation: motionToast 300ms var(--ease-ui) both; }
+.motion-preview:hover .motion-dropdown, .motion-preview:focus-visible .motion-dropdown { transform-origin: top; animation: motionDropdown 220ms var(--ease-ui) both; }
+.motion-preview:hover .motion-tab, .motion-preview:focus-visible .motion-tab { animation: motionTab 240ms var(--ease-ui) both; }
+.motion-preview:hover .motion-dialog, .motion-preview:focus-visible .motion-dialog { animation: motionDialog 320ms var(--ease-ui) both; }
+.motion-preview:hover .motion-badge, .motion-preview:focus-visible .motion-badge { animation: motionBadge 360ms var(--ease-ui) both; }
+.motion-preview:hover .motion-orbit, .motion-preview:focus-visible .motion-orbit { animation: motionOrbit 1.6s ease-in-out both; }
+.motion-preview:hover .motion-progress, .motion-preview:focus-visible .motion-progress { transform-origin: left center; animation: motionProgress 600ms ease-out both; }
+.motion-preview:hover .motion-security, .motion-preview:focus-visible .motion-security { animation: motionSecurity 500ms var(--ease-ui) both; }
+
+[data-dashboard-density="compact"] [data-dashboard-widget] { padding: 1rem; }

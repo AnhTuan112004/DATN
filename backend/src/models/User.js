@@ -60,6 +60,18 @@ const PasswordResetSchema = new Schema({
   expiresAt: { type: Date, required: true },
 }, { _id: false });
 
+const WorkspacePreferencesSchema = new Schema({
+  density: { type: String, enum: ['COMFORTABLE', 'COMPACT'], default: 'COMFORTABLE' },
+  visibleWidgets: { type: [String], default: ['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts', 'attendanceChart'] },
+  widgetOrder: { type: [String], default: ['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts'] },
+  favoriteShortcuts: { type: [String], default: [] },
+}, { _id: false });
+
+const ProfilePrivacySchema = new Schema({
+  showBirthdayInHub: { type: Boolean, default: false },
+  showWorkAnniversaryInHub: { type: Boolean, default: false },
+}, { _id: false });
+
 const UserSchema = new Schema({
   companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true, immutable: true },
   departmentId: { type: Schema.Types.ObjectId, ref: 'Department', default: null, index: true },
@@ -74,6 +86,8 @@ const UserSchema = new Schema({
   avatarUrl: { type: String, default: null },
   phone: { type: String, default: null },
   hireDate: { type: Date, default: Date.now },
+  dateOfBirth: { type: Date, default: null, select: false },
+  profilePrivacy: { type: ProfilePrivacySchema, default: () => ({}), select: false },
   isActive: { type: Boolean, default: true },
 
   // Embedded Subdocuments - Projection bảo vệ dữ liệu nhạy cảm
@@ -82,6 +96,8 @@ const UserSchema = new Schema({
   salaryConfig: { type: SalaryConfigSchema, default: () => ({}), select: false },
   refreshTokens: { type: [RefreshTokenSchema], default: [], select: false },
   passwordReset: { type: PasswordResetSchema, default: null, select: false },
+  workspacePreferences: { type: WorkspacePreferencesSchema, default: () => ({}), select: false },
+  completedLearningItems: { type: [String], default: [], select: false },
   roleProposal: { type: RoleProposalSchema, default: null },
 
   // ML Retention Feature Support

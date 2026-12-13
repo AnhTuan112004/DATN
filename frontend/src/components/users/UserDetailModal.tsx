@@ -34,7 +34,8 @@ import { faceApi } from '../../api/face';
 import { UserItem, Contract, SalaryConfig, ContractType } from '../../types/user';
 import { FaceStatusResponse } from '../../types/face';
 import { Role } from '../../types/auth';
-import { FaceEnrollmentModal } from './FaceEnrollmentModal';
+import { LazyFaceEnrollmentModal } from './LazyFaceEnrollmentModal';
+import { EmployeeJourneyTimeline } from './EmployeeJourneyTimeline';
 import { EditProfileModal } from '../auth/EditProfileModal';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 
@@ -708,6 +709,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   </div>
                 </div>
               </div>
+
+              <EmployeeJourneyTimeline hireDate={user.hireDate} contracts={user.contracts} />
             </div>
           )}
 
@@ -1639,10 +1642,10 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         </p>
                       </div>
                       <div>
-                        <span className="text-muted font-bold font-mono text-[11px]">Thuật toán &amp; Mã hóa At-Rest:</span>
-                        <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1 font-mono">
+                        <span className="text-muted font-bold text-[11px]">Bảo mật sinh trắc học:</span>
+                        <p className="font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-1">
                           <Lock className="w-3.5 h-3.5" />
-                          AES-256-GCM (MobileNet SSD 128D)
+                          Đã mã hóa an toàn
                         </p>
                       </div>
                     </div>
@@ -1659,7 +1662,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                       Chưa Đăng Ký Dữ Liệu Khuôn Mặt
                     </h4>
                     <p className="text-xs text-muted mt-1 leading-relaxed font-medium">
-                      Nhân sự chưa có vector embedding để điểm danh FaceID. Theo quy định tại Luật BVDLCN, việc lấy mẫu bắt buộc phải có sự hiện diện và giám sát trực tiếp của Cán bộ Nhân sự (HR).
+                      Nhân sự chưa đăng ký dữ liệu khuôn mặt để điểm danh FaceID. Theo quy định bảo vệ dữ liệu cá nhân, việc lấy mẫu bắt buộc phải có sự giám sát trực tiếp của Cán bộ Nhân sự (HR).
                     </p>
                   </div>
 
@@ -1720,10 +1723,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-4 bg-surface-2 border-t border-line">
-          <span className="text-xs text-muted font-mono font-bold">
-            Tenant: {currentUser?.companyId || 'company_default'}
-          </span>
+        <div className="flex items-center justify-end px-6 py-4 bg-surface-2 border-t border-line">
           <button
             type="button"
             onClick={onClose}
@@ -1735,14 +1735,16 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
       </div>
 
       {/* Face Enrollment Modal */}
-      <FaceEnrollmentModal
-        user={user}
-        isOpen={enrollModalOpen}
-        onClose={() => setEnrollModalOpen(false)}
-        onEnrollmentSuccess={() => {
-          loadFaceStatus();
-        }}
-      />
+      {enrollModalOpen && (
+        <LazyFaceEnrollmentModal
+          user={user}
+          isOpen
+          onClose={() => setEnrollModalOpen(false)}
+          onEnrollmentSuccess={() => {
+            loadFaceStatus();
+          }}
+        />
+      )}
 
       {/* Edit Profile (Họ tên & SĐT) Modal */}
       {user && (

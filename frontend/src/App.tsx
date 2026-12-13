@@ -9,6 +9,13 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { SettingsPage } from './pages/SettingsPage';
+import { RagKnowledgePage } from './pages/RagKnowledgePage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
+import { DesignSystemPage } from './pages/DesignSystemPage';
+import { NewsroomPage } from './pages/NewsroomPage';
+import { EmployeeHubCmsPage } from './pages/EmployeeHubCmsPage';
+import { PWAInstallProvider } from './context/PWAInstallContext';
 
 // Code-split route-level pages with React.lazy
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
@@ -16,11 +23,14 @@ const DepartmentsPage = lazy(() => import('./pages/DepartmentsPage').then((m) =>
 const LocationsPage = lazy(() => import('./pages/LocationsPage').then((m) => ({ default: m.LocationsPage })));
 const KioskPage = lazy(() => import('./pages/KioskPage').then((m) => ({ default: m.KioskPage })));
 const SpikeFaceBench = lazy(() => import('./features/face/SpikeFaceBench').then((m) => ({ default: m.SpikeFaceBench })));
+const LearningPage = lazy(() => import('./pages/LearningPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage').then((m) => ({ default: m.AttendancePage })));
 const LeaveRequestsPage = lazy(() => import('./pages/LeaveRequestsPage').then((m) => ({ default: m.LeaveRequestsPage })));
 const PayrollPage = lazy(() => import('./pages/PayrollPage').then((m) => ({ default: m.PayrollPage })));
 const AttritionAnalyticsPage = lazy(() => import('./pages/AttritionAnalyticsPage').then((m) => ({ default: m.AttritionAnalyticsPage })));
 const RecruitmentPage = lazy(() => import('./pages/RecruitmentPage').then((m) => ({ default: m.RecruitmentPage })));
+const RecruitmentCmsPage = lazy(() => import('./pages/RecruitmentCmsPage').then((m) => ({ default: m.RecruitmentCmsPage })));
+const CandidatePortalPage = lazy(() => import('./pages/CandidatePortalPage').then((m) => ({ default: m.CandidatePortalPage })));
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px] w-full" role="status" aria-label="Đang tải trang">
@@ -45,6 +55,7 @@ const HomeOrLanding: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
+    <PWAInstallProvider>
     <BrowserRouter>
       <AuthProvider>
         <ErrorBoundary>
@@ -55,6 +66,9 @@ export const App: React.FC = () => {
               <Route path="/careers" element={<LandingPage />} />
               <Route path="/about" element={<LandingPage />} />
               <Route path="/landing" element={<LandingPage />} />
+              <Route path="/newsroom" element={<NewsroomPage />} />
+              <Route path="/newsroom/:slug" element={<NewsroomPage />} />
+              <Route path="/candidate-portal" element={<CandidatePortalPage />} />
               <Route path="/login" element={<LoginPage />} />
 
               {/* Kiosk chấm công FaceID */}
@@ -99,6 +113,7 @@ export const App: React.FC = () => {
                 />
 
                 {/* Chấm công GPS Geofencing di động */}
+                <Route path="learning" element={<LearningPage />} />
                 <Route path="attendance" element={<AttendancePage />} />
 
                 {/* Đơn từ & Phê duyệt 2 cấp */}
@@ -129,7 +144,57 @@ export const App: React.FC = () => {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="recruitment-cms"
+                  element={
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                      <RecruitmentCmsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="employee-hub-cms"
+                  element={
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                      <EmployeeHubCmsPage />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="jobs" element={<Navigate to="/recruitment" replace />} />
+
+                {/* Quản trị hệ thống: Cấu hình tham số, Kho tri thức AI (RAG) & Nhật ký kiểm toán */}
+                <Route
+                  path="settings"
+                  element={
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                      <SettingsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="rag-knowledge"
+                  element={
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                      <RagKnowledgePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="audit-logs"
+                  element={
+                    <ProtectedRoute allowedRoles={['CEO']}>
+                      <AuditLogsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="design-system"
+                  element={
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                      <DesignSystemPage />
+                    </ProtectedRoute>
+                  }
+                />
               </Route>
 
               {/* Fallback */}
@@ -140,6 +205,7 @@ export const App: React.FC = () => {
       </ErrorBoundary>
     </AuthProvider>
     </BrowserRouter>
+    </PWAInstallProvider>
   );
 };
 

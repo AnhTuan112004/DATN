@@ -3,9 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft, Home } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+/**
+ * Trang thông báo lỗi 403 khi nhân sự truy cập vào chức năng vượt quá quyền hạn (RBAC)
+ */
 export const UnauthorizedPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user } = useAuth(); // Lấy thông tin vai trò hiện tại để hiển thị lý do bị chặn
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col items-center justify-center p-6 text-center">

@@ -1,4 +1,5 @@
 import * as userService from '../services/userService.js';
+import { z } from 'zod';
 import {
   createUserSchema,
   updateUserSchema,
@@ -8,6 +9,30 @@ import {
   updateSalaryConfigSchema,
   addContractSchema,
 } from '../validations/userValidation.js';
+
+const workspacePreferencesSchema = z.object({
+  density: z.enum(['COMFORTABLE', 'COMPACT']),
+  visibleWidgets: z.array(z.enum(['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts', 'attendanceChart'])).max(6),
+  widgetOrder: z.array(z.enum(['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts', 'attendanceChart'])).max(6),
+  favoriteShortcuts: z.array(z.enum(['leave', 'attendance', 'recruitment', 'payroll', 'settings', 'audit', 'knowledge'])).max(7),
+}).strict().superRefine((preferences, context) => {
+  for (const key of ['visibleWidgets', 'widgetOrder', 'favoriteShortcuts']) {
+    if (new Set(preferences[key]).size !== preferences[key].length) context.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: 'Giá trị bị trùng lặp' });
+  }
+});
+
+const validIsoDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value && parsed <= new Date();
+};
+const celebrationPreferencesSchema = z.object({
+  dateOfBirth: z.string().refine(validIsoDate, 'Ngày sinh không hợp lệ').or(z.literal('')),
+  showBirthdayInHub: z.boolean(),
+  showWorkAnniversaryInHub: z.boolean(),
+}).strict().refine((data) => !data.showBirthdayInHub || Boolean(data.dateOfBirth), {
+  path: ['dateOfBirth'], message: 'Cần nhập ngày sinh trước khi bật hiển thị ngày sinh',
+});
 
 /**
  * GET /api/users
@@ -26,6 +51,42 @@ export const getUsers = async (req, res, next) => {
     });
     res.status(200).json({ success: true, ...result });
   } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyWorkspacePreferences = async (req, res, next) => {
+  try {
+    const data = await userService.getWorkspacePreferences(req.user.userId || req.user.id, req.user.companyId);
+    res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+};
+
+export const updateMyWorkspacePreferences = async (req, res, next) => {
+  try {
+    const preferences = workspacePreferencesSchema.parse(req.body);
+    const data = await userService.updateWorkspacePreferences(req.user.userId || req.user.id, req.user.companyId, preferences);
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Tùy chọn dashboard không hợp lệ' });
+    next(error);
+  }
+};
+
+export const getMyCelebrationPreferences = async (req, res, next) => {
+  try {
+    const data = await userService.getCelebrationPreferences(req.user.userId || req.user.id, req.user.companyId);
+    res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+};
+
+export const updateMyCelebrationPreferences = async (req, res, next) => {
+  try {
+    const preferences = celebrationPreferencesSchema.parse(req.body);
+    const data = await userService.updateCelebrationPreferences(req.user.userId || req.user.id, req.user.companyId, preferences);
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Tùy chọn ngày kỷ niệm không hợp lệ' });
     next(error);
   }
 };

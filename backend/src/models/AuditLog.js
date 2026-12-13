@@ -4,23 +4,25 @@ import { tenantPlugin } from '../plugins/tenantPlugin.js';
 
 const { Schema } = mongoose;
 
+// Schema lưu nhật ký kiểm toán mọi hành động nhạy cảm (xem lương người khác, duyệt đơn, đổi quyền, gọi AI)
 const AuditLogSchema = new Schema({
-  companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true, immutable: true },
-  userId: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },
-  targetUserId: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+  companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true, immutable: true }, // Mã công ty (bất biến)
+  userId: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },                         // Người thực hiện hành động
+  targetUserId: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },                   // Nhân sự bị tác động (nếu có)
 
-  action: {
+  action: {                                  // Tên loại hành động kiểm toán
     type: String,
     enum: Object.values(AUDIT_ACTIONS),
     required: true,
   },
 
-  ipAddress: { type: String, default: null },
-  userAgent: { type: String, default: null },
-  details: { type: Schema.Types.Mixed, default: {} },
-  timestamp: { type: Date, default: Date.now, index: true },
+  ipAddress: { type: String, default: null },            // Địa chỉ IP thực hiện
+  userAgent: { type: String, default: null },            // Trình duyệt / thiết bị
+  details: { type: Schema.Types.Mixed, default: {} },    // Thông tin chi tiết bổ sung
+  timestamp: { type: Date, default: Date.now, index: true }, // Thời điểm ghi nhận
 }, { timestamps: false });
 
+// Áp dụng plugin cách ly dữ liệu theo từng công ty (Multi-tenant Fail-Closed)
 AuditLogSchema.plugin(tenantPlugin);
 
 export const AuditLog = mongoose.model('AuditLog', AuditLogSchema);

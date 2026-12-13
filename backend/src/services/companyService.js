@@ -1,4 +1,6 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { Company } from '../models/Company.js';
+import { User } from '../models/User.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { AUDIT_ACTIONS } from '../config/constants.js';
 
@@ -356,4 +358,448 @@ export const seedDefenseLocation = async (companyId, currentUser) => {
   });
 
   return defenseLocation;
+};
+
+/**
+ * Lấy toàn bộ tham số cấu hình hệ thống (Thuế, Bảo hiểm, OT, Ca làm việc)
+ * Ẩn thông tin mật của thiết bị Kiosk (kioskSecretTokenHash)
+ */
+export const getCompanySettings = async (companyId) => {
+  const company = await Company.findById(companyId)
+    .select('name code settings')
+    .lean();
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại');
+    error.statusCode = 404;
+    throw error;
+  }
+  const { devices, ...safeSettings } = company.settings || {};
+  return {
+    name: company.name,
+    code: company.code,
+    settings: {
+      ...safeSettings,
+      devices: Array.isArray(devices)
+        ? devices.map(({ kioskSecretTokenHash, ...rest }) => rest)
+        : [],
+    },
+  };
+};
+
+/**
+ * Cập nhật tham số cấu hình công ty (Thuế TNCN, Bảo hiểm, OT, Ca làm việc, Vùng lương)
+ */
+export const updateCompanySettings = async (companyId, payload, currentUser) => {
+  const company = await Company.findById(companyId);
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const setObj = {};
+  if (payload.region) setObj['settings.region'] = payload.region;
+  if (typeof payload.nightShiftRate === 'number') setObj['settings.nightShiftRate'] = payload.nightShiftRate;
+  if (typeof payload.otNightAdditionalRate === 'number') setObj['settings.otNightAdditionalRate'] = payload.otNightAdditionalRate;
+  if (typeof payload.otMaxHoursPerYear === 'number') setObj['settings.otMaxHoursPerYear'] = payload.otMaxHoursPerYear;
+  if (typeof payload.otDailyMaxHours === 'number') setObj['settings.otDailyMaxHours'] = payload.otDailyMaxHours;
+
+  if (payload.otRates) {
+    if (typeof payload.otRates.weekday === 'number') setObj['settings.otRates.weekday'] = payload.otRates.weekday;
+    if (typeof payload.otRates.weekend === 'number') setObj['settings.otRates.weekend'] = payload.otRates.weekend;
+    if (typeof payload.otRates.holiday === 'number') setObj['settings.otRates.holiday'] = payload.otRates.holiday;
+  }
+
+  // Cập nhật thông số thuế TNCN của mốc mới nhất đang có hiệu lực
+  if (payload.activeTaxPolicy && Array.isArray(company.settings?.taxPolicies) && company.settings.taxPolicies.length > 0) {
+    const idx = company.settings.taxPolicies.length - 1;
+    const tp = payload.activeTaxPolicy;
+    if (typeof tp.personalDeduction === 'number') setObj[`settings.taxPolicies.${idx}.personalDeduction`] = tp.personalDeduction;
+    if (typeof tp.dependentDeduction === 'number') setObj[`settings.taxPolicies.${idx}.dependentDeduction`] = tp.dependentDeduction;
+    if (typeof tp.mealAllowanceExemptCap === 'number') setObj[`settings.taxPolicies.${idx}.mealAllowanceExemptCap`] = tp.mealAllowanceExemptCap;
+    if (typeof tp.otExemption === 'boolean') setObj[`settings.taxPolicies.${idx}.otExemption`] = tp.otExemption;
+  }
+
+  // Cập nhật tỷ lệ & trần bảo hiểm của mốc mới nhất đang có hiệu lực
+  if (payload.activeInsuranceRate && Array.isArray(company.settings?.insuranceRates) && company.settings.insuranceRates.length > 0) {
+    const idx = company.settings.insuranceRates.length - 1;
+    const ir = payload.activeInsuranceRate;
+    if (typeof ir.employeeRate === 'number') setObj[`settings.insuranceRates.${idx}.employeeRate`] = ir.employeeRate;
+    if (typeof ir.employerRate === 'number') setObj[`settings.insuranceRates.${idx}.employerRate`] = ir.employerRate;
+    if (typeof ir.capBhxhBhyt === 'number') setObj[`settings.insuranceRates.${idx}.capBhxhBhyt`] = ir.capBhxhBhyt;
+  }
+
+  // Cập nhật ca làm việc đầu tiên (Ca hành chính) nếu có
+  if (payload.primaryShift && Array.isArray(company.settings?.shifts) && company.settings.shifts.length > 0) {
+    const ps = payload.primaryShift;
+    if (ps.startTime) setObj['settings.shifts.0.startTime'] = ps.startTime;
+    if (ps.endTime) setObj['settings.shifts.0.endTime'] = ps.endTime;
+    if (typeof ps.gracePeriodMinutes === 'number') setObj['settings.shifts.0.gracePeriodMinutes'] = ps.gracePeriodMinutes;
+  }
+
+  if (Object.keys(setObj).length > 0) {
+    await Company.updateOne({ _id: companyId }, { $set: setObj });
+  }
+
+  await AuditLog.create({
+    companyId,
+    userId: currentUser.userId || currentUser.id,
+    action: AUDIT_ACTIONS.UPDATE_COMPANY_SETTINGS,
+    details: { operation: 'UPDATE_COMPANY_SETTINGS', updatedFields: Object.keys(setObj) },
+  });
+
+  return getCompanySettings(companyId);
+};
+
+export const getCareerContent = async (companyId) => {
+  const company = await Company.findById(companyId)
+    .select('settings.careerContent')
+    .lean();
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại');
+    error.statusCode = 404;
+    throw error;
+  }
+  return { ...(company.settings?.careerContent || {}), campaignBanners: company.settings?.careerContent?.campaignBanners || [] };
+};
+
+const surveyVoterHash = (surveyId, nonce) => createHash('sha256').update(`${surveyId}:${nonce}`).digest('hex');
+
+export const getEmployeeHub = async (companyId, voterNonce = '', userId = null) => {
+  const company = await Company.findById(companyId)
+    .select('name settings.holidays settings.careerContent.newsArticles settings.employeeHub')
+    .lean();
+  if (!company) return { companyName: '', newsArticles: [], holidays: [], events: [], onboardingGuides: [], learningPaths: [], celebrations: [], surveys: [] };
+  const now = new Date();
+  const today = new Date().toISOString().slice(0, 10);
+  const year = today.slice(0, 4);
+  const newsArticles = (company.settings?.careerContent?.newsArticles || [])
+    .filter((article) => article.status === 'PUBLISHED')
+    .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
+    .slice(0, 3)
+    .map(({ _id, title, slug, category, excerpt, publishedAt }) => ({
+      id: String(_id), title, slug, category, excerpt, publishedAt,
+    }));
+  const holidays = (company.settings?.holidays || [])
+    .filter((holiday) => holiday.date >= today && holiday.date.startsWith(year))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 5)
+    .map(({ date, name }) => ({ date, name }));
+  const events = (company.settings?.employeeHub?.events || [])
+    .filter((event) => event.published && new Date(event.endsAt || event.startsAt) >= now)
+    .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+    .slice(0, 6)
+    .map(({ id, title, description, imageUrl, startsAt, endsAt, location }) => ({ id, title, description, imageUrl: imageUrl || '', startsAt, endsAt, location }));
+  const onboardingGuides = (company.settings?.employeeHub?.onboardingGuides || [])
+    .filter((guide) => guide.published)
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 8)
+    .map(({ id, title, description, url, imageUrl }) => ({ id, title, description, url, imageUrl: imageUrl || '' }));
+  const completedLearningItems = userId
+    ? new Set((await User.findOne({ _id: userId, companyId }).select('_id +completedLearningItems').lean())?.completedLearningItems || [])
+    : new Set();
+  const learningPaths = (company.settings?.employeeHub?.learningPaths || [])
+    .filter((path) => path.published)
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 50)
+    .map((path) => ({
+      id: path.id, title: path.title, description: path.description, category: path.category,
+      items: (path.items || []).slice().sort((a, b) => a.order - b.order).map((item) => ({
+        id: item.id, title: item.title, description: item.description, url: item.url,
+        durationMinutes: item.durationMinutes, completed: completedLearningItems.has(`${path.id}:${item.id}`),
+      })),
+    }));
+  const surveys = (company.settings?.employeeHub?.surveys || [])
+    .filter((survey) => survey.published && (!survey.closesAt || new Date(survey.closesAt) > now))
+    .slice(0, 10)
+    .map((survey) => {
+      const responseCount = (survey.options || []).reduce((sum, option) => sum + (option.votes || 0), 0);
+      const resultsVisible = responseCount >= 5;
+      const voterHash = voterNonce ? surveyVoterHash(survey.id, voterNonce) : '';
+      return {
+        id: survey.id,
+        question: survey.question,
+        options: (survey.options || []).map(({ id, label, votes }) => ({ id, label, votes: resultsVisible ? votes : null })),
+        resultsVisible,
+        responseCount: resultsVisible ? responseCount : null,
+        hasVoted: Boolean(voterHash && (survey.voterHashes || []).includes(voterHash)),
+        closesAt: survey.closesAt || null,
+      };
+    });
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const celebrationUsers = await User.find({ isActive: true })
+    .select('fullName hireDate +dateOfBirth +profilePrivacy')
+    .lean();
+  const celebrations = [];
+  const addCelebration = (person, kind, month, day, label) => {
+    if (!month || !day) return;
+    let date = new Date(Date.UTC(now.getUTCFullYear(), month - 1, day));
+    if (date.getUTCMonth() !== month - 1) date = new Date(Date.UTC(now.getUTCFullYear(), month, 0));
+    if (date.getTime() < todayUtc) date = new Date(Date.UTC(date.getUTCFullYear() + 1, date.getUTCMonth(), date.getUTCDate()));
+    const daysUntil = Math.floor((date.getTime() - todayUtc) / 86400000);
+    if (daysUntil <= 30) celebrations.push({ name: person.fullName, kind, label, date: date.toISOString().slice(0, 10), daysUntil });
+  };
+  for (const person of celebrationUsers) {
+    if (person.profilePrivacy?.showBirthdayInHub && person.dateOfBirth) {
+      const birthDate = new Date(person.dateOfBirth);
+      addCelebration(person, 'BIRTHDAY', birthDate.getUTCMonth() + 1, birthDate.getUTCDate(), 'Sinh nhật');
+    }
+    if (person.profilePrivacy?.showWorkAnniversaryInHub && person.hireDate) {
+      const hireDate = new Date(person.hireDate);
+      const anniversaryThisYear = new Date(Date.UTC(now.getUTCFullYear(), hireDate.getUTCMonth(), hireDate.getUTCDate()));
+      const years = now.getUTCFullYear() - hireDate.getUTCFullYear() + Number(anniversaryThisYear.getTime() < todayUtc);
+      if (years >= 1) addCelebration(person, 'WORK_ANNIVERSARY', hireDate.getUTCMonth() + 1, hireDate.getUTCDate(), `Kỷ niệm ${years} năm làm việc`);
+    }
+  }
+  celebrations.sort((a, b) => a.daysUntil - b.daysUntil || a.name.localeCompare(b.name, 'vi'));
+  return { companyName: company.name || '', newsArticles, holidays, events, onboardingGuides, learningPaths, celebrations: celebrations.slice(0, 8), surveys };
+};
+
+export const updateEmployeeHubContent = async (companyId, content, currentUser) => {
+  const company = await Company.findById(companyId).select('_id settings.employeeHub.surveys');
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại'); error.statusCode = 404; throw error;
+  }
+  const update = {
+    'settings.employeeHub.events': content.events,
+    'settings.employeeHub.onboardingGuides': content.onboardingGuides,
+    'settings.employeeHub.surveys': content.surveys.map((survey) => {
+      const existing = company.settings?.employeeHub?.surveys?.find((item) => item.id === survey.id);
+      return {
+        ...survey,
+        voterHashes: existing?.voterHashes || [],
+        options: survey.options.map((option) => ({
+          ...option,
+          votes: existing?.options?.find((oldOption) => oldOption.id === option.id)?.votes || 0,
+        })),
+      };
+    }),
+  };
+  if (Array.isArray(content.learningPaths)) update['settings.employeeHub.learningPaths'] = content.learningPaths;
+  await Company.updateOne({ _id: companyId }, { $set: update }, { runValidators: true });
+  await AuditLog.create({
+    companyId,
+    userId: currentUser.userId || currentUser.id,
+    action: AUDIT_ACTIONS.UPDATE_COMPANY_SETTINGS,
+    details: {
+      operation: 'UPDATE_EMPLOYEE_HUB_CONTENT',
+      eventCount: content.events.length,
+      publishedEventCount: content.events.filter((event) => event.published).length,
+      onboardingGuideCount: content.onboardingGuides.length,
+      publishedGuideCount: content.onboardingGuides.filter((guide) => guide.published).length,
+      learningPathCount: content.learningPaths?.length || 0,
+      publishedLearningPathCount: (content.learningPaths || []).filter((path) => path.published).length,
+      surveyCount: content.surveys.length,
+      publishedSurveyCount: content.surveys.filter((survey) => survey.published).length,
+    },
+  });
+  return getEmployeeHub(companyId);
+};
+
+export const getEmployeeHubContent = async (companyId) => {
+  const company = await Company.findById(companyId).select('settings.employeeHub.events settings.employeeHub.onboardingGuides settings.employeeHub.learningPaths settings.employeeHub.anonymousFeedback settings.employeeHub.surveys').lean();
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại'); error.statusCode = 404; throw error;
+  }
+  const hub = company.settings?.employeeHub || {};
+  const surveys = (hub.surveys || []).map((survey) => {
+    const responseCount = (survey.options || []).reduce((sum, option) => sum + (option.votes || 0), 0);
+    const resultsVisible = responseCount >= 5;
+    return {
+      id: survey.id, question: survey.question, published: survey.published, closesAt: survey.closesAt || null,
+      options: (survey.options || []).map(({ id, label, votes }) => ({ id, label, votes: resultsVisible ? votes : null })),
+      resultsVisible, responseCount: resultsVisible ? responseCount : null,
+    };
+  });
+  return {
+    events: hub.events || [],
+    onboardingGuides: hub.onboardingGuides || [],
+    learningPaths: hub.learningPaths || [],
+    anonymousFeedback: (hub.anonymousFeedback || []).slice().sort((a, b) => b.receivedOn.localeCompare(a.receivedOn)),
+    surveys,
+  };
+};
+
+export const updateEmployeeLearningProgress = async (companyId, userId, { pathId, itemId, completed }) => {
+  const company = await Company.findOne({
+    _id: companyId,
+    settings: { $exists: true },
+    'settings.employeeHub.learningPaths': { $elemMatch: { id: pathId, published: true, 'items.id': itemId } },
+  }).select('_id').lean();
+  if (!company) {
+    const error = new Error('Bài học không tồn tại hoặc chưa được xuất bản'); error.statusCode = 404; throw error;
+  }
+  const completionKey = `${pathId}:${itemId}`;
+  const update = completed
+    ? { $addToSet: { completedLearningItems: completionKey } }
+    : { $pull: { completedLearningItems: completionKey } };
+  const result = await User.updateOne({ _id: userId, companyId }, update);
+  if (!result.matchedCount) {
+    const error = new Error('Không tìm thấy tài khoản nhân viên'); error.statusCode = 404; throw error;
+  }
+  return { pathId, itemId, completed };
+};
+
+export const voteEmployeeHubSurvey = async (companyId, surveyId, optionId, voterNonce) => {
+  const now = new Date();
+  const hash = surveyVoterHash(surveyId, voterNonce);
+  const company = await Company.findOne({
+    _id: companyId,
+    'settings.employeeHub.surveys': { $elemMatch: { id: surveyId, published: true } },
+  }).select('settings.employeeHub.surveys').lean();
+  const survey = company?.settings?.employeeHub?.surveys?.find((item) => item.id === surveyId);
+  if (!survey || (survey.closesAt && new Date(survey.closesAt) <= now) || !survey.options?.some((option) => option.id === optionId)) {
+    const error = new Error('Khảo sát không còn mở hoặc lựa chọn không hợp lệ.'); error.statusCode = 409; throw error;
+  }
+  if ((survey.voterHashes || []).includes(hash)) {
+    const error = new Error('Trình duyệt này đã gửi câu trả lời cho khảo sát.'); error.statusCode = 409; throw error;
+  }
+  if ((survey.voterHashes || []).length >= 10000) {
+    const error = new Error('Khảo sát đã đạt giới hạn phản hồi.'); error.statusCode = 409; throw error;
+  }
+  const update = await Company.updateOne({
+    _id: companyId,
+    'settings.employeeHub.surveys': { $elemMatch: {
+      id: surveyId, published: true, voterHashes: { $ne: hash }, 'options.id': optionId,
+      $or: [{ closesAt: null }, { closesAt: { $gt: now } }],
+    } },
+  }, {
+    $inc: { 'settings.employeeHub.surveys.$[survey].options.$[option].votes': 1 },
+    $push: { 'settings.employeeHub.surveys.$[survey].voterHashes': { $each: [hash], $slice: -10000 } },
+  }, {
+    arrayFilters: [
+      { $and: [
+        { 'survey.id': surveyId },
+        { 'survey.published': true },
+        { 'survey.voterHashes': { $ne: hash } },
+        { $or: [{ 'survey.closesAt': null }, { 'survey.closesAt': { $gt: now } }] },
+      ] },
+      { 'option.id': optionId },
+    ],
+  });
+  if (!update.modifiedCount) {
+    const error = new Error('Khảo sát vừa đóng hoặc câu trả lời đã được ghi nhận.'); error.statusCode = 409; throw error;
+  }
+  return getEmployeeHub(companyId, voterNonce);
+};
+
+export const submitAnonymousEmployeeFeedback = async (companyId, { category, message }) => {
+  const now = new Date();
+  const feedback = {
+    id: randomUUID(),
+    category,
+    message: message.trim(),
+    receivedOn: now.toISOString().slice(0, 10),
+  };
+  await Company.updateOne(
+    { _id: companyId },
+    { $push: { 'settings.employeeHub.anonymousFeedback': { $each: [feedback], $slice: -250 } } },
+  );
+  return { success: true };
+};
+
+export const updateCareerContent = async (companyId, payload, currentUser) => {
+  const company = await Company.findById(companyId).select('_id settings.careerContent.campaignBanners');
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const now = new Date();
+  const newsArticles = payload.newsArticles.map((article) => ({
+    ...article,
+    publishedAt: article.status === 'PUBLISHED' ? (article.publishedAt || now) : null,
+    updatedAt: now,
+    updatedBy: currentUser.userId || currentUser.id,
+  }));
+  const careerContent = {
+    ...payload,
+    campaignBanners: payload.campaignBanners ?? company.settings?.careerContent?.campaignBanners ?? [],
+    newsArticles,
+  };
+
+  await Company.updateOne(
+    { _id: companyId },
+    { $set: { 'settings.careerContent': careerContent } },
+    { runValidators: true },
+  );
+  await AuditLog.create({
+    companyId,
+    userId: currentUser.userId || currentUser.id,
+    action: AUDIT_ACTIONS.UPDATE_COMPANY_SETTINGS,
+    details: {
+      operation: 'UPDATE_CAREER_CONTENT',
+      articleCount: newsArticles.length,
+      publishedCount: newsArticles.filter((article) => article.status === 'PUBLISHED').length,
+      publicOfficeStops: payload.officeTour.filter((stop) => stop.approvedForPublic).length,
+      mediaCount: payload.mediaGallery.length,
+      publicMediaCount: payload.mediaGallery.filter((item) => item.approvedForPublic).length,
+    },
+  });
+
+  return getCareerContent(companyId);
+};
+
+export const getCareerCampaignBanners = async (companyId) => {
+  const company = await Company.findById(companyId).select('settings.careerContent.campaignBanners').lean();
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại'); error.statusCode = 404; throw error;
+  }
+  return company.settings?.careerContent?.campaignBanners || [];
+};
+
+export const updateCareerCampaignBanners = async (companyId, campaignBanners, currentUser) => {
+  const company = await Company.findById(companyId).select('settings.careerContent.campaignBanners').lean();
+  if (!company) {
+    const error = new Error('Doanh nghiệp không tồn tại'); error.statusCode = 404; throw error;
+  }
+  const existing = new Map((company.settings?.careerContent?.campaignBanners || []).map((campaign) => [campaign.id, campaign]));
+  const now = new Date();
+  const saved = campaignBanners.map((campaign) => ({
+    ...campaign,
+    createdAt: existing.get(campaign.id)?.createdAt || now,
+    updatedAt: now,
+  }));
+  await Company.updateOne({ _id: companyId }, { $set: { 'settings.careerContent.campaignBanners': saved } }, { runValidators: true });
+  await AuditLog.create({
+    companyId,
+    userId: currentUser.userId || currentUser.id,
+    action: AUDIT_ACTIONS.UPDATE_COMPANY_SETTINGS,
+    details: { operation: 'UPDATE_CAREER_CAMPAIGN_DRAFTS', draftCount: saved.length },
+  });
+  return saved;
+};
+
+/**
+ * Lấy danh sách Nhật ký Kiểm toán của công ty (Chỉ dành cho Tổng Giám Đốc - CEO)
+ */
+export const getCompanyAuditLogs = async (companyId, { page = 1, limit = 30, action = '' } = {}) => {
+  const safeLimit = Math.min(Math.max(Number(limit) || 30, 1), 100);
+  const safePage = Math.max(Number(page) || 1, 1);
+  const filter = { companyId };
+  if (action && action.trim()) {
+    filter.action = action.trim();
+  }
+
+  const [items, total] = await Promise.all([
+    AuditLog.find(filter)
+      .sort({ timestamp: -1 })
+      .skip((safePage - 1) * safeLimit)
+      .limit(safeLimit)
+      .populate('userId', 'fullName employeeCode role')
+      .populate('targetUserId', 'fullName employeeCode')
+      .lean(),
+    AuditLog.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    pagination: {
+      page: safePage,
+      limit: safeLimit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+    },
+  };
 };

@@ -1,68 +1,199 @@
 :root, [data-theme="light"] {
   color-scheme: light;
-  --bg: #F8FAFC;         /* Nền tổng thể slate-50 dịu mắt, không lóa */
+  --bg: #F6F8FC;         /* Cloud White - nền sáng dịu mắt */
   --surface: #FFFFFF;    /* Thẻ card trắng tinh khiết */
-  --surface-2: #F1F5F9;  /* Nền phụ slate-100 */
-  --fg: #0F172A;         /* Chữ slate-900 rõ nét, tương phản tối ưu */
-  --fg-muted: #64748B;   /* Chữ phụ slate-500 mềm mại */
-  --line: #E2E8F0;       /* Đường viền slate-200 tinh tế, mỏng nhẹ */
-  --primary: #2563EB;    /* Xanh dương chuẩn mực công nghệ (Blue 600) */
+  --surface-2: #EEF2F7;  /* Nền phụ phân tách nhẹ */
+  --fg: #0F172A;         /* Chữ Slate 900 rõ nét */
+  --fg-muted: #5B6474;   /* Chữ phụ đạt tương phản AA trên nền phụ */
+  --line: #E2E8F0;       /* Đường viền mảnh nhẹ */
+  --primary: #635BFF;    /* AI Indigo chủ đạo (UI 01) */
+  --primary-text: #4F46E5;
+  --focus: #635BFF;
+  --secondary: #0EA5E9;  /* Sky Blue bổ trợ */
   --on-primary: #FFFFFF;
-  --shadow-c: rgba(15, 23, 42, 0.06); /* Bóng mờ tự nhiên, nhẹ nhàng */
+  --shadow-c: rgba(15, 23, 42, 0.06);
 
   /* Aliases */
   --text: var(--fg);
   --text-muted: var(--fg-muted);
   --border: var(--line);
   --surface-muted: var(--surface-2);
-  --radius: 12px;
+  --radius: 14px;
   --accent: var(--primary);
-  
-  --danger-bg: #FEF2F2;
-  --danger-text: #DC2626;
+
+  --danger-bg: #FFF1F2;
+  --danger-text: #BE123C;
   --warning-bg: #FFFBEB;
-  --warning-text: #D97706;
-  --success-bg: #F0FDF4;
-  --success-text: #16A34A;
+  --warning-text: #92400E;
+  --success-bg: #ECFDF5;
+  --success-text: #047857;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0B0F19;         /* Dark mode xanh đen thẫm, không đen tuyền chói */
-  --surface: #131B2E;    /* Thẻ card tối sang trọng */
-  --surface-2: #1E293B;  /* Slate-800 */
-  --fg: #F8FAFC;         /* Chữ trắng sáng dịu */
-  --fg-muted: #94A3B8;   /* Slate-400 */
-  --line: #1E293B;       /* Viền phân tách tối nhã nhặn */
-  --primary: #3B82F6;    /* Xanh dương tươi sáng */
-  --on-primary: #FFFFFF;
-  --shadow-c: rgba(0, 0, 0, 0.35);
+  --bg: #0F172A;         /* Midnight AI */
+  --surface: #1E293B;
+  --surface-2: #334155;
+  --fg: #F8FAFC;
+  --fg-muted: #A8B5C7;
+  --line: #334155;
+  --primary: #818CF8;
+  --primary-text: #A5B4FC;
+  --focus: #A5B4FC;
+  --secondary: #38BDF8;
+  --on-primary: #0F172A;
+  --shadow-c: rgba(0, 0, 0, 0.4);
 
   --text: var(--fg);
   --text-muted: var(--fg-muted);
   --border: var(--line);
   --surface-muted: var(--surface-2);
-  --radius: 12px;
+  --radius: 14px;
   --accent: var(--primary);
-  --danger-bg: rgba(220, 38, 38, 0.2);
-  --danger-text: #FCA5A5;
-  --warning-bg: rgba(217, 119, 6, 0.2);
+  --danger-bg: rgba(244, 63, 94, 0.18);
+  --danger-text: #FDA4AF;
+  --warning-bg: rgba(245, 158, 11, 0.18);
   --warning-text: #FDE68A;
-  --success-bg: rgba(22, 163, 74, 0.2);
-  --success-text: #86EFAC;
+  --success-bg: rgba(16, 185, 129, 0.18);
+  --success-text: #6EE7B7;
 }
 
-/* Các màu trạng thái và điểm nhấn tinh tế */
+[data-theme="lavender"] {
+  color-scheme: light;
+  --bg: #F5F3FF;         /* Soft Lavender */
+  --surface: #FFFFFF;
+  --surface-2: #EDE9FE;
+  --fg: #1E1B4B;
+  --fg-muted: #5B6474;
+  --line: #DDD6FE;
+  --primary: #635BFF;
+  --primary-text: #4F46E5;
+  --focus: #635BFF;
+  --secondary: #8B5CF6;
+  --on-primary: #FFFFFF;
+  --shadow-c: rgba(99, 91, 255, 0.08);
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+  --border: var(--line);
+  --surface-muted: var(--surface-2);
+  --radius: 14px;
+  --accent: var(--primary);
+  --danger-bg: #FFF1F2;
+  --danger-text: #BE123C;
+  --warning-bg: #FFFBEB;
+  --warning-text: #92400E;
+  --success-bg: #ECFDF5;
+  --success-text: #047857;
+}
+
+[data-theme="ocean"] {
+  color-scheme: light;
+  --bg: #F0F9FF;         /* Ocean Blue */
+  --surface: #FFFFFF;
+  --surface-2: #E0F2FE;
+  --fg: #0C4A6E;
+  --fg-muted: #475569;
+  --line: #BAE6FD;
+  --primary: #0EA5E9;
+  --primary-text: #0369A1;
+  --focus: #0369A1;
+  --secondary: #2563EB;
+  --on-primary: #0F172A;
+  --shadow-c: rgba(14, 165, 233, 0.08);
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+  --border: var(--line);
+  --surface-muted: var(--surface-2);
+  --radius: 14px;
+  --accent: var(--primary);
+  --danger-bg: #FFF1F2;
+  --danger-text: #BE123C;
+  --warning-bg: #FFFBEB;
+  --warning-text: #92400E;
+  --success-bg: #ECFDF5;
+  --success-text: #047857;
+}
+
+[data-theme="sand"] {
+  color-scheme: light;
+  --bg: #FAF7F2;         /* Warm Sand */
+  --surface: #FFFFFF;
+  --surface-2: #F3EDE2;
+  --fg: #1C1917;
+  --fg-muted: #665F58;
+  --line: #E7DFD1;
+  --primary: #D97706;
+  --primary-text: #9A3412;
+  --focus: #9A3412;
+  --secondary: #635BFF;
+  --on-primary: #0F172A;
+  --shadow-c: rgba(28, 25, 23, 0.06);
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+  --border: var(--line);
+  --surface-muted: var(--surface-2);
+  --radius: 14px;
+  --accent: var(--primary);
+  --danger-bg: #FFF1F2;
+  --danger-text: #BE123C;
+  --warning-bg: #FFFBEB;
+  --warning-text: #92400E;
+  --success-bg: #ECFDF5;
+  --success-text: #047857;
+}
+
+[data-theme="emerald"] {
+  color-scheme: light;
+  --bg: #F2FBF7;         /* Emerald Office */
+  --surface: #FFFFFF;
+  --surface-2: #E2F7ED;
+  --fg: #064E3B;
+  --fg-muted: #475569;
+  --line: #C6F0DD;
+  --primary: #10B981;
+  --primary-text: #047857;
+  --focus: #047857;
+  --secondary: #0EA5E9;
+  --on-primary: #0F172A;
+  --shadow-c: rgba(16, 185, 129, 0.08);
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+  --border: var(--line);
+  --surface-muted: var(--surface-2);
+  --radius: 14px;
+  --accent: var(--primary);
+  --danger-bg: #FFF1F2;
+  --danger-text: #BE123C;
+  --warning-bg: #FFFBEB;
+  --warning-text: #92400E;
+  --success-bg: #ECFDF5;
+  --success-text: #047857;
+}
+
+/* Các màu trạng thái, điểm nhấn & motion tokens */
 :root {
-  --lime: #F0FDF4;        /* Chuyển sắc thái nhạt, dịu mắt */
+  --lime: #ECFDF5;
   --sky: #F0F9FF;
   --peach: #FFF7ED;
-  --lilac: #FAF5FF;
+  --lilac: #F5F3FF;
   --ink: #0F172A;
 
   --status-emerald: #10B981;
   --status-amber: #F59E0B;
-  --status-rose: #EF4444;
+  --status-rose: #F43F5E;
+
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-press: 100ms;
+  --motion-hover: 150ms;
+  --motion-tab: 200ms;
+  --motion-modal: 250ms;
+  --motion-sidebar: 250ms;
+  --motion-page: 300ms;
+  --motion-chart: 500ms;
+  --motion-hero: 1000ms;
+  --dur-fast: var(--motion-hover);
+  --dur-base: var(--motion-tab);
 }
 
 html, body {

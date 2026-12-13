@@ -5,6 +5,7 @@ import { leaveApi } from '../../api/leave';
 import { LeaveRequest } from '../../types/leave';
 import { LeaveStatusBadge } from './LeaveStatusBadge';
 import { LeaveTypeBadge } from './LeaveTypeBadge';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   CheckCircle2,
@@ -37,6 +38,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && Boolean(request), onClose);
 
   if (!isOpen || !request) return null;
 
@@ -102,7 +104,7 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="leave-approval-dialog-title">
       <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface border border-line rounded-3xl shadow-md p-6 text-fg custom-scrollbar">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-line">
@@ -111,14 +113,16 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-black text-fg font-display">Xem Xét & Phê Duyệt Đơn Từ</h2>
+              <h2 id="leave-approval-dialog-title" className="text-lg font-black text-fg font-display">Xem Xét & Phê Duyệt Đơn Từ</h2>
               <p className="text-xs text-muted font-medium mt-0.5">
                 {isStage1 ? 'Phê duyệt Cấp 1 (Trưởng phòng trực tiếp)' : 'Phê duyệt Cấp 2 (HR Manager / CEO cấp cuối)'}
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng phê duyệt đơn từ"
             className="p-1.5 rounded-xl text-fg hover:bg-surface-2 border border-line shadow-sm transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

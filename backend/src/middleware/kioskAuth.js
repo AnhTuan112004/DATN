@@ -30,19 +30,6 @@ export const authenticateKioskDevice = async (req, res, next) => {
       (d) => d.kioskSecretTokenHash === tokenHash && d.isActive === true
     );
 
-    // Fallback: Hỗ trợ token mặc định 'kiosk_defense_gate_token' trên giao diện dev
-    if (!company || !device) {
-      const fallbackCompany = await Company.findOne().select('_id name settings.devices settings.locations settings.activeLocationId');
-      if (fallbackCompany) {
-        company = fallbackCompany;
-        device = fallbackCompany.settings?.devices?.[0] || {
-          deviceId: 'kiosk_01',
-          description: 'Cổng bảo vệ chính DATN',
-          isActive: true,
-        };
-      }
-    }
-
     if (!company || !device) {
       return res.status(401).json({
         success: false,

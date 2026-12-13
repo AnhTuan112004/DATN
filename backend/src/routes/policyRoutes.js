@@ -1,17 +1,32 @@
 import express from 'express';
-import { searchPolicies, createPolicy } from '../controllers/policyController.js';
+import multer from 'multer';
+import {
+  searchPolicies,
+  createPolicy,
+  uploadPolicyFile,
+  updatePolicy,
+  deletePolicy,
+} from '../controllers/policyController.js';
 import { authenticate } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
 
 const router = express.Router();
+const uploadMemory = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // Giới hạn 10MB cho tài liệu nội quy
+});
 
+// Yêu cầu đăng nhập trước khi tra cứu hoặc quản lý nội quy
 router.use(authenticate);
 
-// Tra cứu nội quy (Tất cả nhân sự)
+// Tra cứu điều khoản nội quy công ty (Tất cả nhân sự đều xem được)
 router.get('/search', searchPolicies);
 
-// Thêm điều khoản nội quy mới (CEO, HR_MANAGER)
+// Thêm, nạp file, sửa và xóa điều khoản nội quy trong kho tri thức RAG (Chỉ CEO và HR Manager)
 router.post('/', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createPolicy);
+router.post('/upload', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), uploadMemory.single('file'), uploadPolicyFile);
+router.patch('/:id', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updatePolicy);
+router.delete('/:id', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), deletePolicy);
 
 export default router;

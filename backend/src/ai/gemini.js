@@ -2,7 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { config } from '../config/env.js';
 
 // Tập hợp toàn bộ danh sách API Keys (Hỗ trợ không giới hạn số lượng key)
-const rawKeys = [
+const rawKeys = process.env.NODE_ENV === 'test' ? [] : [
   ...config.gemini.apiKeys,
   config.gemini.primaryKey,
   config.gemini.fallbackKey,

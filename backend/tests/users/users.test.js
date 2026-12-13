@@ -185,7 +185,7 @@ describe('Quản trị Cây Phòng Ban & CRUD Nhân sự (v6.1 FINAL FREEZE)', (
     it('Lấy sơ đồ tổ chức cây phòng ban (GET /api/departments)', async () => {
       const res = await request(app)
         .get('/api/departments')
-        .set('Authorization', `Bearer ${employeeToken}`);
+        .set('Authorization', `Bearer ${hrToken}`);
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
@@ -195,6 +195,12 @@ describe('Quản trị Cây Phòng Ban & CRUD Nhân sự (v6.1 FINAL FREEZE)', (
       expect(foundParent).toBeDefined();
       expect(foundParent.children).toBeDefined();
       expect(foundParent.children.some((c) => c._id.toString() === childDeptId)).toBe(true);
+
+      const employeeRes = await request(app)
+        .get('/api/departments')
+        .set('Authorization', `Bearer ${employeeToken}`);
+      expect(employeeRes.status).toBe(200);
+      expect(employeeRes.body.data.some((d) => d._id.toString() === parentDeptId)).toBe(false);
     });
 
     it('Chặn xóa phòng ban cha khi đang có phòng ban con trực thuộc', async () => {
@@ -388,7 +394,7 @@ describe('Quản trị Cây Phòng Ban & CRUD Nhân sự (v6.1 FINAL FREEZE)', (
 
         expect(res.status).toBe(200);
         expect(res.body.success).toBe(true);
-        expect(res.body.data.avatarUrl).toContain('https://res.cloudinary.com/');
+        expect(res.body.data.avatarUrl).toMatch(/^data:image\/jpeg;base64,/);
         expect(res.body.data.user.avatarUrl).toBe(res.body.data.avatarUrl);
 
         // Kiểm tra database trong tenant context

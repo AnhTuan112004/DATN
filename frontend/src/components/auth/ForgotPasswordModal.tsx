@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, Mail, Eye, EyeOff, X, CheckCircle2, ArrowRight, ShieldCheck, KeyRound, RefreshCw } from 'lucide-react';
 import { authApi } from '../../api/client';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const [step, setStep] = useState<1 | 2>(1); // 1: Nhập email gửi OTP, 2: Nhập OTP & Mật khẩu mới
   const [email, setEmail] = useState(initialEmail);
   const [otp, setOtp] = useState('');
@@ -116,6 +118,8 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn text-fg"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="forgot-password-dialog-title"
+      ref={dialogRef}
     >
       <div className="w-full max-w-md bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col">
         {/* Header */}
@@ -125,7 +129,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               <KeyRound className="w-4 h-4 text-current" />
             </div>
             <div>
-              <h3 className="text-base font-black text-fg font-display">
+              <h3 id="forgot-password-dialog-title" className="text-base font-black text-fg font-display">
                 {step === 1 ? 'Quên Mật Khẩu' : 'Đặt Lại Mật Khẩu Mới'}
               </h3>
               <p className="text-[11px] text-muted font-medium">
@@ -136,6 +140,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Đóng cửa sổ khôi phục mật khẩu"
             className="p-1.5 rounded-xl border border-line hover:bg-surface text-fg cursor-pointer transition shadow-xs"
           >
             <X className="w-4 h-4" />

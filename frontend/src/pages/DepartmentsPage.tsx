@@ -17,6 +17,8 @@ import {
   LayoutGrid,
   GitBranch,
   ArrowRight,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { departmentsApi } from '../api/departments';
@@ -43,6 +45,7 @@ export const DepartmentsPage: React.FC = () => {
   // View mode: 'tree' | 'grid'
   const [viewMode, setViewMode] = useState<'tree' | 'grid'>('tree');
   const [search, setSearch] = useState('');
+  const [organizationZoom, setOrganizationZoom] = useState(100);
 
   // Expanded nodes in tree
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
@@ -172,15 +175,20 @@ export const DepartmentsPage: React.FC = () => {
   }, 0);
 
   // Filtered department list for search
-  const filteredTree = departmentTree.filter((root) => {
-    if (!search.trim()) return true;
-    const q = search.trim().toLowerCase();
-    const matchRoot = root.name.toLowerCase().includes(q) || root.code.toLowerCase().includes(q);
-    const matchChild = root.children?.some(
-      (c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
-    );
-    return matchRoot || matchChild;
+  const query = search.trim().toLocaleLowerCase('vi');
+  const matchesDepartment = (department: DepartmentItem) => !query ||
+    department.name.toLocaleLowerCase('vi').includes(query) || department.code.toLocaleLowerCase('vi').includes(query);
+  const filteredTree = departmentTree.flatMap((root) => {
+    if (matchesDepartment(root)) return [root];
+    const matchingChildren = root.children?.filter(matchesDepartment) || [];
+    return matchingChildren.length ? [{ ...root, children: matchingChildren }] : [];
   });
+  const visibleRootIds = filteredTree.map((root) => root._id);
+  const allVisibleRootsExpanded = visibleRootIds.length > 0 && visibleRootIds.every((id) => expandedNodes[id]);
+  const setVisibleRootsExpanded = (expanded: boolean) => setExpandedNodes((current) => ({
+    ...current,
+    ...Object.fromEntries(visibleRootIds.map((id) => [id, expanded])),
+  }));
 
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
@@ -252,7 +260,7 @@ export const DepartmentsPage: React.FC = () => {
       </div>
 
       {/* 2. Control Bar: View Mode & Search */}
-      <div className="rounded-2xl bg-surface border border-line p-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="rounded-2xl bg-surface border border-line p-3.5 shadow-sm flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-3">
         {/* Search */}
         <div className="relative w-full sm:w-80">
           <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -274,6 +282,22 @@ export const DepartmentsPage: React.FC = () => {
           activeTab={viewMode}
           onChange={(m) => setViewMode(m as 'tree' | 'grid')}
         />
+        {viewMode === 'tree' && isCeoOrHr && (
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-line pt-3 sm:w-auto sm:border-0 sm:pt-0">
+            <div className="flex items-center gap-1.5" role="group" aria-label="Thu phóng sơ đồ tổ chức">
+              <button type="button" onClick={() => setOrganizationZoom((zoom) => Math.max(80, zoom - 10))} disabled={organizationZoom <= 80} aria-label="Thu nhỏ sơ đồ" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-2 disabled:opacity-40"><ZoomOut size={16} aria-hidden="true" /></button>
+              <label className="flex h-9 items-center gap-2 rounded-lg border border-line px-2 text-[11px] font-semibold text-muted">
+                <span className="sr-only">Tỷ lệ sơ đồ</span>
+                <input type="range" min="80" max="120" step="10" value={organizationZoom} onChange={(event) => setOrganizationZoom(Number(event.target.value))} aria-label="Tỷ lệ sơ đồ tổ chức" className="w-20 accent-primary" />
+                <output className="w-9 text-right tabular-nums">{organizationZoom}%</output>
+              </label>
+              <button type="button" onClick={() => setOrganizationZoom((zoom) => Math.min(120, zoom + 10))} disabled={organizationZoom >= 120} aria-label="Phóng to sơ đồ" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-2 disabled:opacity-40"><ZoomIn size={16} aria-hidden="true" /></button>
+            </div>
+            <button type="button" onClick={() => setVisibleRootsExpanded(!allVisibleRootsExpanded)} className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-muted transition hover:bg-surface-2 hover:text-fg">
+              {allVisibleRootsExpanded ? 'Thu gọn các nhánh' : 'Mở rộng các nhánh'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Notification / Error alerts */}
@@ -293,7 +317,7 @@ export const DepartmentsPage: React.FC = () => {
 
       {/* VIEW 1: INTERACTIVE TREE CHART (SƠ ĐỒ CÂY 2 CẤP) */}
       {viewMode === 'tree' && (
-        <div className="space-y-5">
+        <div className="space-y-5" style={{ zoom: organizationZoom / 100 }} data-ui="organization-tree" data-zoom={organizationZoom}>
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-muted space-y-2 bg-surface border border-line rounded-2xl shadow-sm">
               <RefreshCw className="w-8 h-8 animate-spin text-primary" />
@@ -328,9 +352,11 @@ export const DepartmentsPage: React.FC = () => {
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-xl border border-line bg-surface-2 hover:border-primary transition">
                     <div className="flex items-center space-x-3">
                       <button
+                        type="button"
                         onClick={() => toggleNode(root._id)}
                         className="p-1.5 text-muted hover:text-fg rounded-xl transition cursor-pointer"
-                        title={isExpanded ? 'Thu gọn' : 'Mở rộng'}
+                        aria-label={`${isExpanded ? 'Thu gọn' : 'Mở rộng'} nhánh ${root.name}`}
+                        aria-expanded={isExpanded}
                       >
                         {isExpanded ? (
                           <ChevronDown className="w-5 h-5 text-primary" />
@@ -562,16 +588,18 @@ export const DepartmentsPage: React.FC = () => {
                   <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                     {root.children && root.children.length > 0 ? (
                       root.children.map((child) => (
-                        <div
+                        <button
+                          type="button"
                           key={child._id}
                           onClick={() => handleOpenMembers(child)}
-                          className="flex items-center justify-between p-2.5 bg-surface-2 border border-line rounded-xl text-xs hover:border-primary cursor-pointer transition shadow-xs"
+                          aria-label={`Xem nhân sự phòng ${child.name}, ${child.employeeCount || 0} người`}
+                          className="flex w-full items-center justify-between p-2.5 bg-surface-2 border border-line rounded-xl text-xs text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary cursor-pointer transition shadow-xs"
                         >
                           <span className="font-semibold text-fg">{child.name}</span>
                           <span className="text-[10px] font-mono text-muted font-bold">
                             {child.employeeCount || 0} nhân sự
                           </span>
-                        </div>
+                        </button>
                       ))
                     ) : (
                       <span className="text-xs text-muted italic">Chưa có phòng ban con</span>

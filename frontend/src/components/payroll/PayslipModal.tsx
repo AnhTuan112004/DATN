@@ -8,6 +8,7 @@ import {
   Lock,
   Unlock,
   AlertCircle,
+  Printer,
 } from 'lucide-react';
 import { PayrollRecord } from '../../types/payroll';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
@@ -76,17 +77,17 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+      className="payslip-print-root fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payslip-modal-title"
     >
       <div
         ref={dialogRef}
-        className="bg-surface rounded-3xl shadow-md border border-line w-full max-w-4xl my-8 overflow-hidden text-fg"
+        className="payslip-print-dialog bg-surface rounded-3xl shadow-md border border-line w-full max-w-4xl my-8 overflow-hidden text-fg"
       >
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between text-fg">
+        <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between gap-3 text-fg">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary border border-line text-white flex items-center justify-center shadow-sm shrink-0">
               <FileText className="w-5 h-5 text-current" />
@@ -111,18 +112,31 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-xl border border-line hover:bg-surface text-fg cursor-pointer transition shadow-sm"
-            aria-label="Đóng"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-fg transition hover:bg-surface-2"
+              aria-label={`In phiếu lương kỳ ${period}`}
+              data-print-hide
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">In phiếu</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-xl border border-line hover:bg-surface text-fg cursor-pointer transition shadow-sm"
+              aria-label="Đóng"
+              data-print-hide
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 max-h-[80vh] overflow-y-auto space-y-5 text-fg font-medium">
+        <div className="payslip-print-content p-6 max-h-[80vh] overflow-y-auto space-y-5 text-fg font-medium">
           {/* Employee Info Header Card */}
           <div className="p-4 rounded-2xl bg-surface-2 border border-line shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>

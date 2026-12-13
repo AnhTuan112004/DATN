@@ -20,6 +20,7 @@ import { EmployeeRiskTable } from '../components/analytics/EmployeeRiskTable';
 import { EmployeeRiskDetailModal } from '../components/analytics/EmployeeRiskDetailModal';
 import { UnderlineTabs, TabItem } from '../components/common/UnderlineTabs';
 import { PeopleDots, PeopleDotItem } from '../components/common/PeopleDots';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 export const AttritionAnalyticsPage: React.FC = () => {
   const [data, setData] = useState<AttritionOverviewData | null>(null);
@@ -30,6 +31,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<AnalyzedEmployee | null>(null);
   const [showModelDrawer, setShowModelDrawer] = useState(false);
+  const modelDrawerRef = useDialogA11y<HTMLDivElement>(showModelDrawer, () => setShowModelDrawer(false));
 
   // 1. Tải danh sách phòng ban để lọc
   useEffect(() => {
@@ -447,6 +449,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
       {/* Drawer Giải Thích Cách Mô Hình Đánh Giá */}
       {showModelDrawer && (
         <div
+          ref={modelDrawerRef}
           className="fixed inset-0 z-50 flex justify-end bg-black/30 animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
@@ -460,7 +463,8 @@ export const AttritionAnalyticsPage: React.FC = () => {
                 </h2>
                 <button
                   onClick={() => setShowModelDrawer(false)}
-                  aria-label="Đóng"
+                  type="button"
+                  aria-label="Đóng cơ chế đánh giá nguy cơ"
                   className="p-1 text-[var(--text-muted)] hover:text-[var(--text)]"
                 >
                   ✕
@@ -496,6 +500,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
 
             <div className="pt-4 border-t border-[var(--border)]">
               <button
+                type="button"
                 onClick={() => setShowModelDrawer(false)}
                 className="w-full app-button-secondary text-xs py-2"
               >

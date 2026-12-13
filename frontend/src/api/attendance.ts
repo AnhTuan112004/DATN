@@ -10,6 +10,10 @@ import {
 } from '../types/attendance';
 
 export const attendanceApi = {
+  getCompanyTodaySummary: async (): Promise<{ success: boolean; data: { date: string; activeEmployees: number; checkedIn: number; checkedOut: number; late: number; withoutCheckInRecord: number } }> => {
+    const res = await apiClient.get('/attendance/company-today');
+    return res.data;
+  },
   /**
    * Điểm danh di động qua GPS Geofencing
    */

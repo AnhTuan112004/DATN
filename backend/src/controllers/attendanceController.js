@@ -8,6 +8,7 @@ import {
   verifyAndProcessQrScan,
   qrScanSchema,
 } from '../services/qrAttendanceService.js';
+import { getCompanyTodayAttendanceSummary } from '../services/attendanceSummaryService.js';
 
 export const gpsCheckInHandler = async (req, res, next) => {
   try {
@@ -40,6 +41,15 @@ export const getTodayAttendanceHandler = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+};
+
+export const getCompanyTodayAttendanceSummaryHandler = async (req, res, next) => {
+  try {
+    const data = await getCompanyTodayAttendanceSummary(req.user.companyId);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    return next(error);
   }
 };
 

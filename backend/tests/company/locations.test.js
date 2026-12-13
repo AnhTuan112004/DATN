@@ -167,9 +167,9 @@ describe('Admin Cấu hình GPS Geofencing (companies.settings.locations)', () =
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.locationId).toBe('loc_demo');
+    expect(res.body.data.locationId).toBe('loc_defense');
     expect(res.body.data.name).toContain('Phòng Bảo vệ ĐATN');
-    expect(res.body.data.radiusMeters).toBe(50);
+    expect(res.body.data.radiusMeters).toBe(100);
   });
 
   it('6. DELETE /api/companies/locations/:locationId - Xóa địa điểm GPS', async () => {

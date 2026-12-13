@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Upload, Camera, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { usersApi } from '../../api/users';
 import { UserItem } from '../../types/user';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface AvatarUploadModalProps {
   user: UserItem;
@@ -17,6 +18,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -84,6 +86,8 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="avatar-upload-dialog-title"
+      ref={dialogRef}
     >
       <div className="relative w-full max-w-md bg-surface border border-line rounded-3xl shadow-md overflow-hidden text-fg">
         {/* Header */}
@@ -92,10 +96,12 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <Camera className="w-4 h-4" />
             </div>
-            <h3 className="font-black text-base text-fg font-display">Cập Nhật Ảnh Đại Diện</h3>
+            <h3 id="avatar-upload-dialog-title" className="font-black text-base text-fg font-display">Cập Nhật Ảnh Đại Diện</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng cập nhật ảnh đại diện"
             className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-4 h-4" />
@@ -118,7 +124,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
             <div className="relative group">
               <div className="w-36 h-36 rounded-2xl overflow-hidden border-2 border-dashed border-line bg-surface-2 flex items-center justify-center shadow-sm">
                 {previewUrl ? (
-                  <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                  <img src={previewUrl} alt="Ảnh đại diện xem trước" className="w-full h-full object-cover" />
                 ) : user.avatarUrl ? (
                   <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full object-cover" />
                 ) : (
@@ -131,6 +137,7 @@ export const AvatarUploadModal: React.FC<AvatarUploadModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
+                aria-label="Chọn ảnh đại diện mới"
                 className="absolute bottom-1 right-1 p-2 bg-primary text-white border border-line rounded-xl shadow-sm transition-transform hover:scale-105 cursor-pointer"
                 title="Chọn ảnh mới"
               >

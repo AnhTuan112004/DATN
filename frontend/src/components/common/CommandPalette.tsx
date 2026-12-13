@@ -6,6 +6,7 @@ import {
   Users,
   Building2,
   Clock,
+  GraduationCap,
   ScanFace,
   FileText,
   Calculator,
@@ -21,6 +22,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Role } from '../../types/auth';
 import { usersApi } from '../../api/users';
 import { UserItem } from '../../types/user';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -41,6 +43,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [matchingUsers, setMatchingUsers] = useState<UserItem[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
 
   // Quick navigation pages
   const navigationItems = [
@@ -49,6 +52,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { label: 'Cơ cấu phòng ban', path: '/departments', icon: Building2, category: 'Tổ chức', roles: undefined as Role[] | undefined },
     { label: 'Địa điểm chấm công', path: '/locations', icon: MapPin, category: 'Cấu hình', roles: ['CEO', 'HR_MANAGER'] as Role[] },
     { label: 'Chấm công GPS & Kiosk', path: '/attendance', icon: Clock, category: 'Chấm công', roles: undefined as Role[] | undefined },
+    { label: 'Đào tạo và lộ trình học tập', path: '/learning', icon: GraduationCap, category: 'Cá nhân', roles: undefined },
     { label: 'FaceID Kiosk điểm danh', path: '/kiosk', icon: ScanFace, category: 'Thiết bị', roles: ['CEO', 'HR_MANAGER'] as Role[] },
     { label: 'Quản lý đơn từ & Phép', path: '/leave-requests', icon: FileText, category: 'Đơn từ', roles: undefined as Role[] | undefined },
     { label: 'Bảng lương 2026', path: '/payrolls', icon: Calculator, category: 'Lương & Thuế', roles: undefined as Role[] | undefined },
@@ -88,26 +92,31 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   // Search users debounce
   useEffect(() => {
-    if (!query.trim() || query.length < 2) {
+    let active = true;
+    if (!isOpen || !query.trim() || query.trim().length < 2) {
       setMatchingUsers([]);
-      return;
+      setLoadingUsers(false);
+      return () => { active = false; };
     }
 
     const timer = setTimeout(async () => {
       setLoadingUsers(true);
       try {
         const res = await usersApi.getUsers({ search: query.trim(), limit: 5 });
-        setMatchingUsers(res.users || []);
+        if (active) setMatchingUsers(res.users || []);
       } catch (err) {
         console.error('Lỗi tìm kiếm nhân viên trong palette:', err);
-        setMatchingUsers([]);
+        if (active) setMatchingUsers([]);
       } finally {
-        setLoadingUsers(false);
+        if (active) setLoadingUsers(false);
       }
     }, 200);
 
-    return () => clearTimeout(timer);
-  }, [query]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, query]);
 
   // Listen for ESC
   useEffect(() => {
@@ -129,11 +138,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="command-palette-title"
       className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-ink/50 backdrop-blur-xs animate-fadeIn"
       onClick={onClose}
     >
+      <h2 id="command-palette-title" className="sr-only">Bảng lệnh PeopleInsight</h2>
       <div
         className="w-full max-w-xl bg-surface border border-line rounded-2xl shadow-sm overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
@@ -146,6 +158,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Tìm nhân viên hoặc lệnh"
             placeholder="Tìm nhân viên, điều hướng trang hoặc gõ lệnh..."
             className="flex-1 bg-transparent text-sm text-fg placeholder:text-muted focus:outline-none font-medium"
           />

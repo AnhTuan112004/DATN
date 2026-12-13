@@ -41,6 +41,20 @@ export const markNotificationAsReadApi = async (
   return response.data;
 };
 
+export const setNotificationImportantApi = async (id: string, isImportant: boolean) => {
+  const response = await apiClient.patch<{ success: boolean; data: NotificationItem }>(
+    `/notifications/${id}/important`, { isImportant }
+  );
+  return response.data;
+};
+
+export const snoozeNotificationApi = async (id: string, remindAt: string) => {
+  const response = await apiClient.patch<{ success: boolean; data: NotificationItem; unreadCount: number }>(
+    `/notifications/${id}/snooze`, { remindAt }
+  );
+  return response.data;
+};
+
 /**
  * Đánh dấu tất cả thông báo là đã đọc
  */

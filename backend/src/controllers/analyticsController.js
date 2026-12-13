@@ -10,7 +10,7 @@ import { User, AttendanceLog, AuditLog } from '../models/index.js';
 export const getAttritionRiskOverview = async (req, res, next) => {
   try {
     const { companyId, userId, role } = req.user;
-    const { departmentId } = req.query;
+    const { departmentId, summaryOnly } = req.query;
 
     const analysis = await getCompanyAttritionAnalysis({
       companyId,
@@ -37,9 +37,13 @@ export const getAttritionRiskOverview = async (req, res, next) => {
       }
     }
 
+    const data = summaryOnly === 'true'
+      ? { summary: analysis.summary, disclaimer: analysis.disclaimer }
+      : analysis;
+
     return res.status(200).json({
       success: true,
-      data: analysis,
+      data,
     });
   } catch (err) {
     next(err);

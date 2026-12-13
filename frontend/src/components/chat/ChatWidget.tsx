@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   X,
   Send,
@@ -8,7 +9,6 @@ import {
   Loader2,
   Copy,
   Check,
-  Clock,
   Cpu,
   FileText,
   FileSpreadsheet,
@@ -25,6 +25,60 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { sendChatMessage, analyzeDocumentApi, ChatMessage } from '../../api/ai';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { PeopleAIOrb } from '../common/PeopleAIOrb';
+import { PeopleAIMascot } from '../common/PeopleAIMascot';
+import { BrandWallpaper } from '../common/BrandWallpaper';
+
+type PeopleAIPrompt = { text: string; label: string };
+
+const getPeopleAIPrompts = (pathname: string, role?: string): PeopleAIPrompt[] => {
+  const selfPrompts: PeopleAIPrompt[] = [
+    { text: 'Tôi còn bao nhiêu ngày phép năm?', label: 'Số dư phép' },
+    { text: 'Tóm tắt chấm công tháng này của tôi', label: 'Chấm công của tôi' },
+    { text: 'Tra cứu quy định nghỉ phép của công ty', label: 'Chính sách nghỉ phép' },
+  ];
+  const payslipPrompt: PeopleAIPrompt = { text: 'Xem phiếu lương tháng này của tôi', label: 'Phiếu lương của tôi' };
+  const policyPrompt = (query: string, label: string): PeopleAIPrompt => ({ text: `Tra cứu chính sách công ty về ${query}`, label });
+  const teamLeavePrompt: PeopleAIPrompt = { text: 'Thống kê tình hình nghỉ phép của phòng tôi', label: 'Nghỉ phép phòng ban' };
+  const companySummaryPrompt: PeopleAIPrompt = { text: 'Tổng hợp tình hình toàn công ty cho tôi', label: 'Tổng quan công ty' };
+  const recruitmentSummaryPrompt: PeopleAIPrompt = { text: 'Tổng hợp tình hình tuyển dụng hiện tại', label: 'Tổng quan tuyển dụng' };
+  const normalizedRole = role || 'EMPLOYEE';
+  const canViewTeam = ['CEO', 'HR_MANAGER', 'MANAGER'].includes(normalizedRole);
+
+  if (pathname.startsWith('/payrolls') || pathname === '/payroll') {
+    return [payslipPrompt, policyPrompt('thuế thu nhập cá nhân', 'Chính sách thuế'), selfPrompts[1]];
+  }
+  if (pathname.startsWith('/leave-requests') || pathname === '/leave') {
+    return [selfPrompts[0], policyPrompt('nghỉ phép và quy trình phê duyệt', 'Quy trình nghỉ phép'), ...(canViewTeam ? [teamLeavePrompt] : [])];
+  }
+  if (pathname.startsWith('/attendance')) {
+    return [selfPrompts[1], policyPrompt('giờ làm việc và đi muộn', 'Giờ làm việc'), selfPrompts[0]];
+  }
+  if (pathname.startsWith('/recruitment') || pathname.startsWith('/careers') || pathname.startsWith('/candidate-portal')) {
+    return [
+      ...(['CEO', 'HR_MANAGER'].includes(normalizedRole) ? [recruitmentSummaryPrompt] : []),
+      policyPrompt('tuyển dụng và các bước phỏng vấn', 'Quy trình tuyển dụng'),
+      policyPrompt('quyền riêng tư và xử lý dữ liệu ứng viên', 'Dữ liệu ứng viên'),
+    ];
+  }
+  if (pathname.startsWith('/rag')) {
+    return [policyPrompt('quy định và hướng dẫn nội bộ', 'Tra cứu nội quy'), policyPrompt('nghỉ phép và chấm công', 'Phép & chấm công')];
+  }
+  if (pathname.startsWith('/users') || pathname.startsWith('/departments')) {
+    return normalizedRole === 'CEO' ? [companySummaryPrompt, teamLeavePrompt, selfPrompts[2]] : canViewTeam ? [teamLeavePrompt, selfPrompts[2], selfPrompts[0]] : selfPrompts;
+  }
+  if (pathname.startsWith('/retention')) {
+    return normalizedRole === 'CEO' ? [companySummaryPrompt, policyPrompt('bảo mật và sử dụng dữ liệu nhân sự', 'Bảo mật dữ liệu')] : [policyPrompt('bảo mật và sử dụng dữ liệu nhân sự', 'Bảo mật dữ liệu'), ...selfPrompts.slice(0, 2)];
+  }
+  if (pathname.startsWith('/audit-logs')) {
+    return normalizedRole === 'CEO' ? [companySummaryPrompt, policyPrompt('lưu trữ và bảo mật hồ sơ nhân sự', 'Bảo mật hồ sơ')] : selfPrompts;
+  }
+  if (pathname === '/' || pathname === '') {
+    if (normalizedRole === 'CEO') return [companySummaryPrompt, teamLeavePrompt, payslipPrompt];
+    if (canViewTeam) return [teamLeavePrompt, selfPrompts[0], selfPrompts[1]];
+  }
+  return selfPrompts;
+};
 
 export interface ChatSession {
   id: string;
@@ -37,6 +91,9 @@ export interface ChatSession {
 
 export const ChatWidget: React.FC = () => {
   const { user } = useAuth();
+  const location = useLocation();
+
+  const contextualPrompts = getPeopleAIPrompts(location.pathname, user?.role);
 
   // 1. Quản lý trạng thái mở/đóng và toàn màn hình (SessionStorage)
   const [isOpen, setIsOpenState] = useState<boolean>(() => {
@@ -56,6 +113,24 @@ export const ChatWidget: React.FC = () => {
     });
   };
 
+  const launcherButtonRef = useRef<HTMLButtonElement>(null);
+  const historyToggle = useRef<HTMLButtonElement>(null);
+  const [isSidebarOpenInWidget, setIsSidebarOpenInWidget] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus({ preventScroll: true });
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.stopPropagation();
+      setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.setTimeout(() => launcherButtonRef.current?.focus(), 0);
+    };
+  }, [isOpen]);
+
   const [isFullscreen, setIsFullscreenState] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return sessionStorage.getItem('pi_chat_fullscreen') === 'true';
@@ -74,7 +149,18 @@ export const ChatWidget: React.FC = () => {
   };
 
   // Drawer danh sách phiên ở chế độ Widget nổi
-  const [isSidebarOpenInWidget, setIsSidebarOpenInWidget] = useState(false);
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWide(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const pinnedHistory = wide && isFullscreen;
+  const drawerOpen = !pinnedHistory && isSidebarOpenInWidget;
+  useEffect(() => {
+    if (!isOpen || pinnedHistory) setIsSidebarOpenInWidget(false);
+  }, [isOpen, pinnedHistory]);
 
   // 2. Bộ chọn mô hình AI
   const [selectedModel, setSelectedModel] = useState<'gemini-3.5-flash' | 'gemini-3.1-flash-lite'>(() => {
@@ -93,12 +179,34 @@ export const ChatWidget: React.FC = () => {
   };
 
   const [inputMessage, setInputMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [pendingSessions, setPendingSessions] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const openPeopleAI = (event: Event) => {
+      setIsOpenState(true);
+      sessionStorage.setItem('pi_chat_widget_open', 'true');
+      const draft = (event as CustomEvent<{ draft?: string }>).detail?.draft;
+      if (typeof draft === 'string') setInputMessage(draft.slice(0, 500));
+    };
+    window.addEventListener('peopleai:open', openPeopleAI);
+    return () => window.removeEventListener('peopleai:open', openPeopleAI);
+  }, []);
 
   // 3. Nhận diện giọng nói tiếng Việt (Web Speech API)
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const cancelDictation = () => {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+    recognition.onresult = recognition.onstart = recognition.onend = recognition.onerror = null;
+    recognitionRef.current = null;
+    recognition.abort();
+  };
+  useEffect(() => {
+    if (!isOpen) setIsListening(false);
+    return cancelDictation;
+  }, [isOpen]);
 
   const toggleListening = () => {
     if (isListening) {
@@ -153,32 +261,8 @@ export const ChatWidget: React.FC = () => {
 
   // State hỗ trợ Đọc & Phân Tích Hợp Đồng / File DOCX/XLSX
   const [selectedDocFile, setSelectedDocFile] = useState<File | null>(null);
+  const [documentUploadError, setDocumentUploadError] = useState('');
   const [sampleDoc, setSampleDoc] = useState<{ fileName: string; content: string } | null>(null);
-
-  const [activeDocumentContext, setActiveDocumentContextState] = useState<{ fileName: string; content: string } | null>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const savedDoc = sessionStorage.getItem('pi_chat_active_doc');
-        if (savedDoc) return JSON.parse(savedDoc);
-      } catch (e) {
-        console.warn('Lỗi đọc tài liệu active:', e);
-      }
-    }
-    return null;
-  });
-
-  const setActiveDocumentContext = (doc: { fileName: string; content: string } | null) => {
-    setActiveDocumentContextState(doc);
-    if (typeof window !== 'undefined') {
-      if (doc) {
-        try {
-          sessionStorage.setItem('pi_chat_active_doc', JSON.stringify(doc));
-        } catch {}
-      } else {
-        sessionStorage.removeItem('pi_chat_active_doc');
-      }
-    }
-  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -192,7 +276,7 @@ export const ChatWidget: React.FC = () => {
     text: `Chào **${userName || 'bạn'}**! Tôi là **Trợ Lý Nhân Sự AI** được tích hợp mô hình ${selectedModel === 'gemini-3.1-flash-lite' ? 'Gemini 3.1 Flash-Lite' : 'Gemini 3.5 Flash'}.
 
 * **Tra cứu thông tin nội bộ:** Hỏi số dư phép năm, phiếu lương, tóm tắt chấm công.
-* **Đọc & Thẩm định tài liệu:** Bấm biểu tượng 📎 hoặc dấu **+** để nạp file Word (\`.docx\`) hoặc Excel (\`.xlsx\`) — bạn có thể hỏi bất kỳ câu hỏi nào về file!`,
+* **Đọc & Thẩm định tài liệu:** Bấm biểu tượng 📎 hoặc dấu **+** để nạp PDF, file Word (\`.docx\`) hoặc Excel (\`.xlsx\`) — bạn có thể hỏi bất kỳ câu hỏi nào về file!`,
     timestamp: new Date(),
     tool: 'system_welcome',
     usedModel: selectedModel,
@@ -255,8 +339,8 @@ export const ChatWidget: React.FC = () => {
   // Phiên đang chọn
   const [currentSessionId, setCurrentSessionIdState] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      const savedId = sessionStorage.getItem('pi_chat_active_session_id');
-      if (savedId) return savedId;
+      const savedId = sessionStorage.getItem(sessionsStorageKey + ':active') || sessionStorage.getItem('pi_chat_active_session_id');
+      if (savedId && sessions.some(session => session.id === savedId)) return savedId;
     }
     return sessions[0]?.id || `session-${Date.now()}`;
   });
@@ -264,7 +348,7 @@ export const ChatWidget: React.FC = () => {
   const setCurrentSessionId = (id: string) => {
     setCurrentSessionIdState(id);
     if (typeof window !== 'undefined') {
-      sessionStorage.setItem('pi_chat_active_session_id', id);
+      sessionStorage.setItem(sessionsStorageKey + ':active', id);
     }
   };
 
@@ -288,9 +372,55 @@ export const ChatWidget: React.FC = () => {
   };
 
   const messages = activeSession.messages || [];
+  const isLoading = pendingSessions.includes(activeSession.id);
+  type DocumentContext = { fileName: string; content: string };
+  const docKey = (id: string) => sessionsStorageKey + ':doc:' + id;
+  const [documents, setDocuments] = useState<Record<string, DocumentContext>>(() => {
+    const restored: Record<string, DocumentContext> = {};
+    for (const session of sessions) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(docKey(session.id)) || 'null');
+        if (typeof saved?.fileName === 'string' && typeof saved.content === 'string') restored[session.id] = saved;
+      } catch { /* The session remains usable without its document. */ }
+    }
+    return restored;
+  });
+  const activeDocumentContext = documents[activeSession.id];
+  const setActiveDocumentContext = (doc: DocumentContext | null, id = activeSession.id) => {
+    setDocuments(previous => {
+      const next = { ...previous };
+      if (doc) next[id] = doc;
+      else delete next[id];
+      return next;
+    });
+    try {
+      if (doc) sessionStorage.setItem(docKey(id), JSON.stringify(doc));
+      else sessionStorage.removeItem(docKey(id));
+    } catch { /* Keep this tab usable if storage is full. */ }
+  };
+
+  const drafts = useRef(new Map<string, { text: string; file: File | null; sample: typeof sampleDoc }>());
+  const selectConversation = (id: string, discardCurrent = false) => {
+    if (id !== activeSession.id) {
+      cancelDictation();
+      setIsListening(false);
+      if (!discardCurrent && (inputMessage || selectedDocFile || sampleDoc)) {
+        drafts.current.set(activeSession.id, { text: inputMessage, file: selectedDocFile, sample: sampleDoc });
+      }
+      const draft = drafts.current.get(id);
+      drafts.current.delete(id);
+      setCurrentSessionId(id);
+      setSelectedDocFile(draft?.file ?? null);
+      setSampleDoc(draft?.sample ?? null);
+      setDocumentUploadError('');
+      setInputMessage(draft?.text ?? '');
+    }
+    setIsSidebarOpenInWidget(false);
+    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+  };
 
   // Tạo cuộc trò chuyện mới
-  const handleNewChat = () => {
+  const createConversation = (discardCurrent = false) => {
     const newSession: ChatSession = {
       id: `session-${Date.now()}`,
       title: 'Cuộc trò chuyện mới',
@@ -299,28 +429,29 @@ export const ChatWidget: React.FC = () => {
       messages: [getWelcomeMessage(user?.fullName)],
     };
     setSessions((prev) => [newSession, ...prev]);
-    setCurrentSessionId(newSession.id);
-    setSelectedDocFile(null);
-    setSampleDoc(null);
-    setActiveDocumentContext(null);
-    setInputMessage('');
-    setIsSidebarOpenInWidget(false);
+    selectConversation(newSession.id, discardCurrent);
   };
+  const handleNewChat = () => createConversation();
 
   // Xóa một phiên trò chuyện
   const handleDeleteSession = (sessionId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (pendingSessions.includes(sessionId)) return;
     if (sessions.length <= 1) {
       if (window.confirm('Khởi động lại cuộc trò chuyện mới?')) {
-        handleNewChat();
+        setActiveDocumentContext(null, sessionId);
+        setSessions([]);
+        createConversation(true);
       }
       return;
     }
     if (window.confirm('Bạn có chắc muốn xóa cuộc trò chuyện này không?')) {
       const remaining = sessions.filter((s) => s.id !== sessionId);
+      drafts.current.delete(sessionId);
+      setActiveDocumentContext(null, sessionId);
       setSessions(remaining);
       if (currentSessionId === sessionId) {
-        setCurrentSessionId(remaining[0].id);
+        selectConversation(remaining[0].id, true);
       }
     }
   };
@@ -357,36 +488,17 @@ export const ChatWidget: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
 
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
-      setTimeout(() => inputRef.current?.focus(), 150);
     }
   }, [isOpen, messages.length, currentSessionId]);
 
-  // Gợi ý câu hỏi nhanh theo vai trò RBAC
-  const isCeo = user?.role === 'CEO';
-  const isManagerOrAbove = ['CEO', 'HR_MANAGER', 'MANAGER'].includes(user?.role || '');
-
-  const quickPrompts = [
-    { text: 'Tôi còn bao nhiêu ngày phép năm?', label: '📅 Số dư phép' },
-    { text: 'Xem phiếu lương tháng này của tôi', label: '💰 Phiếu lương' },
-    { text: 'Quy định làm thêm giờ OT của công ty thế nào?', label: '📖 Nội quy & OT' },
-    { text: 'Tóm tắt chấm công tuần qua của tôi', label: '⏱️ Chấm công' },
-    { text: 'Xem hợp đồng lao động của tôi', label: '📄 Hợp đồng' },
-    { text: 'Xem hồ sơ thông tin cá nhân của tôi', label: '👤 Hồ sơ' },
-    ...(isCeo
-      ? [
-          { text: 'Tổng hợp tình hình toàn bộ công ty cho tôi', label: '📊 Báo cáo toàn công ty' },
-          { text: 'Cho tôi xem thông tin và chấm công của nhân viên EMP002', label: '🔍 Tra cứu nhân viên' },
-        ]
-      : isManagerOrAbove
-      ? [{ text: 'Thống kê tình hình nghỉ phép phòng ban', label: '👥 Thống kê phòng ban' }]
-      : []),
-  ];
+  // Gợi ý cùng lấy từ allowlist intent hiện hành và được lọc theo trang/vai trò.
+  const quickPrompts = contextualPrompts;
 
   // Gửi tin nhắn
   const handleSendMessage = async (textToSend?: string) => {
@@ -417,7 +529,7 @@ export const ChatWidget: React.FC = () => {
 
     updateActiveSessionMessages((prev) => [...prev, newUserMsg], rawText);
     setInputMessage('');
-    setIsLoading(true);
+    setPendingSessions(previous => [...previous, activeSession.id]);
 
     const docFileToUpload = selectedDocFile;
     const sampleDocToUse = sampleDoc;
@@ -525,7 +637,7 @@ export const ChatWidget: React.FC = () => {
         },
       ]);
     } finally {
-      setIsLoading(false);
+      setPendingSessions(previous => previous.filter(id => id !== activeSession.id));
     }
   };
 
@@ -561,25 +673,24 @@ export const ChatWidget: React.FC = () => {
           return (
             <div
               key={s.id}
-              onClick={() => {
-                setCurrentSessionId(s.id);
-                setIsSidebarOpenInWidget(false);
-              }}
-              className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs cursor-pointer transition-all border-2 ${
+              className={`flex items-center justify-between pl-3 rounded-xl text-xs transition-colors border-2 ${
                 isActive
                   ? 'bg-primary text-white font-bold border-line shadow-xs'
                   : 'text-fg border-transparent hover:border-line hover:bg-surface'
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <button type="button" aria-current={isActive ? 'true' : undefined} onClick={() => selectConversation(s.id)}
+                className="flex min-h-11 items-center gap-2.5 min-w-0 flex-1 rounded-lg focus-visible:ring-2">
                 <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-fg' : 'text-muted'}`} />
                 <span className="truncate">{s.title || 'Cuộc trò chuyện mới'}</span>
-              </div>
+              </button>
               <button
                 type="button"
                 onClick={(e) => handleDeleteSession(s.id, e)}
+                aria-label={`Xóa cuộc trò chuyện · ${s.title}`}
+                disabled={pendingSessions.includes(s.id)}
                 title="Xóa phiên này"
-                className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-muted hover:text-rose-600 hover:bg-rose-500/10 transition-opacity"
+                className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-rose-500/10 disabled:opacity-40"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -608,46 +719,62 @@ export const ChatWidget: React.FC = () => {
 
   return (
     <>
-      {/* Nút mở trợ lý thu nhỏ dạng icon tròn gọn gàng góc phải màn hình */}
+      {/* Nút mở trợ lý PeopleAI Orb thu gọn góc phải màn hình */}
       {!isOpen && (
-        <div className="fixed bottom-5 right-5 z-40">
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 sm:bottom-5 sm:right-5">
           <button
+            ref={launcherButtonRef}
             onClick={() => setIsOpen(true)}
-            aria-label="Mở trợ lý nhân sự AI"
-            title="Trợ lý HR AI"
-            className="w-12 h-12 rounded-2xl bg-primary text-white border border-line shadow-sm transition-all flex items-center justify-center cursor-pointer group relative"
+            aria-label="Mở trợ lý PeopleAI"
+            title="PeopleAI Assistant"
+            className="w-13 h-13 p-1.5 rounded-full bg-surface border border-line shadow-lg hover:scale-105 transition-all flex items-center justify-center cursor-pointer group relative"
           >
-            <Sparkles className="w-5 h-5 text-current fill-ink group-hover:rotate-12 transition-transform" />
-            <span className="absolute right-14 px-2.5 py-1 rounded-lg bg-surface border border-line text-xs font-bold text-fg shadow-sm opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
-              Trợ lý HR AI
+            <PeopleAIMascot state="idle" className="h-11 w-11 transition-transform duration-200 group-hover:scale-105" />
+            <span className="absolute right-16 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-bold text-fg shadow-md opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
+              PeopleAI Assistant
             </span>
           </button>
         </div>
       )}
 
-      {/* Cửa Sổ Hộp Thoại Chat: Hỗ Trợ 2 Chế Độ (Toàn Màn Hình Gemini & Widget Nổi) */}
+      {/* Cửa Sổ Hộp Thoại Chat: Copilot Panel bên phải (Hình C1) hoặc Toàn Màn Hình */}
       {isOpen && (
         <div
+          role="region"
+          aria-label="Trợ lý PeopleAI"
+          onKeyDown={event => {
+            if (event.key === 'Escape' && drawerOpen) {
+              event.preventDefault();
+              event.stopPropagation();
+              setIsSidebarOpenInWidget(false);
+              historyToggle.current?.focus();
+            }
+          }}
           className={
             isFullscreen
               ? 'fixed inset-0 z-50 bg-bg text-fg flex overflow-hidden animate-fadeIn'
-              : 'fixed bottom-16 right-4 sm:right-6 z-50 w-[94vw] sm:w-[480px] h-[660px] max-h-[85vh] bg-surface border border-line rounded-3xl shadow-md flex flex-col overflow-hidden animate-fadeIn'
+              : 'fixed bottom-16 right-4 z-50 w-[94vw] h-[640px] max-h-[82vh] rounded-3xl sm:top-16 sm:bottom-0 sm:right-0 sm:w-[420px] sm:h-auto sm:max-h-none sm:rounded-none bg-surface border border-line sm:border-y-0 sm:border-r-0 sm:border-l shadow-2xl flex flex-col overflow-hidden animate-fadeIn'
           }
         >
           {/* TOÀN MÀN HÌNH: CỘT SIDEBAR BÊN TRÁI Y HỆT GOOGLE GEMINI */}
-          {isFullscreen && renderSessionsSidebar(true)}
+          {pinnedHistory && renderSessionsSidebar(true)}
 
           {/* KHUNG CHAT CHÍNH (CENTER / MAIN CHAT VIEW) */}
           <div className="flex-1 flex flex-col min-w-0 h-full relative bg-surface">
             {/* Thanh tiêu đề Header */}
-            <div className="px-4 py-3 bg-surface border-b border-line flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2 sm:gap-3">
+            <div className="relative isolate overflow-hidden px-4 py-3 bg-surface border-b border-line flex items-center justify-between shrink-0">
+              <BrandWallpaper variant="midnight" className="absolute inset-0 z-0 opacity-[0.12]" />
+              <div className="relative z-10 flex items-center gap-2 sm:gap-2.5">
+                <PeopleAIOrb size="xs" state={isLoading ? 'thinking' : 'idle'} />
                 {/* Nút bật/tắt Drawer lịch sử ở chế độ Widget nhỏ */}
-                {!isFullscreen && (
+                {!pinnedHistory && (
                   <button
+                    ref={historyToggle}
                     type="button"
                     onClick={() => setIsSidebarOpenInWidget(!isSidebarOpenInWidget)}
                     title="Danh sách cuộc trò chuyện"
+                    aria-label={isSidebarOpenInWidget ? 'Đóng danh sách cuộc trò chuyện' : 'Mở danh sách cuộc trò chuyện'}
+                    aria-expanded={isSidebarOpenInWidget}
                     className={`p-1.5 rounded-xl border-2 text-xs flex items-center gap-1 transition cursor-pointer font-bold ${
                       isSidebarOpenInWidget
                         ? 'bg-primary text-white border-line shadow-xs'
@@ -664,6 +791,8 @@ export const ChatWidget: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleModelChange('gemini-3.5-flash')}
+                    aria-label="Chọn mô hình thông minh"
+                    aria-pressed={selectedModel === 'gemini-3.5-flash'}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
                       selectedModel === 'gemini-3.5-flash'
                         ? 'bg-primary text-white border border-line shadow-xs'
@@ -671,11 +800,13 @@ export const ChatWidget: React.FC = () => {
                     }`}
                   >
                     <Sparkles className="w-3 h-3 fill-current" />
-                    <span>Gemini 3.5 Flash</span>
+                    <span className="hidden lg:inline">Thông minh</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleModelChange('gemini-3.1-flash-lite')}
+                    aria-label="Chọn mô hình siêu tốc"
+                    aria-pressed={selectedModel === 'gemini-3.1-flash-lite'}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer ${
                       selectedModel === 'gemini-3.1-flash-lite'
                         ? 'bg-blue-50 dark:bg-blue-950/30 text-fg border border-line shadow-xs'
@@ -683,18 +814,19 @@ export const ChatWidget: React.FC = () => {
                     }`}
                   >
                     <Cpu className="w-3 h-3" />
-                    <span>Flash-Lite</span>
+                    <span className="hidden lg:inline">Siêu tốc</span>
                   </button>
                 </div>
               </div>
 
               {/* Các nút hành động Header */}
-              <div className="flex items-center gap-1.5 text-fg">
+              <div className="relative z-10 flex items-center gap-1.5 text-fg">
                 {/* Nút Tạo Chat Mới */}
                 <button
                   type="button"
                   onClick={handleNewChat}
                   title="Cuộc trò chuyện mới"
+                  aria-label="Tạo cuộc trò chuyện mới"
                   className="p-1.5 rounded-xl border border-transparent hover:border-line hover:bg-surface-2 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
@@ -705,6 +837,7 @@ export const ChatWidget: React.FC = () => {
                   type="button"
                   onClick={() => setIsFullscreen(!isFullscreen)}
                   title={isFullscreen ? 'Thu nhỏ về góc màn hình' : 'Phóng to toàn màn hình Gemini'}
+                  aria-label={isFullscreen ? 'Thu nhỏ cửa sổ PeopleAI' : 'Mở rộng cửa sổ PeopleAI toàn màn hình'}
                   className="p-1.5 rounded-xl border border-transparent hover:border-line hover:bg-surface-2 transition cursor-pointer text-fg"
                 >
                   {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -715,6 +848,7 @@ export const ChatWidget: React.FC = () => {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   title="Đóng khung chat"
+                  aria-label="Đóng trợ lý PeopleAI"
                   className="p-1.5 rounded-xl border border-transparent hover:border-line hover:bg-surface-2 transition cursor-pointer text-fg hover:text-rose-600"
                 >
                   <X className="w-4 h-4" />
@@ -723,14 +857,14 @@ export const ChatWidget: React.FC = () => {
             </div>
 
             {/* Chế độ Widget nhỏ: Drawer danh sách phiên đè lên khi bật */}
-            {!isFullscreen && isSidebarOpenInWidget && (
+            {drawerOpen && (
               <div className="absolute inset-0 top-[57px] z-30 bg-surface border-b border-line animate-fadeIn">
                 {renderSessionsSidebar(false)}
               </div>
             )}
 
             {/* Thân cửa sổ: Danh sách tin nhắn */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-bg text-fg">
+            <div inert={drawerOpen} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-bg text-fg" role="log" aria-label="Tin nhắn PeopleAI" aria-live="polite" aria-relevant="additions text" aria-busy={isLoading}>
               {/* Hero Mở Đầu: Hiển thị khi phiên mới bắt đầu */}
               {messages.length <= 1 && (
                 <div className="max-w-2xl mx-auto my-auto py-8 text-center space-y-4 animate-fadeIn">
@@ -763,6 +897,8 @@ export const ChatWidget: React.FC = () => {
               {messages.map((msg) => (
                 <div
                   key={msg.id}
+                  role="group"
+                  aria-label={msg.sender === 'user' ? 'Tin nhắn của bạn' : 'PeopleAI trả lời'}
                   className={`flex gap-3 max-w-4xl mx-auto ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   {msg.sender === 'assistant' && (
@@ -806,35 +942,23 @@ export const ChatWidget: React.FC = () => {
                       <div>
                         <MarkdownRenderer content={msg.text} />
 
-                        {/* Meta thông số phản hồi */}
-                        <div className="mt-3 pt-2.5 border-t border-line/40 flex items-center justify-between text-[10px] text-muted gap-2">
-                          <div className="flex items-center gap-2 flex-wrap font-mono">
-                            {msg.tool && (
-                              <span className="px-2 py-0.5 rounded-md bg-surface-2 text-fg border border-line font-bold">
-                                {msg.tool}
-                              </span>
-                            )}
-                            {msg.latencyMs !== undefined && (
-                              <span className="flex items-center gap-0.5 text-muted font-semibold">
-                                <Clock className="w-3 h-3" /> {msg.latencyMs}ms
-                              </span>
-                            )}
-                            {msg.usedModel && (
-                              <span className="flex items-center gap-0.5 text-primary font-bold font-mono">
-                                <Cpu className="w-3 h-3" /> {msg.usedModel}
-                              </span>
-                            )}
-                          </div>
-
+                        {/* Nút sao chép câu trả lời (đã ẩn các thông số kỹ thuật debug) */}
+                        <div className="mt-2 pt-2 border-t border-line/40 flex items-center justify-end text-[10px] text-muted">
                           <button
                             onClick={() => handleCopy(msg.id, msg.text)}
                             title="Sao chép nội dung"
-                            className="hover:text-fg p-1 rounded-lg hover:bg-surface-2 transition cursor-pointer"
+                            className="inline-flex items-center gap-1 hover:text-fg px-1.5 py-0.5 rounded-lg hover:bg-surface-2 transition cursor-pointer"
                           >
                             {copiedId === msg.id ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>Đã chép</span>
+                              </>
                             ) : (
-                              <Copy className="w-3.5 h-3.5" />
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Sao chép</span>
+                              </>
                             )}
                           </button>
                         </div>
@@ -851,13 +975,11 @@ export const ChatWidget: React.FC = () => {
               ))}
 
               {isLoading && (
-                <div className="flex gap-3 justify-start items-center max-w-4xl mx-auto">
-                  <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line flex items-center justify-center shrink-0 shadow-xs font-bold">
-                    <Bot className="w-4 h-4" />
-                  </div>
+                <div role="status" aria-live="polite" className="flex gap-3 justify-start items-center max-w-4xl mx-auto">
+                  <PeopleAIOrb size="sm" state="thinking" />
                   <div className="bg-surface border border-line rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs flex items-center gap-2.5 text-fg font-semibold">
                     <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                    <span>{selectedModel === 'gemini-3.1-flash-lite' ? 'Gemini 3.1 Flash-Lite' : 'Gemini 3.5 Flash'} đang xử lý...</span>
+                    <span>PeopleAI đang phân tích dữ liệu...</span>
                   </div>
                 </div>
               )}
@@ -865,24 +987,53 @@ export const ChatWidget: React.FC = () => {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* FOOTER: HỘP NHẬP LIỆU PHONG CÁCH GIẤY & MỰC NEOBRUTALISM */}
-            <div className="p-3 sm:p-5 bg-surface border-t border-line shrink-0">
+            {/* Thanh gợi ý ngữ cảnh theo trang hiện tại (PX15) */}
+            <div inert={drawerOpen} className="px-3 sm:px-5 pt-2 bg-surface border-t border-line/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted shrink-0">Gợi ý:</span>
+              {contextualPrompts.map((prompt) => (
+                <button
+                  key={prompt.text}
+                  type="button"
+                  onClick={() => { setInputMessage(prompt.text); inputRef.current?.focus(); }}
+                  aria-label={`Điền gợi ý: ${prompt.text}`}
+                  disabled={isLoading}
+                  className="px-2.5 py-1 rounded-full bg-primary/10 hover:bg-primary/15 text-primary text-[11px] font-medium whitespace-nowrap transition cursor-pointer"
+                >
+                  {prompt.label}
+                </button>
+              ))}
+            </div>
+
+            {/* FOOTER: HỘP NHẬP LIỆU */}
+            <div inert={drawerOpen} className="p-3 sm:p-5 bg-surface shrink-0">
               <div className="max-w-4xl mx-auto">
                 {/* Ẩn file input */}
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".docx,.xlsx,.xls,.csv,.txt"
+                  accept=".pdf,application/pdf,.docx,.xlsx,.xls,.csv,.txt,.json"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) {
-                      setSelectedDocFile(file);
                       setSampleDoc(null);
+                      const supported = /\.(pdf|docx|xlsx|xls|csv|txt|json)$/i.test(file.name);
+                      if (!supported) {
+                        setDocumentUploadError('Chọn PDF, DOCX, XLSX, XLS, CSV, TXT hoặc JSON.');
+                        setSelectedDocFile(null);
+                      } else if (file.size > 10 * 1024 * 1024) {
+                        setDocumentUploadError('Tài liệu vượt quá giới hạn 10 MB.');
+                        setSelectedDocFile(null);
+                      } else {
+                        setDocumentUploadError('');
+                        setSelectedDocFile(file);
+                      }
                       e.target.value = '';
                     }
                   }}
                 />
+
+                {documentUploadError && <p role="alert" className="mb-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{documentUploadError}</p>}
 
                 {/* Banner: Đang hỏi đáp theo ngữ cảnh file */}
                 {activeDocumentContext && !selectedDocFile && !sampleDoc && (
@@ -928,6 +1079,7 @@ export const ChatWidget: React.FC = () => {
                         setSelectedDocFile(null);
                         setSampleDoc(null);
                       }}
+                      aria-label="Gỡ tệp đính kèm"
                       className="p-1 text-muted hover:text-rose-600 rounded-lg hover:bg-surface transition cursor-pointer"
                     >
                       <X className="w-4 h-4" />
@@ -947,7 +1099,8 @@ export const ChatWidget: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    title="Đính kèm file Word (.docx) hoặc Excel (.xlsx)"
+                    aria-label="Đính kèm tài liệu"
+                    title="Đính kèm PDF, Word, Excel hoặc tệp văn bản (tối đa 10 MB)"
                     className="p-2 rounded-xl text-fg hover:bg-surface border border-transparent hover:border-line transition cursor-pointer shrink-0"
                   >
                     <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -957,6 +1110,7 @@ export const ChatWidget: React.FC = () => {
                   <button
                     type="button"
                     onClick={toggleListening}
+                    aria-label={isListening ? 'Dừng nhập giọng nói' : 'Nhập bằng giọng nói'}
                     title={isListening ? 'Đang lắng nghe... bấm để dừng' : 'Nói tiếng Việt qua Micro'}
                     className={`p-2 rounded-xl transition cursor-pointer shrink-0 border-2 ${
                       isListening
@@ -971,6 +1125,7 @@ export const ChatWidget: React.FC = () => {
                   <input
                     ref={inputRef}
                     type="text"
+                    aria-label="Nhập câu hỏi cho PeopleAI"
                     placeholder={
                       isListening
                         ? 'Đang lắng nghe bạn nói tiếng Việt...'
@@ -982,15 +1137,16 @@ export const ChatWidget: React.FC = () => {
                     }
                     value={inputMessage}
                     maxLength={500}
-                    disabled={isLoading}
+                    readOnly={isLoading}
                     onChange={(e) => setInputMessage(e.target.value)}
-                    className="flex-1 text-xs sm:text-sm bg-transparent text-fg placeholder:text-muted focus:outline-none disabled:opacity-50 px-1 font-medium"
+                    className="min-w-0 flex-1 text-xs sm:text-sm bg-transparent text-fg placeholder:text-muted focus:outline-none read-only:opacity-50 px-1 font-medium"
                   />
 
                   {/* Nút Gửi */}
                   <button
                     type="submit"
                     disabled={(!inputMessage.trim() && !selectedDocFile && !sampleDoc) || isLoading}
+                    aria-label={isLoading ? 'PeopleAI đang trả lời' : 'Gửi tin nhắn'}
                     className="p-2.5 rounded-xl bg-primary text-white border border-line shadow-sm disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer shrink-0"
                   >
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-current" /> : <Send className="w-4 h-4 text-current" />}
@@ -1005,6 +1161,7 @@ export const ChatWidget: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setSelectedDocFile(null);
+                        setDocumentUploadError('');
                         setSampleDoc({
                           fileName: 'Hop_Dong_Lao_Dong_Mau_2026.docx',
                           content: `HỢP ĐỒNG LAO ĐỘNG SỐ: HD-2026/088
@@ -1026,6 +1183,7 @@ Bên B (Người lao động): Nguyễn Văn Bình (Kỹ sư phát triển phầ
                       type="button"
                       onClick={() => {
                         setSelectedDocFile(null);
+                        setDocumentUploadError('');
                         setSampleDoc({
                           fileName: 'Bang_Luong_Va_OT_Thang_10_2026.xlsx',
                           content: `--- BẢNG TÍNH SHEET: ChiPhiLuong_T10 ---

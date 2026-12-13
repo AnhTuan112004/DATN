@@ -1,4 +1,5 @@
 export type NotificationType =
+  | 'INTERVIEW_RESPONSE'
   | 'SYSTEM'
   | 'LEAVE_REQUEST'
   | 'ATTENDANCE_ALERT'
@@ -15,8 +16,13 @@ export interface NotificationItem {
   message: string;
   type: NotificationType;
   isRead: boolean;
+  isImportant?: boolean;
+  remindAt?: string | null;
   data?: {
     leaveRequestId?: string;
+    jobId?: string;
+    candidateId?: string;
+    needsAction?: boolean;
     status?: string;
     type?: string;
     [key: string]: any;

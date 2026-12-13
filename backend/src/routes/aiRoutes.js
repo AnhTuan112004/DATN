@@ -17,7 +17,7 @@ router.use(authenticate);
 // POST /api/ai/chat — Chatbot HR AI (Phương án A - Ép Function Calling)
 router.post('/chat', aiChatLimiter, aiController.sendChatMessage);
 
-// POST /api/ai/analyze-document — Phân tích, tóm tắt file Word (.docx), Excel (.xlsx) bằng Gemini AI
+// POST /api/ai/analyze-document — Phân tích PDF, Word (.docx), Excel (.xlsx) và tệp văn bản bằng Gemini AI
 router.post('/analyze-document', upload.single('file'), aiController.analyzeDocument);
 
 export default router;

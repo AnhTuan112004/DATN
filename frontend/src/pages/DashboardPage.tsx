@@ -1,850 +1,654 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Clock,
-  FileText,
-  ChevronRight,
-  CheckCircle2,
-  Activity,
-  Send,
-  AlertTriangle,
-  Briefcase,
-  ArrowUpRight,
-  Zap,
-  Lock,
-  Unlock,
+  Activity, ArrowRight, Bell, BriefcaseBusiness, CalendarDays, Check,
+  CheckCircle2, Clock3, FileText, LockKeyhole, Presentation, ShieldCheck,
+  Users, X, SlidersHorizontal, ArrowDown, ArrowUp, Star, GraduationCap,
+  Minimize2, RefreshCw, Sparkles,
 } from 'lucide-react';
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
+  Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { useAuth } from '../context/AuthContext';
+import { attendanceApi } from '../api/attendance';
+import { leaveApi } from '../api/leave';
+import { getNotificationsApi } from '../api/notification';
 import { payrollApi } from '../api/payroll';
+import { usersApi } from '../api/users';
+import { LearningList } from '../components/common/LearningList';
+import { companiesApi } from '../api/companies';
+import { getAttritionOverviewSummary, type AttritionSummary } from '../api/analytics';
+import { recruitmentApi } from '../api/recruitment';
+import { sendChatMessage } from '../api/ai';
+import { PeopleAIOrb } from '../components/common/PeopleAIOrb';
+import { MarkdownRenderer } from '../components/chat/MarkdownRenderer';
+import { BrandWallpaper } from '../components/common/BrandWallpaper';
+import { OnboardingArtwork } from '../components/common/OnboardingArtwork';
+import type { AttendanceHistoryItem, TodayAttendanceData } from '../types/attendance';
+import type { LeaveRequest } from '../types/leave';
+import type { NotificationItem } from '../types/notification';
+import type { PayrollRecord } from '../types/payroll';
+import type { EmployeeHubData } from '../api/companies';
 
-interface PendingTask {
-  id: string;
-  name: string;
-  role: string;
-  department: string;
-  type: string;
-  detail: string;
-  timeAgo: string;
-  avatarBg: string;
-}
+type DashboardData = {
+  pendingRequests: LeaveRequest[];
+  pendingTotal: number;
+  myRequests: LeaveRequest[];
+  notifications: NotificationItem[];
+  unreadCount: number;
+  attendance: TodayAttendanceData | null;
+  attendanceHistory: AttendanceHistoryItem[];
+  activeEmployees: number | null;
+  payroll: PayrollRecord[] | null;
+  employeeHub: EmployeeHubData | null;
+  companyAttendanceSummary: { date: string; activeEmployees: number; checkedIn: number; checkedOut: number; late: number; withoutCheckInRecord: number } | null;
+  payrollSummary: { totalGross: number; totalNet: number; totalPit: number; totalInsurance: number; isLocked: boolean } | null;
+  recruitmentSummary: { openPositions: number; activeApplications: number; scheduledInterviews: number } | null;
+};
 
-const initialManagementTasks: PendingTask[] = [
-  {
-    id: 'req_1',
-    name: 'Trần Mai Anh',
-    role: 'Nhân viên kinh doanh',
-    department: 'Kinh doanh',
-    type: 'Nghỉ phép năm',
-    detail: 'Xin nghỉ phép 2 ngày (28/10 - 29/10) giải quyết việc gia đình',
-    timeAgo: '2 giờ trước',
-    avatarBg: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
-  },
-  {
-    id: 'req_2',
-    name: 'Lê Hoàng Long',
-    role: 'Kỹ sư phần mềm',
-    department: 'Công nghệ',
-    type: 'Giải trình quên công',
-    detail: 'Quên chấm công ca chiều ngày 26/10 do họp trực tuyến với đối tác',
-    timeAgo: '4 giờ trước',
-    avatarBg: 'bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300',
-  },
-  {
-    id: 'req_3',
-    name: 'Nguyễn Thu Hà',
-    role: 'Chuyên viên tuyển dụng',
-    department: 'Nhân sự',
-    type: 'Làm thêm giờ (OT)',
-    detail: 'Làm thêm 3.5 giờ hoàn thiện hồ sơ ứng viên quý 4',
-    timeAgo: 'Hôm qua',
-    avatarBg: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
-  },
-];
+const emptyData: DashboardData = {
+  pendingRequests: [], pendingTotal: 0, myRequests: [], notifications: [],
+  unreadCount: 0, attendance: null, attendanceHistory: [], activeEmployees: null, payroll: null, employeeHub: null,
+  companyAttendanceSummary: null, payrollSummary: null, recruitmentSummary: null,
+};
 
-interface MyLeaveRequest {
-  id: string;
-  type: string;
-  duration: string;
-  status: 'PENDING_MANAGER' | 'PENDING_HR' | 'APPROVED' | 'REJECTED';
-  statusLabel: string;
-  borderColor: string;
-  textColor: string;
-  createdAt: string;
-}
+const DEFAULT_VISIBLE_WIDGETS = { employeeHub: true, payroll: true, notifications: true, assistant: true, shortcuts: true, attendanceChart: true };
+const DEFAULT_WIDGET_ORDER = ['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts'];
+const WIDGET_IDS = Object.keys(DEFAULT_VISIBLE_WIDGETS) as Array<keyof typeof DEFAULT_VISIBLE_WIDGETS>;
 
-const myDemoRequests: MyLeaveRequest[] = [
-  {
-    id: 'my_req_1',
-    type: 'Nghỉ phép năm',
-    duration: '1 ngày (30/10/2026)',
-    status: 'PENDING_MANAGER',
-    statusLabel: 'Chờ Quản lý duyệt',
-    borderColor: 'border-l-amber-500',
-    textColor: 'text-amber-700 dark:text-amber-300 font-bold',
-    createdAt: 'Hôm qua lúc 15:30',
-  },
-  {
-    id: 'my_req_2',
-    type: 'Làm thêm giờ (OT)',
-    duration: '3.0 giờ (Dự án Sprint 4)',
-    status: 'APPROVED',
-    statusLabel: 'Đã phê duyệt',
-    borderColor: 'border-l-emerald-600',
-    textColor: 'text-emerald-700 dark:text-emerald-300 font-bold',
-    createdAt: '22/10/2026',
-  },
-];
+const requestTypeLabel: Record<LeaveRequest['type'], string> = {
+  ANNUAL: 'Nghỉ phép năm', SICK: 'Nghỉ ốm', OT: 'Làm thêm giờ',
+  WFH: 'Làm việc từ xa', FORGOT_CHECKIN: 'Giải trình chấm công', CUSTOM: 'Đơn khác',
+};
 
-const companyWeeklyAttendance = [
-  { day: 'T2', onTime: 47, late: 2, leave: 1 },
-  { day: 'T3', onTime: 46, late: 3, leave: 1 },
-  { day: 'T4', onTime: 48, late: 1, leave: 1 },
-  { day: 'T5', onTime: 45, late: 3, leave: 2 },
-  { day: 'T6', onTime: 47, late: 1, leave: 2 },
-  { day: 'T7', onTime: 20, late: 1, leave: 0 },
-  { day: 'CN', onTime: 0, late: 0, leave: 0 },
-];
+const requestStatusLabel: Record<LeaveRequest['status'], string> = {
+  PENDING: 'Chờ quản lý duyệt', MANAGER_APPROVED: 'Chờ HR duyệt',
+  HR_APPROVED: 'Đã phê duyệt', REJECTED: 'Đã từ chối', CANCELLED: 'Đã hủy',
+};
 
-const personalWeeklyAttendance = [
-  { day: 'T2', hours: 8.5 },
-  { day: 'T3', hours: 8.0 },
-  { day: 'T4', hours: 9.0 },
-  { day: 'T5', hours: 8.0 },
-  { day: 'T6', hours: 8.5 },
-  { day: 'T7', hours: 0 },
-  { day: 'CN', hours: 0 },
-];
+const currentPeriod = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
 
-const companyActivities = [
-  {
-    id: 'act_1',
-    user: 'Đỗ Quang Huy',
-    action: 'Chấm công vào ca thành công',
-    method: 'Kiosk FaceID • Keangnam 72',
-    time: '08:24',
-    dot: 'bg-emerald-500',
-  },
-  {
-    id: 'act_2',
-    user: 'Trần Mai Anh',
-    action: 'Gửi đơn xin nghỉ phép năm (2 ngày)',
-    method: 'Cần Quản lý trực tiếp phê duyệt',
-    time: '08:15',
-    dot: 'bg-amber-500',
-  },
-  {
-    id: 'act_3',
-    user: 'Vũ Thị Lan',
-    action: 'Chấm công vào ca (Đi muộn 12 phút)',
-    method: 'GPS Mobile • Geofencing 50m',
-    time: '08:42',
-    dot: 'bg-rose-500',
-  },
-  {
-    id: 'act_4',
-    user: 'Nguyễn Văn An (CEO)',
-    action: 'Đã khóa bảng lương Kỳ Tháng 11/2026',
-    method: 'Nguyên tử · Kiểm toán hệ thống',
-    time: '06/11',
-    dot: 'bg-primary',
-  },
-];
+const formatShortDate = (date: string) => new Date(`${date.slice(0, 10)}T12:00:00`).toLocaleDateString('vi-VN', {
+  weekday: 'short', day: 'numeric',
+});
 
-const personalActivities = [
-  {
-    id: 'pact_1',
-    action: 'Điểm danh vào ca hôm nay lúc 08:24',
-    detail: 'Thiết bị: Kiosk FaceID số 01 • Đúng giờ',
-    time: '08:24',
-    dot: 'bg-emerald-500',
-  },
-  {
-    id: 'pact_2',
-    action: 'Đơn làm thêm giờ (3.0h) đã được duyệt',
-    detail: 'Người phê duyệt: Nguyễn Văn An (CEO)',
-    time: '23/10',
-    dot: 'bg-primary',
-  },
-  {
-    id: 'pact_3',
-    action: 'Chấm công tan ca thành công',
-    detail: 'GPS Mobile App • 8.5 giờ làm việc',
-    time: '26/10',
-    dot: 'bg-muted',
-  },
-];
+const formatTime = (date?: string | null) => date
+  ? new Date(date).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+  : '—';
+
+const formatRelativeDate = (date: string) => new Date(date).toLocaleString('vi-VN', {
+  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+});
+
+const formatMoney = (amount: number) => `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount)} đ`;
+
+const redactExecutiveRoster = (markdown: string) => {
+  const lines = markdown.split(/\r?\n/);
+  const headerIndex = lines.findIndex((line) => line.includes('| Phòng ban |'));
+  if (headerIndex < 0) return markdown;
+  let endIndex = headerIndex;
+  while (endIndex < lines.length && lines[endIndex].trimStart().startsWith('|')) endIndex += 1;
+  const departmentCount = Math.max(0, endIndex - headerIndex - 2);
+  lines.splice(headerIndex, endIndex - headerIndex, `> Danh sách tên phòng ban và người phụ trách được ẩn ở chế độ trình chiếu (${departmentCount} phòng ban).`);
+  return lines.join('\n');
+};
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isManager = user?.role === 'CEO' || user?.role === 'HR_MANAGER' || user?.role === 'MANAGER';
+  const isCEO = user?.role === 'CEO';
+  const isHR = user?.role === 'HR_MANAGER';
+  const isManager = user?.role === 'MANAGER';
+  const canManage = isCEO || isHR || isManager;
+  const canViewCompany = isCEO || isHR;
+  const period = useMemo(currentPeriod, []);
 
-  const [tasks, setTasks] = useState<PendingTask[]>(initialManagementTasks);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
-  const [isPeriodLocked, setIsPeriodLocked] = useState<boolean>(true);
-  const [lockedDate, setLockedDate] = useState<string>('06/11/2026');
+  const [data, setData] = useState<DashboardData>(emptyData);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [pendingActionId, setPendingActionId] = useState('');
+  const [toast, setToast] = useState<{ message: string; isError?: boolean } | null>(null);
+  const [executiveMode, setExecutiveMode] = useState(false);
+  const [dataUpdatedAt, setDataUpdatedAt] = useState<Date | null>(null);
+  const [executiveBriefing, setExecutiveBriefing] = useState('');
+  const [executiveBriefingLoading, setExecutiveBriefingLoading] = useState(false);
+  const [executiveBriefingError, setExecutiveBriefingError] = useState('');
+  const [showWidgetSettings, setShowWidgetSettings] = useState(false);
+  const [workspacePreferencesLoadedFor, setWorkspacePreferencesLoadedFor] = useState('');
+  const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<'LOADING' | 'SAVING' | 'SYNCED' | 'LOCAL'>('LOADING');
+  const [visibleWidgets, setVisibleWidgets] = useState(DEFAULT_VISIBLE_WIDGETS);
+  const [widgetOrder, setWidgetOrder] = useState(DEFAULT_WIDGET_ORDER);
+  const [density, setDensity] = useState<'COMFORTABLE' | 'COMPACT'>('COMFORTABLE');
+  const [favoriteShortcuts, setFavoriteShortcuts] = useState<string[]>([]);
+  const [feedbackCategory, setFeedbackCategory] = useState<'IDEA' | 'WORKPLACE' | 'OTHER'>('IDEA');
+  const [feedbackMessage, setFeedbackMessage] = useState('');
+  const [feedbackSending, setFeedbackSending] = useState(false);
+  const [feedbackNotice, setFeedbackNotice] = useState('');
+  const [surveySelections, setSurveySelections] = useState<Record<string, string>>({});
+  const [surveySendingId, setSurveySendingId] = useState('');
+  const [surveyNotice, setSurveyNotice] = useState('');
+  const [attritionSummary, setAttritionSummary] = useState<{ summary: AttritionSummary; disclaimer: string } | null>(null);
+  const [attritionSummaryLoading, setAttritionSummaryLoading] = useState(false);
+  const [attritionSummaryError, setAttritionSummaryError] = useState(false);
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!isCEO) {
+      setAttritionSummary(null);
+      return;
+    }
+    let cancelled = false;
+    setAttritionSummaryLoading(true);
+    setAttritionSummaryError(false);
+    getAttritionOverviewSummary()
+      .then((result) => { if (!cancelled) setAttritionSummary(result); })
+      .catch(() => { if (!cancelled) setAttritionSummaryError(true); })
+      .finally(() => { if (!cancelled) setAttritionSummaryLoading(false); });
+    return () => { cancelled = true; };
+  }, [isCEO]);
 
   useEffect(() => {
-    // Đồng bộ trạng thái khóa kỳ lương với CSDL
-    payrollApi
-      .getPeriodPayrolls('2026-11')
-      .then((res) => {
-        if (res.data && Array.isArray(res.data)) {
-          const locked = res.data.find((p) => p.periodLockedAt);
-          if (locked && locked.periodLockedAt) {
-            setIsPeriodLocked(true);
-            setLockedDate(new Date(locked.periodLockedAt).toLocaleDateString('vi-VN'));
-          } else {
-            setIsPeriodLocked(false);
-          }
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const handleApprove = (id: string, name: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-    setToastMessage(`Đã phê duyệt thành công yêu cầu của ${name}.`);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  const handleReject = (id: string, name: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-    setToastMessage(`Đã từ chối yêu cầu của ${name}.`);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  const getGreeting = () => {
-    const hour = currentTime.getHours();
-    if (hour < 12) return 'sáng';
-    if (hour < 18) return 'chiều';
-    return 'tối';
-  };
-
-  const formatDate = () => {
-    return currentTime.toLocaleDateString('vi-VN', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
+    if (!user?._id) return;
+    let cancelled = false;
+    setWorkspacePreferencesLoadedFor('');
+    const applyPreferences = (preferences: { density?: 'COMFORTABLE' | 'COMPACT'; visibleWidgets?: string[]; widgetOrder?: string[]; favoriteShortcuts?: string[] }, source: 'SYNCED' | 'LOCAL') => {
+      if (cancelled) return;
+      const visible = new Set(preferences.visibleWidgets || Object.keys(DEFAULT_VISIBLE_WIDGETS));
+      setVisibleWidgets(Object.fromEntries(WIDGET_IDS.map((id) => [id, visible.has(id)])) as typeof DEFAULT_VISIBLE_WIDGETS);
+      const order = [...new Set((preferences.widgetOrder || []).filter((id): id is string => DEFAULT_WIDGET_ORDER.includes(id)))];
+      setWidgetOrder([...order, ...DEFAULT_WIDGET_ORDER.filter((id) => !order.includes(id))]);
+      setDensity(preferences.density === 'COMPACT' ? 'COMPACT' : 'COMFORTABLE');
+      setFavoriteShortcuts((preferences.favoriteShortcuts || []).slice(0, 7));
+      setWorkspaceSaveStatus(source);
+      setWorkspacePreferencesLoadedFor(user._id);
+    };
+    usersApi.getWorkspacePreferences().then((preferences) => {
+      try {
+        const local = localStorage.getItem(`peopleinsight-dashboard:${user._id}`);
+        const localPreferences = local ? JSON.parse(local) : null;
+        if (localPreferences?.syncPending === true) applyPreferences(localPreferences, 'LOCAL');
+        else applyPreferences(preferences, 'SYNCED');
+      } catch { applyPreferences(preferences, 'SYNCED'); }
+    }).catch(() => {
+      try {
+        const saved = localStorage.getItem(`peopleinsight-dashboard:${user._id}`);
+        if (saved) applyPreferences(JSON.parse(saved), 'LOCAL');
+        else applyPreferences({}, 'LOCAL');
+      } catch { applyPreferences({}, 'LOCAL'); }
     });
+    return () => { cancelled = true; };
+  }, [user?._id]);
+
+  useEffect(() => {
+    if (workspacePreferencesLoadedFor !== user?._id || !user?._id) return;
+    const preferences = {
+      density,
+      visibleWidgets: WIDGET_IDS.filter((id) => visibleWidgets[id]),
+      widgetOrder,
+      favoriteShortcuts,
+    };
+    try { localStorage.setItem(`peopleinsight-dashboard:${user._id}`, JSON.stringify(preferences)); }
+    catch { /* Keep the dashboard usable when browser storage is unavailable. */ }
+    setWorkspaceSaveStatus('SAVING');
+    const timer = window.setTimeout(() => {
+      void usersApi.saveWorkspacePreferences(preferences)
+        .then(() => setWorkspaceSaveStatus('SYNCED'))
+        .catch(() => {
+          try { localStorage.setItem(`peopleinsight-dashboard:${user._id}`, JSON.stringify({ ...preferences, syncPending: true })); }
+          catch { /* Keep the dashboard usable if local storage is also unavailable. */ }
+          setWorkspaceSaveStatus('LOCAL');
+        });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [visibleWidgets, widgetOrder, density, favoriteShortcuts, user?._id, workspacePreferencesLoadedFor]);
+
+  const loadDashboard = useCallback(async (signal?: { cancelled: boolean }) => {
+    setLoading(true);
+    setLoadError('');
+    const pendingScope = isCEO || isHR ? 'stage2' : 'pending_stage1';
+    const [myRequestsResult, pendingResult, attendanceResult, historyResult, notificationsResult, employeesResult, payrollResult, employeeHubResult, companyAttendanceResult, recruitmentResult] = await Promise.all([
+      leaveApi.getLeaveRequests({ scope: 'my', page: 1, limit: 5 }).catch(() => null),
+      canManage ? leaveApi.getLeaveRequests({ scope: pendingScope, page: 1, limit: 5 }).catch(() => null) : Promise.resolve(null),
+      attendanceApi.getTodayAttendance().catch(() => null),
+      attendanceApi.getMyAttendanceHistory(7).catch(() => null),
+      getNotificationsApi({ page: 1, limit: 5 }).catch(() => null),
+      canViewCompany ? usersApi.getUsers({ page: 1, limit: 1 }).catch(() => null) : Promise.resolve(null),
+      canViewCompany ? payrollApi.getPeriodPayrolls(period).catch(() => null) : Promise.resolve(null),
+      companiesApi.getEmployeeHub().catch(() => null),
+      isCEO ? attendanceApi.getCompanyTodaySummary().catch(() => null) : Promise.resolve(null),
+      canViewCompany ? recruitmentApi.getJobs().catch(() => null) : Promise.resolve(null),
+    ]);
+    if (signal?.cancelled) return;
+    const myRequests = myRequestsResult?.items || [];
+    const pendingRequests = pendingResult?.items || [];
+    const pendingTotal = pendingResult?.pagination.total || 0;
+    const attendance = attendanceResult?.data || null;
+    const attendanceHistory = historyResult?.data || [];
+    const activeEmployees = employeesResult?.stats?.activeCount ?? employeesResult?.pagination.total ?? null;
+    const payroll = payrollResult?.data || null;
+    const openJobs = recruitmentResult?.data?.filter((job) => job.status === 'OPEN') || [];
+    const recruitmentSummary = recruitmentResult ? {
+      openPositions: openJobs.length,
+      activeApplications: openJobs.reduce((sum, job) => sum + job.candidates.filter((candidate) => !['REJECTED', 'HIRED'].includes(candidate.status)).length, 0),
+      scheduledInterviews: openJobs.reduce((sum, job) => sum + job.candidates.filter((candidate) => candidate.status === 'INTERVIEW' && Boolean(candidate.interviewDetails?.interviewDate)).length, 0),
+    } : null;
+    const failures = [myRequestsResult, pendingResult, attendanceResult, historyResult, notificationsResult, recruitmentResult]
+      .filter((result, index) => (index < 2 ? canManage || index === 0 : index === 5 ? canViewCompany : true) && !result).length;
+    setData({
+      myRequests, pendingRequests, pendingTotal, attendance, attendanceHistory,
+      notifications: notificationsResult?.data || [], unreadCount: notificationsResult?.unreadCount || 0,
+      activeEmployees, payroll, employeeHub: employeeHubResult?.data || null,
+      companyAttendanceSummary: companyAttendanceResult?.data || null,
+      payrollSummary: payrollResult?.summary || null,
+      recruitmentSummary,
+    });
+    setDataUpdatedAt(new Date());
+    if (failures || !employeeHubResult) setLoadError('Một số dữ liệu chưa tải được. Bạn vẫn có thể mở từng phân hệ để thử lại.');
+    setLoading(false);
+  }, [canManage, canViewCompany, isCEO, isHR, period]);
+
+  const submitFeedback = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (feedbackMessage.trim().length < 10 || feedbackSending) return;
+    setFeedbackSending(true); setFeedbackNotice('');
+    try {
+      const result = await companiesApi.submitAnonymousFeedback({ category: feedbackCategory, message: feedbackMessage.trim() });
+      setFeedbackMessage(''); setFeedbackNotice(result.message || 'Đã gửi góp ý ẩn danh.');
+    } catch {
+      setFeedbackNotice('Chưa gửi được góp ý. Hãy thử lại sau.');
+    } finally { setFeedbackSending(false); }
   };
+
+  const submitSurveyVote = async (surveyId: string) => {
+    const optionId = surveySelections[surveyId];
+    if (!optionId || surveySendingId) return;
+    setSurveySendingId(surveyId);
+    try {
+      const survey = await companiesApi.voteEmployeeHubSurvey(surveyId, optionId);
+      setData((current) => current.employeeHub ? ({ ...current, employeeHub: { ...current.employeeHub, surveys: current.employeeHub.surveys.map((item) => item.id === surveyId ? survey : item) } }) : current);
+    } catch {
+      setSurveyNotice('Khảo sát đã đóng hoặc trình duyệt này đã gửi câu trả lời. Tải lại Dashboard để cập nhật.');
+    } finally { setSurveySendingId(''); }
+  };
+
+
+  useEffect(() => {
+    const signal = { cancelled: false };
+    void loadDashboard(signal);
+    const clock = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => { signal.cancelled = true; window.clearInterval(clock); };
+  }, [loadDashboard]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => { if (!document.fullscreenElement) setExecutiveMode(false); };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const startExecutivePresentation = () => {
+    if (!isCEO) return;
+    setExecutiveMode(true);
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      void document.documentElement.requestFullscreen().catch(() => setToast({ message: 'Trình duyệt không cho phép toàn màn hình. Màn hình điều hành vẫn được mở.' }));
+    }
+  };
+
+  const stopExecutivePresentation = () => {
+    setExecutiveMode(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  };
+
+  const createExecutiveBriefing = async () => {
+    if (!isCEO || executiveBriefingLoading) return;
+    setExecutiveBriefingLoading(true);
+    setExecutiveBriefingError('');
+    try {
+      const result = await sendChatMessage('Tổng quan công ty');
+      setExecutiveBriefing(redactExecutiveRoster(result.markdown || 'PeopleAI chưa tạo được bản tóm tắt.'));
+    } catch {
+      setExecutiveBriefingError('Chưa tạo được Executive Briefing. Hãy thử lại sau.');
+    } finally { setExecutiveBriefingLoading(false); }
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const actOnRequest = async (request: LeaveRequest, decision: 'APPROVE' | 'REJECT') => {
+    setPendingActionId(request._id);
+    try {
+      if (isCEO || isHR) await leaveApi.approveStage2(request._id, { decision });
+      else await leaveApi.approveStage1(request._id, { decision });
+      setToast({ message: decision === 'APPROVE' ? 'Đã ghi nhận phê duyệt.' : 'Đã ghi nhận từ chối.' });
+      await loadDashboard();
+    } catch (error: unknown) {
+      const message = (error as { response?: { data?: { error?: string; message?: string } } })
+        .response?.data?.error || (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+      setToast({ message: message || 'Không thể cập nhật đơn. Hãy tải lại danh sách và thử lại.', isError: true });
+    } finally {
+      setPendingActionId('');
+    }
+  };
+
+  const greeting = now.getHours() < 12 ? 'sáng' : now.getHours() < 18 ? 'chiều' : 'tối';
+  const todayLabel = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const payrollLocked = data.payrollSummary?.isLocked ?? (data.payroll?.some((item) => Boolean(item.periodLockedAt)) ?? null);
+  const chartData = data.attendanceHistory.slice().reverse().map((item) => ({
+    day: formatShortDate(item.date), hours: Math.round((item.workDurationMinutes / 60) * 10) / 10,
+  }));
+  const attendanceStatus = data.attendance?.hasCheckOut
+    ? 'Đã hoàn tất ca làm'
+    : data.attendance?.hasCheckIn ? 'Đang trong ca làm'
+      : data.attendance?.status === 'ABSENT' ? 'Chưa ghi nhận chấm công'
+        : 'Chưa có dữ liệu hôm nay';
+
+  const roleName = isCEO ? 'Điều hành doanh nghiệp' : isHR ? 'Vận hành nhân sự'
+    : isManager ? 'Quản lý đội nhóm' : 'Không gian cá nhân';
+  const shortcutOptions = [
+    { id: 'leave', label: canManage ? 'Đơn chờ duyệt' : 'Đơn từ của tôi', icon: FileText, path: '/leave-requests', allowed: true },
+    { id: 'attendance', label: 'Chấm công', icon: Clock3, path: '/attendance', allowed: true },
+    { id: 'recruitment', label: canViewCompany ? 'Tuyển dụng' : 'Tuyển dụng', icon: BriefcaseBusiness, path: '/recruitment', allowed: canViewCompany },
+    { id: 'payroll', label: 'Phiếu lương cá nhân', icon: LockKeyhole, path: '/payrolls', allowed: true },
+    { id: 'settings', label: 'Cấu hình hệ thống', icon: ShieldCheck, path: '/settings', allowed: isCEO || isHR },
+    { id: 'audit', label: 'Nhật ký kiểm toán', icon: Activity, path: '/audit-logs', allowed: isCEO },
+    { id: 'knowledge', label: 'Kho tri thức AI', icon: CalendarDays, path: '/rag-knowledge', allowed: isCEO || isHR },
+  ].filter((item) => item.allowed);
+
+  const moveWidget = (id: string, direction: -1 | 1) => {
+    const visibleOrder = widgetOrder.filter((widgetId) => widgetId !== 'payroll' || canViewCompany);
+    const index = visibleOrder.indexOf(id);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= visibleOrder.length) return;
+    const next = [...widgetOrder];
+    const currentPosition = next.indexOf(visibleOrder[index]);
+    const targetPosition = next.indexOf(visibleOrder[nextIndex]);
+    [next[currentPosition], next[targetPosition]] = [next[targetPosition], next[currentPosition]];
+    setWidgetOrder(next);
+  };
+
+  if (executiveMode && isCEO) {
+    const attendance = data.companyAttendanceSummary;
+    const metrics = [
+      { label: 'Nhân sự đang hoạt động', value: loading ? '—' : data.activeEmployees ?? '—', detail: 'Toàn doanh nghiệp', icon: Users },
+      { label: 'Đã vào ca hôm nay', value: loading ? '—' : attendance?.checkedIn ?? '—', detail: attendance ? `${attendance.activeEmployees} nhân sự hoạt động` : 'Chưa tải được dữ liệu', icon: Clock3 },
+      { label: 'Đi muộn', value: loading ? '—' : attendance?.late ?? '—', detail: attendance ? `${attendance.withoutCheckInRecord} chưa có bản ghi vào ca` : 'Chưa tải được dữ liệu', icon: Activity },
+      { label: 'Đơn chờ xử lý', value: loading ? '—' : data.pendingTotal, detail: 'Trong hàng đợi CEO', icon: FileText },
+      { label: 'Vị trí tuyển dụng mở', value: loading ? '—' : data.recruitmentSummary?.openPositions ?? '—', detail: 'Đang nhận hồ sơ', icon: BriefcaseBusiness },
+      { label: 'Hồ sơ tuyển dụng đang xử lý', value: loading ? '—' : data.recruitmentSummary?.activeApplications ?? '—', detail: 'Không gồm hồ sơ đã từ chối', icon: Users },
+      { label: 'Phỏng vấn đã lên lịch', value: loading ? '—' : data.recruitmentSummary?.scheduledInterviews ?? '—', detail: 'Từ các vị trí đang mở', icon: CalendarDays },
+      { label: 'Quỹ lương Gross', value: loading ? '—' : data.payrollSummary ? formatMoney(data.payrollSummary.totalGross) : '—', detail: `Kỳ ${period} · ${payrollLocked === null ? 'chưa rõ trạng thái' : payrollLocked ? 'đã khóa' : 'đang mở'}`, icon: LockKeyhole },
+      { label: 'Nguy cơ nghỉ việc cao', value: attritionSummaryLoading ? '—' : attritionSummary?.summary.highRiskCount ?? '—', detail: attritionSummary ? `${attritionSummary.summary.mediumRiskCount} mức trung bình` : 'Dự báo tổng hợp', icon: Activity },
+    ];
+    return <main className="fixed inset-0 z-[100] overflow-y-auto bg-[#07111f] px-4 py-5 text-white sm:px-8 sm:py-7 lg:px-12">
+      <div className="mx-auto max-w-[1440px] space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3"><PeopleAIOrb size="sm" state="responding" /><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-300">PeopleInsight AI · Executive</p><h1 className="mt-1 text-2xl font-semibold sm:text-3xl">Trung tâm điều hành</h1><p className="mt-1 text-sm text-slate-300">{todayLabel}</p></div></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={loading} onClick={() => void loadDashboard()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Làm mới</button>
+            <button type="button" onClick={stopExecutivePresentation} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-200"><Minimize2 size={16} /> Thoát trình chiếu</button>
+          </div>
+        </header>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300">
+          <span>Dữ liệu cập nhật: {dataUpdatedAt ? dataUpdatedAt.toLocaleString('vi-VN') : 'đang tải lần đầu'}</span>
+          <span className="inline-flex items-center gap-2"><ShieldCheck size={15} /> Chỉ số tổng hợp · quyền CEO</span>
+        </div>
+        {loadError && <p role="status" className="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">{loadError}</p>}
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Các chỉ số điều hành tổng hợp">
+          {metrics.map(({ label, value, detail, icon: Icon }) => <article key={label} className="min-h-32 rounded-2xl border border-white/10 bg-white/[.06] p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><p className="text-sm text-slate-300">{label}</p><Icon size={18} className="shrink-0 text-cyan-300" /></div><p className="mt-4 break-words text-3xl font-semibold tabular-nums sm:text-4xl">{value}</p><p className="mt-2 text-xs text-slate-400">{detail}</p></article>)}
+        </section>
+        <section className="rounded-2xl border border-cyan-200/20 bg-gradient-to-br from-cyan-950/70 to-slate-900 p-5 sm:p-7" aria-labelledby="executive-briefing-title">
+          <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><PeopleAIOrb size="sm" state={executiveBriefingLoading ? 'responding' : 'idle'} /><div><h2 id="executive-briefing-title" className="text-lg font-semibold">AI Executive Briefing</h2><p className="mt-1 text-sm text-slate-300">Tổng quan hoạt động công ty do PeopleAI tạo theo quyền CEO.</p></div></div><button type="button" disabled={executiveBriefingLoading} onClick={() => void createExecutiveBriefing()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-300 px-4 text-sm font-semibold text-slate-950 hover:bg-cyan-200 disabled:opacity-60"><Sparkles size={16} />{executiveBriefingLoading ? 'Đang tổng hợp…' : executiveBriefing ? 'Cập nhật briefing' : 'Tạo briefing'}</button></div>
+          {executiveBriefingError && <p role="alert" className="mt-4 text-sm text-amber-200">{executiveBriefingError}</p>}
+          {executiveBriefing && <div className="mt-5 max-h-[45vh] overflow-y-auto rounded-xl bg-black/20 p-4 text-sm leading-6 text-slate-100 sm:p-5"><MarkdownRenderer content={executiveBriefing} /></div>}
+          {!executiveBriefing && !executiveBriefingLoading && <p className="mt-5 text-sm text-slate-400">Briefing chỉ được tạo khi bạn yêu cầu. Danh sách tên phòng ban và người phụ trách sẽ được ẩn khi trình chiếu.</p>}
+        </section>
+      </div>
+    </main>;
+  }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 animate-fadeIn pb-12 font-sans select-none">
+    <div data-dashboard-density={density.toLowerCase()} className="mx-auto max-w-7xl space-y-6 bg-bg pb-12 text-fg">
 
-      {/* Toast thông báo phong cách Clean Minimalist */}
-      {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface border border-line shadow-lg text-xs font-semibold text-fg animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-status-emerald shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════
-          HEADER — Clean SaaS, Nhẹ nhàng & Tinh tế
-          ═══════════════════════════════════════════════════════════════ */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b border-line">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 font-mono text-[11px] font-semibold uppercase tracking-wider">
-              <span className="sm:hidden">QUẢN TRỊ DOANH NGHIỆP</span>
-              <span className="hidden sm:inline">HỆ THỐNG QUẢN TRỊ DOANH NGHIỆP</span>
-            </span>
-            <span className="text-xs font-medium text-muted">
-              · {formatDate()}
-            </span>
+      <header className="relative overflow-hidden rounded-3xl bg-[#0F172A] p-6 text-white sm:p-8">
+        <BrandWallpaper variant="midnight" className="absolute inset-0 opacity-20" />
+        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-3xl">
+            <p className="text-sm font-medium text-slate-300">{todayLabel}</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Chào buổi {greeting}, {user?.fullName?.split(' ').slice(-1)[0] || 'bạn'}</h1>
+            <p className="mt-3 text-base leading-7 text-slate-300">{roleName}. Các thông tin bên dưới lấy từ tài khoản và quyền truy cập hiện tại.</p>
           </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-fg leading-tight tracking-tight text-balance">
-            Chào buổi {getGreeting()},{' '}
-            <span className="text-primary">
-              {user?.fullName?.split(' ').slice(-1)[0] || 'bạn'}
-            </span>!
-          </h1>
-
-          <p className="text-sm text-muted font-normal max-w-2xl leading-relaxed">
-            {isManager
-              ? tasks.length > 0
-                ? `Hôm nay có ${tasks.length} đơn đang chờ bạn phê duyệt. Toàn doanh nghiệp có 48/50 nhân sự đã có mặt đúng giờ.`
-                : 'Toàn bộ đơn từ đã được xử lý xong. Chúc bạn một ngày điều hành hiệu quả!'
-              : 'Theo dõi tiến độ chấm công, số dư phép năm và phiếu lương chính thức theo chuẩn pháp lý 2026.'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            onClick={() => navigate('/leave-requests')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium text-fg bg-surface hover:bg-surface-2 border border-line shadow-sm transition-all cursor-pointer"
-          >
-            <FileText className="w-4 h-4 text-muted" />
-            Tạo đơn từ
-          </button>
-          <button
-            onClick={() => navigate('/attendance')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-primary hover:bg-blue-700 border border-transparent shadow-sm transition-all cursor-pointer"
-          >
-            <Clock className="w-4 h-4" />
-            Chấm công ngay
-          </button>
+          <div className="relative flex flex-wrap gap-2">
+            {isCEO && <button type="button" onClick={startExecutivePresentation} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><Presentation size={17} /> Trình chiếu</button>}
+            <button type="button" aria-expanded={showWidgetSettings} onClick={() => setShowWidgetSettings((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><SlidersHorizontal size={16} /> Cá nhân hóa</button>
+            <button type="button" onClick={() => navigate('/leave-requests')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><FileText size={17} /> {canManage ? 'Mở đơn từ' : 'Tạo đơn từ'}</button>
+            <button type="button" onClick={() => navigate('/attendance')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-110"><Clock3 size={17} /> Chấm công</button>
+          </div>
         </div>
       </header>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          BENTO KHOẢNH KHẮC CHÍNH: CÁC THẺ CARD TRẮNG SẠCH SẼ, DỊU MẮT
-          ═══════════════════════════════════════════════════════════════ */}
-      {isManager ? (
-        <section className="grid grid-cols-12 gap-5">
-
-          {/* ── 1. CARD CHẤM CÔNG HÔM NAY (Nền trắng, viền nhẹ, donut tinh tế) ── */}
-          <div className="col-span-12 lg:col-span-6 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-line pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-2">
-                <Clock className="w-4 h-4 text-primary shrink-0" />
-                Chấm công hôm nay · Ca sáng
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 text-xs font-mono font-bold self-start sm:self-auto whitespace-nowrap">
-                48/50 CÓ MẶT (96%)
-              </span>
-            </div>
-
-            {/* Vòng Donut SVG chuẩn mực */}
-            <div className="my-5 flex flex-col sm:flex-row items-center justify-center gap-8">
-              <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
-                  {/* Nền vòng xám mờ */}
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="62"
-                    fill="none"
-                    stroke="var(--line)"
-                    strokeWidth="11"
-                  />
-                  {/* Cung Đúng Giờ: 45/50 (90%) — Xanh Primary */}
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="62"
-                    fill="none"
-                    stroke="#2563EB"
-                    strokeWidth="11"
-                    strokeDasharray="350.6 389.55"
-                    strokeDashoffset="0"
-                    strokeLinecap="round"
-                  />
-                  {/* Cung Đi Muộn: 2/50 (4%) — Hổ phách Amber */}
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="62"
-                    fill="none"
-                    stroke="#F59E0B"
-                    strokeWidth="11"
-                    strokeDasharray="15.58 389.55"
-                    strokeDashoffset="-350.6"
-                    strokeLinecap="round"
-                  />
-                  {/* Cung Nghỉ Phép: 3/50 (6%) — Tím dịu Indigo */}
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="62"
-                    fill="none"
-                    stroke="#8B5CF6"
-                    strokeWidth="11"
-                    strokeDasharray="23.37 389.55"
-                    strokeDashoffset="-366.18"
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                {/* Nhãn 48/50 ở giữa vòng */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                  <div className="flex items-baseline justify-center">
-                    <span className="text-4xl sm:text-5xl font-extrabold text-fg font-mono tracking-tight">
-                      48
-                    </span>
-                    <span className="text-base sm:text-lg font-bold text-muted ml-1">
-                      /50
-                    </span>
-                  </div>
-                  <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-muted mt-0.5">
-                    CÓ MẶT
-                  </span>
-                </div>
-              </div>
-
-              {/* Chú giải phân bổ */}
-              <div className="space-y-2.5 w-full sm:w-auto min-w-[210px]">
-                <div className="flex items-center justify-between gap-4 bg-surface-2 border border-line px-3.5 py-2 rounded-xl">
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
-                    <span className="text-xs font-semibold text-fg whitespace-nowrap">Đúng giờ</span>
-                  </div>
-                  <span className="text-xs font-mono font-bold text-fg whitespace-nowrap">45 người (90%)</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 bg-surface-2 border border-line px-3.5 py-2 rounded-xl">
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                    <span className="text-xs font-semibold text-fg whitespace-nowrap">Đi muộn</span>
-                  </div>
-                  <span className="text-xs font-mono font-bold text-fg whitespace-nowrap">2 người (4%)</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 bg-surface-2 border border-line px-3.5 py-2 rounded-xl">
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0" />
-                    <span className="text-xs font-semibold text-fg whitespace-nowrap">Nghỉ phép</span>
-                  </div>
-                  <span className="text-xs font-mono font-bold text-fg whitespace-nowrap">3 người (6%)</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-line flex items-center justify-between text-xs font-medium text-muted">
-              <span>Ca hành chính: 08:30 – 17:30 · Ân hạn: 08:45</span>
-              <button
-                onClick={() => navigate('/attendance')}
-                className="font-bold text-primary hover:underline transition cursor-pointer"
-              >
-                Nhật ký chi tiết →
-              </button>
-            </div>
+      {showWidgetSettings && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="widget-settings-title">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="widget-settings-title" className="text-lg font-semibold">Thư viện tiện ích</h2><p className="mt-1 text-sm text-muted">Bật khối, sắp xếp bằng nút lên/xuống và ghim lối tắt. Tùy chọn đồng bộ theo tài khoản.</p><p role="status" aria-live="polite" className="mt-2 text-xs text-muted">{workspaceSaveStatus === 'LOADING' ? 'Đang tải tùy chọn…' : workspaceSaveStatus === 'SAVING' ? 'Đang lưu tùy chọn…' : workspaceSaveStatus === 'SYNCED' ? 'Tùy chọn đã đồng bộ với tài khoản.' : 'Chưa đồng bộ được; tùy chọn hiện được lưu trên thiết bị này.'}</p></div><button type="button" onClick={() => { setVisibleWidgets(DEFAULT_VISIBLE_WIDGETS); setWidgetOrder(DEFAULT_WIDGET_ORDER); setDensity('COMFORTABLE'); setFavoriteShortcuts([]); }} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary/5">Đặt lại mặc định</button></div>
+        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-semibold">Tiện ích và thứ tự</h3><label className="flex items-center gap-2 text-xs font-medium">Mật độ<select value={density} onChange={(event) => setDensity(event.target.value as typeof density)} className="app-input min-h-9 py-1"><option value="COMFORTABLE">Thoáng</option><option value="COMPACT">Gọn</option></select></label></div>
+            <div className="mt-3 grid gap-2">{(['employeeHub','payroll','notifications','assistant','shortcuts','attendanceChart'] as const).filter((id) => id !== 'payroll' || canViewCompany).map((id) => { const labels = { employeeHub: 'Không gian nhân viên', payroll: 'Kỳ lương hiện tại', notifications: 'Thông báo gần đây', assistant: 'Trợ lý PeopleAI', shortcuts: 'Lối tắt theo vai trò', attendanceChart: 'Biểu đồ giờ công' }; const visibleOrder = widgetOrder.filter((widgetId) => widgetId !== 'payroll' || canViewCompany); const index = visibleOrder.indexOf(id); return <div key={id} className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-3"><label className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-sm font-medium"><input type="checkbox" checked={visibleWidgets[id]} onChange={(event) => setVisibleWidgets((current) => ({ ...current, [id]: event.target.checked }))} />{labels[id]}</label>{index >= 0 && <div className="flex gap-1"><button type="button" aria-label={`Di chuyển ${labels[id]} lên`} disabled={index === 0} onClick={() => moveWidget(id, -1)} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-surface disabled:opacity-40"><ArrowUp size={15} /></button><button type="button" aria-label={`Di chuyển ${labels[id]} xuống`} disabled={index === visibleOrder.length - 1} onClick={() => moveWidget(id, 1)} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-surface disabled:opacity-40"><ArrowDown size={15} /></button></div>}</div>; })}</div>
           </div>
-
-          {/* ── 2. CARD ĐƠN CHỜ PHÊ DUYỆT ── */}
-          <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-500" />
-                  Chờ phê duyệt
-                </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-              </div>
-
-              <div className="mt-4">
-                <p className="text-5xl sm:text-6xl font-extrabold text-fg font-mono tracking-tight leading-none">
-                  {tasks.length}
-                </p>
-                <p className="text-xs font-bold text-fg mt-2 uppercase tracking-wide">
-                  {tasks.length > 0 ? `${tasks.length} đơn cần xử lý hôm nay` : 'Đã duyệt toàn bộ đơn'}
-                </p>
-                <p className="text-xs text-muted mt-2 leading-relaxed font-normal">
-                  Bao gồm nghỉ phép năm, giải trình chấm công và làm thêm giờ (OT) từ các phòng ban.
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-line mt-4">
-              <button
-                onClick={() => navigate('/leave-requests')}
-                className="w-full py-2.5 bg-surface-2 hover:bg-line/40 text-fg font-semibold text-xs rounded-xl border border-line flex items-center justify-center gap-1.5 transition cursor-pointer"
-              >
-                <span>Xem hàng đợi duyệt</span>
-                <ArrowUpRight className="w-4 h-4 text-muted" />
-              </button>
-            </div>
-          </div>
-
-          {/* ── 3. CARD KỲ BẢNG LƯƠNG 2026 ── */}
-          <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                  <Briefcase className="w-4 h-4 text-primary" />
-                  Bảng lương 2026
-                </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border flex items-center gap-1 ${
-                  isPeriodLocked 
-                    ? 'bg-slate-100 dark:bg-slate-800 text-muted border-line' 
-                    : 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                }`}>
-                  {isPeriodLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
-                  {isPeriodLocked ? 'ĐÃ KHÓA KỲ' : 'ĐANG MỞ'}
-                </span>
-              </div>
-
-              <div className="mt-4">
-                <p className="text-2xl sm:text-3xl font-extrabold text-fg leading-tight tracking-tight">
-                  Tháng 11/2026
-                </p>
-                <p className="text-xs font-medium text-muted mt-1">
-                  Khóa kỳ: {lockedDate}
-                </p>
-                <div className="mt-3 p-3 bg-surface-2 border border-line rounded-xl text-xs space-y-1">
-                  <p className="font-bold text-fg text-xs">Luật Thuế 2026:</p>
-                  <p className="text-muted text-xs leading-relaxed font-normal">
-                    Biểu 5 bậc · Giảm trừ 15.5M/6.2M · Toàn bộ tiền OT Điều 98 miễn thuế TNCN.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-line mt-4">
-              <button
-                onClick={() => navigate('/payrolls')}
-                className="w-full py-2.5 bg-surface-2 hover:bg-line/40 text-fg font-semibold text-xs rounded-xl border border-line flex items-center justify-center gap-1.5 transition cursor-pointer"
-              >
-                <span>Chi tiết bảng lương</span>
-                <ArrowUpRight className="w-4 h-4 text-muted" />
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : (
-        /* ── Employee view: Cards trắng dịu mắt ── */
-        <section className="grid grid-cols-12 gap-5">
-          {/* Chấm công hôm nay */}
-          <div className="col-span-12 sm:col-span-5 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center justify-between border-b border-line pb-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-primary" /> Vào ca hôm nay
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 text-[11px] font-mono font-bold">
-                ĐÚNG GIỜ
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-5xl sm:text-6xl font-extrabold text-fg font-mono tracking-tight leading-none">08:24</p>
-              <p className="text-xs font-medium text-muted mt-2">Ca hành chính: 08:30 – 17:30 · Ân hạn đến 08:45</p>
-            </div>
-            <div className="pt-3 border-t border-line text-xs font-medium text-muted">
-              Ghi nhận qua: Kiosk FaceID • Keangnam 72
-            </div>
-          </div>
-
-          {/* Số dư phép năm */}
-          <div className="col-span-6 sm:col-span-3 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted block border-b border-line pb-2.5">
-              Phép năm còn lại
-            </span>
-            <div className="my-2">
-              <p className="text-4xl sm:text-5xl font-extrabold text-fg font-mono leading-none">
-                {user?.leaveBalance?.annualRemaining ?? 10}
-                <span className="text-xl font-bold text-muted ml-1">ngày</span>
-              </p>
-              <p className="text-xs font-medium text-muted mt-2">
-                Đã dùng {user?.leaveBalance?.annualUsed ?? 2} / {user?.leaveBalance?.annualTotal ?? 12} ngày
-              </p>
-            </div>
-            <div className="pt-3 border-t border-line">
-              <button
-                onClick={() => navigate('/leave-requests')}
-                className="text-xs font-bold text-primary hover:underline transition cursor-pointer"
-              >
-                Gửi đơn xin nghỉ phép →
-              </button>
-            </div>
-          </div>
-
-          {/* Phiếu lương tháng này */}
-          <div className="col-span-6 sm:col-span-4 bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center justify-between border-b border-line pb-2.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-primary" /> Phiếu lương T11
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-muted border border-line text-[10px] font-mono font-bold">
-                {isPeriodLocked ? 'ĐÃ KHÓA' : 'ĐANG MỞ'}
-              </span>
-            </div>
-            <div className="my-2">
-              <p className="text-xl sm:text-2xl font-extrabold text-fg leading-tight">Bảng Lương 2026</p>
-              <p className="text-xs font-medium text-muted mt-1">Biểu 5 bậc mới · Miễn thuế OT Điều 98</p>
-            </div>
-            <div className="pt-3 border-t border-line">
-              <button
-                onClick={() => navigate('/payrolls')}
-                className="w-full py-2 bg-surface-2 hover:bg-line/40 text-fg font-semibold text-xs rounded-xl border border-line flex items-center justify-center gap-1 transition cursor-pointer"
-              >
-                Xem chi tiết phiếu lương <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════
-          KHỐI 2: 2 CỘT — DANH SÁCH VIỆC CẦN DUYỆT + BIỂU ĐỒ BARCHART
-          ═══════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        {/* CỘT TRÁI (7 CỘT): DANH SÁCH PHÊ DUYỆT / ĐƠN TỪ + DÒNG THỜI GIAN */}
-        <div className="lg:col-span-7 space-y-6">
-          {isManager ? (
-            <section className="bg-surface border border-line rounded-2xl shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-fg flex items-center gap-2">
-                    Việc cần phê duyệt
-                    {tasks.length > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-mono font-bold bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 rounded-full">
-                        {tasks.length}
-                      </span>
-                    )}
-                  </h2>
-                  <p className="text-xs text-muted mt-0.5 font-normal">Nghỉ phép năm, OT, và giải trình chấm công của cấp dưới</p>
-                </div>
-                <button
-                  onClick={() => navigate('/leave-requests')}
-                  className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 transition cursor-pointer"
-                >
-                  Xem tất cả <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="divide-y divide-line">
-                {tasks.length === 0 ? (
-                  <div className="py-12 text-center space-y-2 bg-surface">
-                    <CheckCircle2 className="w-8 h-8 mx-auto text-status-emerald" />
-                    <p className="text-sm font-bold text-fg">Không còn đơn chờ duyệt</p>
-                    <p className="text-xs text-muted">Đã hoàn tất xử lý mọi đơn từ trong ca làm việc hôm nay.</p>
-                  </div>
-                ) : (
-                  tasks.map((task) => (
-                    <div key={task.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-2/60 transition">
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-sm shrink-0 mt-0.5">
-                          {task.name.charAt(0)}
-                        </div>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-fg">{task.name}</span>
-                            <span className="text-muted">·</span>
-                            <span className="text-xs font-medium text-muted">{task.department}</span>
-                            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-2 text-muted border border-line">
-                              {task.type}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted leading-relaxed font-normal">{task.detail}</p>
-                          <p className="text-[11px] font-mono text-muted">Gửi {task.timeAgo}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        <button
-                          onClick={() => handleReject(task.id, task.name)}
-                          className="px-3 py-1.5 rounded-lg border border-line text-xs font-medium text-fg hover:bg-surface-2 transition cursor-pointer"
-                        >
-                          Từ chối
-                        </button>
-                        <button
-                          onClick={() => handleApprove(task.id, task.name)}
-                          className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-xs font-medium text-white shadow-sm transition cursor-pointer"
-                        >
-                          Phê duyệt
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
-          ) : (
-            <section className="bg-surface border border-line rounded-2xl shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-fg">Đơn từ gần đây của tôi</h2>
-                  <p className="text-xs text-muted mt-0.5 font-normal">Tiến độ phê duyệt nghỉ phép & làm thêm giờ OT</p>
-                </div>
-                <button
-                  onClick={() => navigate('/leave-requests')}
-                  className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 transition cursor-pointer"
-                >
-                  Xem tất cả <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="divide-y divide-line">
-                {myDemoRequests.map((req) => (
-                  <div
-                    key={req.id}
-                    className={`flex items-center justify-between gap-4 pl-5 pr-6 py-4 border-l-4 ${req.borderColor} hover:bg-surface-2/60 transition`}
-                  >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-fg">{req.type}</span>
-                        <span className="text-muted">·</span>
-                        <span className="text-xs font-medium text-fg/80">{req.duration}</span>
-                      </div>
-                      <p className="text-[11px] text-muted font-mono">{req.createdAt}</p>
-                    </div>
-                    <span className={`text-xs px-2.5 py-1 rounded-md bg-surface-2 border border-line ${req.textColor}`}>
-                      {req.statusLabel}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="px-6 py-3.5 border-t border-line bg-surface-2 flex items-center justify-between">
-                <span className="text-xs text-muted font-medium">Cần nộp đơn nghỉ phép hoặc giải trình chấm công?</span>
-                <button
-                  onClick={() => navigate('/leave-requests')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" /> Gửi đơn mới
-                </button>
-              </div>
-            </section>
-          )}
-
-          {/* Dòng thời gian hoạt động */}
-          <section className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-line">
-              <h2 className="text-base font-bold text-fg flex items-center gap-2">
-                <Activity className="w-4 h-4 text-primary" />
-                {isManager ? 'Hoạt động toàn doanh nghiệp' : 'Lịch sử hoạt động của tôi'}
-              </h2>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900 font-mono font-bold text-[10px]">
-                TRỰC TIẾP
-              </span>
-            </div>
-
-            <div className="space-y-0 relative">
-              <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-line" />
-              {(isManager ? companyActivities : personalActivities).map((act: any) => (
-                <div key={act.id} className="flex items-start gap-4 py-3 relative">
-                  <span className={`w-3.5 h-3.5 rounded-full border border-line shrink-0 mt-0.5 z-10 ${act.dot}`} />
-                  <div className="flex items-start justify-between gap-3 w-full min-w-0">
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-fg leading-snug">
-                        {isManager ? <><span className="text-primary font-semibold">{act.user}</span> — {act.action}</> : act.action}
-                      </p>
-                      <p className="text-[11px] text-muted mt-0.5 font-normal">
-                        {isManager ? act.method : act.detail}
-                      </p>
-                    </div>
-                    <span className="text-[11px] text-muted shrink-0 font-mono pt-0.5">
-                      {act.time}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <div><h3 className="text-sm font-semibold">Lối tắt yêu thích</h3><p className="mt-1 text-xs text-muted">Chỉ hiện các lối tắt nằm trong quyền của vai trò bạn.</p><div className="mt-3 grid gap-2">{shortcutOptions.map((item) => <label key={item.id} className="flex min-h-11 items-center gap-3 rounded-xl bg-surface-2 px-3 text-sm font-medium"><input type="checkbox" checked={favoriteShortcuts.includes(item.id)} onChange={(event) => setFavoriteShortcuts((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} /><Star size={15} className={favoriteShortcuts.includes(item.id) ? 'fill-amber-400 text-amber-500' : 'text-muted'} />{item.label}</label>)}</div></div>
         </div>
+      </section>}
 
-        {/* CỘT PHẢI (5 CỘT): BIỂU ĐỒ BARCHART */}
-        <div className="lg:col-span-5 space-y-6">
-          <section className="bg-surface border border-line rounded-2xl p-6 shadow-sm">
-            <div className="mb-4 pb-3 border-b border-line">
-              <h2 className="text-base font-bold text-fg">
-                {isManager ? 'Chấm công 7 ngày qua' : 'Giờ công tuần này'}
-              </h2>
-              <p className="text-xs text-muted mt-0.5 font-normal">
-                {isManager ? 'Đúng giờ, đi muộn và nghỉ phép toàn doanh nghiệp' : 'Giờ làm việc thực tế ghi nhận qua Kiosk FaceID & GPS'}
-              </p>
-            </div>
+      {loadError && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <span>{loadError}</span><button type="button" onClick={() => void loadDashboard()} className="font-semibold underline underline-offset-4">Tải lại</button>
+      </div>}
 
-            {isManager && (
-              <div className="flex items-center gap-4 mb-4 text-xs font-medium">
-                <div className="flex items-center gap-1.5 text-fg">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600" /> Đúng giờ
-                </div>
-                <div className="flex items-center gap-1.5 text-fg">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Đi muộn
-                </div>
-                <div className="flex items-center gap-1.5 text-fg">
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" /> Nghỉ phép
-                </div>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Tổng quan theo quyền">
+        {canViewCompany && <article className="rounded-2xl bg-surface p-5">
+          <div className="flex items-center justify-between"><p className="text-sm text-muted">Nhân sự đang hoạt động</p><Users size={18} className="text-primary" /></div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums">{loading ? '—' : data.activeEmployees ?? '—'}</p>
+          <button type="button" onClick={() => navigate('/users')} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Mở hồ sơ nhân sự <ArrowRight size={15} /></button>
+        </article>}
+        {canManage && <article className="rounded-2xl bg-surface p-5">
+          <div className="flex items-center justify-between"><p className="text-sm text-muted">Đơn cần bạn xem</p><FileText size={18} className="text-amber-600" /></div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums">{loading ? '—' : data.pendingTotal}</p>
+          <button type="button" onClick={() => navigate('/leave-requests')} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Mở hàng đợi <ArrowRight size={15} /></button>
+        </article>}
+        <article className="rounded-2xl bg-surface p-5">
+          <div className="flex items-center justify-between"><p className="text-sm text-muted">Chấm công hôm nay</p><Clock3 size={18} className="text-primary" /></div>
+          <p className="mt-4 text-xl font-semibold">{loading ? 'Đang tải…' : attendanceStatus}</p>
+          <p className="mt-1 text-sm text-muted">{data.attendance?.checkInTime ? `Vào ca ${formatTime(data.attendance.checkInTime)}` : 'Trạng thái cá nhân'}</p>
+          <button type="button" onClick={() => navigate('/attendance')} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Xem chấm công <ArrowRight size={15} /></button>
+        </article>
+        <article className="rounded-2xl bg-surface p-5">
+          <div className="flex items-center justify-between"><p className="text-sm text-muted">Thông báo chưa đọc</p><Bell size={18} className="text-primary" /></div>
+          <p className="mt-4 text-3xl font-semibold tabular-nums">{loading ? '—' : data.unreadCount}</p>
+          <p className="mt-3 text-sm text-muted">Thông báo thuộc tài khoản của bạn</p>
+        </article>
+      </section>
+
+      {canViewCompany && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-label="Tổng quan tuyển dụng">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h2 className="text-lg font-semibold">Tuyển dụng</h2><p className="mt-1 text-sm text-muted">Chỉ số tổng hợp từ các vị trí đang mở, không hiển thị thông tin ứng viên.</p></div>
+          <button type="button" onClick={() => navigate('/recruitment')} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line/50">Mở tuyển dụng <ArrowRight size={15} /></button>
+        </div>
+        {loading ? <p role="status" className="mt-5 rounded-xl bg-surface-2 p-4 text-sm text-muted">Đang tải tổng quan tuyển dụng…</p>
+          : !data.recruitmentSummary ? <p role="status" className="mt-5 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa tải được số liệu tuyển dụng. Hãy mở phân hệ để thử lại.</p>
+            : <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              {[['Vị trí đang mở', data.recruitmentSummary.openPositions], ['Hồ sơ đang xử lý', data.recruitmentSummary.activeApplications], ['Phỏng vấn đã lên lịch', data.recruitmentSummary.scheduledInterviews]].map(([label, value]) => <div key={label} className="rounded-xl bg-surface-2 p-4"><p className="text-sm text-muted">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p></div>)}
+            </div>}
+      </section>}
+
+      {isCEO && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="executive-center-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h2 id="executive-center-title" className="text-lg font-semibold">Trung tâm điều hành</h2><p className="mt-1 text-sm text-muted">Chỉ số toàn công ty trong phạm vi quyền CEO.</p></div>
+          <button type="button" onClick={() => navigate('/retention')} className="min-h-10 inline-flex items-center gap-2 rounded-xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line/50">Mở phân tích nhân sự <ArrowRight size={15} /></button>
+        </div>
+        <div className="mt-5 grid gap-5 divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="pb-4 md:pb-0 md:pr-5">
+            <h3 className="text-sm font-semibold">Chấm công hôm nay</h3>
+            {data.companyAttendanceSummary ? <>
+              <p className="mt-3 text-2xl font-semibold tabular-nums">{data.companyAttendanceSummary.checkedIn}<span className="ml-1 text-sm font-medium text-muted">/ {data.companyAttendanceSummary.activeEmployees} đã vào ca</span></p>
+              <p className="mt-2 text-sm text-muted">{data.companyAttendanceSummary.late} đi muộn · {data.companyAttendanceSummary.withoutCheckInRecord} chưa có bản ghi vào ca</p>
+            </> : <p className="mt-3 text-sm text-muted">{loading ? 'Đang tải số liệu…' : 'Chưa tải được tổng quan chấm công.'}</p>}
+            <button type="button" onClick={() => navigate('/attendance')} className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary">Xem chấm công <ArrowRight size={15} /></button>
+          </div>
+          <div className="py-4 md:px-5 md:py-0">
+            <h3 className="text-sm font-semibold">Quỹ lương kỳ hiện tại</h3>
+            {data.payrollSummary ? <>
+              <p className="mt-3 text-2xl font-semibold tabular-nums">{formatMoney(data.payrollSummary.totalGross)}</p>
+              <p className="mt-2 text-sm text-muted">Tổng Gross · kỳ {period} · {data.payrollSummary.isLocked ? 'đã khóa' : 'đang mở'}</p>
+            </> : <p className="mt-3 text-sm text-muted">{loading ? 'Đang tải số liệu…' : data.payroll?.length === 0 ? `Chưa có bảng lương kỳ ${period}.` : 'Chưa tải được tổng hợp kỳ lương.'}</p>}
+            <button type="button" onClick={() => navigate('/payrolls')} className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary">Mở bảng lương <ArrowRight size={15} /></button>
+          </div>
+          <div className="pt-4 md:pl-5 md:pt-0">
+            <h3 className="text-sm font-semibold">Dự báo biến động nhân sự</h3>
+            {attritionSummaryLoading ? <p className="mt-3 text-sm text-muted">Đang tổng hợp dữ liệu…</p>
+              : attritionSummary ? <>
+                <p className="mt-3 text-2xl font-semibold tabular-nums">{attritionSummary.summary.highRiskCount}<span className="ml-1 text-sm font-medium text-muted">nguy cơ cao</span></p>
+                <p className="mt-2 text-sm text-muted">{attritionSummary.summary.mediumRiskCount} mức trung bình · {attritionSummary.summary.totalEmployees} nhân sự được phân tích</p>
+                <p className="mt-2 text-xs leading-5 text-muted">{attritionSummary.disclaimer}</p>
+              </> : <p className="mt-3 text-sm text-muted">{attritionSummaryError ? 'Chưa tải được dự báo. Mở trang phân tích để thử lại.' : 'Chưa có dữ liệu dự báo.'}</p>}
+            <button type="button" onClick={() => navigate('/retention')} className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary">Xem phân tích <ArrowRight size={15} /></button>
+          </div>
+        </div>
+      </section>}
+
+      <section className="grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
+        <div className="space-y-6">
+          <section className="rounded-2xl bg-surface p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <PeopleAIOrb size="md" state="idle" />
+                <div><h2 className="text-lg font-semibold">PeopleAI tóm tắt</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{canManage
+                  ? data.pendingTotal ? `Có ${data.pendingTotal} đơn đang chờ bạn xem xét. Mở hàng đợi để xem chi tiết và xử lý theo quyền.` : 'Không có đơn chờ xử lý trong phạm vi của bạn.'
+                  : data.unreadCount ? `Bạn có ${data.unreadCount} thông báo chưa đọc trong tài khoản.` : 'Chưa có thông tin mới cần bạn xử lý.'}</p></div>
               </div>
-            )}
-
-            <div className="h-60 w-full pt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                {isManager ? (
-                  <BarChart data={companyWeeklyAttendance} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
-                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--muted)', fontWeight: 500 }} axisLine={{ stroke: 'var(--line)', strokeWidth: 1 }} tickLine={false} />
-                    <YAxis allowDecimals={false} domain={[0, 55]} tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
-                    <Tooltip
-                      cursor={{ fill: 'var(--surface-2)', opacity: 0.5 }}
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="p-3 rounded-xl bg-surface border border-line shadow-lg text-xs space-y-1.5 font-sans">
-                              <p className="font-bold text-fg border-b border-line pb-1">{label}</p>
-                              <p className="text-fg font-medium flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" /> Đúng giờ:</span>
-                                <strong className="font-mono text-fg">{payload[0]?.value}</strong>
-                              </p>
-                              <p className="text-fg font-medium flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" /> Đi muộn:</span>
-                                <strong className="font-mono text-fg">{payload[1]?.value}</strong>
-                              </p>
-                              <p className="text-fg font-medium flex items-center justify-between gap-4">
-                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" /> Nghỉ phép:</span>
-                                <strong className="font-mono text-fg">{payload[2]?.value}</strong>
-                              </p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                    <Bar dataKey="onTime" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                    <Bar dataKey="late" fill="#F59E0B" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                    <Bar dataKey="leave" fill="#8B5CF6" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                  </BarChart>
-                ) : (
-                  <BarChart data={personalWeeklyAttendance} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
-                    <XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--muted)', fontWeight: 500 }} axisLine={{ stroke: 'var(--line)', strokeWidth: 1 }} tickLine={false} />
-                    <YAxis allowDecimals={false} domain={[0, 10]} tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'JetBrains Mono' }} axisLine={false} tickLine={false} />
-                    <Tooltip
-                      cursor={{ fill: 'var(--surface-2)', opacity: 0.5 }}
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          const h = Number(payload[0]?.value);
-                          return (
-                            <div className="p-3 rounded-xl bg-surface border border-line shadow-lg text-xs font-sans">
-                              <p className="font-bold text-fg mb-1">{label}</p>
-                              <p className="text-primary font-semibold">
-                                {h > 0 ? `${h} giờ làm việc` : 'Nghỉ ca'}
-                              </p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                    <Bar dataKey="hours" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={24} />
-                  </BarChart>
-                )}
-              </ResponsiveContainer>
+              <button type="button" onClick={() => navigate(canManage ? '/leave-requests' : '/payrolls')} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line/50">{canManage ? 'Xem đơn từ' : 'Xem phiếu lương'} <ArrowRight size={15} /></button>
             </div>
           </section>
 
-          {/* Quick info card phong cách tinh tế */}
-          <div className="p-5 rounded-2xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/50 space-y-2">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-primary px-2.5 py-0.5 rounded-full bg-white dark:bg-surface border border-blue-200 dark:border-blue-800 inline-block">
-              ĐIỂM NHẤN PHÁP LÝ 2026
-            </span>
-            <p className="text-sm font-bold text-fg">
-              Áp dụng Biểu thuế lũy tiến 5 bậc &amp; Điều 98 BLLĐ
-            </p>
-            <p className="text-xs text-muted leading-relaxed font-normal">
-              Toàn bộ tiền lương làm thêm giờ (OT) hợp lệ được miễn thuế TNCN. Các khoản giảm trừ bản thân (15.5M) và người phụ thuộc (6.2M) tự động tính toán chính xác trên từng kỳ lương.
-            </p>
-          </div>
+          {canManage ? <section className="overflow-hidden rounded-2xl bg-surface">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
+              <div><h2 className="text-lg font-semibold">Công việc cần xử lý</h2><p className="mt-1 text-sm text-muted">Danh sách đơn từ thật trong phạm vi phê duyệt của bạn.</p></div>
+              <button type="button" onClick={() => navigate('/leave-requests')} className="text-sm font-semibold text-primary">Tất cả đơn từ <ArrowRight size={15} className="ml-1 inline" /></button>
+            </div>
+            {loading ? <div className="space-y-3 px-5 pb-5 sm:px-6"><div className="h-16 animate-pulse rounded-xl bg-surface-2" /><div className="h-16 animate-pulse rounded-xl bg-surface-2" /></div>
+              : data.pendingRequests.length ? <div className="divide-y divide-line">{data.pendingRequests.map((request) => {
+                const department = typeof request.userId?.departmentId === 'object' ? request.userId.departmentId.name : '';
+                return <article key={request._id} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                  <div className="min-w-0"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><h3 className="font-semibold">{request.userId?.fullName || 'Nhân viên'}</h3><span className="text-sm text-muted">{department}</span></div>
+                    <p className="mt-1 text-sm text-muted">{requestTypeLabel[request.type]} · {request.durationDays} ngày · {new Date(request.startDate).toLocaleDateString('vi-VN')}</p>
+                    <p className="mt-1 line-clamp-2 text-sm">{request.reason}</p></div>
+                  <div className="flex shrink-0 gap-2"><button type="button" disabled={pendingActionId === request._id} onClick={() => void actOnRequest(request, 'REJECT')} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-surface-2 disabled:opacity-50">Từ chối</button><button type="button" disabled={pendingActionId === request._id} onClick={() => void actOnRequest(request, 'APPROVE')} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50">{pendingActionId === request._id ? 'Đang lưu…' : <><Check size={16} /> Phê duyệt</>}</button></div>
+                </article>;
+              })}</div>
+              : <div className="px-6 pb-7 text-sm text-muted">{loadError ? 'Không tải được hàng đợi phê duyệt.' : 'Hiện chưa có đơn cần xử lý.'}</div>}
+          </section> : <section className="overflow-hidden rounded-2xl bg-surface">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
+              <div><h2 className="text-lg font-semibold">Đơn từ gần đây</h2><p className="mt-1 text-sm text-muted">Tiến độ các đơn bạn đã gửi.</p></div>
+              <button type="button" onClick={() => navigate('/leave-requests')} className="text-sm font-semibold text-primary">Mở đơn từ <ArrowRight size={15} className="ml-1 inline" /></button>
+            </div>
+            {loading ? <div className="mx-5 mb-5 h-20 animate-pulse rounded-xl bg-surface-2" />
+              : data.myRequests.length ? <div className="divide-y divide-line">{data.myRequests.map((request) => <div key={request._id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6"><div><p className="font-semibold">{requestTypeLabel[request.type]}</p><p className="mt-1 text-sm text-muted">{request.durationDays} ngày · {new Date(request.startDate).toLocaleDateString('vi-VN')}</p></div><span className="rounded-full bg-surface-2 px-3 py-1 text-sm font-medium">{requestStatusLabel[request.status]}</span></div>)}</div>
+              : <p className="px-6 pb-6 text-sm text-muted">Bạn chưa có đơn từ gần đây.</p>}
+          </section>}
+
+          {visibleWidgets.attendanceChart && <section data-dashboard-widget="attendanceChart" className="rounded-2xl bg-surface p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">Giờ công của tôi</h2><p className="mt-1 text-sm text-muted">Dữ liệu từ lịch sử chấm công cá nhân.</p></div><button type="button" onClick={() => navigate('/attendance')} className="text-sm font-semibold text-primary">Mở lịch sử <ArrowRight size={15} className="ml-1 inline" /></button></div>
+            <div className="mt-5 h-56" role="img" aria-label="Biểu đồ giờ công cá nhân trong bảy ngày gần nhất">
+              {loading ? <div className="h-full animate-pulse rounded-xl bg-surface-2" /> : chartData.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" /><XAxis dataKey="day" tick={{ fontSize: 12, fill: 'var(--fg-muted)' }} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} domain={[0, 12]} tick={{ fontSize: 12, fill: 'var(--fg-muted)' }} axisLine={false} tickLine={false} /><Tooltip formatter={(value) => [`${value} giờ`, 'Giờ công']} contentStyle={{ background: 'var(--surface)', borderColor: 'var(--line)', borderRadius: 12, color: 'var(--fg)' }} /><Bar dataKey="hours" name="Giờ công" fill="var(--primary)" radius={[7, 7, 0, 0]} maxBarSize={36} />
+              </BarChart></ResponsiveContainer> : <div className="flex h-full items-center justify-center rounded-xl bg-surface-2 px-5 text-center text-sm text-muted">Chưa có lịch sử chấm công để vẽ biểu đồ.</div>}
+            </div>
+          </section>}
         </div>
-      </div>
+
+        <aside className="flex flex-col gap-6">
+          {visibleWidgets.employeeHub && <section data-dashboard-widget="employeeHub" style={{ order: widgetOrder.indexOf('employeeHub') }} className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="employee-hub-title">
+            <div className="flex items-start justify-between gap-3"><div><h2 id="employee-hub-title" className="text-lg font-semibold">Không gian nhân viên</h2><p className="mt-1 text-sm text-muted">Tin tức, sự kiện và tài nguyên nội bộ đã duyệt.</p></div><CalendarDays size={18} className="text-primary" /></div>
+            {loading ? <div className="mt-5 h-20 animate-pulse rounded-xl bg-surface-2" /> : <div className="mt-4 space-y-4">
+              {!!data.employeeHub?.newsArticles.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Bản tin</p><div className="mt-2 space-y-2">{data.employeeHub.newsArticles.map((article) => <button key={article.id} type="button" onClick={() => navigate(`/newsroom/${article.slug}`)} className="block w-full rounded-xl bg-surface-2 p-3 text-left hover:bg-line/50"><span className="text-[11px] font-semibold text-primary">{article.category}</span><span className="mt-1 block text-sm font-semibold">{article.title}</span><span className="mt-1 block line-clamp-2 text-xs leading-5 text-muted">{article.excerpt}</span></button>)}</div></div>}
+              {!!data.employeeHub?.events.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Sự kiện sắp tới</p><div className="mt-2 space-y-2">{data.employeeHub.events.map((event) => <article key={event.id} className="overflow-hidden rounded-xl bg-surface-2">{event.imageUrl && <img src={event.imageUrl} alt={`Ảnh sự kiện ${event.title}`} loading="lazy" decoding="async" className="aspect-[16/6] w-full object-cover" />}<div className="p-3"><div className="flex items-start justify-between gap-3"><h3 className="text-sm font-semibold">{event.title}</h3><time className="shrink-0 text-right text-[11px] text-muted" dateTime={event.startsAt}>{new Date(event.startsAt).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' })}</time></div>{event.description && <p className="mt-1 text-xs leading-5 text-muted">{event.description}</p>}{event.location && <p className="mt-2 text-xs font-medium text-primary">{event.location}</p>}</div></article>)}</div></div>}
+              {!!data.employeeHub?.onboardingGuides.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Onboarding &amp; sổ tay</p><div className="mt-2 space-y-2">{data.employeeHub.onboardingGuides.map((guide, index) => <a key={guide.id} href={guide.url || undefined} target={guide.url.startsWith('https://') ? '_blank' : undefined} rel={guide.url.startsWith('https://') ? 'noreferrer' : undefined} className="flex items-center gap-3 overflow-hidden rounded-xl bg-surface-2 hover:bg-line/50">{guide.imageUrl ? <img src={guide.imageUrl} alt="" loading="lazy" decoding="async" className="h-20 w-24 shrink-0 object-cover" /> : <span className="p-3"><OnboardingArtwork index={index} /></span>}<span className="min-w-0 py-3 pr-3"><span className="block text-sm font-semibold">{guide.title}</span>{guide.description && <span className="mt-1 block text-xs leading-5 text-muted">{guide.description}</span>}</span></a>)}</div></div>}
+              {!!data.employeeHub?.learningPaths.length && <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted"><GraduationCap size={15} className="text-primary" />Lộ trình học tập</p>
+                  <button type="button" className="min-h-10 text-xs font-semibold text-primary" onClick={() => navigate('/learning')}>Xem tất cả ({data.employeeHub.learningPaths.length})</button>
+                </div>
+                <LearningList compact paths={data.employeeHub.learningPaths} onChange={(update) => setData((current) => current.employeeHub ? {
+                  ...current, employeeHub: { ...current.employeeHub, learningPaths: update(current.employeeHub.learningPaths) },
+                } : current)} />
+              </div>}
+              {!!data.employeeHub?.celebrations.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Sắp tới · chỉ người đã đồng ý hiển thị</p><div className="mt-2 space-y-2">{data.employeeHub.celebrations.map((celebration, index) => <div key={`${celebration.kind}-${celebration.date}-${index}`} className="flex items-center justify-between gap-3 rounded-xl bg-primary/5 p-3"><div><p className="text-sm font-semibold">{celebration.name}</p><p className="text-xs text-muted">{celebration.label}</p></div><time dateTime={celebration.date} className="shrink-0 text-right text-xs font-medium text-primary">{celebration.daysUntil === 0 ? 'Hôm nay' : `Còn ${celebration.daysUntil} ngày`}</time></div>)}</div></div>}
+              {!!data.employeeHub?.holidays.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Ngày nghỉ sắp tới</p><div className="mt-2 divide-y divide-line">{data.employeeHub.holidays.map((holiday) => <div key={`${holiday.date}-${holiday.name}`} className="flex items-center justify-between gap-3 py-2 text-sm"><span>{holiday.name}</span><time className="shrink-0 text-xs text-muted" dateTime={holiday.date}>{new Date(`${holiday.date}T12:00:00`).toLocaleDateString('vi-VN')}</time></div>)}</div></div>}
+              <form onSubmit={(event) => void submitFeedback(event)} className="rounded-xl border border-line bg-bg p-4">
+                <h3 className="text-sm font-semibold">Góp ý ẩn danh</h3><p className="mt-1 text-xs leading-5 text-muted">Không lưu danh tính hoặc IP. Vui lòng không ghi tên hay thông tin nhận diện trong nội dung.</p>
+                <label className="sr-only" htmlFor="employee-feedback-category">Danh mục góp ý</label><select id="employee-feedback-category" value={feedbackCategory} onChange={(event) => setFeedbackCategory(event.target.value as typeof feedbackCategory)} className="app-input mt-3"><option value="IDEA">Ý tưởng</option><option value="WORKPLACE">Môi trường làm việc</option><option value="OTHER">Khác</option></select>
+                <label className="sr-only" htmlFor="employee-feedback-message">Nội dung góp ý ẩn danh</label><textarea id="employee-feedback-message" maxLength={1500} minLength={10} rows={3} value={feedbackMessage} onChange={(event) => setFeedbackMessage(event.target.value)} className="app-input mt-2" placeholder="Chia sẻ ý tưởng hoặc điều có thể cải thiện (10–1500 ký tự)…" />
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] text-muted">Tối đa 5 góp ý mỗi giờ.</span><button type="submit" disabled={feedbackSending || feedbackMessage.trim().length < 10} className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white disabled:opacity-50">{feedbackSending ? 'Đang gửi…' : 'Gửi góp ý'}</button></div>
+                {feedbackNotice && <p role="status" className="mt-2 text-xs text-muted">{feedbackNotice}</p>}
+              </form>
+              {!!data.employeeHub?.surveys.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Khảo sát nội bộ · ẩn danh</p><div className="mt-2 space-y-3">{data.employeeHub.surveys.map((survey) => {
+                const total = survey.responseCount || 0;
+                return <section key={survey.id} className="rounded-xl border border-line bg-bg p-4"><h3 className="text-sm font-semibold">{survey.question}</h3>{survey.closesAt && <p className="mt-1 text-[11px] text-muted">Đóng {new Date(survey.closesAt).toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
+                  {!survey.hasVoted ? <><div className="mt-3 space-y-2">{survey.options.map((option) => <label key={option.id} className="flex min-h-10 items-center gap-2 rounded-lg bg-surface p-2 text-sm"><input type="radio" name={`survey-${survey.id}`} checked={surveySelections[survey.id] === option.id} onChange={() => setSurveySelections((current) => ({ ...current, [survey.id]: option.id }))} />{option.label}</label>)}</div><button type="button" disabled={!surveySelections[survey.id] || surveySendingId === survey.id} onClick={() => void submitSurveyVote(survey.id)} className="mt-3 min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white disabled:opacity-50">{surveySendingId === survey.id ? 'Đang gửi…' : 'Gửi câu trả lời ẩn danh'}</button></>
+                    : <div className="mt-3 space-y-2"><p className="text-xs text-muted">Đã ghi nhận phiếu của trình duyệt này. Tài khoản của bạn không được gắn vào câu trả lời.</p>{survey.resultsVisible ? survey.options.map((option) => { const count = option.votes || 0; const percent = total ? Math.round(count / total * 100) : 0; return <div key={option.id}><div className="flex justify-between gap-3 text-xs"><span>{option.label}</span><span className="tabular-nums">{percent}% · {count}</span></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} /></div></div>; }) : <p className="text-xs font-medium text-primary">Kết quả tổng hợp sẽ hiện khi có ít nhất 5 phản hồi.</p>}</div>}
+                </section>;
+              })}</div>{surveyNotice && <p role="status" className="mt-2 text-xs text-muted">{surveyNotice}</p>}</div>}
+              {!data.employeeHub?.newsArticles.length && !data.employeeHub?.events.length && !data.employeeHub?.onboardingGuides.length && !data.employeeHub?.learningPaths.length && !data.employeeHub?.holidays.length && !data.employeeHub?.celebrations.length && <p className="rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có nội dung nội bộ được xuất bản.</p>}
+            </div>}
+          </section>}
+
+          {visibleWidgets.payroll && canViewCompany && <section data-dashboard-widget="payroll" style={{ order: widgetOrder.indexOf('payroll') }} className="rounded-2xl bg-surface p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-semibold">Kỳ lương hiện tại</h2><p className="mt-1 text-sm text-muted">{new Date(`${period}-01T12:00:00`).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}</p></div><LockKeyhole size={19} className="text-primary" /></div>
+            <p className="mt-5 text-xl font-semibold">{loading || data.payroll === null ? 'Chưa có dữ liệu kỳ lương' : payrollLocked ? 'Kỳ lương đã khóa' : 'Kỳ lương đang mở'}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">Trạng thái lấy từ hồ sơ lương của kỳ hiện tại.</p>
+            <button type="button" onClick={() => navigate('/payrolls')} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line/50">Mở bảng lương <ArrowRight size={15} /></button>
+          </section>}
+
+          {visibleWidgets.notifications && <section data-dashboard-widget="notifications" style={{ order: widgetOrder.indexOf('notifications') }} className="rounded-2xl bg-surface p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Thông báo gần đây</h2><p className="mt-1 text-sm text-muted">Chỉ hiển thị thông báo của tài khoản này.</p></div><Bell size={18} className="text-primary" /></div>
+            {loading ? <div className="mt-5 h-24 animate-pulse rounded-xl bg-surface-2" />
+              : data.notifications.length ? <div className="mt-4 divide-y divide-line">{data.notifications.map((item) => <article key={item._id} className="py-4 first:pt-1"><div className="flex items-start gap-3"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.isRead ? 'bg-line' : 'bg-primary'}`} /><div className="min-w-0"><h3 className="font-semibold">{item.title}</h3><p className="mt-1 text-sm leading-6 text-muted">{item.message}</p>
+                {item.type === 'INTERVIEW_RESPONSE' && (isCEO || isHR) && <button type="button"
+                  onClick={() => navigate('/recruitment', { state: { interview: { jobId: item.data?.jobId, candidateId: item.data?.candidateId } } })}
+                  className="min-h-11 text-sm font-semibold text-primary hover:underline">Xem phản hồi phỏng vấn</button>}
+                <time className="mt-2 block text-xs text-muted" dateTime={item.createdAt}>{formatRelativeDate(item.createdAt)}</time></div></div></article>)}</div>
+              : <p className="mt-5 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có thông báo.</p>}
+          </section>}
+
+          {visibleWidgets.assistant && <section data-dashboard-widget="assistant" style={{ order: widgetOrder.indexOf('assistant') }} className="rounded-2xl bg-[#10132B] p-5 text-white sm:p-6">
+            <div className="flex items-center gap-3"><PeopleAIOrb size="md" state="connected" /><h2 className="text-lg font-semibold">Trợ lý PeopleAI</h2></div>
+            <p className="mt-4 text-sm leading-6 text-slate-200">Hỏi về tác vụ trong phạm vi tài khoản. Câu trả lời và dữ liệu nhạy cảm vẫn tuân theo quyền hiện có.</p>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('peopleai:open'))} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold hover:bg-white/15">Mở trợ lý <ArrowRight size={15} /></button>
+          </section>}
+
+          {visibleWidgets.shortcuts && <section data-dashboard-widget="shortcuts" style={{ order: widgetOrder.indexOf('shortcuts') }} className="rounded-2xl bg-surface p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Lối tắt theo vai trò</h2>
+            {!!favoriteShortcuts.length && <div className="mt-3"><p className="text-xs font-semibold text-muted">Đã ghim</p><div className="mt-2 grid gap-2">{favoriteShortcuts.map((id) => shortcutOptions.find((item) => item.id === id)).filter((item) => item !== undefined).map((item) => <QuickLink key={`favorite-${item.id}`} icon={item.icon} label={item.label} onClick={() => navigate(item.path)} />)}</div></div>}
+            <div className="mt-4 grid gap-2">
+              <QuickLink icon={FileText} label={canManage ? 'Đơn chờ duyệt' : 'Đơn từ của tôi'} onClick={() => navigate('/leave-requests')} />
+              <QuickLink icon={BriefcaseBusiness} label={canViewCompany ? 'Tuyển dụng' : 'Phiếu lương cá nhân'} onClick={() => navigate(canViewCompany ? '/recruitment' : '/payrolls')} />
+              {(isCEO || isHR) && <QuickLink icon={ShieldCheck} label="Cấu hình hệ thống" onClick={() => navigate('/settings')} />}
+              {isCEO && <QuickLink icon={Activity} label="Nhật ký kiểm toán" onClick={() => navigate('/audit-logs')} />}
+              {(isCEO || isHR) && <QuickLink icon={CalendarDays} label="Kho tri thức AI" onClick={() => navigate('/rag-knowledge')} />}
+            </div>
+          </section>}
+        </aside>
+      </section>
+
+      {toast && <div role={toast.isError ? 'alert' : 'status'} className={`fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${toast.isError ? 'bg-rose-700' : 'bg-emerald-700'}`}>
+        {toast.isError ? <X size={18} /> : <CheckCircle2 size={18} />}{toast.message}
+      </div>}
     </div>
   );
 };
+
+const QuickLink: React.FC<{ icon: React.ComponentType<{ size?: number; className?: string }>; label: string; onClick: () => void }> = ({ icon: Icon, label, onClick }) => (
+  <button type="button" onClick={onClick} className="flex min-h-11 items-center justify-between rounded-xl bg-surface-2 px-4 text-left text-sm font-medium transition hover:bg-line/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+    <span className="inline-flex items-center gap-3"><Icon size={17} className="text-primary" />{label}</span><ArrowRight size={15} className="text-muted" />
+  </button>
+);

@@ -9,6 +9,57 @@ import { uploadAvatarToCloudinary } from '../config/cloudinary.js';
 import { EmailService } from './emailService.js';
 import { createAndSendNotification } from './notificationService.js';
 
+const DEFAULT_WORKSPACE_PREFERENCES = {
+  density: 'COMFORTABLE',
+  visibleWidgets: ['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts', 'attendanceChart'],
+  widgetOrder: ['employeeHub', 'payroll', 'notifications', 'assistant', 'shortcuts'],
+  favoriteShortcuts: [],
+};
+
+export const getWorkspacePreferences = async (userId, companyId) => {
+  const user = await User.findOne({ _id: userId, companyId }).select('+workspacePreferences').lean();
+  if (!user) { const error = new Error('Không tìm thấy tài khoản'); error.statusCode = 404; throw error; }
+  return { ...DEFAULT_WORKSPACE_PREFERENCES, ...(user.workspacePreferences || {}) };
+};
+
+export const updateWorkspacePreferences = async (userId, companyId, preferences) => {
+  const user = await User.findOneAndUpdate(
+    { _id: userId, companyId },
+    { $set: { workspacePreferences: preferences } },
+    { new: true, runValidators: true },
+  ).select('+workspacePreferences').lean();
+  if (!user) { const error = new Error('Không tìm thấy tài khoản'); error.statusCode = 404; throw error; }
+  return { ...DEFAULT_WORKSPACE_PREFERENCES, ...(user.workspacePreferences || {}) };
+};
+
+export const getCelebrationPreferences = async (userId, companyId) => {
+  const user = await User.findOne({ _id: userId, companyId }).select('+dateOfBirth +profilePrivacy').lean();
+  if (!user) { const error = new Error('Không tìm thấy tài khoản'); error.statusCode = 404; throw error; }
+  return {
+    dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().slice(0, 10) : '',
+    showBirthdayInHub: Boolean(user.profilePrivacy?.showBirthdayInHub),
+    showWorkAnniversaryInHub: Boolean(user.profilePrivacy?.showWorkAnniversaryInHub),
+  };
+};
+
+export const updateCelebrationPreferences = async (userId, companyId, preferences) => {
+  const user = await User.findOneAndUpdate(
+    { _id: userId, companyId },
+    { $set: {
+      dateOfBirth: preferences.dateOfBirth ? new Date(`${preferences.dateOfBirth}T00:00:00.000Z`) : null,
+      'profilePrivacy.showBirthdayInHub': preferences.showBirthdayInHub,
+      'profilePrivacy.showWorkAnniversaryInHub': preferences.showWorkAnniversaryInHub,
+    } },
+    { new: true, runValidators: true },
+  ).select('+dateOfBirth +profilePrivacy').lean();
+  if (!user) { const error = new Error('Không tìm thấy tài khoản'); error.statusCode = 404; throw error; }
+  return {
+    dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().slice(0, 10) : '',
+    showBirthdayInHub: Boolean(user.profilePrivacy?.showBirthdayInHub),
+    showWorkAnniversaryInHub: Boolean(user.profilePrivacy?.showWorkAnniversaryInHub),
+  };
+};
+
 /**
  * Sinh mã nhân viên tự động NVxxxx
  */
@@ -291,10 +342,12 @@ export const updateUserRole = async (id, newRole, actor) => {
     {
       $set: {
         role: newRole,
-        'roleProposal.status': 'APPROVED',
-        'roleProposal.decidedBy': actor.id || actor._id,
-        'roleProposal.decidedAt': new Date(),
-        'roleProposal.comment': 'Bổ nhiệm trực tiếp bởi Tổng Giám Đốc (CEO)',
+        roleProposal: {
+          status: 'APPROVED',
+          decidedBy: actor.id || actor._id,
+          decidedAt: new Date(),
+          comment: 'Bổ nhiệm trực tiếp bởi Tổng Giám Đốc (CEO)',
+        },
       },
     },
     { new: true }

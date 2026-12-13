@@ -34,9 +34,11 @@ describe('Phân hệ Thông báo Thời gian thực (Socket.io & notifications)'
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
 
     app = createApp();
@@ -122,6 +124,7 @@ describe('Phân hệ Thông báo Thời gian thực (Socket.io & notifications)'
       await User.deleteMany({ companyId: companyB._id });
     });
     await Company.deleteMany({ _id: { $in: [companyA._id, companyB._id] } });
+    if (openedDatabase) await mongoose.connection.close();
   });
 
   describe('1. API REST /api/notifications', () => {
@@ -251,7 +254,45 @@ describe('Phân hệ Thông báo Thời gian thực (Socket.io & notifications)'
       expect(countRes.body.count).toBe(0);
     });
 
-    it('1.9 Xóa thông báo (/api/notifications/:id)', async () => {
+    it('1.9 Đánh dấu quan trọng, nhắc lại và khôi phục thông báo đến hạn trong phạm vi tài khoản', async () => {
+      const important = await request(app)
+        .patch(`/api/notifications/${testNotif1._id}/important`)
+        .set('Authorization', `Bearer ${tokenA1}`)
+        .send({ isImportant: true });
+      expect(important.status).toBe(200);
+      expect(important.body.data.isImportant).toBe(true);
+
+      const denied = await request(app)
+        .patch(`/api/notifications/${testNotif1._id}/important`)
+        .set('Authorization', `Bearer ${tokenA2}`)
+        .send({ isImportant: false });
+      expect(denied.status).toBe(404);
+
+      const remindAt = new Date(Date.now() + 10 * 60_000).toISOString();
+      const snoozed = await request(app)
+        .patch(`/api/notifications/${testNotif1._id}/snooze`)
+        .set('Authorization', `Bearer ${tokenA1}`)
+        .send({ remindAt });
+      expect(snoozed.status).toBe(200);
+      expect(snoozed.body.data.isRead).toBe(true);
+      expect(new Date(snoozed.body.data.remindAt).getTime()).toBe(new Date(remindAt).getTime());
+
+      const hiddenUntilDue = await request(app)
+        .get('/api/notifications')
+        .set('Authorization', `Bearer ${tokenA1}`);
+      expect(hiddenUntilDue.body.data.map((item) => item._id)).not.toContain(testNotif1._id.toString());
+
+      await tenantStore.run({ companyId: companyA._id.toString() }, async () => {
+        await Notification.updateOne({ _id: testNotif1._id, userId: userA1._id }, { $set: { remindAt: new Date(Date.now() - 1000), isRead: true } });
+      });
+      const due = await request(app)
+        .get('/api/notifications')
+        .set('Authorization', `Bearer ${tokenA1}`);
+      const released = due.body.data.find((item) => item._id === testNotif1._id.toString());
+      expect(released).toMatchObject({ isRead: false, remindAt: null, isImportant: true });
+    });
+
+    it('1.10 Xóa thông báo (/api/notifications/:id)', async () => {
       const res = await request(app)
         .delete(`/api/notifications/${testNotif2._id}`)
         .set('Authorization', `Bearer ${tokenA1}`);

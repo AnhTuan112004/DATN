@@ -2,12 +2,28 @@ import mammoth from 'mammoth';
 import * as XLSX from 'xlsx';
 import { getGeminiClient, getActiveModelName, executeWithKeyRotation } from './gemini.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { CvParserService } from '../services/cvParserService.js';
+import { AUDIT_ACTIONS } from '../config/constants.js';
 
 /**
- * Trích xuất nội dung văn bản từ buffer file Word (.docx), Excel (.xlsx, .xls), Text (.txt, .csv)
+ * Trích xuất nội dung văn bản từ PDF, Word (.docx), Excel (.xlsx, .xls) và Text (.txt, .csv)
  */
 export async function extractTextFromFile({ buffer, originalname, mimetype }) {
   const ext = (originalname.split('.').pop() || '').toLowerCase();
+
+  // 0. File PDF; use the shared parser but never log applicant/document filenames.
+  if (ext === 'pdf' || mimetype === 'application/pdf') {
+    if (buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      throw new Error('Nội dung tệp không khớp định dạng PDF.');
+    }
+    const parsed = await CvParserService.parseCvBuffer(buffer, originalname, { suppressErrors: true });
+    const text = String(parsed.text || '').trim();
+    const printableLength = text.replace(/[^\x20-\x7E\u00A0-\uFFFF\n\t]/g, '').length;
+    if (text.length < 20 || printableLength / text.length < 0.85) {
+      throw new Error('Không thể trích xuất nội dung PDF. Hãy kiểm tra tệp hoặc thử định dạng DOCX/TXT.');
+    }
+    return text;
+  }
 
   // 1. File Word .docx
   if (ext === 'docx' || mimetype?.includes('wordprocessingml')) {
@@ -158,7 +174,7 @@ ${extractedText.substring(0, 1000)}...
     await AuditLog.create({
       companyId: user.companyId,
       userId: user.userId,
-      action: 'AI_CHATBOT_CALL',
+      action: AUDIT_ACTIONS.AI_TOOL_CALL,
       details: {
         type: 'DOCUMENT_ANALYSIS',
         fileName: docName,

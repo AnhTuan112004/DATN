@@ -52,7 +52,10 @@ export const createApp = () => {
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(cookieParser());
 
-  // Phục vụ tệp CV upload tĩnh
+  // CV chứa dữ liệu ứng viên; chỉ được tải qua các route có xác thực hồ sơ.
+  app.use('/uploads/cvs', (req, res) => res.status(404).json({ success: false, error: 'Tài liệu yêu cầu liên kết truy cập được cấp quyền.' }));
+
+  // Tệp tài liệu khác giữ nguyên luồng phục vụ hiện có.
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   // Health check endpoint (for keep-alive by cron-job.org)

@@ -4,6 +4,10 @@
  */
 import nodemailer from 'nodemailer';
 
+const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[character]));
+
 let transporter = null;
 
 const getTransporter = () => {
@@ -31,6 +35,10 @@ const getTransporter = () => {
 };
 
 const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleInsight AI' }) => {
+  if (process.env.NODE_ENV === 'test') {
+    return { success: true, sentRealEmail: false, messageId: null, sentTo: to, subject, sentAt: new Date() };
+  }
+
   const client = getTransporter();
   let sentRealEmail = false;
   let messageId = null;
@@ -60,6 +68,19 @@ const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleIn
 };
 
 export class EmailService {
+  static async sendCandidatePortalAccessEmail({ candidateEmail, candidateName, portalUrl, companyName = 'PeopleInsight AI' }) {
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      return { success: false, sentRealEmail: false, reason: 'SMTP_UNAVAILABLE' };
+    }
+    const safeName = escapeHtml(candidateName);
+    const safeCompany = escapeHtml(companyName);
+    const safeUrl = escapeHtml(portalUrl);
+    const subject = `[${companyName}] Liên kết truy cập hồ sơ ứng tuyển`;
+    const text = `Xin chào ${candidateName},\n\nMở liên kết bảo mật trong vòng 15 phút để xem lịch sử ứng tuyển và phản hồi lịch phỏng vấn của bạn:\n${portalUrl}\n\nNếu bạn không yêu cầu liên kết này, hãy bỏ qua email.\n\n${companyName}`;
+    const html = `<!doctype html><html><body style="margin:0;background:#f6f8fc;color:#0f172a;font-family:Arial,sans-serif;padding:24px"><main style="max-width:560px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:28px"><p style="color:#635bff;font-weight:700">${safeCompany} · Candidate Portal</p><h1 style="font-size:22px">Liên kết hồ sơ ứng tuyển</h1><p>Xin chào ${safeName},</p><p>Dùng liên kết một lần dưới đây trong vòng 15 phút để mở hồ sơ và lịch phỏng vấn của bạn.</p><p style="margin:28px 0"><a href="${safeUrl}" style="display:inline-block;background:#635bff;color:white;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:700">Mở Candidate Portal</a></p><p style="font-size:13px;color:#64748b">Liên kết chỉ dùng một lần. Nếu bạn không yêu cầu email này, hãy bỏ qua.</p></main></body></html>`;
+    return sendMailHelper({ to: candidateEmail, subject, text, html, companyName });
+  }
+
   /**
    * 1. Gửi thư mời phỏng vấn đến ứng viên trúng tuyển vòng lọc hồ sơ AI
    */
@@ -71,8 +92,9 @@ export class EmailService {
     interviewTime,
     interviewLocation,
     interviewType = 'Trực tiếp tại văn phòng',
-    interviewerName = 'Hội đồng Tuyển dụng',
+    interviewerName = '',
     notes = '',
+    candidatePortalUrl = '',
     companyName = 'Tập Đoàn Công Nghệ PeopleInsight Việt Nam',
   }) {
     const formattedDate = interviewDate || 'Thứ Hai tuần tới';
@@ -83,15 +105,16 @@ export class EmailService {
     const textContent = `
 Kính gửi ${candidateName},
 
-Phòng Nhân sự ${companyName} xin chúc mừng bạn!
-Hồ sơ ứng tuyển của bạn cho vị trí "${jobTitle}" đã vượt qua vòng sàng lọc sơ bộ bằng AI với kết quả xuất sắc.
+Phòng Nhân sự ${companyName} xin gửi lời mời đến bạn.
+Chúng tôi trân trọng kính mời bạn tham dự buổi phỏng vấn cho vị trí "${jobTitle}". Đây là lời mời phỏng vấn của nhà tuyển dụng, không phải quyết định tuyển dụng cuối cùng.
 
-Chúng tôi trân trọng kính mời bạn tham dự buổi phỏng vấn trực tiếp:
+Thông tin buổi phỏng vấn
 - Vị trí: ${jobTitle}
-- Thời gian: ${formattedTime} — Ngày ${formattedDate}
+- Thời gian: ${formattedTime} — Ngày ${formattedDate} (giờ Việt Nam, UTC+7)
 - Địa điểm: ${formattedLocation} (${interviewType})
-- Người phỏng vấn: ${interviewerName}
+${interviewerName ? `- Người phỏng vấn: ${interviewerName}` : ''}
 ${notes ? `- Ghi chú chuẩn bị: ${notes}\n` : ''}
+${candidatePortalUrl ? `Theo dõi hồ sơ và phản hồi lịch tại: ${candidatePortalUrl}\n` : ''}
 
 Bạn vui lòng phản hồi email này để xác nhận tham dự.
 
@@ -126,15 +149,16 @@ Ban Tuyển dụng ${companyName}
     <div class="content">
       <div style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Kính gửi ${candidateName},</div>
       <p style="font-size: 14px; line-height: 1.6; color: #334155;">
-        Phòng Nhân sự <strong>${companyName}</strong> xin chúc mừng bạn! Hồ sơ ứng tuyển của bạn cho vị trí 
-        <strong style="color: #0f766e;">${jobTitle}</strong> đã hoàn thành xuất sắc vòng sàng lọc sơ bộ.
+        Phòng Nhân sự <strong>${companyName}</strong> trân trọng kính mời bạn tham dự buổi phỏng vấn cho vị trí
+        <strong style="color: #0f766e;">${jobTitle}</strong>. Đây là lời mời của nhà tuyển dụng, không phải quyết định tuyển dụng cuối cùng.
       </p>
       <div class="highlight-card">
-        <div class="info-row"><div class="info-label">📅 Thời gian:</div><div class="info-value"><strong>${formattedTime} — Ngày ${formattedDate}</strong></div></div>
-        <div class="info-row"><div class="info-label">📍 Địa điểm:</div><div class="info-value">${formattedLocation} (${interviewType})</div></div>
-        <div class="info-row"><div class="info-label">👤 Người phỏng vấn:</div><div class="info-value">${interviewerName}</div></div>
+        <div class="info-row"><div class="info-label">📅 Thời gian:</div><div class="info-value"><strong>${escapeHtml(formattedTime)} — Ngày ${escapeHtml(formattedDate)}</strong> (giờ Việt Nam, UTC+7)</div></div>
+        <div class="info-row"><div class="info-label">📍 Địa điểm:</div><div class="info-value">${escapeHtml(formattedLocation)} (${escapeHtml(interviewType)})</div></div>
+        ${interviewerName ? `<div class="info-row"><div class="info-label">Người phỏng vấn</div><div class="info-value">${escapeHtml(interviewerName)}</div></div>` : ''}
       </div>
-      ${notes ? `<p style="font-size: 13px; color: #92400e; background: #fffbeb; padding: 10px 14px; border-radius: 6px;"><strong>📝 Ghi chú:</strong> ${notes}</p>` : ''}
+      ${notes ? `<p style="white-space:pre-wrap;font-size:13px;color:#92400e;background:#fffbeb;padding:10px 14px;border-radius:6px"><strong>Hướng dẫn chuẩn bị</strong><br>${escapeHtml(notes)}</p>` : ''}
+      ${candidatePortalUrl ? `<p style="margin:22px 0"><a href="${escapeHtml(candidatePortalUrl)}" style="display:inline-block;background:#0f766e;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700">Mở Candidate Portal</a></p><p style="font-size:12px;color:#64748b">Yêu cầu liên kết đăng nhập bảo mật bằng email đã ứng tuyển.</p>` : ''}
       <p style="font-size: 14px; color: #334155; margin-top: 24px;">Trân trọng,<br><strong>Ban Tuyển Dụng & Nhân Sự ${companyName}</strong></p>
     </div>
     <div class="footer">Email tự động gửi từ hệ thống PeopleInsight AI. Mọi thắc mắc xin phản hồi trực tiếp email này.</div>

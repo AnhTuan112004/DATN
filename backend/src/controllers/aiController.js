@@ -53,7 +53,7 @@ export const sendChatMessage = async (req, res, next) => {
 
 /**
  * POST /api/ai/analyze-document
- * Tải file Word (.docx), Excel (.xlsx) hoặc nội dung văn bản để AI phân tích và tóm tắt thực tế
+ * Tải file PDF, Word (.docx), Excel (.xlsx) hoặc nội dung văn bản để AI phân tích và tóm tắt thực tế
  */
 export const analyzeDocument = async (req, res, next) => {
   try {

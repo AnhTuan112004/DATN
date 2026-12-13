@@ -1,11 +1,21 @@
 import express from 'express';
 import {
   getJobPostings,
+  getInterviewSuggestions,
   getPublicJobPostings,
+  getPublicCareerContent,
+  requestCandidatePortalAccess,
+  exchangeCandidatePortalToken,
+  getCandidatePortalApplications,
+  updateCandidatePortalProfile,
+  respondToCandidateInterview,
+  logoutCandidatePortal,
+  downloadCandidateCv,
   getPublicLocations,
   createJobPosting,
   applyJob,
   applyJobPublic,
+  smartFillCandidateCv,
   updateCandidateStatus,
   deleteCandidate,
   toggleJobStatus,
@@ -15,6 +25,9 @@ import { authenticate } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
 import { cvUpload } from '../middleware/cvUpload.js';
+import { candidatePortalAuth } from '../middleware/candidatePortalAuth.js';
+import { candidateCvSmartFillLimiter, candidatePortalRequestLimiter } from '../middleware/rateLimiter.js';
+import { cvSmartFillUpload } from '../middleware/cvSmartFillUpload.js';
 
 const router = express.Router();
 
@@ -22,8 +35,17 @@ const router = express.Router();
 // 1. PUBLIC ROUTES (Ứng viên bên ngoài nộp CV)
 // ==========================================
 router.get('/public/locations', getPublicLocations);
+router.get('/public/content', getPublicCareerContent);
 router.get('/public/jobs', getPublicJobPostings);
+router.post('/public/jobs/:id/smart-fill', candidateCvSmartFillLimiter, cvSmartFillUpload, smartFillCandidateCv);
 router.post('/public/jobs/:id/apply', cvUpload.single('cvFile'), applyJobPublic);
+router.post('/public/portal/request-access', candidatePortalRequestLimiter, requestCandidatePortalAccess);
+router.post('/public/portal/session', exchangeCandidatePortalToken);
+router.post('/public/portal/logout', logoutCandidatePortal);
+router.get('/public/portal/applications', candidatePortalAuth, getCandidatePortalApplications);
+router.get('/public/portal/applications/:jobId/:candidateId/cv', candidatePortalAuth, downloadCandidateCv);
+router.patch('/public/portal/applications/:jobId/:candidateId/profile', candidatePortalAuth, updateCandidatePortalProfile);
+router.patch('/public/portal/applications/:jobId/:candidateId/interview-response', candidatePortalAuth, respondToCandidateInterview);
 
 // ==========================================
 // 2. PROTECTED ROUTES (Yêu cầu đăng nhập nội bộ)
@@ -31,7 +53,9 @@ router.post('/public/jobs/:id/apply', cvUpload.single('cvFile'), applyJobPublic)
 router.use(authenticate);
 
 // Lấy danh sách tin tuyển dụng nội bộ
-router.get('/jobs', getJobPostings);
+router.get('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getJobPostings);
+router.get('/jobs/:id/interview-suggestions', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getInterviewSuggestions);
+router.get('/jobs/:jobId/candidates/:candidateId/cv', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), downloadCandidateCv);
 
 // Tạo tin tuyển dụng (CEO, HR_MANAGER)
 router.post('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createJobPosting);

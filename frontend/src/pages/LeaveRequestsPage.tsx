@@ -352,6 +352,7 @@ export const LeaveRequestsPage: React.FC = () => {
                       {canApprove && (
                         <button
                           onClick={() => handleOpenApproval(req)}
+                          aria-label={`${canApproveStage1 ? 'Duyệt cấp 1' : 'Duyệt cấp 2'} đơn của ${req.userId?.fullName || 'nhân viên'}`}
                           className={`px-3 py-1 rounded-lg font-semibold text-[11px] cursor-pointer ${canApproveStage1 ? 'bg-amber-500 text-white' : 'bg-primary text-white'
                             }`}
                         >
@@ -470,6 +471,7 @@ export const LeaveRequestsPage: React.FC = () => {
                           {canApprove && (
                             <button
                               onClick={() => handleOpenApproval(req)}
+                              aria-label={`${canApproveStage1 ? 'Duyệt cấp 1' : 'Duyệt cấp 2'} đơn của ${req.userId?.fullName || 'nhân viên'}`}
                               className={`px-2.5 py-1.5 rounded-lg font-semibold text-[11px] transition flex items-center gap-1 shadow-xs cursor-pointer ${canApproveStage1
                                   ? 'bg-amber-500 hover:bg-amber-400 text-white'
                                   : 'bg-primary hover:bg-blue-700 text-white'
@@ -505,16 +507,20 @@ export const LeaveRequestsPage: React.FC = () => {
 
           <div className="flex items-center space-x-1.5">
             <button
+              type="button"
+              aria-label="Trang trước"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="p-1.5 rounded-lg border border-line hover:bg-surface-2 text-muted hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-line text-muted transition hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
+              type="button"
+              aria-label="Trang sau"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="p-1.5 rounded-lg border border-line hover:bg-surface-2 text-muted hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-line text-muted transition hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

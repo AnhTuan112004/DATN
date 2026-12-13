@@ -332,7 +332,20 @@ describe('Phân Hệ ML Dự Báo Nguy Cơ Thôi Việc & Endpoint /api/analytic
       expect(res.body.data.features.overTime).toBe(1); // Do có 5h OT
     });
 
-    test('3.3. Trả về 404 khi cố tình tra cứu nhân sự của công ty khác (Cách ly Multi-tenant Fail-Closed)', async () => {
+    test('3.3. Summary-only cho Dashboard không trả thông tin nhận diện nhân sự', async () => {
+      const res = await request(app)
+        .get('/api/analytics/attrition-risk?summaryOnly=true')
+        .set('Authorization', `Bearer ${ceoToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.summary).toHaveProperty('totalEmployees');
+      expect(res.body.data.disclaimer).toContain('Điều 8 BLLĐ');
+      expect(res.body.data).not.toHaveProperty('allEmployees');
+      expect(res.body.data).not.toHaveProperty('topRiskEmployees');
+      expect(res.body.data).not.toHaveProperty('departmentBreakdown');
+    });
+
+    test('3.4. Trả về 404 khi cố tình tra cứu nhân sự của công ty khác (Cách ly Multi-tenant Fail-Closed)', async () => {
       const res = await request(app)
         .get(`/api/analytics/attrition-risk/${otherCompanyUser._id}`)
         .set('Authorization', `Bearer ${ceoToken}`);
@@ -341,7 +354,7 @@ describe('Phân Hệ ML Dự Báo Nguy Cơ Thôi Việc & Endpoint /api/analytic
       expect(res.body.success).toBe(false);
     });
 
-    test('3.4. Hệ thống tự động ghi nhận AuditLog khi HR/CEO xem phân tích nguy cơ thôi việc', async () => {
+    test('3.5. Hệ thống tự động ghi nhận AuditLog khi HR/CEO xem phân tích nguy cơ thôi việc', async () => {
       const log = await tenantStore.run({ companyId: company._id.toString() }, async () => {
         return await AuditLog.findOne({
           companyId: company._id,

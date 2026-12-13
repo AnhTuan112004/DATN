@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { companiesApi, type EmployeeHubData } from '../api/companies';
+import { LearningList } from '../components/common/LearningList';
+import { OnboardingArtwork } from '../components/common/OnboardingArtwork';
+
+export default function LearningPage() {
+  const [paths, setPaths] = useState<EmployeeHubData['learningPaths']>([]);
+  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  useEffect(() => {
+    if (status !== 'loading') return;
+    let active = true;
+    companiesApi.getEmployeeHub().then(({ data }) => {
+      if (!active) return;
+      setPaths(data.learningPaths || []);
+      setStatus('ready');
+    }).catch(() => { if (active) setStatus('error'); });
+    return () => { active = false; };
+  }, [status]);
+
+  const lessons = paths.flatMap(path => path.items);
+  const remaining = lessons.filter(item => !item.completed);
+  const minutes = remaining.reduce((sum, item) => sum + item.durationMinutes, 0);
+  const current = paths.find(path => path.items.some(item => item.completed) && path.items.some(item => !item.completed));
+  const next = current?.items.find(item => !item.completed) || remaining[0];
+
+  return <main className="mx-auto max-w-5xl space-y-7 pb-12">
+    <header className="flex items-center justify-between gap-4 rounded-3xl border border-line bg-primary/5 p-5 sm:p-8">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <h1 className="font-display text-3xl font-semibold">Góc học tập</h1>
+        {status === 'ready' && !!lessons.length && <>
+          <p className="mt-2 text-sm text-muted">Đã học {lessons.length - remaining.length}/{lessons.length} bài · {next ? 'Còn ' + minutes + ' phút' : 'Hoàn thành tất cả lộ trình'}</p>
+          {next && <a className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white" href={next.url} target="_blank" rel="noreferrer">
+            <span>{current ? 'Học tiếp' : 'Bắt đầu'} · {next.title}</span><ArrowUpRight size={17} className="shrink-0" />
+          </a>}
+        </>}
+      </div>
+      <OnboardingArtwork index={8} className="hidden w-48 shrink-0 sm:block lg:w-64" />
+    </header>
+    {status === 'loading' ? <p role="status">Đang tải lộ trình…</p> :
+      status === 'error' ? <div role="alert">Chưa tải được lộ trình. <button type="button" className="min-h-11 font-semibold text-primary" onClick={() => setStatus('loading')}>Thử lại</button></div> :
+      !paths.length ? <p>Chưa có lộ trình được đăng. Các bài học mới của công ty sẽ xuất hiện tại đây.</p> :
+      <section className="space-y-4">
+        <h2 className="font-display text-xl font-semibold">Lộ trình học tập ({paths.length})</h2>
+        <LearningList paths={paths} onChange={setPaths} />
+      </section>}
+  </main>;
+}

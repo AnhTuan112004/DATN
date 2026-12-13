@@ -69,6 +69,49 @@ export class PolicyService {
   }
 
   /**
+   * Cập nhật điều khoản nội quy theo ID (chỉ trong phạm vi công ty hiện tại)
+   */
+  static async updatePolicy(id, data) {
+    const tenant = tenantStore.getStore();
+    const allowed = {};
+    if (typeof data.title === 'string' && data.title.trim()) allowed.title = data.title.trim();
+    if (typeof data.content === 'string' && data.content.trim()) allowed.content = data.content.trim();
+    if (typeof data.category === 'string' && data.category.trim()) allowed.category = data.category.trim();
+    if (typeof data.sourceDocument === 'string') allowed.sourceDocument = data.sourceDocument.trim();
+
+    const updated = await PolicyChunk.findOneAndUpdate(
+      { _id: id, companyId: tenant?.companyId },
+      { $set: allowed },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      const error = new Error('Không tìm thấy tài liệu nội quy cần sửa');
+      error.statusCode = 404;
+      throw error;
+    }
+    return updated;
+  }
+
+  /**
+   * Xóa điều khoản nội quy khỏi kho tri thức AI
+   */
+  static async deletePolicy(id) {
+    const tenant = tenantStore.getStore();
+    const deleted = await PolicyChunk.findOneAndDelete({
+      _id: id,
+      companyId: tenant?.companyId,
+    }).lean();
+
+    if (!deleted) {
+      const error = new Error('Không tìm thấy tài liệu nội quy cần xóa');
+      error.statusCode = 404;
+      throw error;
+    }
+    return { deletedId: id };
+  }
+
+  /**
    * Seed dữ liệu mẫu nội quy lao động chuẩn nếu chưa có
    */
   static async seedDefaultPoliciesIfEmpty(companyId) {

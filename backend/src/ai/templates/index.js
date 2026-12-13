@@ -18,12 +18,16 @@ const getGreetingName = (user) => {
  */
 export const renderLeaveBalanceTemplate = (data, user) => {
   const name = getGreetingName(user);
-  const annualTotal = data.annualTotal || 12;
-  const annualUsed = data.annualUsed || 0;
-  const seniorityBonusDays = data.seniorityBonusDays || 0;
-  const annualRemaining = Math.max(0, annualTotal + seniorityBonusDays - annualUsed);
-  const sickUsed = data.sickUsed || 0;
-  const sickRemaining = Math.max(0, 30 - sickUsed);
+  if (!data) return `Dạ **${name}** ơi, hệ thống chưa tìm thấy số dư phép trong hồ sơ của bạn. Vui lòng liên hệ HR để kiểm tra dữ liệu.`;
+  const annualTotal = Number.isFinite(data.annualTotal) ? data.annualTotal : null;
+  const seniorityBonusDays = Number.isFinite(data.seniorityBonusDays) ? data.seniorityBonusDays : 0;
+  const annualBase = annualTotal === null ? null : Math.max(0, annualTotal - seniorityBonusDays);
+  const annualUsed = Number.isFinite(data.annualUsed) ? data.annualUsed : 0;
+  const annualRemaining = Number.isFinite(data.annualRemaining)
+    ? data.annualRemaining
+    : annualTotal === null ? null : Math.max(0, annualTotal - annualUsed);
+  const sickUsed = Number.isFinite(data.sickUsed) ? data.sickUsed : 0;
+  const sickRemaining = Number.isFinite(data.sickRemaining) ? data.sickRemaining : Math.max(0, 30 - sickUsed);
 
   return `Dạ em gửi **${name}** thông tin số dư phép năm và nghỉ ốm tính đến thời điểm hiện tại nhé:
 
@@ -31,13 +35,13 @@ export const renderLeaveBalanceTemplate = (data, user) => {
 
 | Chỉ tiêu nghỉ phép | Số ngày | Căn cứ / Ghi chú |
 | :--- | :---: | :--- |
-| **Hạn mức phép năm tiêu chuẩn** | **${annualTotal} ngày** | Điều 113 Bộ luật Lao động |
+| **Hạn mức phép năm tiêu chuẩn** | **${annualBase ?? 'Chưa cập nhật'}${annualBase === null ? '' : ' ngày'}** | Điều 113 Bộ luật Lao động |
 | - Thâm niên công tác cộng thêm | +${seniorityBonusDays} ngày | +1 ngày mỗi 5 năm (Điều 114 BLLĐ) |
 | - Số ngày phép năm đã sử dụng | -${annualUsed} ngày | Đã duyệt chính thức |
-| **Số ngày phép năm còn lại khả dụng** | **${annualRemaining} ngày** | Khả dụng để xin nghỉ |
+| **Số ngày phép năm còn lại khả dụng** | **${annualRemaining ?? 'Chưa cập nhật'}${annualRemaining === null ? '' : ' ngày'}** | Số dư đã lưu trong hồ sơ |
 | **Nghỉ ốm hưởng chế độ BHXH đã dùng** | **${sickUsed} ngày** | Tối đa 30 ngày/năm (Còn lại: ${sickRemaining} ngày) |
 
-💡 *Bật mí nhỏ:* Bạn hiện còn **${annualRemaining} ngày phép** khả dụng. Nếu có kế hoạch nghỉ ngơi, bạn nhớ làm đơn xin phép trước trên hệ thống để cấp trên duyệt nhé! Cần em hỗ trợ gì thêm cứ nhắn em nha 😊`;
+💡 *Bật mí nhỏ:* ${annualRemaining === null ? 'Số ngày phép còn lại chưa được cập nhật trong hồ sơ.' : `Bạn hiện còn **${annualRemaining} ngày phép** khả dụng.`} Nếu có kế hoạch nghỉ ngơi, bạn nhớ làm đơn xin phép trước trên hệ thống để cấp trên duyệt nhé!`;
 };
 
 /**
@@ -95,17 +99,21 @@ ${lockStatusBadge}
  */
 export const renderAttendanceTemplate = (data, user) => {
   const name = getGreetingName(user);
+  if (!data.hasAttendanceData && data.approvedLeaveRequests === 0) {
+    return `Dạ em chưa tìm thấy bản ghi chấm công hoặc đơn nghỉ phép đã duyệt của **${name}** từ **${data.from}** đến **${data.to}**. Kiểm tra thành công nhưng khoảng thời gian này chưa có dữ liệu.`;
+  }
   return `Dạ em đã tổng hợp tình hình chấm công của **${name}** từ ngày **${data.from}** đến **${data.to}** như sau ạ:
 
 ### ⏱️ Báo Cáo Tổng Hợp Chấm Công (${data.from} đến ${data.to})
 
-- **Số ngày công thực tế:** **${data.actualDays} ngày** (trên ${data.standardDays} ngày công chuẩn)
-- **Số lần đi muộn / về sớm:** **${data.lateCount} lần** ${data.lateCount > 2 ? '⚠️ *(Bạn nhớ chú ý giờ giấc để đảm bảo nội quy chuyên cần nhé!)*' : '✅ *(Rất tốt, phong độ làm việc rất chuẩn chỉnh!)*'}
-- **Tổng số giờ làm thêm (OT):** **${data.totalOtHours.toFixed(1)} giờ** (OT ngày: ${data.otWeekdayHours.toFixed(1)}h, Cuối tuần: ${data.otWeekendHours.toFixed(1)}h, Ca đêm: ${data.nightHours.toFixed(1)}h)
-- **Số ngày nghỉ phép có lương:** **${data.paidLeaveDays} ngày**
-- **Trạng thái chuyên cần:** **${data.attendanceRate}%**
+- **Ngày có bản ghi chấm công hợp lệ:** **${data.actualDays} ngày**
+- **Ngày có ghi nhận đi muộn:** **${data.lateCount} ngày** | **Ngày về sớm:** **${data.earlyLeaveCount} ngày**
+- **Tổng giờ làm việc đã ghi:** **${data.workHours.toFixed(1)} giờ**
+- **Tổng OT đã ghi nhận:** **${data.totalOtHours.toFixed(1)} giờ** (Ngày thường: ${data.otWeekdayHours.toFixed(1)}h; cuối tuần: ${data.otWeekendHours.toFixed(1)}h)
+- **Giờ ca đêm đã ghi nhận:** **${data.nightHours.toFixed(1)} giờ**
+- **Đơn nghỉ phép đã duyệt trong khoảng:** **${data.approvedLeaveRequests} đơn**
 
-✨ Chúc bạn có những ngày làm việc thật nhiều năng lượng và hiệu quả nhé!`;
+*Các chỉ số được tính từ log chấm công hợp lệ và đơn nghỉ phép HR đã duyệt; không ước tính ngày công chuẩn hoặc tỷ lệ chuyên cần.*`;
 };
 
 /**
@@ -120,11 +128,12 @@ export const renderTeamLeaveTemplate = (data, user) => {
 
 | Chỉ tiêu quản lý đội ngũ | Số liệu thực tế | Đánh giá |
 | :--- | :---: | :--- |
-| **Tổng số nhân sự trực thuộc** | **${data.totalEmployees} người** | Quy mô bộ phận |
-| **Tổng số đơn xin nghỉ phép trong kỳ** | **${data.totalRequests} đơn** | Đã duyệt: ${data.approvedRequests} \| Chờ duyệt: ${data.pendingRequests} |
-| **Số lượt làm thêm giờ (OT) toàn đội** | **${data.totalOtHours || 0} giờ** | |
-| **Nhân sự vắng mặt hôm nay** | **${data.absentToday} người** | Điểm danh thời gian thực |
-| **Tỷ lệ chuyên cần bình quân** | **${data.attendanceRate}%** | ${data.attendanceRate >= 95 ? '🟢 Xuất sắc' : '🟡 Cần cải thiện'} |
+| **Nhân sự đang hoạt động** | **${data.totalEmployees} người** | Theo hồ sơ nhân sự hiện có |
+| **Đơn nghỉ phép trong kỳ** | **${data.totalRequests} đơn** | Đã duyệt: ${data.approvedRequests} \| Đang chờ: ${data.pendingRequests} \| Từ chối/đã hủy: ${data.rejectedRequests} |
+| **Lượt check-in hợp lệ hôm nay** | **${data.hasTodayAttendanceData ? `${data.checkedInToday} người` : 'Chưa có dữ liệu chấm công hôm nay'}** | Chỉ tính bản ghi hợp lệ |
+| **Đi muộn có ghi nhận hôm nay** | **${data.hasTodayAttendanceData ? `${data.lateToday} người` : 'Chưa có dữ liệu chấm công hôm nay'}** | Theo log chấm công |
+| **Đã chốt vắng mặt hôm nay** | **${data.hasTodayAttendanceData ? `${data.absentToday} người` : 'Chưa có dữ liệu chấm công hôm nay'}** | Theo trạng thái ABSENT đã lưu |
+| **Tổng OT đã ghi nhận trong kỳ** | **${Number(data.totalOtHours || 0).toFixed(1)} giờ** | Cộng từ log chấm công |
 
 > 🔒 *Lưu ý bảo mật: Theo phân quyền hệ thống, Quản lý bộ phận chỉ được xem dữ liệu chuyên cần, tuyệt đối không được xem dữ liệu lương của nhân viên.*`;
 };
@@ -135,14 +144,9 @@ export const renderTeamLeaveTemplate = (data, user) => {
 export const renderUnsupportedTemplate = (user, message = '') => {
   const name = getGreetingName(user);
   const lower = (message || '').toLowerCase();
+  const normalizedMessage = lower.normalize('NFD').replace(/\p{Diacritic}/gu, '');
   const isAskingOther =
-    lower.includes('lương của') ||
-    lower.includes('thu nhập của') ||
-    lower.includes('phiếu lương của') ||
-    lower.includes('bảng lương của') ||
-    lower.includes('hợp đồng của') ||
-    lower.includes('chấm công của') ||
-    lower.includes('hồ sơ của') ||
+    /(?:luong|thu nhap|phieu luong|bang luong|hop dong|cham cong|ho so)\s+cua\s+(?!(?:toi|minh|ban than|chinh toi|chinh minh)\b)[\p{L}\p{N}]/u.test(normalizedMessage) ||
     lower.includes('của sếp') ||
     lower.includes('của đồng nghiệp') ||
     lower.includes('người khác') ||
@@ -171,7 +175,7 @@ Nếu bạn muốn tra cứu thông tin của bản thân, cứ nhắn em nhé! 
 ### 💡 Hướng Dẫn Yêu Cầu Hợp Lệ
 Em là **Trợ Lý Nhân Sự AI PeopleInsight**. Em có thể hỗ trợ bạn:
 - 💬 **Trò chuyện & Hỗ trợ công việc:** Tâm sự, chào hỏi, chia sẻ mẹo làm việc hiệu quả, kể chuyện vui giải tỏa áp lực.
-- 📎 **Đọc & Phân tích tài liệu:** Bấm biểu tượng kẹp ghim 📎 tải file Word (\`.docx\`) hoặc Excel (\`.xlsx\`) để em tóm tắt và đối soát.
+- 📎 **Đọc & Phân tích tài liệu:** Bấm biểu tượng kẹp ghim 📎 tải file PDF, Word (\`.docx\`) hoặc Excel (\`.xlsx\`) để em tóm tắt và đối soát.
 - 💰 **Tra cứu dữ liệu cá nhân:** Số dư phép năm, phiếu lương chi tiết, lịch sử chấm công, hợp đồng lao động.
 - 📖 **Nội quy công ty:** Tra cứu quy chế làm việc, làm thêm giờ OT, chế độ phúc lợi và văn hóa doanh nghiệp.
 

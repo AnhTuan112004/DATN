@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BookOpen,
   BriefcaseBusiness,
   Building2,
+  CalendarDays,
   Calculator,
   ChevronDown,
   Clock,
+  GraduationCap,
   FileText,
   Globe,
   KeyRound,
@@ -13,9 +16,17 @@ import {
   LogOut,
   MapPin,
   Menu,
+  MoreHorizontal,
+  Newspaper,
+  PanelLeftClose,
+  PanelLeftOpen,
   ScanFace,
   Search,
+  Sparkles,
+  ShieldCheck,
+  SlidersHorizontal,
   TrendingDown,
+  User,
   UserCheck,
   Users,
   X,
@@ -31,38 +42,103 @@ import { ChatWidget } from '../chat/ChatWidget';
 import { CommandPalette } from '../common/CommandPalette';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { ErrorBoundary } from '../common/ErrorBoundary';
+import { PWAInstallAction } from '../common/PWAInstallAction';
 
 interface NavItem {
   name: string;
+  employeeName?: string; // Nhãn riêng cho nhân viên / quản lý không xem lương toàn công ty
   path: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   roles?: Role[];
 }
 
-const navItems: NavItem[] = [
-  { name: 'Bảng điều khiển', path: '/', icon: LayoutDashboard },
-  { name: 'Hồ sơ nhân sự', path: '/users', icon: Users, roles: ['CEO', 'HR_MANAGER', 'MANAGER'] },
-  { name: 'Phòng ban', path: '/departments', icon: Building2 },
-  { name: 'Địa điểm', path: '/locations', icon: MapPin, roles: ['CEO', 'HR_MANAGER'] },
-  { name: 'Chấm công', path: '/attendance', icon: Clock },
-  { name: 'Kiosk', path: '/kiosk', icon: ScanFace, roles: ['CEO', 'HR_MANAGER'] },
-  { name: 'Đơn từ', path: '/leave-requests', icon: FileText },
-  { name: 'Bảng lương', path: '/payrolls', icon: Calculator },
-  { name: 'Dự báo thôi việc', path: '/retention', icon: TrendingDown, roles: ['CEO', 'HR_MANAGER'] },
-  { name: 'Tuyển dụng', path: '/recruitment', icon: BriefcaseBusiness, roles: ['CEO', 'HR_MANAGER'] },
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const navGroups: NavGroup[] = [
+  {
+    label: 'TỔNG QUAN',
+    items: [
+      { name: 'Bảng điều khiển', path: '/', icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: 'NHÂN SỰ & TỔ CHỨC',
+    items: [
+      { name: 'Hồ sơ nhân sự', path: '/users', icon: Users, roles: ['CEO', 'HR_MANAGER', 'MANAGER'] },
+      { name: 'Phòng ban', path: '/departments', icon: Building2 },
+      { name: 'Tuyển dụng AI', path: '/recruitment', icon: BriefcaseBusiness, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Careers & Newsroom', path: '/recruitment-cms', icon: Newspaper, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Employee Hub CMS', path: '/employee-hub-cms', icon: CalendarDays, roles: ['CEO', 'HR_MANAGER'] },
+    ],
+  },
+  {
+    label: 'CHẤM CÔNG & ĐƠN TỪ',
+    items: [
+      { name: 'Chấm công', path: '/attendance', icon: Clock },
+      { name: 'Đào tạo', path: '/learning', icon: GraduationCap },
+      { name: 'Đơn từ', path: '/leave-requests', icon: FileText },
+      { name: 'Địa điểm GPS', path: '/locations', icon: MapPin, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Kiosk FaceID', path: '/kiosk', icon: ScanFace, roles: ['CEO', 'HR_MANAGER'] },
+    ],
+  },
+  {
+    label: 'TÀI CHÍNH & PHÂN TÍCH',
+    items: [
+      { name: 'Bảng lương 2026', employeeName: 'Phiếu lương của tôi', path: '/payrolls', icon: Calculator },
+      { name: 'Dự báo thôi việc', path: '/retention', icon: TrendingDown, roles: ['CEO', 'HR_MANAGER'] },
+    ],
+  },
+  {
+    label: 'QUẢN TRỊ HỆ THỐNG',
+    items: [
+      { name: 'Cấu hình Tham số', path: '/settings', icon: SlidersHorizontal, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Giao diện & tài nguyên', path: '/design-system', icon: Sparkles, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Kho Tri thức AI (RAG)', path: '/rag-knowledge', icon: BookOpen, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Nhật ký Kiểm toán', path: '/audit-logs', icon: ShieldCheck, roles: ['CEO'] },
+    ],
+  },
 ];
+
+const ROLE_META: Record<Role, { label: string; badgeClass: string }> = {
+  CEO: {
+    label: 'Tổng Giám Đốc',
+    badgeClass: 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+  },
+  HR_MANAGER: {
+    label: 'Nhân Sự (HR)',
+    badgeClass: 'bg-blue-50 dark:bg-blue-950/40 text-primary border-blue-200 dark:border-blue-800',
+  },
+  MANAGER: {
+    label: 'Trưởng Phòng',
+    badgeClass: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+  },
+  EMPLOYEE: {
+    label: 'Nhân Viên',
+    badgeClass: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+  },
+};
 
 const pageTitleMap: Record<string, string> = {
   '/': 'Bảng điều khiển',
   '/users': 'Hồ sơ nhân sự',
   '/departments': 'Cơ cấu phòng ban',
   '/locations': 'Địa điểm chấm công',
+  '/learning': 'Đào tạo',
   '/attendance': 'Nhật ký chấm công',
   '/kiosk': 'Kiosk khuôn mặt',
   '/leave-requests': 'Quản lý đơn từ',
   '/payrolls': 'Bảng lương 2026',
   '/retention': 'Dự báo thôi việc',
   '/recruitment': 'Tuyển dụng',
+  '/recruitment-cms': 'Careers & Newsroom',
+  '/employee-hub-cms': 'Employee Hub CMS',
+  '/settings': 'Cấu hình tham số',
+  '/rag-knowledge': 'Kho tri thức AI (RAG)',
+  '/audit-logs': 'Nhật ký kiểm toán',
+  '/design-system': 'Giao diện & tài nguyên',
 };
 
 export const AppLayout: React.FC = () => {
@@ -70,12 +146,31 @@ export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pi_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pi_sidebar_collapsed', next ? '1' : '0');
+      } catch {}
+      return next;
+    });
+  };
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [selfDetailModalOpen, setSelfDetailModalOpen] = useState(false);
   const [selfAvatarModalOpen, setSelfAvatarModalOpen] = useState(false);
   const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
   const [editProfileModalOpen, setEditProfileModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const mobileMoreTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMoreCloseRef = useRef<HTMLButtonElement>(null);
 
   // Phím tắt Ctrl+K để mở Command Palette
   useEffect(() => {
@@ -89,8 +184,42 @@ export const AppLayout: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const filteredItems = navItems.filter((item) => !item.roles || hasRole(item.roles));
-  const currentTitle = pageTitleMap[location.pathname] || 'Trang quản trị';
+  // Lọc từng nhóm menu theo quyền hạn thực tế của tài khoản
+  const filteredGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.roles || hasRole(item.roles)),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  useEffect(() => {
+    setMobileMoreOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    mobileMoreCloseRef.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMoreOpen(false);
+        requestAnimationFrame(() => mobileMoreTriggerRef.current?.focus());
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileMoreOpen]);
+
+  const closeMobileMore = () => {
+    setMobileMoreOpen(false);
+    requestAnimationFrame(() => mobileMoreTriggerRef.current?.focus());
+  };
+
+  const isPersonalPayrollOnly = user?.role === 'EMPLOYEE' || user?.role === 'MANAGER';
+  const roleMeta = user?.role ? ROLE_META[user.role] : ROLE_META.EMPLOYEE;
+  const currentTitle =
+    location.pathname === '/payrolls' && isPersonalPayrollOnly
+      ? 'Phiếu lương của tôi'
+      : pageTitleMap[location.pathname] || 'Trang quản trị';
 
   const handleLogout = async () => {
     await logout();
@@ -98,7 +227,7 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-fg flex">
+    <div className="min-h-dvh bg-bg text-fg flex">
       {/* Backdrop di động */}
       {sidebarOpen && (
         <button
@@ -110,17 +239,23 @@ export const AppLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-surface transition-transform md:static md:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-surface transition-all duration-200 md:static md:translate-x-0 ${
+          sidebarCollapsed ? 'w-64 md:w-[74px]' : 'w-64'
+        } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="h-16 px-5 border-b border-line flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-bold shadow-sm">
-              PI
-            </div>
-            <span className="text-sm font-bold text-fg tracking-tight">PeopleInsight</span>
+        <div className={`h-16 border-b border-line flex items-center justify-between ${sidebarCollapsed ? 'px-3.5 md:justify-center' : 'px-5'}`}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="36" height="36" loading="lazy" decoding="async" className="h-9 w-9 shrink-0 object-contain" />
+            {!sidebarCollapsed && <span className="text-sm font-bold text-fg tracking-tight truncate">PeopleInsight</span>}
           </div>
+          <button
+            onClick={toggleSidebarCollapse}
+            aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            title={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            className="hidden md:inline-flex p-1.5 rounded-lg text-muted hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
+          >
+            {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
           <button
             onClick={() => setSidebarOpen(false)}
             aria-label="Đóng menu"
@@ -130,40 +265,59 @@ export const AppLayout: React.FC = () => {
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {filteredItems.map((item) => {
-            const Icon = item.icon;
-            const active = location.pathname === item.path;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 text-xs font-medium rounded-lg transition-all ${
-                  active
-                    ? 'bg-blue-50 dark:bg-blue-950/40 text-primary font-semibold'
-                    : 'text-muted hover:bg-surface-2 hover:text-fg'
-                }`}
-              >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-primary' : 'text-muted'}`} strokeWidth={active ? 2.2 : 1.8} />
-                <span>{item.name}</span>
-              </NavLink>
-            );
-          })}
+        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+          {filteredGroups.map((group) => (
+            <div key={group.label} className="space-y-1">
+              {!sidebarCollapsed && (
+                <div className="px-3 pb-1 text-[10px] font-mono font-bold tracking-wider text-muted/80 uppercase">
+                  {group.label}
+                </div>
+              )}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = location.pathname === item.path;
+                const label = isPersonalPayrollOnly && item.employeeName ? item.employeeName : item.name;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    title={sidebarCollapsed ? label : undefined}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2 text-xs font-medium rounded-xl transition-all ${
+                      sidebarCollapsed ? 'md:justify-center md:px-2' : ''
+                    } ${
+                      active
+                        ? 'bg-primary/10 text-primary font-semibold'
+                        : 'text-muted hover:bg-surface-2 hover:text-fg'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-primary' : 'text-muted'}`} strokeWidth={active ? 2.2 : 1.8} />
+                    {!sidebarCollapsed && <span className="truncate">{label}</span>}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="px-3 py-2 border-t border-line">
           <NavLink
             to="/landing"
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg transition-colors"
+            title={sidebarCollapsed ? 'Cổng thông tin ngoài' : undefined}
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg transition-colors ${
+              sidebarCollapsed ? 'md:justify-center md:px-2' : ''
+            }`}
           >
-            <Globe className="w-4 h-4 text-emerald-600" strokeWidth={1.8} />
-            <span>Cổng thông tin ngoài</span>
+            <Globe className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
+            {!sidebarCollapsed && <span>Cổng thông tin ngoài</span>}
           </NavLink>
         </div>
 
-        <div className="px-5 py-3 border-t border-line text-[11px] font-mono text-muted">
-          PeopleInsight · Clean Minimalist
+        <div className={`px-4 py-3 border-t border-line flex items-center ${sidebarCollapsed ? 'md:justify-center md:px-2' : 'justify-between gap-2'}`}>
+          {!sidebarCollapsed && <span className="text-[11px] font-medium text-muted truncate">PeopleInsight AI</span>}
+          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${roleMeta.badgeClass}`}>
+            {sidebarCollapsed ? roleMeta.label.slice(0, 3) : roleMeta.label}
+          </span>
         </div>
       </aside>
 
@@ -194,10 +348,11 @@ export const AppLayout: React.FC = () => {
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
-            className="relative hidden md:flex items-center text-left"
+            aria-label="Mở bảng lệnh"
+            className="relative hidden lg:flex items-center text-left"
           >
             <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <div className="w-56 lg:w-72 pl-9 pr-14 py-1.5 text-xs rounded-lg border border-line bg-surface-2 text-muted hover:border-primary transition cursor-pointer font-normal">
+            <div className="w-56 2xl:w-72 pl-9 pr-14 py-1.5 text-xs rounded-lg border border-line bg-surface-2 text-muted hover:border-primary transition cursor-pointer font-normal">
               Tìm nhân viên, đơn từ...
             </div>
             <kbd className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-white font-mono font-bold bg-primary border border-line px-1.5 py-0.5 rounded pointer-events-none">
@@ -207,6 +362,7 @@ export const AppLayout: React.FC = () => {
 
           {/* Công cụ bên phải Header */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <PWAInstallAction />
             {/* Nút chuyển theme Sáng / Tối */}
             <ThemeToggle />
 
@@ -226,9 +382,14 @@ export const AppLayout: React.FC = () => {
                     user?.fullName?.charAt(0) || 'U'
                   )}
                 </div>
-                <span className="hidden sm:block max-w-48 truncate text-xs font-bold text-fg">
-                  {user?.fullName}
-                </span>
+                <div className="hidden lg:flex flex-col items-start text-left">
+                  <span className="max-w-44 truncate text-xs font-bold text-fg leading-tight">
+                    {user?.fullName}
+                  </span>
+                  <span className="text-[10px] font-medium text-muted leading-tight">
+                    {roleMeta.label}
+                  </span>
+                </div>
                 <ChevronDown className="w-4 h-4 text-muted" strokeWidth={2} />
               </button>
 
@@ -298,7 +459,74 @@ export const AppLayout: React.FC = () => {
             <Outlet />
           </ErrorBoundary>
         </main>
+
+        {/* Điều hướng nhanh một tay theo vai trò; các route đầy đủ nằm trong bảng mở rộng. */}
+        {user && (
+          <nav data-ui="mobile-bottom-navigation" aria-label="Điều hướng nhanh trên điện thoại" className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/95 px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1">
+            {[
+              { label: 'Trang chủ', path: '/', icon: LayoutDashboard },
+              { label: 'Chấm công', path: '/attendance', icon: Clock },
+              { label: 'Đơn từ', path: '/leave-requests', icon: FileText },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = item.path === '/' ? location.pathname === '/' : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={`flex min-h-12 flex-col items-center justify-center rounded-xl text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                    active ? 'text-primary bg-primary/10' : 'text-muted'
+                  }`}
+                >
+                  <Icon className="w-5 h-5 mb-0.5" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+            <button
+              type="button"
+              ref={mobileMoreTriggerRef}
+              aria-expanded={mobileMoreOpen}
+              aria-controls="mobile-more-sheet"
+              onClick={() => setMobileMoreOpen(true)}
+              className={`flex min-h-12 flex-col items-center justify-center rounded-xl text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${mobileMoreOpen ? 'bg-primary/10 text-primary' : 'text-muted hover:text-fg'}`}
+            >
+              <MoreHorizontal className="w-5 h-5 mb-0.5" />
+              <span>Mở rộng</span>
+            </button>
+          </nav>
+        )}
       </div>
+
+      {mobileMoreOpen && user && <>
+        <button type="button" aria-label="Đóng bảng điều hướng mở rộng" onClick={closeMobileMore} className="fixed inset-0 z-[60] bg-black/45 md:hidden" />
+        <section data-ui="mobile-navigation-sheet" id="mobile-more-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-more-title" onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),[tabindex]:not([tabindex="-1"])')).filter((element) => element.offsetParent !== null);
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+        }} className="fixed inset-x-0 bottom-0 z-[61] max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-line bg-surface px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] text-fg md:hidden">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
+          <div className="flex items-start justify-between gap-3">
+            <div><h2 id="mobile-more-title" className="text-lg font-semibold">Không gian {ROLE_META[user.role].label}</h2><p className="mt-1 text-sm text-muted">Các phân hệ và công cụ trong quyền truy cập của bạn.</p></div>
+            <button ref={mobileMoreCloseRef} type="button" aria-label="Đóng" onClick={closeMobileMore} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><X size={19} /></button>
+          </div>
+          <nav aria-label="Tất cả phân hệ" className="mt-4 space-y-5">
+            {filteredGroups.map((group) => <section key={group.label} aria-label={group.label}>
+              <h3 className="mb-2 px-1 text-xs font-semibold text-muted">{group.label}</h3>
+              <div className="grid grid-cols-2 gap-2">{group.items.map((item) => {
+                const Icon = item.icon;
+                const label = isPersonalPayrollOnly && item.employeeName ? item.employeeName : item.name;
+                const active = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(`${item.path}/`));
+                return <NavLink key={item.path} to={item.path} onClick={() => setMobileMoreOpen(false)} className={`flex min-h-12 items-center gap-2 rounded-xl px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active ? 'bg-primary/10 text-primary' : 'bg-surface-2 text-fg hover:bg-line/50'}`}><Icon className="h-4 w-4 shrink-0" /><span className="min-w-0 truncate">{label}</span></NavLink>;
+              })}</div>
+            </section>)}
+          </nav>
+          <button type="button" onClick={() => { setMobileMoreOpen(false); setSelfDetailModalOpen(true); }} className="mt-5 flex min-h-12 w-full items-center gap-2 rounded-xl bg-surface-2 px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><User className="h-4 w-4" />Hồ sơ cá nhân</button>
+        </section>
+      </>}
 
       {/* Command Palette (Ctrl+K) */}
       <CommandPalette
@@ -358,7 +586,7 @@ export const AppLayout: React.FC = () => {
       />
 
       {/* Trợ lý AI */}
-      <ChatWidget />
+      <ChatWidget key={user?._id} />
     </div>
   );
 };

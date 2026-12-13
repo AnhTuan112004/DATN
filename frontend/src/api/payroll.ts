@@ -20,6 +20,13 @@ export interface PayrollApiResponse<T> {
     isLocked?: boolean;
     periodLockedAt?: string | null;
   };
+  summary?: {
+    totalGross: number;
+    totalNet: number;
+    totalPit: number;
+    totalInsurance: number;
+    isLocked: boolean;
+  };
 }
 
 export const payrollApi = {

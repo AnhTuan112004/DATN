@@ -57,13 +57,13 @@ export const TOOL_ATTENDANCE_SUMMARY = {
  */
 export const TOOL_TEAM_LEAVE_STATS = {
   name: 'get_team_leave_stats',
-  description: 'Tra cứu báo cáo thống kê tình hình nghỉ phép của một phòng ban, bộ phận hoặc đội ngũ trực thuộc quản lý.',
+  description: 'Tra cứu tổng hợp nghỉ phép theo một phòng ban. Nếu không truyền tháng/năm thì dùng kỳ hiện tại; nếu không có departmentId thì dùng phòng ban được phân quyền của người hỏi. MANAGER chỉ được xem phòng ban mình phụ trách.',
   parameters: {
     type: Type.OBJECT,
     properties: {
       departmentId: {
         type: Type.STRING,
-        description: 'Mã phòng ban (ObjectId) cần thống kê',
+        description: 'Mã phòng ban (ObjectId) cần thống kê; có thể bỏ qua để dùng phòng ban được phân quyền',
       },
       month: {
         type: Type.INTEGER,
@@ -74,7 +74,6 @@ export const TOOL_TEAM_LEAVE_STATS = {
         description: 'Năm cần xem (ví dụ: 2026)',
       },
     },
-    required: ['departmentId', 'month', 'year'],
   },
 };
 
@@ -100,6 +99,11 @@ export const TOOL_MY_PROFILE = {
 export const TOOL_CEO_COMPANY_SUMMARY = {
   name: 'ceo_company_summary',
   description: 'Dành riêng cho Tổng Giám Đốc (CEO): Tra cứu báo cáo tổng hợp toàn công ty bao gồm tổng số lượng nhân sự, phân bổ từng phòng ban, tình hình điểm danh chấm công hôm nay, đơn nghỉ phép trong tháng và tổng quỹ lương kỳ gần nhất.',
+};
+
+export const TOOL_RECRUITMENT_SUMMARY = {
+  name: 'recruitment_summary',
+  description: 'Dành cho CEO và HR Manager: tổng hợp số tin tuyển dụng đang mở, tổng hồ sơ ứng viên và số hồ sơ theo các trạng thái tuyển dụng. Chỉ trả số liệu tổng hợp, không trả tên, email, CV hoặc dữ liệu cá nhân ứng viên.',
 };
 
 /**
@@ -163,6 +167,7 @@ export const P0_TOOLS_DECLARATIONS = [
   TOOL_SEARCH_COMPANY_POLICY,
   TOOL_TEAM_LEAVE_STATS,
   TOOL_CEO_COMPANY_SUMMARY,
+  TOOL_RECRUITMENT_SUMMARY,
   TOOL_CEO_EMPLOYEE_LOOKUP,
   TOOL_CONVERSATIONAL_CHAT,
   TOOL_UNSUPPORTED,
@@ -192,14 +197,17 @@ export function getToolsForRole(role) {
       TOOL_TEAM_LEAVE_STATS,
       TOOL_CEO_COMPANY_SUMMARY,
       TOOL_CEO_EMPLOYEE_LOOKUP,
+      TOOL_RECRUITMENT_SUMMARY,
     ];
   }
 
   if (['HR_MANAGER', 'MANAGER'].includes(role)) {
-    return [
+    const tools = [
       ...personalTools,
       TOOL_TEAM_LEAVE_STATS,
     ];
+    if (role === 'HR_MANAGER') tools.push(TOOL_RECRUITMENT_SUMMARY);
+    return tools;
   }
 
   return personalTools;

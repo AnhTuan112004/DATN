@@ -1,12 +1,101 @@
 import fs from 'fs';
+import path from 'path';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { JobPosting } from '../models/JobPosting.js';
 import { Department } from '../models/Department.js';
 import { Company } from '../models/Company.js';
+import { AuditLog } from '../models/AuditLog.js';
+import { AUDIT_ACTIONS } from '../config/constants.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 import { EmailService } from './emailService.js';
+import { notifyInterviewResponse } from './notificationService.js';
 import { CvParserService } from './cvParserService.js';
+import { config } from '../config/env.js';
+import { isBundledConceptAsset } from '../validations/assetSources.js';
+import { suggestInterviewSlots } from './interviewScheduling.js';
+
+const hashPortalToken = (token) => createHash('sha256').update(token).digest('hex');
+const normalizeMatchText = (value) => String(value || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLocaleLowerCase('vi')
+  .replace(/[^\p{L}\p{N}+#.]+/gu, ' ')
+  .trim()
+  .replace(/\s+/g, ' ');
+
+const includesSkillPhrase = (normalizedText, skill) => {
+  const normalizedSkill = normalizeMatchText(skill);
+  if (!normalizedSkill) return false;
+  const escapedSkill = normalizedSkill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^| )${escapedSkill}(?: |$)`, 'u').test(normalizedText);
+};
+
+const safeCandidate = (candidate, job) => ({
+  candidateId: String(candidate._id), jobId: String(job._id), jobTitle: job.title, jobStatus: job.status,
+  fullName: candidate.fullName, email: candidate.email, phone: candidate.phone || '', cvUrl: candidate.cvUrl || '',
+  skills: candidate.skills || [], summary: candidate.summary || '', portfolioUrl: candidate.portfolioUrl || '',
+  portfolioLinks: candidate.portfolioLinks || [],
+  experience: candidate.experience || [], projects: candidate.projects || [],
+  status: candidate.status, appliedAt: candidate.appliedAt,
+  statusHistory: candidate.statusHistory || [],
+  interviewDetails: candidate.interviewDetails?.interviewDate ? {
+    interviewDate: candidate.interviewDetails.interviewDate, interviewTime: candidate.interviewDetails.interviewTime,
+    interviewLocation: candidate.interviewDetails.interviewLocation, interviewType: candidate.interviewDetails.interviewType,
+    notes: candidate.interviewDetails.notes, scheduledAt: candidate.interviewDetails.scheduledAt ?? null,
+    publicInterviewer: candidate.interviewDetails.publicInterviewer || '',
+  } : null,
+  response: candidate.candidateResponse || { status: 'PENDING', respondedAt: null, message: '' },
+});
 
 export class RecruitmentService {
+  static async smartFillCandidateCv(jobId, buffer, originalname) {
+    const rawJob = await JobPosting.findById(jobId, null, { skipTenant: true }).select('companyId status requirements.skills');
+    if (!rawJob || rawJob.status !== 'OPEN') {
+      const error = new Error('Vị trí tuyển dụng không tồn tại hoặc đã đóng'); error.statusCode = 404; throw error;
+    }
+    const companyId = rawJob.companyId?._id || rawJob.companyId;
+    return tenantStore.run({ companyId }, async () => {
+      const job = await JobPosting.findById(jobId).select('status requirements.skills').lean();
+      if (!job || job.status !== 'OPEN') {
+        const error = new Error('Vị trí tuyển dụng không tồn tại hoặc đã đóng'); error.statusCode = 404; throw error;
+      }
+      const parsed = await CvParserService.parseCvBuffer(buffer, originalname, { suppressErrors: true });
+      const text = String(parsed.text || '').slice(0, 100_000);
+      const printable = text.replace(/[^\x20-\x7E\u00A0-\uFFFF\n\t]/g, '').length;
+      if (text.length < 40 || printable / text.length < 0.85) {
+        const error = new Error('Không trích xuất được nội dung CV. Hãy kiểm tra tệp hoặc nhập thông tin thủ công.'); error.statusCode = 422; throw error;
+      }
+      const lines = text.split('\n').map((line) => line.trim()).filter((line) => line.length >= 3 && line.length <= 80);
+      const reserved = /^(curriculum vitae|resume|cv|hồ sơ|thông tin cá nhân|personal profile|kinh nghiệm|experience|education|học vấn|skills|kỹ năng)$/i;
+      const nameLine = lines.find((line) => /\p{L}/u.test(line) && !/@|https?:\/\/|\d{4}/.test(line) && !reserved.test(line) && line.split(/\s+/).length >= 2);
+      const normalizedText = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi');
+      const requiredSkills = job.requirements?.skills || [];
+      const matchedSkills = requiredSkills.filter((skill) => {
+        const normalizedSkill = String(skill).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi').trim();
+        return normalizedSkill && normalizedText.includes(normalizedSkill);
+      });
+      const missingSkills = requiredSkills.filter((skill) => !matchedSkills.includes(skill));
+      const reviewNotes = [];
+      if (!nameLine) reviewNotes.push('Chưa nhận diện được họ tên; hãy kiểm tra trường họ và tên trong biểu mẫu.');
+      if (!parsed.email) reviewNotes.push('Chưa tìm thấy email trong CV; hãy kiểm tra email liên hệ.');
+      if (!parsed.phone) reviewNotes.push('Chưa tìm thấy số điện thoại trong CV; hãy bổ sung nếu muốn nhà tuyển dụng liên hệ qua điện thoại.');
+      if (missingSkills.length) reviewNotes.push(`CV chưa nhắc đến từ khóa: ${missingSkills.join(', ')}. Chỉ bổ sung vào hồ sơ nếu đúng với kinh nghiệm của bạn.`);
+      if (!reviewNotes.length) reviewNotes.push('Các thông tin nhận diện và từ khóa yêu cầu đã được tìm thấy. Hãy tự kiểm tra nội dung và minh chứng kinh nghiệm trước khi gửi.');
+      return {
+        suggestions: {
+          fullName: nameLine ? nameLine.slice(0, 120) : '',
+          email: parsed.email || '',
+          phone: parsed.phone || '',
+          skills: matchedSkills,
+        },
+        reviewNotes,
+        matchingMode: 'KEYWORD',
+        reviewRequired: true,
+      };
+    });
+  }
+
   /**
    * Lấy danh sách địa điểm làm việc công khai của doanh nghiệp
    */
@@ -21,6 +110,46 @@ export class RecruitmentService {
     }));
   }
 
+  static async getPublicCareerContent() {
+    const company = await Company.findOne().select('name settings.careerContent').lean();
+    const content = company?.settings?.careerContent || {};
+    return {
+      companyName: company?.name || '',
+      brand: {
+        logoUrl: content.brandLogoUrl && !isBundledConceptAsset(content.brandLogoUrl) ? content.brandLogoUrl : '',
+        accentColor: /^#[a-f\d]{6}$/i.test(content.brandAccentColor || '') ? content.brandAccentColor : '#635BFF',
+      },
+      hero: {
+        kicker: content.heroKicker || '',
+        title: content.heroTitle || '',
+        description: content.heroDescription || '',
+        imageUrl: content.heroImageApprovedForPublic && !isBundledConceptAsset(content.heroImageUrl) ? (content.heroImageUrl || '') : '',
+      },
+      departmentHighlights: content.departmentHighlights || [],
+      mediaGallery: (content.mediaGallery || [])
+        .filter((item) => item.approvedForPublic)
+        .sort((a, b) => a.order - b.order)
+        .map(({ id, category, source, title, altText, imageUrl }) => ({ id, category, source: isBundledConceptAsset(imageUrl) ? 'CONCEPT' : source, title, altText, imageUrl })),
+      officeTour: (content.officeTour || [])
+        .filter((stop) => stop.approvedForPublic && !isBundledConceptAsset(stop.imageUrl))
+        .map(({ id, title, description, imageUrl }) => ({ id, title, description, imageUrl })),
+      products: (content.products || [])
+        .filter((product) => product.status === 'PUBLISHED')
+        .sort((a, b) => a.order - b.order)
+        .map(({ id, title, category, description, imageUrl, source, externalUrl }) => ({
+          id, title, category, description, imageUrl: imageUrl || '',
+          source: isBundledConceptAsset(imageUrl) ? 'CONCEPT' : source,
+          externalUrl: /^https:\/\//i.test(externalUrl || '') ? externalUrl : '',
+        })),
+      newsArticles: (content.newsArticles || [])
+        .filter((article) => article.status === 'PUBLISHED')
+        .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
+        .map(({ _id, title, slug, category, excerpt, body, coverImageUrl, authorName, publishedAt }) => ({
+          id: String(_id), title, slug, category, excerpt, body, coverImageUrl, authorName, publishedAt,
+        })),
+    };
+  }
+
   /**
    * Lấy danh sách tin tuyển dụng công khai cho ứng viên xem bên ngoài (Public Career Portal)
    */
@@ -29,70 +158,12 @@ export class RecruitmentService {
     if (!company) return [];
 
     return tenantStore.run({ companyId: company._id }, async () => {
-      let jobs = await JobPosting.find({ status: 'OPEN' })
+      const jobs = await JobPosting.find({ status: 'OPEN' })
         .populate('departmentId', 'name code')
         .populate('companyId', 'name code')
-        .select('title jobDescription requirements salaryRange status createdAt departmentId companyId candidates')
+        .select('title jobDescription requirements salaryRange status createdAt departmentId companyId')
         .sort({ createdAt: -1 })
         .lean();
-
-      if (!jobs || jobs.length === 0) {
-        const dept = await Department.findOne({ companyId: company._id }).lean();
-
-        if (dept) {
-          const sampleJobs = [
-            {
-              companyId: company._id,
-              departmentId: dept._id,
-              title: 'Kỹ Sư Phần Mềm Fullstack AI (React & Node.js)',
-              jobDescription: 'Phát triển các phân hệ Web SaaS, tích hợp mô hình AI trí tuệ nhân tạo, tối ưu hóa giao diện người dùng và cơ sở dữ liệu MongoDB hiệu năng cao.',
-              requirements: {
-                skills: ['React', 'Node.js', 'TypeScript', 'MongoDB', 'AI', 'TailwindCSS'],
-                minYearsOfExp: 2,
-                passingScore: 70,
-              },
-              salaryRange: { min: 18000000, max: 35000000 },
-              status: 'OPEN',
-              candidates: [],
-            },
-            {
-              companyId: company._id,
-              departmentId: dept._id,
-              title: 'Chuyên Viên Quản Trị Tiền Lương & Phúc Lợi (C&B 2026)',
-              jobDescription: 'Chịu trách nhiệm vận hành công cụ tính lương Payroll Engine, cập nhật chính sách thuế TNCN biểu 5 bậc mới, đối chiếu ngày công và bảo hiểm xã hội.',
-              requirements: {
-                skills: ['C&B', 'Thuế TNCN', 'BHXH', 'Excel', 'Luật Lao động', 'Tính lương'],
-                minYearsOfExp: 1,
-                passingScore: 65,
-              },
-              salaryRange: { min: 12000000, max: 22000000 },
-              status: 'OPEN',
-              candidates: [],
-            },
-            {
-              companyId: company._id,
-              departmentId: dept._id,
-              title: 'Chuyên Viên Phân Tích Dữ Liệu Nhân Sự (HR Data Analyst)',
-              jobDescription: 'Khai thác số liệu chấm công, phân tích mô hình Machine Learning dự báo nguy cơ nghỉ việc (Attrition) và đề xuất chiến lược giữ chân nhân tài cho CEO.',
-              requirements: {
-                skills: ['Data Analysis', 'Python', 'Machine Learning', 'Excel', 'Dashboard', 'HR Metrics'],
-                minYearsOfExp: 1,
-                passingScore: 70,
-              },
-              salaryRange: { min: 15000000, max: 28000000 },
-              status: 'OPEN',
-              candidates: [],
-            },
-          ];
-
-          await JobPosting.insertMany(sampleJobs);
-          jobs = await JobPosting.find({ status: 'OPEN' })
-            .populate('departmentId', 'name code')
-            .populate('companyId', 'name code')
-            .sort({ createdAt: -1 })
-            .lean();
-        }
-      }
 
       return jobs;
     });
@@ -132,9 +203,9 @@ export class RecruitmentService {
 
       // Hỗ trợ cả fullName/email và candidateName/candidateEmail từ form upload
       const fullName = (candidateData.fullName || candidateData.candidateName || '').trim();
-      const email = (candidateData.email || candidateData.candidateEmail || '').trim();
+      const email = (candidateData.email || candidateData.candidateEmail || '').trim().toLowerCase();
       const phone = (candidateData.phone || candidateData.candidatePhone || '').trim();
-      const finalCvUrl = uploadedCvUrl || candidateData.cvUrl || (candidateData.file ? `/uploads/cvs/${candidateData.file.filename}` : 'https://drive.google.com/view-cv');
+      const finalCvUrl = uploadedCvUrl || candidateData.cvUrl || (candidateData.file ? `/uploads/cvs/${candidateData.file.filename}` : '');
 
       if (!fullName) {
         throw new Error('Vui lòng nhập Họ và tên ứng viên');
@@ -142,43 +213,100 @@ export class RecruitmentService {
       if (!email) {
         throw new Error('Vui lòng nhập Email liên hệ của ứng viên');
       }
+      if (!finalCvUrl) {
+        throw new Error('Vui lòng tải CV lên hoặc cung cấp liên kết CV hợp lệ');
+      }
+      if (!candidateData.file && !/^https:\/\//i.test(finalCvUrl)) {
+        const error = new Error('Liên kết CV phải dùng HTTPS'); error.statusCode = 400; throw error;
+      }
+      const portfolioUrl = String(candidateData.portfolioUrl || '').trim();
+      if (portfolioUrl && !/^https:\/\//i.test(portfolioUrl)) {
+        const error = new Error('Liên kết portfolio phải dùng HTTPS'); error.statusCode = 400; throw error;
+      }
+      const portfolioLinks = this.normalizePortfolioLinks(candidateData.portfolioLinks);
+      if (job.status !== 'OPEN') {
+        const error = new Error('Vị trí tuyển dụng đã đóng'); error.statusCode = 409; throw error;
+      }
+      if (job.candidates.some((candidate) => candidate.email.toLowerCase() === email)) {
+        const error = new Error('Email này đã ứng tuyển vị trí. Hãy mở Candidate Portal để xem hồ sơ hiện có.'); error.statusCode = 409; throw error;
+      }
 
-      // AI ATS-lite: Tự động phân tích & chấm điểm sơ bộ hồ sơ
-      const requiredSkills = job.requirements?.skills || [];
-      const candidateText = `${fullName} ${candidateData.summary || ''} ${candidateData.experience || ''} ${candidateData.skills || ''} ${parsedCvText}`.toLowerCase();
+      // Explainable ATS-lite: count configured skill phrases found in applicant-provided or parsed text.
+      // This is keyword matching, not an AI capability assessment or an employment decision.
+      const requiredSkills = [...new Map((job.requirements?.skills || [])
+        .map((skill) => String(skill || '').trim())
+        .filter(Boolean)
+        .map((skill) => [normalizeMatchText(skill), skill]))
+        .values()];
+      const submittedSkills = Array.isArray(candidateData.skills)
+        ? candidateData.skills.join(' ')
+        : String(candidateData.skills || '');
+      const experienceText = Array.isArray(candidateData.experience)
+        ? candidateData.experience.map((item) => [item?.title, item?.organization, item?.description].filter(Boolean).join(' ')).join(' ')
+        : String(candidateData.experience || '');
+      const candidateText = normalizeMatchText(`${candidateData.summary || ''} ${experienceText} ${submittedSkills} ${parsedCvText.slice(0, 100_000)}`);
 
-      const matchedSkills = requiredSkills.filter((skill) => candidateText.includes(skill.toLowerCase()));
-      const missingSkills = requiredSkills.filter((skill) => !candidateText.includes(skill.toLowerCase()));
-
+      const matchedSkills = requiredSkills.filter((skill) => includesSkillPhrase(candidateText, skill));
+      const missingSkills = requiredSkills.filter((skill) => !includesSkillPhrase(candidateText, skill));
       const skillScore = requiredSkills.length > 0
         ? Math.round((matchedSkills.length / requiredSkills.length) * 100)
-        : 85;
+        : null;
 
-      const passingScore = job.requirements?.passingScore || 70;
-      const isAccepted = skillScore >= passingScore;
+      const configuredPassingScore = Number(job.requirements?.passingScore);
+      const passingScore = Number.isFinite(configuredPassingScore) ? configuredPassingScore : 70;
+      const isAccepted = skillScore !== null && skillScore >= passingScore;
+      const evaluatedAt = new Date();
+      const screeningSummary = skillScore === null
+        ? 'Chưa chấm điểm: vị trí chưa cấu hình kỹ năng yêu cầu. HR cần xem xét hồ sơ thủ công.'
+        : `So khớp từ khóa: tìm thấy ${matchedSkills.length}/${requiredSkills.length} kỹ năng (${matchedSkills.join(', ') || 'chưa tìm thấy'}), đạt ${skillScore}%. Đây chỉ là đối chiếu cụm từ trong hồ sơ, không xác nhận năng lực hoặc số năm kinh nghiệm.${parsedCvText ? ' Nội dung CV được trích xuất để đối chiếu.' : ''}`;
 
-      const candidate = {
+      const candidate = job.candidates.create({
         fullName,
         email,
         phone,
         cvUrl: finalCvUrl,
+        skills: (Array.isArray(candidateData.skills) ? candidateData.skills : String(candidateData.skills || '').split(','))
+          .map((skill) => String(skill).trim()).filter(Boolean).slice(0, 40),
+        summary: String(candidateData.summary || '').trim().slice(0, 2000),
+        portfolioUrl: portfolioUrl.slice(0, 1200),
+        portfolioLinks,
         aiScore: skillScore,
-        aiSummary: `AI Sàng Lọc: Khớp ${matchedSkills.length}/${requiredSkills.length} kỹ năng (${matchedSkills.join(', ') || 'Chưa rõ'}). Điểm phù hợp: ${skillScore}%.${parsedCvText ? ' (Đã bóc tách tự động từ tệp CV)' : ''}`,
+        aiSummary: screeningSummary,
         aiScreening: {
           score: skillScore,
           decision: isAccepted ? 'ACCEPTED' : 'NEEDS_REVIEW',
           matchedSkills,
           missingSkills,
-          strengths: matchedSkills.length > 0 ? `Thành thạo các kỹ năng: ${matchedSkills.join(', ')}` : 'Cần đánh giá thêm trong buổi phỏng vấn',
-          weaknesses: missingSkills.length > 0 ? `Chưa thấy đề cập về: ${missingSkills.join(', ')}` : 'Hồ sơ đầy đủ kỹ năng yêu cầu',
-          evaluatedAt: new Date(),
+          strengths: matchedSkills.length > 0 ? `Từ khóa có trong hồ sơ: ${matchedSkills.join(', ')}. Cần HR xác minh minh chứng.` : 'Chưa tìm thấy từ khóa kỹ năng yêu cầu trong nội dung được cung cấp.',
+          weaknesses: skillScore === null
+            ? 'Vị trí chưa cấu hình danh sách kỹ năng để đối chiếu.'
+            : missingSkills.length > 0
+              ? `Chưa tìm thấy từ khóa: ${missingSkills.join(', ')}. Điều này không đồng nghĩa ứng viên không có các kỹ năng đó.`
+              : 'Đã thấy các từ khóa yêu cầu; HR cần đánh giá ngữ cảnh và minh chứng.',
+          evaluatedAt,
         },
         status: isAccepted ? 'SCREENED' : 'APPLIED',
-        appliedAt: new Date(),
-      };
+        appliedAt: evaluatedAt,
+        statusHistory: [
+          { status: 'APPLIED', changedAt: evaluatedAt },
+          ...(isAccepted ? [{ status: 'SCREENED', changedAt: evaluatedAt }] : []),
+        ],
+      });
 
-      job.candidates.push(candidate);
-      await job.save();
+      // Recheck the opening and duplicate conditions in the same write as the insert.
+      const inserted = await JobPosting.updateOne(
+        { _id: job._id, companyId, status: 'OPEN', 'candidates.email': { $ne: email } },
+        { $push: { candidates: candidate.toObject() }, $inc: { __v: 1 } },
+        { runValidators: true },
+      );
+      if (!inserted.matchedCount) {
+        const stillOpen = await JobPosting.exists({ _id: job._id, companyId, status: 'OPEN' });
+        const error = new Error(stillOpen
+          ? 'Email này đã ứng tuyển vị trí. Hãy mở Candidate Portal để xem hồ sơ hiện có.'
+          : 'Vị trí tuyển dụng đã đóng');
+        error.statusCode = 409;
+        throw error;
+      }
 
       return {
         success: true,
@@ -200,8 +328,201 @@ export class RecruitmentService {
     const tenant = tenantStore.getStore();
     const query = tenant?.companyId ? { companyId: tenant.companyId, ...filter } : filter;
     return JobPosting.find(query)
+      .select('-candidates.portalAccessTokenHash -candidates.portalAccessTokenExpiresAt')
       .populate('departmentId', 'name code')
       .sort({ createdAt: -1 });
+  }
+
+  static async getInterviewSuggestions(jobId, excludeCandidateId = '') {
+    const job = await JobPosting.findById(jobId).select('_id').lean();
+    if (!job) {
+      const error = new Error('Tin tuyển dụng không tồn tại'); error.statusCode = 404; throw error;
+    }
+
+    const jobsWithInterviews = await JobPosting.find({ 'candidates.status': 'INTERVIEW' })
+      .select('candidates._id candidates.status candidates.interviewDetails.interviewDate candidates.interviewDetails.interviewTime')
+      .lean();
+    const interviews = [];
+    for (const posting of jobsWithInterviews) {
+      for (const candidate of posting.candidates || []) {
+        if (candidate.status !== 'INTERVIEW' || String(candidate._id) === String(excludeCandidateId)) continue;
+        const details = candidate.interviewDetails || {};
+        interviews.push({ date: details.interviewDate, time: details.interviewTime });
+      }
+    }
+
+    return {
+      timezone: 'Asia/Ho_Chi_Minh',
+      durationMinutes: 60,
+      source: 'SAVED_INTERNAL_INTERVIEWS',
+      suggestions: suggestInterviewSlots({ interviews }),
+    };
+  }
+
+  static async requestCandidatePortalAccess(email) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    if (!normalizedEmail || normalizedEmail.length > 254) return;
+    const company = await Company.findOne().select('name').lean();
+    if (!company) return;
+
+    return tenantStore.run({ companyId: company._id }, async () => {
+      const escapedEmail = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const job = await JobPosting.findOne({ 'candidates.email': new RegExp(`^${escapedEmail}$`, 'i') }).sort({ updatedAt: -1 });
+      if (!job) return;
+      const candidate = job.candidates.find((item) => item.email.toLowerCase() === normalizedEmail);
+      if (!candidate) return;
+
+      const token = `${job._id}.${candidate._id}.${randomBytes(32).toString('base64url')}`;
+      candidate.portalAccessTokenHash = hashPortalToken(token);
+      candidate.portalAccessTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      await job.save();
+
+      const portalUrl = `${config.clientUrl.replace(/\/$/, '')}/candidate-portal#token=${encodeURIComponent(token)}`;
+      const delivery = await EmailService.sendCandidatePortalAccessEmail({
+        candidateEmail: candidate.email,
+        candidateName: candidate.fullName,
+        portalUrl,
+        companyName: company.name,
+      });
+      if (!delivery.sentRealEmail) {
+        candidate.portalAccessTokenHash = '';
+        candidate.portalAccessTokenExpiresAt = null;
+        await job.save();
+      }
+    });
+  }
+
+  static async consumeCandidatePortalToken(token) {
+    if (typeof token !== 'string' || token.length > 512) return null;
+    const parts = token.split('.');
+    if (parts.length !== 3 || !/^[a-f\d]{24}$/i.test(parts[0]) || !/^[a-f\d]{24}$/i.test(parts[1]) || parts[2].length < 32) return null;
+    const [jobId, candidateId] = parts;
+    const rawJob = await JobPosting.findById(jobId, null, { skipTenant: true }).select('companyId').lean();
+    if (!rawJob?.companyId) return null;
+
+    return tenantStore.run({ companyId: rawJob.companyId }, async () => {
+      const job = await JobPosting.findOne({ _id: jobId, 'candidates._id': candidateId }).select('title companyId candidates');
+      const candidate = job?.candidates.id(candidateId);
+      if (!candidate || !candidate.portalAccessTokenHash || !candidate.portalAccessTokenExpiresAt || candidate.portalAccessTokenExpiresAt <= new Date()) return null;
+      const expected = Buffer.from(candidate.portalAccessTokenHash, 'hex');
+      const actual = Buffer.from(hashPortalToken(token), 'hex');
+      if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
+
+      candidate.portalAccessTokenHash = '';
+      candidate.portalAccessTokenExpiresAt = null;
+      await job.save();
+      const sessionToken = jwt.sign({
+        tokenType: 'candidate_portal',
+        candidateId: String(candidate._id),
+        companyId: String(rawJob.companyId),
+        email: candidate.email.toLowerCase(),
+      }, config.jwt.accessSecret, { expiresIn: '2h' });
+      return { sessionToken };
+    });
+  }
+
+  static async getCandidatePortalApplications(candidateContext) {
+    const jobs = await JobPosting.find({ 'candidates.email': candidateContext.email })
+      .select('title status candidates')
+      .sort({ updatedAt: -1 })
+      .lean();
+    return jobs.flatMap((job) => (job.candidates || [])
+      .filter((candidate) => candidate.email.toLowerCase() === candidateContext.email)
+      .map((candidate) => safeCandidate(candidate, job)));
+  }
+
+  static async updateCandidatePortalProfile(candidateContext, jobId, candidateId, payload, requestMeta = {}) {
+    const job = await JobPosting.findOne({ _id: jobId, 'candidates._id': candidateId });
+    const candidate = job?.candidates.id(candidateId);
+    if (!candidate || candidate.email.toLowerCase() !== candidateContext.email) {
+      const error = new Error('Không tìm thấy hồ sơ ứng tuyển'); error.statusCode = 404; throw error;
+    }
+    if (payload.fullName !== undefined) candidate.fullName = payload.fullName;
+    if (payload.phone !== undefined) candidate.phone = payload.phone;
+    if (payload.summary !== undefined) candidate.summary = payload.summary;
+    if (payload.skills !== undefined) candidate.skills = payload.skills;
+    if (payload.portfolioUrl !== undefined) candidate.portfolioUrl = payload.portfolioUrl;
+    if (payload.portfolioLinks !== undefined) candidate.portfolioLinks = this.normalizePortfolioLinks(payload.portfolioLinks);
+    if (payload.experience !== undefined) candidate.experience = payload.experience;
+    if (payload.projects !== undefined) candidate.projects = payload.projects;
+    await job.save();
+    await AuditLog.create({
+      companyId: candidateContext.companyId, userId: null, action: AUDIT_ACTIONS.CANDIDATE_PORTAL_PROFILE_UPDATE,
+      ipAddress: requestMeta.ipAddress || null, userAgent: requestMeta.userAgent || null,
+      details: { jobId: String(job._id), candidateId: String(candidate._id), updatedFields: Object.keys(payload) },
+    });
+    return safeCandidate(candidate, job);
+  }
+
+  static async respondToCandidateInterview(candidateContext, jobId, candidateId, payload, requestMeta = {}) {
+    const job = await JobPosting.findOne({ _id: jobId, 'candidates._id': candidateId });
+    const candidate = job?.candidates.id(candidateId);
+    if (!candidate || candidate.email.toLowerCase() !== candidateContext.email) {
+      const error = new Error('Không tìm thấy hồ sơ ứng tuyển'); error.statusCode = 404; throw error;
+    }
+    if (candidate.status !== 'INTERVIEW' || !candidate.interviewDetails?.interviewDate) {
+      const error = new Error('Hồ sơ chưa có lịch phỏng vấn để phản hồi'); error.statusCode = 409; throw error;
+    }
+    const candidateResponse = {
+      status: payload.response === 'ACCEPTED' ? 'ACCEPTED' : 'RESCHEDULE_REQUESTED',
+      respondedAt: new Date(),
+      message: payload.message || '',
+    };
+    // Older clients omit scheduledAt. Guard those writes against changes since the read.
+    const expected = payload.scheduledAt === undefined
+      ? candidate.interviewDetails.scheduledAt ?? null
+      : payload.scheduledAt;
+    const updated = await JobPosting.findOneAndUpdate({
+      _id: jobId, companyId: candidateContext.companyId,
+      candidates: { $elemMatch: {
+        _id: candidateId, email: candidate.email, status: 'INTERVIEW',
+        'interviewDetails.scheduledAt': expected,
+      } },
+    }, { $set: { 'candidates.$.candidateResponse': candidateResponse } }, { new: true, runValidators: true });
+    if (!updated) {
+      const error = new Error('Lịch phỏng vấn đã thay đổi. Hãy xem lại lịch mới trước khi phản hồi.');
+      error.statusCode = 409;
+      throw error;
+    }
+    await AuditLog.create({
+      companyId: candidateContext.companyId, userId: null, action: AUDIT_ACTIONS.CANDIDATE_INTERVIEW_RESPONSE,
+      ipAddress: requestMeta.ipAddress || null, userAgent: requestMeta.userAgent || null,
+      details: { jobId: String(job._id), candidateId: String(candidate._id), response: candidateResponse.status },
+    });
+    if (candidate.candidateResponse?.status !== candidateResponse.status ||
+        candidate.candidateResponse?.message !== candidateResponse.message) {
+      await notifyInterviewResponse({
+        companyId: candidateContext.companyId, jobId, candidateId, status: candidateResponse.status,
+      }).catch(() => console.warn('Đã lưu phản hồi phỏng vấn nhưng chưa gửi được thông báo nội bộ.'));
+    }
+    return safeCandidate(updated.candidates.id(candidateId), updated);
+  }
+
+  static async getCandidateCvResource(jobId, candidateId, expectedEmail) {
+    const job = await JobPosting.findOne({ _id: jobId, 'candidates._id': candidateId });
+    const candidate = job?.candidates.id(candidateId);
+    if (!candidate || (expectedEmail && candidate.email.toLowerCase() !== expectedEmail.toLowerCase())) {
+      const error = new Error('Không tìm thấy tệp CV'); error.statusCode = 404; throw error;
+    }
+    const cvUrl = candidate.cvUrl || '';
+    if (/^https:\/\//i.test(cvUrl)) return { externalUrl: cvUrl };
+
+    const prefix = '/uploads/cvs/';
+    if (!cvUrl.startsWith(prefix)) {
+      const error = new Error('Đường dẫn CV không hợp lệ'); error.statusCode = 404; throw error;
+    }
+    const filename = path.basename(cvUrl.slice(prefix.length));
+    if (!/^[a-zA-Z0-9_-]+\.(pdf|docx?|txt)$/i.test(filename)) {
+      const error = new Error('Tệp CV không hợp lệ'); error.statusCode = 404; throw error;
+    }
+    const directory = path.resolve(process.cwd(), 'uploads', 'cvs');
+    const filePath = path.resolve(directory, filename);
+    if (!filePath.startsWith(`${directory}${path.sep}`)) {
+      const error = new Error('Tệp CV không hợp lệ'); error.statusCode = 404; throw error;
+    }
+    try { await fs.promises.access(filePath, fs.constants.R_OK); }
+    catch { const error = new Error('Không tìm thấy tệp CV'); error.statusCode = 404; throw error; }
+    return { filePath, filename };
   }
 
   /**
@@ -253,6 +574,29 @@ export class RecruitmentService {
     return this.applyJobPublic(jobId, candidateData);
   }
 
+  static normalizePortfolioLinks(value) {
+    if (value === undefined || value === null || value === '') return [];
+    let links = value;
+    if (typeof links === 'string') {
+      try { links = JSON.parse(links); } catch { const error = new Error('Danh sách portfolio không hợp lệ'); error.statusCode = 400; throw error; }
+    }
+    if (!Array.isArray(links) || links.length > 10) {
+      const error = new Error('Portfolio tối đa 10 liên kết'); error.statusCode = 400; throw error;
+    }
+    const allowedTypes = new Set(['WEBSITE', 'GITHUB', 'VIDEO', 'PRODUCT', 'OTHER']);
+    return links.map((entry) => {
+      const label = String(entry?.label || '').trim();
+      const url = String(entry?.url || '').trim();
+      const type = allowedTypes.has(entry?.type) ? entry.type : 'OTHER';
+      let parsed;
+      try { parsed = new URL(url); } catch { parsed = null; }
+      if (!label || label.length > 120 || !url || url.length > 1200 || parsed?.protocol !== 'https:' || parsed.username || parsed.password) {
+        const error = new Error('Mỗi liên kết portfolio cần tên và URL HTTPS hợp lệ'); error.statusCode = 400; throw error;
+      }
+      return { label, type, url };
+    });
+  }
+
   /**
    * Cập nhật trạng thái ứng viên & Tự động gửi Email mời phỏng vấn nếu duyệt
    */
@@ -265,40 +609,67 @@ export class RecruitmentService {
     const candidate = job.candidates.id(candidateId);
     if (!candidate) throw new Error('Ứng viên không tồn tại trong danh sách');
 
+    const previousStatus = candidate.status;
+    if (!candidate.statusHistory?.length) {
+      const appliedAt = candidate.appliedAt || job.createdAt || new Date();
+      candidate.statusHistory = [{ status: 'APPLIED', changedAt: appliedAt }];
+      if (candidate.aiScreening?.decision === 'ACCEPTED' && candidate.aiScreening?.evaluatedAt) {
+        candidate.statusHistory.push({ status: 'SCREENED', changedAt: candidate.aiScreening.evaluatedAt });
+      }
+    }
     candidate.status = status;
+    if (status !== previousStatus) candidate.statusHistory.push({ status, changedAt: new Date() });
 
-    // Nếu duyệt chuyển sang trạng thái INTERVIEW, lưu lịch và kích hoạt gửi Email
+    let invitationSent;
     if (status === 'INTERVIEW' && interviewDetails) {
+      const publicInterviewer = interviewDetails.publicInterviewer ?? '';
+      if (typeof publicInterviewer !== 'string' || publicInterviewer.trim().length > 120 || /[\r\n]/.test(publicInterviewer)) {
+        const error = new Error('Tên người phỏng vấn cần nằm trên một dòng và tối đa 120 ký tự.');
+        error.statusCode = 400;
+        throw error;
+      }
+      candidate.candidateResponse = { status: 'PENDING', respondedAt: null, message: '' };
+      candidate.markModified('candidateResponse');
       candidate.interviewDetails = {
         interviewDate: interviewDetails.interviewDate || '',
         interviewTime: interviewDetails.interviewTime || '09:00 AM',
         interviewLocation: interviewDetails.interviewLocation || 'Văn phòng Công ty',
+        interviewType: interviewDetails.interviewType || 'Trực tiếp tại văn phòng',
         notes: interviewDetails.notes || '',
         scheduledAt: new Date(),
         scheduledBy: currentUser?.fullName || 'Hội đồng Tuyển dụng',
+        publicInterviewer: publicInterviewer.trim(),
       };
 
-      // Gửi email thông báo trúng tuyển phỏng vấn
+    }
+    await job.save();
+    if (status === 'INTERVIEW' && interviewDetails) {
+      invitationSent = false;
       try {
-        await EmailService.sendInterviewInvitationEmail({
+        const delivery = await EmailService.sendInterviewInvitationEmail({
           candidateEmail: candidate.email,
           candidateName: candidate.fullName,
           jobTitle: job.title,
-          interviewDate: interviewDetails.interviewDate,
-          interviewTime: interviewDetails.interviewTime,
-          interviewLocation: interviewDetails.interviewLocation,
+          interviewDate: candidate.interviewDetails.interviewDate,
+          interviewTime: candidate.interviewDetails.interviewTime,
+          interviewLocation: candidate.interviewDetails.interviewLocation,
           interviewType: interviewDetails.interviewType || 'Trực tiếp tại văn phòng',
-          interviewerName: currentUser?.fullName || 'Trưởng Ban Tuyển Dụng',
+          interviewerName: candidate.interviewDetails.publicInterviewer,
           notes: interviewDetails.notes,
+          candidatePortalUrl: `${config.clientUrl.replace(/\/$/, '')}/candidate-portal`,
           companyName: job.companyId?.name || 'PeopleInsight AI Corporation',
         });
+        invitationSent = delivery?.sentRealEmail === true;
       } catch (emailErr) {
         console.warn('[Email Warning] Không thể gửi email thực tế:', emailErr.message);
       }
     }
 
-    await job.save();
-    return candidate;
+    const safe = candidate.toObject();
+    if (invitationSent !== undefined) safe.invitationSent = invitationSent;
+    delete safe.portalAccessTokenHash;
+    delete safe.portalAccessTokenExpiresAt;
+    return safe;
   }
 
   /**

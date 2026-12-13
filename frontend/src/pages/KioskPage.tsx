@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PeopleDots, PeopleDotItem } from '../components/common/PeopleDots';
+import { BrandWallpaper } from '../components/common/BrandWallpaper';
 import { usersApi } from '../api/users';
 
 export const KioskPage: React.FC = () => {
@@ -513,8 +514,9 @@ export const KioskPage: React.FC = () => {
       className="min-h-screen bg-slate-950 text-white flex flex-col font-sans select-none relative overflow-x-hidden"
     >
       {/* Kiosk Top Bar */}
-      <header className="h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
-        <div className="flex items-center gap-3">
+      <header className="relative isolate h-16 overflow-hidden bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
+        <BrandWallpaper variant="teal" className="absolute inset-0 z-0 opacity-[0.14]" />
+        <div className="relative z-10 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500/20 to-emerald-500/20 border border-teal-500/30 text-teal-400 flex items-center justify-center shadow-lg shadow-teal-500/10">
             <Fingerprint className="w-6 h-6 text-emerald-400" />
           </div>
@@ -543,7 +545,7 @@ export const KioskPage: React.FC = () => {
         </div>
 
         {/* Đồng hồ lớn & Nút điều khiển */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="relative z-10 flex items-center gap-2 sm:gap-4">
           <div className="text-right hidden sm:block">
             <div className="text-xl font-mono font-bold tracking-wider text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">
               {currentTime || '--:--:--'}
@@ -587,6 +589,8 @@ export const KioskPage: React.FC = () => {
           {/* Nút Cài Đặt Camera — CHỈ CEO & HR MANAGER */}
           {hasRole(['CEO', 'HR_MANAGER']) && (
             <button
+              type="button"
+              aria-label="Cài đặt camera Kiosk"
               onClick={() => setIsSettingsOpen(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-xs text-white font-semibold transition shadow-md shadow-teal-700/20 cursor-pointer"
             >
@@ -596,6 +600,8 @@ export const KioskPage: React.FC = () => {
           )}
 
           <button
+            type="button"
+            aria-label="Về hệ thống"
             onClick={() => navigate('/attendance')}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-xs text-slate-200 font-semibold transition shadow-sm cursor-pointer"
           >
@@ -612,11 +618,6 @@ export const KioskPage: React.FC = () => {
           <div className="flex items-center gap-2 text-slate-400">
             <Activity className="w-3.5 h-3.5 text-teal-400 animate-pulse" />
             <span className="truncate max-w-xs sm:max-w-md">{statusMessage}</span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono hidden sm:flex">
-            <span>SSD-MobileNet V1</span>
-            <span>•</span>
-            <span>AES-256 Vector Match</span>
           </div>
         </div>
 

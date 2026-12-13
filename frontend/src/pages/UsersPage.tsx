@@ -20,7 +20,7 @@ import { UserItem, DepartmentItem } from '../types/user';
 import { UserDetailModal } from '../components/users/UserDetailModal';
 import { CreateUserModal } from '../components/users/CreateUserModal';
 import { AvatarUploadModal } from '../components/users/AvatarUploadModal';
-import { FaceEnrollmentModal } from '../components/users/FaceEnrollmentModal';
+import { LazyFaceEnrollmentModal } from '../components/users/LazyFaceEnrollmentModal';
 
 const roleLabels: Record<string, string> = {
   CEO: 'Giám đốc điều hành',
@@ -656,9 +656,11 @@ export const UsersPage: React.FC = () => {
 
           <div className="flex items-center space-x-1.5">
             <button
+              type="button"
+              aria-label="Trang trước"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2 text-fg disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer shadow-xs"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-line bg-surface text-fg transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -666,9 +668,11 @@ export const UsersPage: React.FC = () => {
               {page} / {totalPages || 1}
             </span>
             <button
+              type="button"
+              aria-label="Trang sau"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="p-1.5 rounded-lg border border-line bg-surface hover:bg-surface-2 text-fg disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer shadow-xs"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-line bg-surface text-fg transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -709,7 +713,7 @@ export const UsersPage: React.FC = () => {
       )}
 
       {faceEnrollModalOpen && faceEnrollTargetUser && (
-        <FaceEnrollmentModal
+        <LazyFaceEnrollmentModal
           isOpen={faceEnrollModalOpen}
           onClose={() => setFaceEnrollModalOpen(false)}
           user={faceEnrollTargetUser}

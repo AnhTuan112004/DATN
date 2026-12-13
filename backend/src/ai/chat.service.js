@@ -14,7 +14,7 @@ import {
   renderCeoEmployeeLookupTemplate,
   renderPolicyTemplate,
 } from './templates/index.js';
-import { User, Payroll, AttendanceLog, LeaveRequest, Department } from '../models/index.js';
+import { User, Payroll, AttendanceLog, LeaveRequest, Department, JobPosting } from '../models/index.js';
 import { ROLES, GEMINI_TOOLS_P0, AUDIT_ACTIONS } from '../config/constants.js';
 import { logAudit } from '../middleware/audit.js';
 import { PolicyService } from '../services/policyService.js';
@@ -38,22 +38,40 @@ export const chatMessageSchema = z.object({
 
 const currentYear = new Date().getFullYear();
 
+const getCurrentVietnamMonthRange = (now = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit',
+  }).formatToParts(now).reduce((result, item) => ({ ...result, [item.type]: item.value }), {});
+  const year = Number(parts.year);
+  const month = Number(parts.month);
+  const prefix = `${year}-${String(month).padStart(2, '0')}`;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return { from: `${prefix}-01`, to: `${prefix}-${String(lastDay).padStart(2, '0')}` };
+};
+
+const isValidIsoDate = (value) => {
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
 const payslipArgsSchema = z.object({
   month: z.coerce.number().int().min(1).max(12),
   year: z.coerce.number().int().min(2020).max(currentYear + 1),
 });
 
 const attendanceArgsSchema = z.object({
-  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Định dạng ngày bắt đầu YYYY-MM-DD'),
-  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Định dạng ngày kết thúc YYYY-MM-DD'),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Định dạng ngày bắt đầu YYYY-MM-DD').refine(isValidIsoDate, 'Ngày bắt đầu không hợp lệ'),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Định dạng ngày kết thúc YYYY-MM-DD').refine(isValidIsoDate, 'Ngày kết thúc không hợp lệ'),
 }).refine((data) => data.from <= data.to, {
   message: 'Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc',
+}).refine((data) => (Date.parse(`${data.to}T00:00:00Z`) - Date.parse(`${data.from}T00:00:00Z`)) <= 366 * 24 * 60 * 60 * 1000, {
+  message: 'Khoảng tra cứu không được vượt quá 367 ngày',
 });
 
 const teamStatsArgsSchema = z.object({
-  departmentId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID phòng ban không hợp lệ'),
-  month: z.coerce.number().int().min(1).max(12),
-  year: z.coerce.number().int().min(2020).max(currentYear + 1),
+  departmentId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'ID phòng ban không hợp lệ').optional(),
+  month: z.coerce.number().int().min(1).max(12).optional(),
+  year: z.coerce.number().int().min(2020).max(currentYear + 1).optional(),
 });
 
 // ==========================================
@@ -124,6 +142,10 @@ function buildSystemInstruction(userRole = 'EMPLOYEE') {
      * Tra cứu hồ sơ/hợp đồng/chấm công của một nhân viên cụ thể -> gọi tool "ceo_employee_lookup".
      * Xem dữ liệu cá nhân của chính mình -> gọi các tool cá nhân tương ứng.
 
+2.1 ĐỐI VỚI HR_MANAGER:
+   - Tổng hợp tin tuyển dụng đang mở và số lượng ứng viên theo trạng thái -> gọi "recruitment_summary".
+   - Chỉ trả số liệu tổng hợp; không đưa tên, email, CV hoặc hồ sơ ứng viên vào phản hồi.
+
 3. ĐỐI VỚI GIAO TIẾP TỰ NHIÊN, CHÀO HỎI, TÂM SỰ & GIẢI TỎA CĂNG THẲNG:
    - Khi người dùng chào hỏi ("hi", "hello", "chào bạn", "alo"), cảm ơn, hỏi thăm xã giao, hỏi bạn là ai/bạn giúp được gì, tâm sự công việc, nhờ kể chuyện cười, đố vui giải tỏa áp lực, thảo luận kinh nghiệm làm việc hoặc giao tiếp thông thường -> BẮT BUỘC gọi tool "conversational_chat".
 
@@ -188,21 +210,24 @@ export function isConversationalGreeting(message) {
 // ==========================================
 function fallbackRuleBasedIntent(cleanMsg, role = 'EMPLOYEE') {
   const msg = cleanMsg.toLowerCase();
+  const normalizedMsg = msg.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
   // 0. Chào hỏi và giao tiếp thông thường
   if (isConversationalGreeting(cleanMsg)) {
     return { name: GEMINI_TOOLS_P0.CONVERSATIONAL_CHAT, args: {} };
   }
 
+  const isRecruitmentSummary = /tuyển dụng|tuyen dung|ứng viên|ung vien|phỏng vấn|phong van/.test(msg)
+    && /thống kê|thong ke|tổng hợp|tong hop|tình hình|tinh hinh|bao nhiêu|bao nhieu|báo cáo|bao cao|đang mở|dang mo|sắp tới|sap toi/.test(msg);
+  if (isRecruitmentSummary) {
+    return ['CEO', 'HR_MANAGER'].includes(role)
+      ? { name: GEMINI_TOOLS_P0.RECRUITMENT_SUMMARY, args: {} }
+      : { name: 'unsupported_request', args: {} };
+  }
+
   // 1. Phân quyền: Nếu KHÔNG PHẢI CEO mà cố tình tò mò dữ liệu người khác / toàn công ty -> chặn ngay
   const isAskingOther =
-    msg.includes('lương của') ||
-    msg.includes('thu nhập của') ||
-    msg.includes('phiếu lương của') ||
-    msg.includes('bảng lương của') ||
-    msg.includes('hợp đồng của') ||
-    msg.includes('chấm công của') ||
-    msg.includes('hồ sơ của') ||
+    /(?:luong|thu nhap|phieu luong|bang luong|hop dong|cham cong|ho so)\s+cua\s+(?!(?:toi|minh|ban than|chinh toi|chinh minh)\b)[\p{L}\p{N}]/u.test(normalizedMsg) ||
     msg.includes('của anh') ||
     msg.includes('của chị') ||
     msg.includes('của sếp') ||
@@ -641,6 +666,9 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
   if (toolName === GEMINI_TOOLS_P0.GET_TEAM_LEAVE_STATS && !['CEO', 'HR_MANAGER', 'MANAGER'].includes(userProfile.role)) {
     toolName = 'unsupported_request';
   }
+  if (toolName === GEMINI_TOOLS_P0.RECRUITMENT_SUMMARY && !['CEO', 'HR_MANAGER'].includes(userProfile.role)) {
+    toolName = 'unsupported_request';
+  }
   // Chặn 100% nếu người dùng KHÔNG PHẢI CEO cố gọi các công cụ của CEO
   if ([GEMINI_TOOLS_P0.CEO_COMPANY_SUMMARY, GEMINI_TOOLS_P0.CEO_EMPLOYEE_LOOKUP].includes(toolName) && userProfile.role !== 'CEO') {
     toolName = 'unsupported_request';
@@ -653,8 +681,7 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
   // TOOL 1: get_leave_balance (Cá nhân)
   if (toolName === GEMINI_TOOLS_P0.GET_LEAVE_BALANCE) {
     const userData = await User.findById(user.userId).select('leaveBalance').lean();
-    const balance = userData?.leaveBalance || { annualTotal: 12, annualUsed: 0, seniorityBonusDays: 0, sickUsed: 0 };
-    renderedMarkdown = renderLeaveBalanceTemplate(balance, userProfile);
+    renderedMarkdown = renderLeaveBalanceTemplate(userData?.leaveBalance || null, userProfile);
   }
 
   // TOOL 2: get_payslip (Cá nhân)
@@ -682,98 +709,137 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
     if (validatedArgs.success) {
       fromDate = validatedArgs.data.from;
       toDate = validatedArgs.data.to;
+    } else if (!args.from && !args.to) {
+      ({ from: fromDate, to: toDate } = getCurrentVietnamMonthRange());
     } else {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      fromDate = `${y}-${m}-01`;
-      toDate = `${y}-${m}-28`;
+      renderedMarkdown = 'Không thể đọc khoảng ngày. Hãy dùng ngày hợp lệ theo định dạng YYYY-MM-DD và khoảng tối đa 367 ngày.';
     }
 
-    let logs = [];
-    try {
-      logs = await AttendanceLog.find({
+    if (!renderedMarkdown) {
+      const rangeStart = new Date(`${fromDate}T00:00:00.000Z`);
+      const rangeEnd = new Date(`${toDate}T23:59:59.999Z`);
+      const logs = await AttendanceLog.find({
         companyId: user.companyId,
         userId: user.userId,
         date: mongoose.trusted({ $gte: fromDate, $lte: toDate }),
-      }).lean();
-    } catch {
-      logs = [];
+      }).select('date status isLate isEarlyLeave overtimeMinutes nightShiftMinutes workDurationMinutes').lean();
+      const validLogs = logs.filter((log) => log.status === 'VALID');
+      const approvedLeaves = await LeaveRequest.find({
+        companyId: user.companyId,
+        userId: user.userId,
+        type: mongoose.trusted({ $in: ['ANNUAL', 'SICK', 'CUSTOM'] }),
+        status: 'HR_APPROVED',
+        startDate: mongoose.trusted({ $lte: rangeEnd }),
+        endDate: mongoose.trusted({ $gte: rangeStart }),
+      }).select('_id').lean();
+      const otByDayType = validLogs.reduce((totals, log) => {
+        const dayType = new Date(`${log.date}T00:00:00.000Z`).getUTCDay();
+        const key = dayType === 0 || dayType === 6 ? 'weekend' : 'weekday';
+        totals[key] += log.overtimeMinutes || 0;
+        return totals;
+      }, { weekday: 0, weekend: 0 });
+      const summaryData = {
+        from: fromDate,
+        to: toDate,
+        hasAttendanceData: logs.length > 0,
+        actualDays: new Set(validLogs.map((log) => log.date)).size,
+        lateCount: new Set(validLogs.filter((log) => log.isLate).map((log) => log.date)).size,
+        earlyLeaveCount: new Set(validLogs.filter((log) => log.isEarlyLeave).map((log) => log.date)).size,
+        approvedLeaveRequests: approvedLeaves.length,
+        totalOtHours: validLogs.reduce((sum, log) => sum + (log.overtimeMinutes || 0), 0) / 60,
+        otWeekdayHours: otByDayType.weekday / 60,
+        otWeekendHours: otByDayType.weekend / 60,
+        nightHours: validLogs.reduce((sum, log) => sum + (log.nightShiftMinutes || 0), 0) / 60,
+        workHours: validLogs.reduce((sum, log) => sum + (log.workDurationMinutes || 0), 0) / 60,
+      };
+      renderedMarkdown = renderAttendanceTemplate(summaryData, userProfile);
     }
-
-    const actualDays = logs.filter((l) => l.status === 'VALID').length;
-    const lateCount = logs.filter((l) => l.isLate).length;
-    const totalOtMinutes = logs.reduce((acc, l) => acc + (l.overtimeMinutes || 0), 0);
-    const standardDays = 22;
-
-    const summaryData = {
-      from: fromDate,
-      to: toDate,
-      standardDays,
-      actualDays,
-      lateCount,
-      totalOtHours: totalOtMinutes / 60,
-      otWeekdayHours: (totalOtMinutes / 60) * 0.7,
-      otWeekendHours: (totalOtMinutes / 60) * 0.3,
-      nightHours: 0,
-      paidLeaveDays: 0,
-      attendanceRate: standardDays > 0 ? Number(((actualDays / standardDays) * 100).toFixed(1)) : 100,
-    };
-
-    renderedMarkdown = renderAttendanceTemplate(summaryData, userProfile);
   }
 
   // TOOL 4: get_team_leave_stats (Quản lý)
   else if (toolName === GEMINI_TOOLS_P0.GET_TEAM_LEAVE_STATS) {
-    let deptId = args.departmentId;
+    const now = new Date();
+    const fallbackPeriod = typeof args.period === 'string' ? /^(20\d{2})-(0[1-9]|1[0-2])$/.exec(args.period) : null;
+    const parsedArgs = teamStatsArgsSchema.safeParse({
+      departmentId: args.departmentId,
+      month: args.month ?? (fallbackPeriod ? Number(fallbackPeriod[2]) : now.getMonth() + 1),
+      year: args.year ?? (fallbackPeriod ? Number(fallbackPeriod[1]) : now.getFullYear()),
+    });
+    if (!parsedArgs.success) {
+      renderedMarkdown = 'Không thể đọc yêu cầu thống kê. Hãy chọn tháng từ 1 đến 12 và năm hợp lệ.';
+    } else {
+      const { month, year } = parsedArgs.data;
+      let requestedDepartmentId = parsedArgs.data.departmentId;
+      const currentUser = await User.findOne({ companyId: user.companyId, _id: user.userId }).select('departmentId').lean();
 
-    if (!deptId || !mongoose.Types.ObjectId.isValid(deptId)) {
-      const managedDept = await Department.findOne({ companyId: user.companyId, managerId: user.userId }).lean();
-      if (managedDept) {
-        deptId = managedDept._id.toString();
+      if (userProfile.role === 'MANAGER') {
+        const managedDepartments = await Department.find({ companyId: user.companyId, managerId: user.userId }).select('_id').lean();
+        const allowedDepartmentIds = new Set(managedDepartments.map((item) => String(item._id)));
+        if (currentUser?.departmentId) allowedDepartmentIds.add(String(currentUser.departmentId));
+        if (requestedDepartmentId && !allowedDepartmentIds.has(String(requestedDepartmentId))) {
+          renderedMarkdown = 'Bạn chỉ có thể xem thống kê của phòng ban mình phụ trách.';
+        } else {
+          requestedDepartmentId ||= managedDepartments[0]?._id?.toString() || currentUser?.departmentId?.toString();
+        }
       } else {
-        const u = await User.findById(user.userId).select('departmentId').lean();
-        deptId = u?.departmentId?.toString();
+        requestedDepartmentId ||= currentUser?.departmentId?.toString();
+      }
+
+      if (!renderedMarkdown) {
+        const deptDoc = requestedDepartmentId
+          ? await Department.findOne({ companyId: user.companyId, _id: requestedDepartmentId }).lean()
+          : null;
+        if (!deptDoc) {
+          renderedMarkdown = 'Không tìm thấy phòng ban trong doanh nghiệp hiện tại. Hãy chọn phòng ban hợp lệ hoặc liên hệ HR.';
+        } else {
+          const activeEmployees = await User.find({ companyId: user.companyId, departmentId: deptDoc._id, isActive: true }).select('_id').lean();
+          const memberIds = activeEmployees.map((employee) => employee._id);
+          const periodStart = new Date(Date.UTC(year, month - 1, 1));
+          const periodEnd = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+          const leaveRequests = memberIds.length ? await LeaveRequest.find({
+            companyId: user.companyId,
+            userId: mongoose.trusted({ $in: memberIds }),
+            type: mongoose.trusted({ $in: ['ANNUAL', 'SICK', 'CUSTOM'] }),
+            startDate: mongoose.trusted({ $lte: periodEnd }),
+            endDate: mongoose.trusted({ $gte: periodStart }),
+          }).select('status') : [];
+
+          const dateParts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+          }).formatToParts(now).reduce((parts, item) => ({ ...parts, [item.type]: item.value }), {});
+          const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+          const attendanceStart = `${year}-${String(month).padStart(2, '0')}-01`;
+          const attendanceEnd = `${year}-${String(month).padStart(2, '0')}-${new Date(Date.UTC(year, month, 0)).getUTCDate()}`;
+          const logs = memberIds.length ? await AttendanceLog.find({
+            companyId: user.companyId,
+            userId: mongoose.trusted({ $in: memberIds }),
+            date: mongoose.trusted({ $gte: attendanceStart, $lte: attendanceEnd }),
+          }).select('userId date status checkInTime isLate overtimeMinutes') : [];
+          const todayLogs = logs.filter((log) => log.date === today);
+          const validCheckIns = new Set(todayLogs.filter((log) => log.status === 'VALID' && log.checkInTime).map((log) => String(log.userId)));
+          const lateCheckIns = new Set(todayLogs.filter((log) => log.status === 'VALID' && log.isLate).map((log) => String(log.userId)));
+          const absentRecords = new Set(todayLogs.filter((log) => log.status === 'ABSENT').map((log) => String(log.userId)));
+          const approvedRequests = leaveRequests.filter((item) => item.status === 'HR_APPROVED').length;
+          const pendingRequests = leaveRequests.filter((item) => ['PENDING', 'MANAGER_APPROVED'].includes(item.status)).length;
+          const rejectedRequests = leaveRequests.filter((item) => ['REJECTED', 'CANCELLED'].includes(item.status)).length;
+
+          renderedMarkdown = renderTeamLeaveTemplate({
+            period: `Tháng ${month}/${year}`,
+            departmentName: deptDoc.name,
+            totalEmployees: activeEmployees.length,
+            totalRequests: leaveRequests.length,
+            approvedRequests,
+            pendingRequests,
+            rejectedRequests,
+            checkedInToday: validCheckIns.size,
+            lateToday: lateCheckIns.size,
+            absentToday: absentRecords.size,
+            totalOtHours: logs.reduce((sum, log) => sum + (log.overtimeMinutes || 0), 0) / 60,
+            hasTodayAttendanceData: todayLogs.length > 0,
+          }, userProfile);
+        }
       }
     }
-
-    const deptDoc = deptId ? await Department.findById(deptId).lean() : null;
-
-    let employeeCount = 10;
-    try {
-      employeeCount = deptId
-        ? await User.countDocuments({ companyId: user.companyId, departmentId: deptId, isActive: true })
-        : 10;
-    } catch {
-      employeeCount = 10;
-    }
-
-    const month = args.month || (new Date().getMonth() + 1);
-    const year = args.year || new Date().getFullYear();
-    const periodStr = `Tháng ${month}/${year}`;
-
-    let totalRequests = 4;
-    try {
-      totalRequests = await LeaveRequest.countDocuments({
-        companyId: user.companyId,
-        status: mongoose.trusted({ $in: ['HR_APPROVED', 'MANAGER_APPROVED', 'PENDING'] }),
-      });
-    } catch {
-      totalRequests = 4;
-    }
-
-    const teamStats = {
-      period: periodStr,
-      departmentName: deptDoc?.name || 'Phòng ban trực thuộc',
-      totalEmployees: employeeCount || 12,
-      totalRequests: totalRequests || 4,
-      approvedRequests: Math.max(1, Math.floor(totalRequests * 0.7)),
-      pendingRequests: Math.max(0, Math.ceil(totalRequests * 0.3)),
-      absentToday: 1,
-      attendanceRate: 97.5,
-    };
-
-    renderedMarkdown = renderTeamLeaveTemplate(teamStats, userProfile);
   }
 
   // TOOL 5: get_my_contract (Hợp đồng cá nhân)
@@ -885,6 +951,22 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
         // ignore
       }
     }
+  }
+
+  else if (toolName === GEMINI_TOOLS_P0.RECRUITMENT_SUMMARY) {
+    const jobs = await JobPosting.find({ companyId: user.companyId })
+      .select('status candidates.status')
+      .lean();
+    const statusCounts = { APPLIED: 0, SCREENED: 0, INTERVIEW: 0, OFFER: 0, REJECTED: 0 };
+    let totalApplications = 0;
+    for (const job of jobs) {
+      for (const candidate of job.candidates || []) {
+        totalApplications += 1;
+        if (Object.hasOwn(statusCounts, candidate.status)) statusCounts[candidate.status] += 1;
+      }
+    }
+    const openPositions = jobs.filter((job) => job.status === 'OPEN').length;
+    renderedMarkdown = `### 📊 Tổng Quan Tuyển Dụng\n\n- **Vị trí đang mở:** ${openPositions}\n- **Tổng hồ sơ ứng viên:** ${totalApplications}\n- **Đã tiếp nhận:** ${statusCounts.APPLIED}\n- **Đang xem xét:** ${statusCounts.SCREENED}\n- **Phỏng vấn:** ${statusCounts.INTERVIEW}\n- **Đề nghị tuyển dụng:** ${statusCounts.OFFER}\n- **Đã kết thúc:** ${statusCounts.REJECTED}\n\n*Số liệu tổng hợp từ tin tuyển dụng và hồ sơ hiện có. Không hiển thị thông tin nhận dạng ứng viên.*`;
   }
 
   // TOOL 8: ceo_employee_lookup (DÀNH CHO CEO: Tra cứu thông tin nhân viên)

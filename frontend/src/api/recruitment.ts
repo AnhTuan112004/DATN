@@ -8,6 +8,13 @@ export interface CandidateInterviewDetails {
   notes?: string;
   scheduledAt?: string;
   scheduledBy?: string;
+  publicInterviewer?: string;
+}
+
+export interface InterviewSlotSuggestion {
+  date: string;
+  time: string;
+  durationMinutes: number;
 }
 
 export interface Candidate {
@@ -16,10 +23,10 @@ export interface Candidate {
   email: string;
   phone: string;
   cvUrl?: string;
-  aiScore: number;
+  aiScore: number | null;
   aiSummary: string;
   aiScreening?: {
-    score: number;
+    score: number | null;
     decision: 'ACCEPTED' | 'REJECTED' | 'NEEDS_REVIEW' | 'PENDING';
     matchedSkills: string[];
     missingSkills: string[];
@@ -27,6 +34,7 @@ export interface Candidate {
     weaknesses: string;
   };
   interviewDetails?: CandidateInterviewDetails;
+  candidateResponse?: { status: 'PENDING' | 'ACCEPTED' | 'RESCHEDULE_REQUESTED'; respondedAt?: string | null; message?: string };
   status: string;
   appliedAt: string;
 }
@@ -49,6 +57,16 @@ export interface JobPosting {
 export const recruitmentApi = {
   getJobs: async () => {
     const res = await apiClient.get<{ success: boolean; data: JobPosting[] }>('/recruitment/jobs');
+    return res.data;
+  },
+
+  getInterviewSuggestions: async (jobId: string, excludeCandidateId?: string) => {
+    const res = await apiClient.get<{
+      success: boolean;
+      data: { timezone: string; durationMinutes: number; source: string; suggestions: InterviewSlotSuggestion[] };
+    }>(`/recruitment/jobs/${jobId}/interview-suggestions`, {
+      params: excludeCandidateId ? { excludeCandidateId } : undefined,
+    });
     return res.data;
   },
 

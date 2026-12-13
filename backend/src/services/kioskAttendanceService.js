@@ -24,20 +24,19 @@ export const processKioskFaceCheckIn = async ({
 }) => {
   const checkTime = new Date(referenceDate);
 
-  // 1. Xác thực Nonce nếu có (chế độ nhận diện trực tiếp cho phép bỏ qua thử thách phức tạp)
+  // 1. Xác thực Nonce một lần; chỉ luồng direct/simulated cũ mới được bỏ qua challenge.
   if (nonce && !nonce.startsWith('direct_') && !nonce.startsWith('simulated_')) {
-    try {
-      verifyAndConsumeNonce(nonce, companyId, deviceId);
-    } catch (nonceErr) {
-      console.warn('Nonce challenge warning (tiếp tục chế độ nhận diện trực tiếp):', nonceErr.message);
-    }
+    verifyAndConsumeNonce(nonce, companyId, deviceId);
   }
 
   // 2. Thẩm định tính liên tục Liveness nếu có 2 vector khác biệt
   if (vStart && vEnd && JSON.stringify(vStart) !== JSON.stringify(vEnd)) {
     const continuityCheck = verifyLivenessContinuity(vStart, vEnd);
     if (!continuityCheck.isValid) {
-      console.warn('Cảnh báo liveness (nhận diện camera trực tiếp):', continuityCheck.message);
+      const error = new Error(continuityCheck.message);
+      error.statusCode = 422;
+      error.code = 'LIVENESS_CONTINUITY_FAILED';
+      throw error;
     }
   }
 

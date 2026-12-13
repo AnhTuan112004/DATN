@@ -2,51 +2,95 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
+const CandidateExperienceSchema = new Schema({
+  organization: { type: String, required: true, trim: true, maxlength: 120 },
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+  startDate: { type: String, trim: true, maxlength: 30, default: '' },
+  endDate: { type: String, trim: true, maxlength: 30, default: '' },
+  description: { type: String, trim: true, maxlength: 1000, default: '' },
+}, { _id: false });
+
+const CandidateProjectSchema = new Schema({
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  description: { type: String, trim: true, maxlength: 1000, default: '' },
+  url: { type: String, trim: true, maxlength: 1200, default: '' },
+}, { _id: false });
+
+const CandidatePortfolioLinkSchema = new Schema({
+  label: { type: String, required: true, trim: true, maxlength: 120 },
+  type: { type: String, enum: ['WEBSITE', 'GITHUB', 'VIDEO', 'PRODUCT', 'OTHER'], default: 'OTHER' },
+  url: { type: String, required: true, trim: true, maxlength: 1200 },
+}, { _id: false });
+
+const CandidateStatusHistorySchema = new Schema({
+  status: { type: String, enum: ['APPLIED', 'SCREENED', 'INTERVIEW', 'OFFER', 'REJECTED'], required: true },
+  changedAt: { type: Date, required: true },
+}, { _id: false });
+
+// Schema nhúng lưu thông tin từng ứng viên nộp CV vào tin tuyển dụng
 const CandidateSchema = new Schema({
-  fullName: { type: String, required: true },
-  email: { type: String, required: true },
-  phone: { type: String, default: '' },
-  cvUrl: { type: String, required: true },
-  aiScore: { type: Number, default: 0 },
-  aiSummary: { type: String, default: '' },
-  aiScreening: {
-    score: { type: Number, default: 0 },
-    decision: { type: String, enum: ['ACCEPTED', 'REJECTED', 'NEEDS_REVIEW', 'PENDING'], default: 'PENDING' },
-    matchedSkills: [String],
-    missingSkills: [String],
-    strengths: { type: String, default: '' },
-    weaknesses: { type: String, default: '' },
-    evaluatedAt: { type: Date },
+  fullName: { type: String, required: true },      // Họ và tên ứng viên
+  email: { type: String, required: true },         // Email liên hệ
+  phone: { type: String, default: '' },            // Số điện thoại
+  cvUrl: { type: String, required: true },         // Đường dẫn file CV (PDF)
+  skills: { type: [String], default: [] },
+  summary: { type: String, default: '', maxlength: 2000 },
+  portfolioUrl: { type: String, default: '', maxlength: 1200 },
+  portfolioLinks: { type: [CandidatePortfolioLinkSchema], default: [] },
+  experience: { type: [CandidateExperienceSchema], default: [] },
+  projects: { type: [CandidateProjectSchema], default: [] },
+  portalAccessTokenHash: { type: String, default: '' },
+  portalAccessTokenExpiresAt: { type: Date, default: null },
+  candidateResponse: {
+    status: { type: String, enum: ['PENDING', 'ACCEPTED', 'RESCHEDULE_REQUESTED'], default: 'PENDING' },
+    respondedAt: { type: Date, default: null },
+    message: { type: String, default: '', maxlength: 1000 },
   },
-  status: { type: String, enum: ['APPLIED', 'SCREENED', 'INTERVIEW', 'OFFER', 'REJECTED'], default: 'APPLIED' },
-  interviewDetails: {
+  aiScore: { type: Number, default: 0 },           // Điểm phù hợp tổng thể do AI chấm (0 - 100)
+  aiSummary: { type: String, default: '' },        // Tóm tắt đánh giá của AI
+  aiScreening: {                                   // Kết quả sàng lọc chi tiết của AI ATS-lite
+    score: { type: Number, default: 0 },
+    decision: { type: String, enum: ['ACCEPTED', 'REJECTED', 'NEEDS_REVIEW', 'PENDING'], default: 'PENDING' }, // Đề xuất tuyển dụng
+    matchedSkills: [String],                       // Kỹ năng đáp ứng yêu cầu
+    missingSkills: [String],                       // Kỹ năng còn thiếu
+    strengths: { type: String, default: '' },      // Điểm mạnh nổi bật
+    weaknesses: { type: String, default: '' },     // Điểm hạn chế
+    evaluatedAt: { type: Date },                   // Thời điểm AI chấm điểm
+  },
+  status: { type: String, enum: ['APPLIED', 'SCREENED', 'INTERVIEW', 'OFFER', 'REJECTED'], default: 'APPLIED' }, // Trạng thái xử lý của HR
+  statusHistory: { type: [CandidateStatusHistorySchema], default: [] },
+  interviewDetails: {                              // Thông tin lịch hẹn phỏng vấn (nếu HR mời phỏng vấn)
     interviewDate: { type: String, default: '' },
     interviewTime: { type: String, default: '' },
     interviewLocation: { type: String, default: '' },
+    interviewType: { type: String, default: 'Trực tiếp tại văn phòng' },
     notes: { type: String, default: '' },
     scheduledAt: { type: Date },
     scheduledBy: { type: String, default: '' },
+    publicInterviewer: { type: String, trim: true, maxlength: 120, default: '' },
   },
-  appliedAt: { type: Date, default: Date.now },
+  appliedAt: { type: Date, default: Date.now },    // Ngày nộp hồ sơ
 }, { _id: true });
 
-
+// Schema chính của collection 'jobPostings' (Tin tuyển dụng & Danh sách ứng viên)
 const JobPostingSchema = new Schema({
-  companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true },
-  title: { type: String, required: true },
-  departmentId: { type: Schema.Types.ObjectId, ref: 'Department', required: true },
-  jobDescription: { type: String, required: true },
-  requirements: {
-    skills: [String],
-    minYearsOfExp: { type: Number, default: 0 },
-    passingScore: { type: Number, default: 70 },
+  companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true }, // Mã công ty
+  title: { type: String, required: true },                                                 // Tiêu đề vị trí tuyển dụng
+  departmentId: { type: Schema.Types.ObjectId, ref: 'Department', required: true },        // Phòng ban cần tuyển
+  jobDescription: { type: String, required: true },                                        // Mô tả công việc
+  requirements: {                                                                          // Tiêu chí đánh giá tự động
+    skills: [String],                                                                      // Danh sách kỹ năng yêu cầu
+    minYearsOfExp: { type: Number, default: 0 },                                           // Số năm kinh nghiệm tối thiểu
+    passingScore: { type: Number, default: 70 },                                           // Ngưỡng điểm đạt (mặc định 70%)
   },
-  salaryRange: {
+  salaryRange: {                                                                           // Mức lương dự kiến
     min: Number,
     max: Number,
   },
-  status: { type: String, enum: ['OPEN', 'CLOSED'], default: 'OPEN' },
-  candidates: [CandidateSchema],
+  status: { type: String, enum: ['OPEN', 'CLOSED'], default: 'OPEN' },                     // Trạng thái tin (Đang mở / Đã đóng)
+  candidates: [CandidateSchema],                                                           // Mảng ứng viên đã nộp hồ sơ
 }, { timestamps: true });
+
+JobPostingSchema.index({ companyId: 1, 'candidates.status': 1 });
 
 export const JobPosting = mongoose.model('JobPosting', JobPostingSchema);

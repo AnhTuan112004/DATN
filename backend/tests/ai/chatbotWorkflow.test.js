@@ -1,19 +1,21 @@
 import request from 'supertest';
+import { jest } from '@jest/globals';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../../src/app.js';
 import { config } from '../../src/config/env.js';
 import { ROLES, AUDIT_ACTIONS, GEMINI_TOOLS_P0 } from '../../src/config/constants.js';
-import { Company, User, Department, Payroll, AttendanceLog, AuditLog } from '../../src/models/index.js';
+import { Company, User, Department, Payroll, AttendanceLog, AuditLog, JobPosting, LeaveRequest } from '../../src/models/index.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
 import { aiChatLimiter } from '../../src/middleware/rateLimiter.js';
+import { CvParserService } from '../../src/services/cvParserService.js';
 
 describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', () => {
   let app;
   let company;
   let deptIT, deptHR;
-  let ceoUser, managerUser, employeeUser, otherEmployeeUser;
-  let ceoToken, managerToken, employeeToken, otherEmployeeToken;
+  let ceoUser, hrUser, managerUser, employeeUser, otherEmployeeUser;
+  let ceoToken, hrToken, managerToken, employeeToken, otherEmployeeToken;
   let payrollLocked;
 
   const TS = Date.now();
@@ -87,6 +89,16 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
         role: ROLES.CEO,
       });
 
+      hrUser = await User.create({
+        companyId: cId,
+        departmentId: deptHR._id,
+        employeeCode: `NV_HR_${TS}`,
+        fullName: 'Lê Văn HR Manager',
+        email: `hr_${TS}@test.vn`,
+        passwordHash: 'dummy_hash',
+        role: ROLES.HR_MANAGER,
+      });
+
       // Manager IT
       managerUser = await User.create({
         companyId: cId,
@@ -111,10 +123,12 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
         passwordHash: 'dummy_hash',
         role: ROLES.EMPLOYEE,
         leaveBalance: {
-          annualTotal: 12,
+          annualTotal: 13,
+          annualRemaining: 10,
           annualUsed: 3,
           seniorityBonusDays: 1,
           sickUsed: 2,
+          sickRemaining: 28,
         },
       });
 
@@ -201,6 +215,7 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
     });
 
     ceoToken = generateToken(ceoUser);
+    hrToken = generateToken(hrUser);
     managerToken = generateToken(managerUser);
     employeeToken = generateToken(employeeUser);
     otherEmployeeToken = generateToken(otherEmployeeUser);
@@ -213,7 +228,9 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
       await Department.deleteMany({ companyId: cId });
       await Payroll.deleteMany({ companyId: cId });
       await AttendanceLog.deleteMany({ companyId: cId });
+      await LeaveRequest.deleteMany({ companyId: cId });
       await AuditLog.deleteMany({ companyId: cId });
+      await JobPosting.deleteMany({ companyId: cId });
       await Company.findByIdAndDelete(cId);
     }
   });
@@ -269,8 +286,10 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
     expect(res.body.data.tool).toBe(GEMINI_TOOLS_P0.GET_LEAVE_BALANCE);
     expect(res.body.data.markdown).toContain('Thông Tin Số Dư Phép Năm');
     expect(res.body.data.markdown).toContain('12 ngày'); // annualTotal
+    expect(res.body.data.markdown).toContain('+1 ngày'); // seniority bonus shown separately
     expect(res.body.data.markdown).toContain('3 ngày'); // annualUsed
-    expect(res.body.data.markdown).toContain('10 ngày'); // Còn lại: 12 + 1 - 3 = 10
+    expect(res.body.data.markdown).toContain('**10 ngày**'); // persisted annualRemaining
+    expect(res.body.data.markdown).not.toContain('**11 ngày**'); // prevents double-counting seniority
   });
 
   // ========================================================
@@ -294,6 +313,39 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
     expect(md).toContain('22.680.000'); // Net thực nhận
     expect(md).toContain('15.500.000'); // Giảm trừ bản thân 2026
     expect(md).toContain('ĐÃ CHỐT KỲ LƯƠNG CHÍNH THỨC');
+  });
+
+  test('5a. Attendance summary uses actual logs and approved leave records without estimated rates', async () => {
+    await LeaveRequest.create({
+      companyId: company._id, userId: employeeUser._id, type: 'ANNUAL',
+      startDate: new Date('2026-05-12T00:00:00.000Z'), endDate: new Date('2026-05-12T00:00:00.000Z'),
+      durationDays: 1, reason: 'Nghỉ phép attendance test', status: 'HR_APPROVED',
+    });
+    const response = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${employeeToken}`)
+      .send({ message: 'Tóm tắt chấm công của tôi từ 2026-05-01 đến 2026-05-31' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.tool).toBe(GEMINI_TOOLS_P0.GET_ATTENDANCE_SUMMARY);
+    expect(response.body.data.markdown).toContain('**2 ngày**');
+    expect(response.body.data.markdown).toContain('Ngày có ghi nhận đi muộn:** **1 ngày');
+    expect(response.body.data.markdown).toContain('**2.0 giờ**');
+    expect(response.body.data.markdown).toContain('**1 đơn**');
+    expect(response.body.data.markdown).not.toContain('22 ngày công chuẩn');
+    expect(response.body.data.markdown).not.toContain('97.5%');
+  });
+
+  test('5b. Attendance summary rejects impossible dates instead of substituting a fake period', async () => {
+    const response = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${employeeToken}`)
+      .send({ message: 'Tóm tắt chấm công từ 2026-02-30 đến 2026-03-02' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.tool).toBe(GEMINI_TOOLS_P0.GET_ATTENDANCE_SUMMARY);
+    expect(response.body.data.markdown).toContain('ngày hợp lệ');
+    expect(response.body.data.markdown).not.toContain('2026-03-28');
   });
 
   // ========================================================
@@ -331,6 +383,11 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
   });
 
   test('8. POST /api/ai/chat - Quản lý (MANAGER) hỏi thống kê phòng ban được kích hoạt get_team_leave_stats thành công', async () => {
+    await LeaveRequest.create([
+      { companyId: company._id, userId: employeeUser._id, type: 'ANNUAL', startDate: new Date('2026-05-12T00:00:00.000Z'), endDate: new Date('2026-05-12T00:00:00.000Z'), durationDays: 1, reason: 'Nghỉ phép test', status: 'HR_APPROVED' },
+      { companyId: company._id, userId: employeeUser._id, type: 'SICK', startDate: new Date('2026-05-14T00:00:00.000Z'), endDate: new Date('2026-05-14T00:00:00.000Z'), durationDays: 1, reason: 'Đang chờ test', status: 'PENDING' },
+      { companyId: company._id, userId: otherEmployeeUser._id, type: 'ANNUAL', startDate: new Date('2026-05-16T00:00:00.000Z'), endDate: new Date('2026-05-16T00:00:00.000Z'), durationDays: 1, reason: 'Đã hủy test', status: 'CANCELLED' },
+    ]);
     const res = await request(app)
       .post('/api/ai/chat')
       .set('Authorization', `Bearer ${managerToken}`)
@@ -339,6 +396,92 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
     expect(res.status).toBe(200);
     expect(res.body.data.tool).toBe(GEMINI_TOOLS_P0.GET_TEAM_LEAVE_STATS);
     expect(res.body.data.markdown).toContain('Báo Cáo Thống Kê Nghỉ Phép Phòng Ban');
+    expect(res.body.data.markdown).toContain('**3 người**');
+    expect(res.body.data.markdown).toContain('**4 đơn**');
+    expect(res.body.data.markdown).toContain('Đã duyệt: 2');
+    expect(res.body.data.markdown).toContain('Đang chờ: 1');
+    expect(res.body.data.markdown).toContain('Từ chối/đã hủy: 1');
+    expect(res.body.data.markdown).toContain('**2.0 giờ**');
+    expect(res.body.data.markdown).not.toContain('97.5%');
+  });
+
+  test('8d. HR sees true zero counts for a department without leave or attendance records', async () => {
+    const res = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${hrToken}`)
+      .send({ message: 'Thống kê nghỉ phép của phòng ban trong tháng 5 năm 2026' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.tool).toBe(GEMINI_TOOLS_P0.GET_TEAM_LEAVE_STATS);
+    expect(res.body.data.markdown).toContain('**2 người**');
+    expect(res.body.data.markdown).toContain('**0 đơn**');
+    expect(res.body.data.markdown).toContain('**0.0 giờ**');
+    expect(res.body.data.markdown).toContain('Chưa có dữ liệu chấm công hôm nay');
+    expect(res.body.data.markdown).not.toContain('97.5%');
+  });
+
+  test('8c. MANAGER cannot read a department outside their assigned scope', async () => {
+    const res = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ message: `Thống kê tình hình nghỉ phép của phòng ban ${deptHR._id} trong tháng 5 năm 2026.` });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.tool).toBe(GEMINI_TOOLS_P0.GET_TEAM_LEAVE_STATS);
+    expect(res.body.data.markdown).toContain('chỉ có thể xem thống kê của phòng ban mình phụ trách');
+    expect(res.body.data.markdown).not.toContain('Tổng số nhân sự trực thuộc');
+  });
+
+  test('8a. HR_MANAGER nhận được tổng hợp tuyển dụng từ JobPosting, chỉ gồm số liệu không nhận dạng', async () => {
+    await tenantStore.run({ companyId: company._id.toString() }, async () => {
+      await JobPosting.create([
+        {
+          companyId: company._id, title: `Vị trí mở ${TS}`, departmentId: deptIT._id,
+          jobDescription: 'Tuyển dụng cho kiểm thử.', status: 'OPEN',
+          candidates: [
+            { fullName: 'Tên ứng viên nhạy cảm', email: `candidate_${TS}@test.vn`, cvUrl: 'https://files.example.test/cv.pdf', status: 'INTERVIEW' },
+            { fullName: 'Ứng viên đã tiếp nhận', email: `candidate2_${TS}@test.vn`, cvUrl: 'https://files.example.test/cv2.pdf', status: 'APPLIED' },
+          ],
+        },
+        {
+          companyId: company._id, title: `Vị trí đóng ${TS}`, departmentId: deptIT._id,
+          jobDescription: 'Tin đã đóng.', status: 'CLOSED', candidates: [],
+        },
+      ]);
+    });
+
+    const response = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${hrToken}`)
+      .send({ message: 'Tổng hợp tình hình tuyển dụng hiện tại' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.tool).toBe(GEMINI_TOOLS_P0.RECRUITMENT_SUMMARY);
+    expect(response.body.data.markdown).toContain('Vị trí đang mở:** 1');
+    expect(response.body.data.markdown).toContain('Tổng hồ sơ ứng viên:** 2');
+    expect(response.body.data.markdown).toContain('Phỏng vấn:** 1');
+    expect(response.body.data.markdown).not.toContain('Tên ứng viên nhạy cảm');
+    expect(response.body.data.markdown).not.toContain(`candidate_${TS}@test.vn`);
+
+    const ceoResponse = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${ceoToken}`)
+      .send({ message: 'Tổng hợp tình hình tuyển dụng hiện tại' });
+    expect(ceoResponse.status).toBe(200);
+    expect(ceoResponse.body.data.tool).toBe(GEMINI_TOOLS_P0.RECRUITMENT_SUMMARY);
+    expect(ceoResponse.body.data.markdown).not.toContain('Tên ứng viên nhạy cảm');
+  });
+
+  test('8b. Employee và MANAGER không được dùng tổng hợp hồ sơ tuyển dụng', async () => {
+    for (const token of [employeeToken, managerToken]) {
+      const response = await request(app)
+        .post('/api/ai/chat')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ message: 'Tổng hợp tình hình tuyển dụng hiện tại' });
+      expect(response.status).toBe(200);
+      expect(response.body.data.tool).toBe('unsupported_request');
+      expect(response.body.data.markdown).not.toContain(`candidate_${TS}@test.vn`);
+    }
   });
 
   // ========================================================
@@ -416,6 +559,31 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
     expect(res.body.data.tool).toBe(GEMINI_TOOLS_P0.SEARCH_COMPANY_POLICY);
     expect(res.body.data.markdown).toContain('Trích Dẫn Nội Quy & Quy Chế Doanh Nghiệp');
     expect(res.body.data.markdown).toContain('Quy tắc Làm thêm giờ (OT)');
+  });
+
+  test('13. POST /api/ai/analyze-document - Nhận PDF có chữ ký hợp lệ và trả về nội dung đã trích xuất', async () => {
+    const parseSpy = jest.spyOn(CvParserService, 'parseCvBuffer').mockResolvedValue({
+      text: 'Readable company policy PDF content for PeopleInsight document analysis.', email: null, phone: null,
+    });
+    try {
+      const res = await request(app)
+        .post('/api/ai/analyze-document')
+        .set('Authorization', `Bearer ${employeeToken}`)
+        .attach('file', Buffer.from('%PDF-1.7 integration test'), { filename: 'company-policy.pdf', contentType: 'application/pdf' })
+        .field('question', 'Tóm tắt chính sách trong PDF này');
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.fileName).toBe('company-policy.pdf');
+      expect(res.body.data.extractedText).toContain('Readable company policy PDF content');
+      expect(parseSpy).toHaveBeenCalledWith(expect.any(Buffer), 'company-policy.pdf', { suppressErrors: true });
+      const analysisAudit = await tenantStore.run({ companyId: company._id.toString() }, async () => AuditLog.findOne({
+        companyId: company._id, userId: employeeUser._id, action: AUDIT_ACTIONS.AI_TOOL_CALL, 'details.type': 'DOCUMENT_ANALYSIS',
+      }).lean());
+      expect(analysisAudit).toBeTruthy();
+    } finally {
+      parseSpy.mockRestore();
+    }
   });
 
   afterAll(async () => {

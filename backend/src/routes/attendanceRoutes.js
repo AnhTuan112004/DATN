@@ -1,8 +1,11 @@
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/rbac.js';
+import { ROLES } from '../config/constants.js';
 import {
   gpsCheckInHandler,
   getTodayAttendanceHandler,
+  getCompanyTodayAttendanceSummaryHandler,
   getMyAttendanceHistoryHandler,
   getDynamicQrPassHandler,
   qrScanAttendanceHandler,
@@ -24,6 +27,9 @@ router.post('/qr-scan', qrScanAttendanceHandler);
 
 // 4. Lấy thông tin điểm danh hôm nay của cá nhân
 router.get('/today', getTodayAttendanceHandler);
+
+// Tổng quan điểm danh toàn công ty chỉ dành cho CEO.
+router.get('/company-today', requireRoles(ROLES.CEO), getCompanyTodayAttendanceSummaryHandler);
 
 // 5. Lịch sử điểm danh của cá nhân
 router.get('/my-history', getMyAttendanceHistoryHandler);

@@ -4,6 +4,7 @@ import { UserCheck, X, CheckCircle2, AlertCircle, Loader2, Phone, User as UserIc
 import { usersApi } from '../../api/users';
 import { useAuth } from '../../context/AuthContext';
 import { User } from '../../types/auth';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -18,12 +19,17 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   user,
   onProfileUpdated,
 }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const { refreshUser } = useAuth();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [showBirthdayInHub, setShowBirthdayInHub] = useState(false);
+  const [showWorkAnniversaryInHub, setShowWorkAnniversaryInHub] = useState(false);
+  const [privacyLoaded, setPrivacyLoaded] = useState(false);
 
   useEffect(() => {
     if (user && isOpen) {
@@ -31,6 +37,17 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       setPhone(user.phone || '');
       setErrorMsg(null);
       setSuccessMsg(null);
+      setPrivacyLoaded(false);
+      let active = true;
+      void usersApi.getCelebrationPreferences().then((preferences) => {
+        if (!active) return;
+        setDateOfBirth(preferences.dateOfBirth);
+        setShowBirthdayInHub(preferences.showBirthdayInHub);
+        setShowWorkAnniversaryInHub(preferences.showWorkAnniversaryInHub);
+      }).catch(() => {
+        if (active) setErrorMsg('Không tải được tùy chọn quyền riêng tư. Hãy đóng và mở lại hồ sơ.');
+      }).finally(() => { if (active) setPrivacyLoaded(true); });
+      return () => { active = false; };
     }
   }, [user, isOpen]);
 
@@ -51,6 +68,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       setErrorMsg('Không tìm thấy thông tin tài khoản người dùng.');
       return;
     }
+    if (!privacyLoaded) {
+      setErrorMsg('Đang tải tùy chọn quyền riêng tư. Vui lòng thử lại sau.');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -60,6 +81,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       });
 
       if (res?.success) {
+        try {
+          await usersApi.saveCelebrationPreferences({ dateOfBirth, showBirthdayInHub, showWorkAnniversaryInHub });
+        } catch {
+          await refreshUser();
+          setErrorMsg('Thông tin hồ sơ đã lưu, nhưng chưa lưu được tùy chọn ngày kỷ niệm. Hãy thử lưu lại.');
+          return;
+        }
         setSuccessMsg(res.message || 'Cập nhật họ tên thành công!');
         await refreshUser();
         if (onProfileUpdated && res.data) {
@@ -87,8 +115,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="edit-profile-dialog-title"
+      ref={dialogRef}
     >
-      <div className="w-full max-w-md bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col text-fg">
+      <div className="w-full max-w-md max-h-[92vh] bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col text-fg">
         {/* Header */}
         <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -96,7 +126,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <UserCheck className="w-4 h-4 text-current stroke-[2.5]" />
             </div>
             <div>
-              <h3 className="text-base font-black text-fg font-display">Cập Nhật Hồ Sơ Cá Nhân</h3>
+              <h3 id="edit-profile-dialog-title" className="text-base font-black text-fg font-display">Cập Nhật Hồ Sơ Cá Nhân</h3>
               <p className="text-[11px] text-muted font-medium">Thay đổi họ tên hiển thị và số điện thoại liên hệ</p>
             </div>
           </div>
@@ -110,7 +140,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           {errorMsg && (
             <div className="p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-status-rose text-xs font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -156,6 +186,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs font-bold text-fg placeholder:text-muted/60 focus:outline-none focus:border-primary transition"
             />
           </div>
+
+          <section className="space-y-3 rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="celebration-privacy-title">
+            <div><h4 id="celebration-privacy-title" className="text-sm font-bold">Ngày kỷ niệm &amp; quyền riêng tư</h4><p className="mt-1 text-xs leading-5 text-muted">Ngày sinh chỉ lưu trong hồ sơ của bạn. Tên và ngày kỷ niệm chỉ xuất hiện trong Employee Hub khi bạn bật lựa chọn tương ứng; không hiển thị năm sinh.</p></div>
+            <label className="block text-xs font-semibold">Ngày sinh<input type="date" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} className="mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" /></label>
+            <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" checked={showBirthdayInHub} onChange={(event) => setShowBirthdayInHub(event.target.checked)} className="mt-1" /><span>Cho phép hiển thị sinh nhật của tôi trong Employee Hub</span></label>
+            <label className="flex items-start gap-2 text-xs leading-5"><input type="checkbox" checked={showWorkAnniversaryInHub} onChange={(event) => setShowWorkAnniversaryInHub(event.target.checked)} className="mt-1" /><span>Cho phép chúc mừng kỷ niệm ngày vào làm</span></label>
+          </section>
 
           {/* Số điện thoại */}
           <div>

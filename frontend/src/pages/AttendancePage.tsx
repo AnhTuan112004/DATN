@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   MapPin,
   Clock,
-  Compass,
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
@@ -15,7 +14,6 @@ import {
   Check,
   ScanFace,
   QrCode,
-  ScanLine,
   ArrowUpRight,
   Sparkles,
   Activity,
@@ -30,31 +28,28 @@ import {
   AttendanceHistoryItem,
   GpsCheckInResponse,
 } from '../types/attendance';
-import { DynamicQrPassCard } from '../components/attendance/DynamicQrPassCard';
-import { QrScannerCard } from '../components/attendance/QrScannerCard';
 import { calculateHaversineDistanceMeters, formatDistance } from '../utils/formatters';
 
 export const AttendancePage: React.FC = () => {
   const { user, hasRole } = useAuth();
   const canManageLocations = hasRole(['CEO', 'HR_MANAGER']);
 
-  // Active attendance tab
-  const [activeTab, setActiveTab] = useState<'GPS' | 'QR_PASS' | 'QR_SCANNER'>('GPS');
-  const [latestQrCode, setLatestQrCode] = useState<string>('');
-
   // Current GPS state
   const [gpsLoading, setGpsLoading] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [gpsIssue, setGpsIssue] = useState<'unsupported' | 'insecure' | 'denied' | 'unavailable' | 'timeout' | 'unknown' | null>(null);
 
   // Locations of company & Active Location
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [loadingLocations, setLoadingLocations] = useState(true);
+  const [locationsError, setLocationsError] = useState(false);
 
   // Attendance state
   const [todayData, setTodayData] = useState<TodayAttendanceData | null>(null);
   const [history, setHistory] = useState<AttendanceHistoryItem[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+  const [attendanceDataError, setAttendanceDataError] = useState(false);
 
   // Check-in action state
   const [submittingGps, setSubmittingGps] = useState(false);
@@ -72,11 +67,13 @@ export const AttendancePage: React.FC = () => {
   // 1. Tải danh sách địa điểm văn phòng
   const fetchLocations = useCallback(async () => {
     setLoadingLocations(true);
+    setLocationsError(false);
     try {
       const res = await companiesApi.getLocations();
       setLocations(res.data);
     } catch (err) {
       console.error('Lỗi tải danh sách địa điểm GPS:', err);
+      setLocationsError(true);
     } finally {
       setLoadingLocations(false);
     }
@@ -85,6 +82,7 @@ export const AttendancePage: React.FC = () => {
   // 2. Tải thông tin chấm công hôm nay & lịch sử
   const fetchAttendanceStatus = useCallback(async () => {
     setLoadingData(true);
+    setAttendanceDataError(false);
     try {
       const [todayRes, historyRes] = await Promise.all([
         attendanceApi.getTodayAttendance(),
@@ -94,6 +92,7 @@ export const AttendancePage: React.FC = () => {
       setHistory(historyRes.data);
     } catch (err) {
       console.error('Lỗi tải dữ liệu chấm công:', err);
+      setAttendanceDataError(true);
     } finally {
       setLoadingData(false);
     }
@@ -106,8 +105,17 @@ export const AttendancePage: React.FC = () => {
 
   // 3. Lấy vị trí GPS từ thiết bị (HTML5 Geolocation API)
   const acquireDeviceGps = useCallback(() => {
+    setGpsError(null);
+    setGpsIssue(null);
+    setCoords(null);
     if (!navigator.geolocation) {
       setGpsError('Trình duyệt hoặc thiết bị của bạn không hỗ trợ định vị Geolocation.');
+      setGpsIssue('unsupported');
+      return;
+    }
+    if (!window.isSecureContext) {
+      setGpsError('Trình duyệt chỉ cho phép định vị trên kết nối HTTPS an toàn.');
+      setGpsIssue('insecure');
       return;
     }
 
@@ -121,16 +129,22 @@ export const AttendancePage: React.FC = () => {
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy,
         });
+        setGpsIssue(null);
         setGpsLoading(false);
       },
       (err) => {
         let msg = 'Không thể lấy tọa độ vị trí.';
         if (err.code === err.PERMISSION_DENIED) {
           msg = 'Quyền truy cập vị trí GPS bị từ chối. Vui lòng cấp quyền trong cài đặt trình duyệt / điện thoại để điểm danh.';
+          setGpsIssue('denied');
         } else if (err.code === err.POSITION_UNAVAILABLE) {
           msg = 'Tín hiệu vệ tinh vị trí hiện không khả dụng. Vui lòng bật GPS trên thiết bị.';
+          setGpsIssue('unavailable');
         } else if (err.code === err.TIMEOUT) {
           msg = 'Quá thời gian lấy tín hiệu định vị GPS. Vui lòng thử lại.';
+          setGpsIssue('timeout');
+        } else {
+          setGpsIssue('unknown');
         }
         setGpsError(msg);
         setGpsLoading(false);
@@ -142,11 +156,6 @@ export const AttendancePage: React.FC = () => {
       }
     );
   }, []);
-
-  // Tự động lấy GPS khi vào trang
-  useEffect(() => {
-    acquireDeviceGps();
-  }, [acquireDeviceGps]);
 
   // 4. Tính toán khoảng cách đến địa điểm văn phòng hiện tại (hoặc gần nhất)
   const activeLocation = locations.find((l) => l.isPrimary) || locations[0] || null;
@@ -234,7 +243,7 @@ export const AttendancePage: React.FC = () => {
               Cổng Chấm Công Đa Kênh
             </span>
             <span className="text-muted">·</span>
-            <span className="text-xs text-muted font-medium">GPS Geofencing • FaceID Kiosk • Dynamic QR</span>
+            <span className="text-xs text-muted font-medium">Định vị GPS • Kiosk FaceID</span>
           </div>
           <h1 className="text-2xl sm:text-[1.75rem] font-bold text-fg leading-tight font-display">
             Điểm Danh & Ghi Nhận Công
@@ -244,7 +253,7 @@ export const AttendancePage: React.FC = () => {
           </p>
         </div>
 
-        {/* Đồng hồ số thời gian thực & Phím tắt FaceID Kiosk */}
+        {/* Đồng hồ số thời gian thực & Phím tắt FaceID Kiosk (chỉ hiện với CEO / HR) */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="px-3.5 py-2 rounded-xl bg-surface border border-line shadow-sm flex items-center gap-2.5">
             <Clock className="w-4 h-4 text-primary shrink-0" />
@@ -263,78 +272,24 @@ export const AttendancePage: React.FC = () => {
             </div>
           </div>
 
-          <Link
-            to="/kiosk"
-            className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white border border-transparent shadow-sm text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
-          >
-            <ScanFace className="w-4 h-4 text-current" strokeWidth={2.5} />
-            <span>Mở Kiosk FaceID</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-fg" />
-          </Link>
+          {canManageLocations && (
+            <Link
+              to="/kiosk"
+              className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white border border-transparent shadow-sm text-xs font-semibold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              <ScanFace className="w-4 h-4 text-current" strokeWidth={2.5} />
+              <span>Mở Kiosk FaceID</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-current" />
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* 2. Method Selector Segmented Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-surface-2 border border-line">
-        <button
-          type="button"
-          onClick={() => setActiveTab('GPS')}
-          className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
-            activeTab === 'GPS'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-muted hover:text-fg hover:bg-line/30'
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5" />
-          <span>GPS Geofencing</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('QR_PASS')}
-          className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
-            activeTab === 'QR_PASS'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-muted hover:text-fg hover:bg-line/30'
-          }`}
-        >
-          <QrCode className="w-3.5 h-3.5" />
-          <span>Mã QR Cá Nhân (Dynamic Pass)</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('QR_SCANNER')}
-          className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
-            activeTab === 'QR_SCANNER'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-muted hover:text-fg hover:bg-line/30'
-          }`}
-        >
-          <ScanLine className="w-3.5 h-3.5" />
-          <span>Trạm Quét QR Văn Phòng</span>
-        </button>
-      </div>
-
-      {/* 3. Main Interactive Check-In Grid */}
+      {/* 2. Main Interactive Check-In Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Interactive Check-In Methods (7 cols) */}
+        {/* Left Column: Chấm công định vị GPS (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
-          {activeTab === 'QR_PASS' && (
-            <DynamicQrPassCard onQrRefreshed={setLatestQrCode} />
-          )}
-
-          {activeTab === 'QR_SCANNER' && (
-            <QrScannerCard
-              currentQrCode={latestQrCode}
-              onAttendanceSuccess={() => {
-                fetchAttendanceStatus();
-              }}
-            />
-          )}
-
-          {activeTab === 'GPS' && (
-            <div className="rounded-2xl bg-surface border border-line p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-6">
+          <div className="rounded-2xl bg-surface border border-line p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-6">
               {/* Header inside Radar Card */}
               <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-muted">
@@ -421,7 +376,11 @@ export const AttendancePage: React.FC = () => {
                       </p>
                     </div>
                   ) : (
-                    <span className="text-xs text-muted">Chưa bắt được tín hiệu GPS thiết bị</span>
+                    <div className="max-w-sm space-y-2 text-center">
+                      <span className="block text-sm font-semibold text-fg">{gpsLoading ? 'Đang xác định vị trí' : 'Chưa xác định vị trí'}</span>
+                      <p className="text-xs leading-5 text-muted">Bạn chỉ cần cho phép vị trí khi chọn nút lấy GPS. Tọa độ được dùng để đối chiếu vùng chấm công.</p>
+                      {!gpsLoading && <button type="button" onClick={acquireDeviceGps} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Lấy vị trí GPS</button>}
+                    </div>
                   )}
                 </div>
               </div>
@@ -460,7 +419,12 @@ export const AttendancePage: React.FC = () => {
               {gpsError && (
                 <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
                   <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 leading-relaxed">{gpsError}</div>
+                  <div className="flex-1 leading-relaxed"><p>{gpsError}</p>
+                    {gpsIssue === 'denied' && <details className="mt-2"><summary className="min-h-10 cursor-pointer font-semibold underline underline-offset-2">Cách bật quyền vị trí</summary><ol className="ml-5 list-decimal space-y-1 py-2"><li>Mở quyền của trang web từ biểu tượng cạnh thanh địa chỉ hoặc phần cài đặt trang.</li><li>Đặt mục Vị trí thành Cho phép; kiểm tra dịch vụ vị trí của thiết bị đang bật.</li><li>Quay lại đây và chọn “Thử lại vị trí”.</li></ol></details>}
+                    {gpsIssue === 'insecure' && <p className="mt-2">Hãy mở ứng dụng qua HTTPS rồi thử lại.</p>}
+                    {(gpsIssue === 'unavailable' || gpsIssue === 'timeout') && <p className="mt-2">Kiểm tra dịch vụ vị trí, thử ở nơi thoáng hơn rồi chọn “Thử lại vị trí”.</p>}
+                    {gpsIssue === 'unsupported' && <p className="mt-2">Hãy dùng trình duyệt có hỗ trợ GPS hoặc chấm công tại Kiosk của công ty.</p>}
+                  </div>
                 </div>
               )}
 
@@ -487,9 +451,9 @@ export const AttendancePage: React.FC = () => {
               <div className="pt-2 flex flex-col items-center">
                 <button
                   type="button"
-                  disabled={submittingGps || !coords || !isWithinGeofence}
+                  disabled={submittingGps || gpsLoading || Boolean(coords && !isWithinGeofence)}
                   onClick={handleGpsCheckIn}
-                  className={`w-full py-3.5 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${
+                  className={`min-h-14 w-full px-5 py-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm cursor-pointer touch-manipulation ${
                     isWithinGeofence && coords && !submittingGps
                       ? isCheckedIn && !isCheckedOut
                         ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
@@ -500,12 +464,14 @@ export const AttendancePage: React.FC = () => {
                   {submittingGps ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>Đang gửi tọa độ xác thực vào hệ thống...</span>
+                    <span>Đang xác nhận vị trí…</span>
                     </>
+                  ) : !coords && gpsIssue ? (
+                    <><RefreshCw className="w-5 h-5" /><span>Thử lại vị trí</span></>
                   ) : !coords ? (
                     <>
-                      <RefreshCw className="w-5 h-5 animate-spin text-muted" />
-                      <span>Đang tìm kiếm vệ tinh GPS...</span>
+                      <MapPin className="w-5 h-5" />
+                      <span>Cho phép vị trí để chấm công</span>
                     </>
                   ) : !isWithinGeofence ? (
                     <>
@@ -515,12 +481,12 @@ export const AttendancePage: React.FC = () => {
                   ) : isCheckedIn && !isCheckedOut ? (
                     <>
                       <Clock className="w-5 h-5" />
-                      <span>XÁC NHẬN TAN CA (CHECK-OUT)</span>
+                    <span>Tan ca</span>
                     </>
                   ) : (
                     <>
                       <Check className="w-5 h-5" />
-                      <span>XÁC NHẬN VÀO CA (CHECK-IN)</span>
+                    <span>Vào ca</span>
                     </>
                   )}
                 </button>
@@ -530,8 +496,7 @@ export const AttendancePage: React.FC = () => {
                   Tọa độ được đối chiếu tức thì với bản đồ số doanh nghiệp và lưu vết chống gian lận.
                 </p>
               </div>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* Right Column: Today Status & Office Locations (5 cols) */}
@@ -647,7 +612,7 @@ export const AttendancePage: React.FC = () => {
               <div>
                 <span className="text-xs font-bold text-fg flex items-center gap-2 uppercase tracking-wider">
                   <Building2 className="w-4 h-4 text-primary" />
-                  Văn phòng chấm công ({locations.length})
+                  Văn phòng chấm công ({loadingLocations || locationsError ? '—' : locations.length})
                 </span>
                 <p className="text-[11px] text-muted mt-0.5">
                   Địa điểm hiện tại đang liên kết trực tiếp với máy Kiosk FaceID &amp; GPS
@@ -666,11 +631,25 @@ export const AttendancePage: React.FC = () => {
             <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
               {loadingLocations ? (
                 <div className="text-xs text-muted text-center py-4">Đang tải danh sách địa điểm...</div>
-              ) : locations.length === 0 ? (
-                <div className="text-xs text-muted text-center py-4">
-                  Chưa có địa điểm nào được cấu hình trong hệ thống.
+              ) : locationsError ? (
+                <div role="status" className="space-y-2 py-4 text-center">
+                  <p className="text-sm font-semibold text-fg">Chưa tải được danh sách địa điểm.</p>
+                  <p className="text-xs text-muted">Không thể xác định phạm vi văn phòng lúc này.</p>
+                  <button type="button" onClick={() => void fetchLocations()} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10">Thử tải lại</button>
                 </div>
-              ) : (
+              ) : locations.length === 0 ? (
+                <div className="space-y-2 py-4 text-center">
+                  <p className="text-sm font-semibold text-fg">Chưa có địa điểm chấm công.</p>
+                  <p className="text-xs text-muted">Hãy liên hệ quản trị viên để cấu hình văn phòng trước khi chấm công GPS.</p>
+                  {canManageLocations && <Link to="/locations" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white">Cấu hình địa điểm</Link>}
+                </div>
+            ) : attendanceDataError && !todayData ? (
+              <div role="status" className="space-y-3 py-6 text-center">
+                <p className="text-sm font-semibold text-fg">Chưa tải được trạng thái chấm công hôm nay.</p>
+                <p className="text-xs text-muted">Chưa thể xác nhận bạn đã vào ca hay chưa.</p>
+                <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10">Thử tải lại</button>
+              </div>
+            ) : (
                 locations.map((loc) => {
                   let dist: number | null = null;
                   let inRange = false;
@@ -765,9 +744,19 @@ export const AttendancePage: React.FC = () => {
           </div>
         </div>
 
+        {attendanceDataError && (todayData || history.length > 0) && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Chưa làm mới được dữ liệu chấm công. Đang giữ lại dữ liệu đã tải trước đó.</span>
+          <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-10 font-semibold underline underline-offset-4">Thử lại</button>
+        </div>}
+        {attendanceDataError && !todayData && history.length === 0 && <div role="status" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          Không tải được nhật ký chấm công nên chưa thể xác định có bản ghi nào. <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-10 font-semibold underline underline-offset-4">Thử tải lại</button>
+        </div>}
+
         {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
         <div className="space-y-3 sm:hidden">
-          {history.length === 0 ? (
+          {loadingData ? (
+            <div role="status" className="py-8 text-center text-sm text-muted">Đang tải nhật ký chấm công…</div>
+          ) : attendanceDataError && history.length === 0 ? null : history.length === 0 ? (
             <div className="py-8 text-center text-muted text-xs">
               Chưa có nhật ký chấm công nào được lưu trong hệ thống.
             </div>
@@ -855,7 +844,9 @@ export const AttendancePage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {history.length === 0 ? (
+              {loadingData ? (
+                <tr><td colSpan={7} role="status" className="py-10 text-center text-muted">Đang tải nhật ký chấm công…</td></tr>
+              ) : attendanceDataError && history.length === 0 ? null : history.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-muted">
                     Chưa có nhật ký chấm công nào được lưu trong hệ thống.

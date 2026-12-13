@@ -1,0 +1,162 @@
+[
+  {
+    "id": "brand-reveal",
+    "title": "Logo reveal",
+    "description": "Biểu trưng thương hiệu xuất hiện theo nhịp mở đầu.",
+    "color": "#635BFF",
+    "type": "reveal",
+    "index": 0,
+    "path": "/images/px18/lottie/brand-reveal.json",
+    "assetNumber": 1
+  },
+  {
+    "id": "ai-pulse",
+    "title": "AI pulse",
+    "description": "PeopleAI phát nhịp sáng nhẹ khi sẵn sàng.",
+    "color": "#635BFF",
+    "type": "pulse",
+    "index": 1,
+    "path": "/images/px18/lottie/ai-pulse.json",
+    "assetNumber": 2
+  },
+  {
+    "id": "neural-wave",
+    "title": "Neural wave",
+    "description": "Các nút kết nối lần lượt truyền tín hiệu.",
+    "color": "#0EA5E9",
+    "type": "network",
+    "index": 2,
+    "path": "/images/px18/lottie/neural-wave.json",
+    "assetNumber": 3
+  },
+  {
+    "id": "glass-flow",
+    "title": "Glass flow",
+    "description": "Lớp màu chuyển động chậm trong bề mặt kính.",
+    "color": "#8B79E8",
+    "type": "glass",
+    "index": 3,
+    "path": "/images/px18/lottie/glass-flow.json",
+    "assetNumber": 4
+  },
+  {
+    "id": "chapter-transition",
+    "title": "Chapter transition",
+    "description": "Dấu chuyển chương kể chuyện theo chiều ngang.",
+    "color": "#0EA5E9",
+    "type": "transition",
+    "index": 4,
+    "path": "/images/px18/lottie/chapter-transition.json",
+    "assetNumber": 5
+  },
+  {
+    "id": "job-reveal",
+    "title": "Job reveal",
+    "description": "Thẻ cơ hội nghề nghiệp xuất hiện có thứ tự.",
+    "color": "#635BFF",
+    "type": "cards",
+    "index": 5,
+    "path": "/images/px18/lottie/job-reveal.json",
+    "assetNumber": 6
+  },
+  {
+    "id": "cv-upload",
+    "title": "CV upload",
+    "description": "Tài liệu và tiến trình tải lên được minh họa.",
+    "color": "#0EA5E9",
+    "type": "upload",
+    "index": 6,
+    "path": "/images/px18/lottie/cv-upload.json",
+    "assetNumber": 7
+  },
+  {
+    "id": "success-check",
+    "title": "Success",
+    "description": "Dấu xác nhận xuất hiện sau khi thao tác hoàn thành.",
+    "color": "#10B981",
+    "type": "success",
+    "index": 7,
+    "path": "/images/px18/lottie/success-check.json",
+    "assetNumber": 8
+  },
+  {
+    "id": "face-scan",
+    "title": "Face scan",
+    "description": "Khung quét minh họa; không dùng làm tín hiệu xác thực.",
+    "color": "#0EA5E9",
+    "type": "scan",
+    "index": 8,
+    "path": "/images/px18/lottie/face-scan.json",
+    "assetNumber": 9
+  },
+  {
+    "id": "chart-reveal",
+    "title": "Chart reveal",
+    "description": "Các cột biểu đồ đi lên theo nhịp.",
+    "color": "#635BFF",
+    "type": "chart",
+    "index": 9,
+    "path": "/images/px18/lottie/chart-reveal.json",
+    "assetNumber": 10
+  },
+  {
+    "id": "skeleton-flow",
+    "title": "Skeleton flow",
+    "description": "Dải sáng chạy trên khung tải dữ liệu.",
+    "color": "#8B79E8",
+    "type": "skeleton",
+    "index": 10,
+    "path": "/images/px18/lottie/skeleton-flow.json",
+    "assetNumber": 11
+  },
+  {
+    "id": "empty-state",
+    "title": "Empty state",
+    "description": "Vòng chờ nhẹ dẫn mắt về nội dung trống.",
+    "color": "#0EA5E9",
+    "type": "empty",
+    "index": 11,
+    "path": "/images/px18/lottie/empty-state.json",
+    "assetNumber": 12
+  },
+  {
+    "id": "notification-arrival",
+    "title": "Notification arrival",
+    "description": "Thông báo mới được nhấn nhẹ khi xuất hiện.",
+    "color": "#F59E0B",
+    "type": "notification",
+    "index": 12,
+    "path": "/images/px18/lottie/notification-arrival.json",
+    "assetNumber": 13
+  },
+  {
+    "id": "toast-enter",
+    "title": "Toast enter",
+    "description": "Thông điệp phản hồi đi vào vùng hiển thị.",
+    "color": "#10B981",
+    "type": "toast",
+    "index": 13,
+    "path": "/images/px18/lottie/toast-enter.json",
+    "assetNumber": 14
+  },
+  {
+    "id": "calendar-focus",
+    "title": "Calendar focus",
+    "description": "Ngày hẹn được nhấn bằng chuyển động tinh gọn.",
+    "color": "#635BFF",
+    "type": "calendar",
+    "index": 14,
+    "path": "/images/px18/lottie/calendar-focus.json",
+    "assetNumber": 15
+  },
+  {
+    "id": "team-handoff",
+    "title": "Team handoff",
+    "description": "Các nút kết nối gợi ý bước bàn giao giữa đội ngũ.",
+    "color": "#0EA5E9",
+    "type": "handoff",
+    "index": 15,
+    "path": "/images/px18/lottie/team-handoff.json",
+    "assetNumber": 16
+  }
+]

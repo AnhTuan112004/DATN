@@ -7,6 +7,8 @@ import {
   getNotificationsApi,
   markNotificationAsReadApi,
   markAllNotificationsAsReadApi,
+  setNotificationImportantApi,
+  snoozeNotificationApi,
 } from '../api/notification';
 
 interface SocketContextType {
@@ -19,6 +21,8 @@ interface SocketContextType {
   fetchNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
+  setImportant: (id: string, isImportant: boolean) => Promise<void>;
+  snooze: (id: string, remindAt: string) => Promise<void>;
   clearLatestAlert: () => void;
 }
 
@@ -102,14 +106,18 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Lắng nghe thông báo real-time
     newSocket.on('notification', (newNotif: NotificationItem) => {
-      setNotifications((prev) => [newNotif, ...prev]);
-      setUnreadCount((prev) => prev + 1);
+      setNotifications((prev) => [newNotif, ...prev.filter((item) => item._id !== newNotif._id)]);
+      setUnreadCount((prev) => prev + (newNotif.isRead ? 0 : 1));
       setLatestAlert(newNotif);
 
       // Tự động ẩn popup thông báo nổi sau 6 giây
       setTimeout(() => {
         setLatestAlert((curr) => (curr?._id === newNotif._id ? null : curr));
       }, 6000);
+    });
+
+    newSocket.on('notification_updated', (updated: NotificationItem) => {
+      setNotifications((prev) => prev.map((item) => item._id === updated._id ? updated : item));
     });
 
     // Cập nhật số lượng chưa đọc từ server
@@ -147,6 +155,25 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
+  const setImportant = async (id: string, isImportant: boolean) => {
+    try {
+      const res = await setNotificationImportantApi(id, isImportant);
+      setNotifications((prev) => prev.map((item) => item._id === id ? res.data : item));
+    } catch (err) {
+      console.error('[SocketContext] Lỗi cập nhật thông báo quan trọng:', err);
+    }
+  };
+
+  const snooze = async (id: string, remindAt: string) => {
+    try {
+      const res = await snoozeNotificationApi(id, remindAt);
+      setNotifications((prev) => prev.filter((item) => item._id !== id));
+      setUnreadCount(res.unreadCount);
+    } catch (err) {
+      console.error('[SocketContext] Lỗi nhắc lại thông báo:', err);
+    }
+  };
+
   const clearLatestAlert = () => setLatestAlert(null);
 
   return (
@@ -161,6 +188,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         fetchNotifications,
         markAsRead,
         markAllAsRead,
+        setImportant,
+        snooze,
         clearLatestAlert,
       }}
     >

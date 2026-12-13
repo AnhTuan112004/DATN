@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { faceApi } from '../../api/face';
 import { UserItem } from '../../types/user';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface FaceEnrollmentModalProps {
   user: UserItem | null;
@@ -97,6 +98,11 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     setCurrentFaceDescriptor(null);
     setFacesCount(0);
   }, []);
+
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && Boolean(user), () => {
+    stopCamera();
+    onClose();
+  });
 
   // Tự động tắt Camera khi component unmount
   useEffect(() => {
@@ -324,6 +330,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="face-enrollment-dialog-title"
+      ref={dialogRef}
     >
       <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-surface shadow-md text-fg flex flex-col max-h-[92vh]">
         {/* Header Modal */}
@@ -333,7 +341,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-fg flex items-center gap-2 font-display">
+              <h2 id="face-enrollment-dialog-title" className="text-base font-black text-fg flex items-center gap-2 font-display">
                 Đăng Ký Sinh Trắc Học Khuôn Mặt (FaceID)
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-primary text-white border border-line font-bold uppercase tracking-wider">
                   Luật BVDLCN 91/2025
@@ -345,10 +353,12 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={() => {
               stopCamera();
               onClose();
             }}
+            aria-label="Đóng đăng ký FaceID"
             className="p-2 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5" />
@@ -714,7 +724,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                       {submitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin text-current" />
-                          Đang mã hóa AES-256-GCM & Lưu trữ...
+                          Đang mã hóa &amp; Lưu trữ an toàn...
                         </>
                       ) : (
                         <>
@@ -741,20 +751,19 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   Đăng Ký Sinh Trắc Học Thành Công!
                 </h3>
                 <p className="text-xs text-muted mt-1 max-w-md mx-auto font-medium">
-                  Đã thu thập 3 mẫu vector 128 chiều cho nhân sự{' '}
-                  <span className="text-fg font-bold">{user.fullName}</span>, hoàn tất mã hóa tầng ứng dụng AES-256-GCM và ghi log kiểm toán theo Luật BVDLCN số 91/2025/QH15.
+                  Đã thu thập 3 mẫu khuôn mặt cho nhân sự{' '}
+                  <span className="text-fg font-bold">{user.fullName}</span>, hoàn tất mã hóa bảo mật và lưu hồ sơ theo quy định.
                 </p>
               </div>
 
-              {/* Thông số kỹ thuật xác thực */}
               <div className="w-full max-w-md p-4 rounded-2xl border border-line bg-surface-2 text-xs space-y-2 text-left shadow-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted font-bold">Số lượng mẫu embedding:</span>
-                  <span className="font-black text-emerald-600">3 mẫu (128 chiều)</span>
+                  <span className="text-muted font-bold">Số lượng mẫu khuôn mặt:</span>
+                  <span className="font-bold text-emerald-600">3 mẫu</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted font-bold">Cơ chế bảo mật at-rest:</span>
-                  <span className="font-black text-accent">AES-256-GCM (Auth Tag 16B)</span>
+                  <span className="text-muted font-bold">Trạng thái bảo mật:</span>
+                  <span className="font-bold text-emerald-600">Đã mã hóa an toàn</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted font-bold">Cán bộ HR giám sát lấy mẫu:</span>

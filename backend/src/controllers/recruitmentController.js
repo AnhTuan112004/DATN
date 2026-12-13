@@ -1,4 +1,34 @@
 import { RecruitmentService } from '../services/recruitmentService.js';
+import { z } from 'zod';
+import { config } from '../config/env.js';
+
+const portalAccessSchema = z.object({ email: z.string().trim().email().max(254) }).strict();
+const portalExchangeSchema = z.object({ token: z.string().min(80).max(512) }).strict();
+const portalProfileSchema = z.object({
+  fullName: z.string().trim().min(2).max(120).optional(),
+  phone: z.string().trim().max(30).optional(),
+  summary: z.string().trim().max(2000).optional(),
+  skills: z.array(z.string().trim().min(1).max(60)).max(40).optional(),
+  portfolioUrl: z.string().trim().max(1200).refine((value) => value === '' || /^https:\/\//i.test(value), 'Portfolio phải dùng HTTPS').optional(),
+  portfolioLinks: z.array(z.object({
+    label: z.string().trim().min(1).max(120),
+    type: z.enum(['WEBSITE', 'GITHUB', 'VIDEO', 'PRODUCT', 'OTHER']),
+    url: z.string().trim().min(1).max(1200).refine((value) => /^https:\/\//i.test(value), 'Liên kết portfolio phải dùng HTTPS'),
+  }).strict()).max(10).optional(),
+  experience: z.array(z.object({
+    organization: z.string().trim().min(1).max(120), title: z.string().trim().min(1).max(120),
+    startDate: z.string().trim().max(30), endDate: z.string().trim().max(30), description: z.string().trim().max(1000),
+  }).strict()).max(10).optional(),
+  projects: z.array(z.object({
+    name: z.string().trim().min(1).max(120), description: z.string().trim().max(1000),
+    url: z.string().trim().max(1200).refine((value) => value === '' || /^https:\/\//i.test(value), 'Liên kết dự án phải dùng HTTPS'),
+  }).strict()).max(10).optional(),
+}).strict();
+const candidateResponseSchema = z.object({
+  scheduledAt: z.string().datetime().nullable().optional(),
+  response: z.enum(['ACCEPTED', 'RESCHEDULE_REQUESTED']),
+  message: z.string().trim().max(1000).optional().default(''),
+}).strict();
 
 /**
  * Lấy danh sách địa điểm làm việc công khai (Public)
@@ -24,6 +54,105 @@ export const getPublicJobPostings = async (req, res, next) => {
   }
 };
 
+export const smartFillCandidateCv = async (req, res, next) => {
+  try {
+    const data = await RecruitmentService.smartFillCandidateCv(req.params.id, req.file.buffer, req.file.originalname);
+    res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+};
+
+export const getPublicCareerContent = async (req, res, next) => {
+  try {
+    const content = await RecruitmentService.getPublicCareerContent();
+    res.status(200).json({ success: true, data: content });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const requestCandidatePortalAccess = async (req, res, next) => {
+  try {
+    const { email } = portalAccessSchema.parse(req.body);
+    await RecruitmentService.requestCandidatePortalAccess(email);
+    res.status(200).json({
+      success: true,
+      message: 'Nếu email khớp hồ sơ, liên kết truy cập sẽ được gửi. Hãy kiểm tra cả thư mục spam.',
+    });
+  } catch (error) {
+    if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Email không hợp lệ' });
+    next(error);
+  }
+};
+
+export const exchangeCandidatePortalToken = async (req, res, next) => {
+  try {
+    const { token } = portalExchangeSchema.parse(req.body);
+    const session = await RecruitmentService.consumeCandidatePortalToken(token);
+    if (!session) return res.status(401).json({ success: false, error: 'Liên kết không hợp lệ, đã dùng hoặc hết hạn.' });
+    res.cookie('candidatePortalToken', session.sessionToken, {
+      httpOnly: true,
+      secure: config.env === 'production',
+      sameSite: 'strict',
+      maxAge: 2 * 60 * 60 * 1000,
+      path: '/api/recruitment/public/portal',
+    });
+    res.status(200).json({ success: true });
+  } catch (error) {
+    if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Liên kết không hợp lệ.' });
+    next(error);
+  }
+};
+
+export const getCandidatePortalApplications = async (req, res, next) => {
+  try {
+    const data = await RecruitmentService.getCandidatePortalApplications(req.candidate);
+    res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
+};
+
+export const updateCandidatePortalProfile = async (req, res, next) => {
+  try {
+    const payload = portalProfileSchema.parse(req.body);
+    const data = await RecruitmentService.updateCandidatePortalProfile(req.candidate, req.params.jobId, req.params.candidateId, payload, { ipAddress: req.ip, userAgent: req.get('user-agent') });
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Thông tin hồ sơ không hợp lệ' });
+    next(error);
+  }
+};
+
+export const respondToCandidateInterview = async (req, res, next) => {
+  try {
+    const payload = candidateResponseSchema.parse(req.body);
+    const data = await RecruitmentService.respondToCandidateInterview(req.candidate, req.params.jobId, req.params.candidateId, payload, { ipAddress: req.ip, userAgent: req.get('user-agent') });
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Phản hồi lịch phỏng vấn không hợp lệ' });
+    next(error);
+  }
+};
+
+export const logoutCandidatePortal = (req, res) => {
+  res.clearCookie('candidatePortalToken', {
+    httpOnly: true, secure: config.env === 'production', sameSite: 'strict', path: '/api/recruitment/public/portal',
+  });
+  res.status(200).json({ success: true });
+};
+
+export const downloadCandidateCv = async (req, res, next) => {
+  try {
+    const resource = await RecruitmentService.getCandidateCvResource(
+      req.params.jobId,
+      req.params.candidateId,
+      req.candidate?.email,
+    );
+    if (resource.externalUrl) return res.redirect(resource.externalUrl);
+    return res.download(resource.filePath, resource.filename, (error) => {
+      if (error && !res.headersSent) next(error);
+    });
+  } catch (error) { next(error); }
+};
+
 /**
  * Ứng tuyển công khai từ bên ngoài (Public Apply)
  */
@@ -37,7 +166,7 @@ export const applyJobPublic = async (req, res, next) => {
     const result = await RecruitmentService.applyJobPublic(id, candidatePayload);
     res.status(201).json({
       success: true,
-      message: 'Nộp hồ sơ ứng tuyển thành công! Hồ sơ của bạn đã được chuyển đến hệ thống sàng lọc AI.',
+      message: 'Nộp hồ sơ ứng tuyển thành công! Hệ thống đã đối chiếu từ khóa sơ bộ; nhà tuyển dụng sẽ xem xét hồ sơ.',
       data: result,
     });
   } catch (error) {
@@ -55,6 +184,13 @@ export const getJobPostings = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const getInterviewSuggestions = async (req, res, next) => {
+  try {
+    const data = await RecruitmentService.getInterviewSuggestions(req.params.id, req.query.excludeCandidateId || '');
+    res.status(200).json({ success: true, data });
+  } catch (error) { next(error); }
 };
 
 /**
@@ -98,8 +234,10 @@ export const updateCandidateStatus = async (req, res, next) => {
     );
     res.status(200).json({
       success: true,
-      message: status === 'INTERVIEW'
-        ? 'Đã duyệt ứng viên và gửi thư mời phỏng vấn thành công qua email!'
+      message: status === 'INTERVIEW' && interviewDetails
+        ? candidate.invitationSent
+          ? 'Đã lưu lịch và gửi email mời phỏng vấn.'
+          : 'Đã lưu lịch nhưng chưa gửi được email. Hãy liên hệ ứng viên để thông báo lịch mới.'
         : 'Cập nhật trạng thái ứng viên thành công.',
       data: candidate,
     });

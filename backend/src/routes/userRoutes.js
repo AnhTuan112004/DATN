@@ -5,6 +5,10 @@ import { ROLES } from '../config/constants.js';
 import { uploadAvatarMiddleware } from '../middleware/upload.js';
 import {
   getUsers,
+  getMyWorkspacePreferences,
+  updateMyWorkspacePreferences,
+  getMyCelebrationPreferences,
+  updateMyCelebrationPreferences,
   getUserById,
   createUser,
   updateUser,
@@ -32,6 +36,10 @@ router.use(authenticate);
 
 // Danh sách nhân sự (Projection an toàn tuyệt đối, phân trang, lọc)
 router.get('/', getUsers);
+router.get('/me/workspace-preferences', getMyWorkspacePreferences);
+router.put('/me/workspace-preferences', updateMyWorkspacePreferences);
+router.get('/me/celebration-preferences', getMyCelebrationPreferences);
+router.put('/me/celebration-preferences', updateMyCelebrationPreferences);
 
 // Chi tiết nhân sự theo ID
 router.get(
@@ -109,7 +117,7 @@ router.post(
 );
 
 // Chấm dứt hợp đồng / Vô hiệu hóa tài khoản nhân viên (CEO & HR Manager)
-router.delete('/:id', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), deleteUser);
+router.delete('/:id', requireRoles(ROLES.CEO), deleteUser);
 
 // --- CÁC ENDPOINT SINH TRẮC HỌC & LUẬT BVDLCN 91/2025/QH15 ---
 // 1. Kiểm tra trạng thái đăng ký FaceID & thông tin đồng ý (Projection an toàn)

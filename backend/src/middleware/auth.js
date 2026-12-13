@@ -2,11 +2,17 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 
+/**
+ * Middleware xác thực bắt buộc bằng JWT (Access Token)
+ * - Đọc token từ Header (Bearer) hoặc Cookie HttpOnly.
+ * - Giải mã thông tin người dùng và kích hoạt ngữ cảnh Multi-tenant (cô lập dữ liệu công ty).
+ */
 export const authenticate = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
     let token = null;
 
+    // Ưu tiên lấy token từ Authorization Header, nếu không có thì lấy từ cookie
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.split(' ')[1];
     } else if (req.cookies && req.cookies.accessToken) {
@@ -20,6 +26,7 @@ export const authenticate = (req, res, next) => {
       });
     }
 
+    // Xác minh chữ ký JWT và trích xuất thông tin định danh nhân sự
     const decoded = jwt.verify(token, config.jwt.accessSecret);
     req.user = {
       id: decoded.userId,
@@ -30,7 +37,7 @@ export const authenticate = (req, res, next) => {
       departmentId: decoded.departmentId || null,
     };
 
-    // Tự động kích hoạt context Multi-tenant Fail-Closed cho toàn bộ downstream handlers
+    // Tự động kích hoạt ngữ cảnh công ty (Multi-tenant Fail-Closed) cho mọi truy vấn DB phía sau
     tenantStore.run({ companyId: decoded.companyId }, () => {
       next();
     });

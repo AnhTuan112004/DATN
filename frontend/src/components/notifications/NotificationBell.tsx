@@ -13,12 +13,18 @@ import {
   Shield,
   RotateCw,
   Building,
+  Star,
+  AlarmClock,
+  CalendarDays,
 } from 'lucide-react';
 import { useSocket } from '../../context/SocketContext';
+import { useAuth } from '../../context/AuthContext';
 import { NotificationItem, NotificationType } from '../../types/notification';
 
 export const NotificationBell: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canRecruit = user?.role === 'HR_MANAGER' || user?.role === 'CEO';
   const {
     unreadCount,
     notifications,
@@ -28,11 +34,34 @@ export const NotificationBell: React.FC = () => {
     fetchNotifications,
     markAsRead,
     markAllAsRead,
+    setImportant,
+    snooze,
     clearLatestAlert,
   } = useSocket();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [filterTab, setFilterTab] = useState<'ALL' | 'ACTION' | 'LEAVE' | 'ATTENDANCE' | 'RECRUITMENT' | 'OTHER'>('ALL');
+  const [showImportant, setShowImportant] = useState(false);
+  const [reminderMenuFor, setReminderMenuFor] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const isItemActionRequired = (item: NotificationItem) =>
+    Boolean(
+      item.data?.needsAction || item.data?.requiresApproval ||
+        item.type === 'ROLE_PROPOSAL' ||
+        item.title?.toLowerCase().includes('cần') ||
+        item.title?.toLowerCase().includes('duyệt')
+    );
+
+  const filteredNotifications = notifications.filter((item) => {
+    if (showImportant && !item.isImportant) return false;
+    if (filterTab === 'ALL') return true;
+    if (filterTab === 'ACTION') return isItemActionRequired(item);
+    if (filterTab === 'LEAVE') return item.type === 'LEAVE_REQUEST';
+    if (filterTab === 'ATTENDANCE') return item.type === 'ATTENDANCE_ALERT';
+    if (filterTab === 'RECRUITMENT') return item.type === 'INTERVIEW_RESPONSE';
+    return !['LEAVE_REQUEST', 'ATTENDANCE_ALERT', 'INTERVIEW_RESPONSE'].includes(item.type);
+  });
 
   // Đóng dropdown khi click ra ngoài
   useEffect(() => {
@@ -50,10 +79,19 @@ export const NotificationBell: React.FC = () => {
       fetchNotifications();
     }
     setIsOpen(!isOpen);
+    setShowImportant(false);
+    setReminderMenuFor(null);
+  };
+
+  const remindIn = (id: string, milliseconds: number) => {
+    void snooze(id, new Date(Date.now() + milliseconds).toISOString());
+    setReminderMenuFor(null);
   };
 
   const getNotificationIcon = (type: NotificationType) => {
     switch (type) {
+      case 'INTERVIEW_RESPONSE':
+        return <CalendarDays className="w-4 h-4 text-primary" />;
       case 'LEAVE_REQUEST':
         return <FileText className="w-4 h-4 text-accent" />;
       case 'ATTENDANCE_ALERT':
@@ -93,7 +131,10 @@ export const NotificationBell: React.FC = () => {
     setIsOpen(false);
 
     // Điều hướng theo nghiệp vụ
-    if (item.type === 'LEAVE_REQUEST') {
+    if (item.type === 'INTERVIEW_RESPONSE' && canRecruit) {
+      clearLatestAlert();
+      navigate('/recruitment', { state: { interview: { jobId: item.data?.jobId, candidateId: item.data?.candidateId } } });
+    } else if (item.type === 'LEAVE_REQUEST') {
       navigate('/leave-requests');
     } else if (item.type === 'ATTENDANCE_ALERT') {
       navigate('/attendance');
@@ -111,6 +152,9 @@ export const NotificationBell: React.FC = () => {
       {/* Nút Chuông Thông Báo */}
       <button
         onClick={toggleDropdown}
+        type="button"
+        aria-label="Mở thông báo"
+        aria-expanded={isOpen}
         className="p-2 rounded-xl text-fg hover:bg-surface-2 border-2 border-transparent hover:border-line transition relative focus:outline-none cursor-pointer"
         title={isConnected ? 'Thông báo thời gian thực' : 'Đang kết nối lại socket...'}
       >
@@ -168,7 +212,7 @@ export const NotificationBell: React.FC = () => {
 
       {/* Dropdown Popover Danh Sách Thông Báo */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border border-line rounded-2xl shadow-md overflow-hidden z-50 text-fg animate-fadeIn">
+        <div role="region" aria-label="Trung tâm thông báo" className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] sm:w-96 bg-surface border border-line rounded-2xl shadow-md overflow-hidden z-50 text-fg animate-fadeIn">
           {/* Header Popover */}
           <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-surface-2">
             <div className="flex items-center gap-2">
@@ -180,6 +224,9 @@ export const NotificationBell: React.FC = () => {
               )}
             </div>
             <div className="flex items-center space-x-2">
+              <button type="button" aria-pressed={showImportant} onClick={() => setShowImportant((current) => !current)} className={`min-h-8 rounded-lg px-2 text-xs font-semibold ${showImportant ? 'bg-amber-100 text-amber-900' : 'text-muted hover:bg-surface'}`}>
+                <Star size={13} className="mr-1 inline" /> Quan trọng
+              </button>
               <button
                 onClick={() => fetchNotifications()}
                 className="p-1 rounded-lg text-fg hover:bg-surface border border-line transition cursor-pointer shadow-xs"
@@ -200,38 +247,59 @@ export const NotificationBell: React.FC = () => {
             </div>
           </div>
 
+          {/* Bộ lọc nhóm thông báo (PX16 Unified Notification Center) */}
+          <div className="px-3 py-2 border-b border-line bg-surface flex items-center gap-1 overflow-x-auto">
+            {[
+              { id: 'ALL', label: 'Tất cả' },
+              { id: 'ACTION', label: 'Cần xử lý' },
+              { id: 'LEAVE', label: 'Đơn từ' },
+              { id: 'ATTENDANCE', label: 'Chấm công' },
+              ...(canRecruit ? [{ id: 'RECRUITMENT', label: 'Tuyển dụng' }] : []),
+              { id: 'OTHER', label: 'Hệ thống' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilterTab(tab.id as typeof filterTab)}
+                aria-pressed={filterTab === tab.id}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition cursor-pointer ${
+                  filterTab === tab.id
+                    ? 'bg-primary text-on-primary'
+                    : 'text-muted hover:bg-surface-2 hover:text-fg'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Body Popover */}
-          <div className="max-h-96 overflow-y-auto divide-y-2 divide-line bg-surface">
+          <div className="max-h-96 overflow-y-auto divide-y divide-line bg-surface">
             {isLoading && notifications.length === 0 ? (
               <div className="py-8 text-center text-xs text-muted font-medium">Đang tải thông báo...</div>
-            ) : notifications.length === 0 ? (
-              <div className="py-12 text-center px-4 bg-surface-2">
+            ) : filteredNotifications.length === 0 ? (
+              <div className="py-10 text-center px-4 bg-surface-2/60">
                 <Bell className="w-8 h-8 text-muted mx-auto mb-2 opacity-50" />
-                <p className="text-xs text-fg font-black font-display">Chưa có thông báo nào</p>
-                <p className="text-[11px] text-muted mt-1 max-w-xs mx-auto leading-relaxed font-medium">
-                  Các thông báo cần CEO/HR phê duyệt đơn từ, đề xuất vai trò nhân sự và nhắc việc sẽ tức thì hiển thị tại đây.
+                <p className="text-xs text-fg font-bold">Chưa có thông báo trong mục này</p>
+                <p className="text-[11px] text-muted mt-1 max-w-xs mx-auto leading-relaxed">
+                  Các thông báo phê duyệt đơn từ, chấm công và nhắc việc sẽ tự động cập nhật tại đây.
                 </p>
               </div>
             ) : (
-              notifications.map((item) => {
-                const isActionRequired =
-                  item.data?.requiresApproval ||
-                  item.type === 'ROLE_PROPOSAL' ||
-                  item.title?.toLowerCase().includes('cần') ||
-                  item.title?.toLowerCase().includes('duyệt');
+              filteredNotifications.map((item) => {
+                const isActionRequired = isItemActionRequired(item);
 
                 return (
-                  <div
+                  <article
                     key={item._id}
-                    onClick={() => handleNotificationClick(item)}
-                    className={`p-3.5 hover:bg-surface-2/70 transition cursor-pointer flex items-start gap-3 relative ${
+                    className={`p-3.5 transition flex items-start gap-2 relative ${
                       !item.isRead ? 'bg-primary/15' : ''
                     }`}
                   >
                     <div className="p-2 rounded-xl bg-surface-2 border border-line shrink-0 mt-0.5 shadow-xs">
                       {getNotificationIcon(item.type)}
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <button type="button" onClick={() => void handleNotificationClick(item)} className="flex-1 min-w-0 text-left hover:bg-surface-2/70 rounded-lg p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center space-x-1.5 min-w-0">
                           <h4
@@ -243,7 +311,7 @@ export const NotificationBell: React.FC = () => {
                           </h4>
                           {isActionRequired && (
                             <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-fg border border-line shrink-0 shadow-xs">
-                              Cần duyệt
+                              {item.type === 'INTERVIEW_RESPONSE' ? 'Cần xử lý' : 'Cần duyệt'}
                             </span>
                           )}
                         </div>
@@ -254,11 +322,20 @@ export const NotificationBell: React.FC = () => {
                       <p className="text-[11px] text-muted mt-1 line-clamp-2 leading-relaxed font-medium">
                         {item.message}
                       </p>
+                    </button>
+                    <div className="relative flex shrink-0 items-center gap-1">
+                      <button type="button" aria-label={item.isImportant ? 'Bỏ đánh dấu quan trọng' : 'Đánh dấu quan trọng'} aria-pressed={Boolean(item.isImportant)} onClick={() => void setImportant(item._id, !item.isImportant)} className="grid min-h-9 min-w-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
+                        <Star size={15} className={item.isImportant ? 'fill-amber-400 text-amber-600' : ''} />
+                      </button>
+                      <button type="button" aria-label="Nhắc lại thông báo sau" aria-expanded={reminderMenuFor === item._id} onClick={() => setReminderMenuFor((current) => current === item._id ? null : item._id)} className="grid min-h-9 min-w-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
+                        <AlarmClock size={15} />
+                      </button>
+                      {reminderMenuFor === item._id && <div className="absolute right-0 top-10 z-20 grid min-w-36 gap-1 rounded-xl border border-line bg-surface p-1.5 shadow-md">
+                        <button type="button" onClick={() => remindIn(item._id, 60 * 60 * 1000)} className="min-h-9 rounded-lg px-2 text-left text-xs font-medium hover:bg-surface-2">Nhắc sau 1 giờ</button>
+                        <button type="button" onClick={() => remindIn(item._id, 24 * 60 * 60 * 1000)} className="min-h-9 rounded-lg px-2 text-left text-xs font-medium hover:bg-surface-2">Nhắc vào ngày mai</button>
+                      </div>}
                     </div>
-                    {!item.isRead && (
-                      <span className="w-2.5 h-2.5 rounded-full bg-primary border border-line shrink-0 mt-1.5 shadow-xs" />
-                    )}
-                  </div>
+                  </article>
                 );
               })
             )}

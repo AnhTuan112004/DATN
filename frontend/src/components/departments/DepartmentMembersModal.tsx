@@ -4,6 +4,7 @@ import { X, Users, UserCheck, Mail, Phone, Calendar, Loader2 } from 'lucide-reac
 import { usersApi } from '../../api/users';
 import { DepartmentItem, UserItem } from '../../types/user';
 import { formatDate } from '../../utils/formatters';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface DepartmentMembersModalProps {
   department: DepartmentItem | null;
@@ -18,6 +19,7 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
   onClose,
   onViewUserDetail,
 }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const [members, setMembers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +50,8 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="department-members-dialog-title"
+      ref={dialogRef}
     >
       <div className="relative w-full max-w-3xl bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col max-h-[88vh] text-fg">
         {/* Header */}
@@ -57,7 +61,7 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
               {department.code}
             </span>
             <div>
-              <h3 className="font-black text-fg text-lg font-display">{department.name}</h3>
+              <h3 id="department-members-dialog-title" className="font-black text-fg text-lg font-display">{department.name}</h3>
               <p className="text-xs text-muted font-medium">
                 {department.parentDepartmentId ? 'Phòng ban Cấp 2' : 'Khối chức năng Cấp 1'} •{' '}
                 <span className="text-fg font-bold">{members.length} nhân sự trực thuộc</span>
@@ -65,7 +69,9 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={`Đóng danh sách nhân sự phòng ${department.name}`}
             className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5" />
@@ -135,22 +141,14 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
                   </thead>
                   <tbody className="divide-y-2 divide-line font-medium">
                     {members.map((m) => (
-                      <tr
-                        key={m._id}
-                        onClick={() => onViewUserDetail?.(m)}
-                        className="hover:bg-surface-2 transition-colors cursor-pointer group"
-                      >
+                      <tr key={m._id} className="group">
                         <td className="px-4 py-3 font-bold text-fg group-hover:text-accent transition-colors">
-                          <div className="flex items-center space-x-2.5">
+                          <button type="button" onClick={() => onViewUserDetail?.(m)} aria-label={`Xem hồ sơ nhân sự ${m.fullName}`} className="inline-flex min-h-10 items-center gap-2.5 rounded-lg text-left transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                             <div className="w-8 h-8 rounded-lg overflow-hidden border border-line bg-surface-2 flex items-center justify-center text-xs font-bold text-fg shrink-0 shadow-sm">
-                              {m.avatarUrl ? (
-                                <img src={m.avatarUrl} alt={m.fullName} className="w-full h-full object-cover" />
-                              ) : (
-                                m.fullName.charAt(0)
-                              )}
+                              {m.avatarUrl ? <img src={m.avatarUrl} alt="" className="w-full h-full object-cover" /> : m.fullName.charAt(0)}
                             </div>
                             <span>{m.fullName}</span>
-                          </div>
+                          </button>
                         </td>
                         <td className="px-4 py-3 font-mono font-bold text-fg text-xs">
                           {m.employeeCode}

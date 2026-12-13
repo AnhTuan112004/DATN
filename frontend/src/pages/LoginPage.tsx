@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { ForgotPasswordModal } from '../components/auth/ForgotPasswordModal';
+import { PeopleAIOrb } from '../components/common/PeopleAIOrb';
+import { BrandWallpaper } from '../components/common/BrandWallpaper';
 import {
   Lock,
   Mail,
@@ -10,13 +12,12 @@ import {
   EyeOff,
   Zap,
   ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  ScanFace,
-  Calculator,
-  Bot,
-  TrendingDown,
   Globe,
+  CircleAlert,
+  Crown,
+  Users,
+  Code2,
+  UserRound,
 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
@@ -72,14 +73,13 @@ export const LoginPage: React.FC = () => {
           <div>
             {/* Header: Logo, Nút xem trang ngoài & Nút đổi Theme */}
             <div className="flex items-center justify-between mb-8 pb-4 border-b border-line">
-              <div
-                className="flex items-center gap-3 cursor-pointer group"
+              <button
+                type="button"
+                className="flex items-center gap-3 rounded-xl text-left cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 onClick={() => navigate('/landing')}
-                title="Quay lại trang giới thiệu"
+                aria-label="PeopleInsight AI — quay lại trang giới thiệu"
               >
-                <div className="w-10 h-10 rounded-xl bg-primary text-white border border-line flex items-center justify-center font-black shadow-xs group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition">
-                  <Sparkles className="w-5 h-5 fill-ink text-current" />
-                </div>
+                <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="44" height="44" loading="eager" decoding="async" className="h-11 w-11 shrink-0 object-contain" />
                 <div>
                   <div className="font-extrabold text-base tracking-tight text-fg flex items-center gap-1.5 font-display">
                     PeopleInsight{' '}
@@ -87,9 +87,9 @@ export const LoginPage: React.FC = () => {
                       AI
                     </span>
                   </div>
-                  <div className="text-[10px] text-muted font-mono tracking-wider">Enterprise HRM Platform v6.1</div>
+                  <div className="text-[10px] text-muted font-medium tracking-wide">Nền tảng Quản trị Nhân sự</div>
                 </div>
-              </div>
+              </button>
 
               <div className="flex items-center gap-2">
                 <button
@@ -117,8 +117,8 @@ export const LoginPage: React.FC = () => {
 
             {/* Thông báo lỗi */}
             {errorMsg && (
-              <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-start gap-2.5 shadow-xs animate-fadeIn">
-                <span className="font-bold text-rose-600 dark:text-rose-400 text-base leading-none">⚠️</span>
+              <div id="login-error" role="alert" className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-start gap-2.5 shadow-xs animate-fadeIn">
+                <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <span className="leading-relaxed">{errorMsg}</span>
               </div>
             )}
@@ -126,16 +126,21 @@ export const LoginPage: React.FC = () => {
             {/* Form đăng nhập */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-fg uppercase tracking-wider mb-1.5 font-mono">
+                <label htmlFor="login-email" className="block text-xs font-bold text-fg uppercase tracking-wider mb-1.5 font-mono">
                   Email doanh nghiệp
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
+                    id="login-email"
                     type="email"
                     required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    aria-describedby={errorMsg ? 'login-error' : undefined}
                     placeholder="ceo@peopleinsight.vn"
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-ink dark:focus:border-lime shadow-xs transition"
                   />
@@ -144,7 +149,7 @@ export const LoginPage: React.FC = () => {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-fg uppercase tracking-wider font-mono">
+                  <label htmlFor="login-password" className="block text-xs font-bold text-fg uppercase tracking-wider font-mono">
                     Mật khẩu
                   </label>
                   <button
@@ -161,10 +166,13 @@ export const LoginPage: React.FC = () => {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     required
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-describedby={errorMsg ? 'login-error' : undefined}
                     placeholder="••••••••••••"
                     className="w-full pl-10 pr-10 py-3 rounded-xl border border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-ink dark:focus:border-lime shadow-xs transition font-mono"
                   />
@@ -172,8 +180,8 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-fg transition p-1"
-                    tabIndex={-1}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    aria-pressed={showPassword}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -219,7 +227,7 @@ export const LoginPage: React.FC = () => {
                 className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
                 <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/30 text-fg border border-line font-bold text-xs flex items-center justify-center shrink-0">
-                  👑
+                  <Crown aria-hidden="true" className="h-4 w-4" />
                 </div>
                 <div className="truncate">
                   <div className="font-bold text-fg group-hover:text-primary truncate">Ban Giám Đốc (CEO)</div>
@@ -233,7 +241,7 @@ export const LoginPage: React.FC = () => {
                 className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
                 <div className="w-7 h-7 rounded-lg bg-primary text-white border border-line font-bold text-xs flex items-center justify-center shrink-0">
-                  👩‍💼
+                  <Users aria-hidden="true" className="h-4 w-4" />
                 </div>
                 <div className="truncate">
                   <div className="font-bold text-fg group-hover:text-primary truncate">Trưởng phòng HR</div>
@@ -247,7 +255,7 @@ export const LoginPage: React.FC = () => {
                 className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
                 <div className="w-7 h-7 rounded-lg bg-violet-50 dark:bg-violet-950/30 text-fg border border-line font-bold text-xs flex items-center justify-center shrink-0">
-                  👨‍💻
+                  <Code2 aria-hidden="true" className="h-4 w-4" />
                 </div>
                 <div className="truncate">
                   <div className="font-bold text-fg group-hover:text-primary truncate">Trưởng phòng IT</div>
@@ -261,7 +269,7 @@ export const LoginPage: React.FC = () => {
                 className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-ink dark:hover:border-lime text-left transition flex items-center gap-2.5 group cursor-pointer shadow-xs active:translate-x-0.5 active:translate-y-0.5"
               >
                 <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-fg border border-line font-bold text-xs flex items-center justify-center shrink-0">
-                  🧑‍💻
+                  <UserRound aria-hidden="true" className="h-4 w-4" />
                 </div>
                 <div className="truncate">
                   <div className="font-bold text-fg group-hover:text-primary truncate">Nhân viên (Employee)</div>
@@ -273,76 +281,40 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* =========================================================================
-            CỘT PHẢI: VISUAL SHOWCASE 4 TRỤ CỘT AI (5 CỘT)
+            CỘT PHẢI: PANEL NGHỆ THUẬT PEOPLEAI ĐỘC QUYỀN (HÌNH D2 - MASTER DESIGN)
             ========================================================================= */}
-        <div className="lg:col-span-5 bg-surface-2 border-t-2 lg:border-t-0 lg:border-l-2 border-line p-6 sm:p-10 flex flex-col justify-between relative overflow-hidden">
-          <div className="space-y-6 relative">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-line text-xs font-bold text-fg shadow-xs font-mono">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Multi-tenant Fail-Closed</span>
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-black text-fg tracking-tight font-display">
-              Hệ sinh thái Quản trị Nhân sự &amp; AI 2026
+        <div className="lg:col-span-5 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#172554] text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
+          <BrandWallpaper variant="midnight" className="absolute inset-0 opacity-35" />
+          <div className="relative z-10 space-y-1.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">
+              Thấu hiểu con người
             </h2>
+            <p className="text-xl sm:text-2xl font-bold tracking-tight font-display text-[#818CF8]">
+              Quản trị thông minh
+            </p>
+          </div>
 
-            {/* 4 Trụ Cột AI Cốt Lõi */}
-            <div className="space-y-3 pt-1 text-xs">
-              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <ScanFace className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="font-bold text-fg">FaceID Kiosk Sinh trắc học 2 tầng</div>
-                  <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
-                    Kiểm tra độ sống (Eye Blink &amp; Head Yaw), Challenge Nonce 60s và mã hóa AES-256 an toàn.
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
-                <div className="w-8 h-8 rounded-xl bg-primary text-white border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <Calculator className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="font-bold text-fg">Payroll Engine chuẩn Pháp lý 2026</div>
-                  <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
-                    Biểu thuế lũy tiến 5 bậc mới, miễn thuế TNCN toàn phần tiền làm thêm giờ (OT) theo Điều 98.
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
-                <div className="w-8 h-8 rounded-xl bg-violet-50 dark:bg-violet-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <Bot className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="font-bold text-fg">Trợ lý HR AI Phương án A</div>
-                  <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
-                    Ép Function Calling Gemini, ngắt luồng ngoài để tự kết xuất phiếu lương và ngày phép an toàn.
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-surface border border-line flex items-start gap-3 shadow-xs">
-                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-fg border border-line flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                  <TrendingDown className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="font-bold text-fg">Dự báo thôi việc Machine Learning</div>
-                  <div className="text-[11px] text-muted mt-0.5 leading-relaxed">
-                    Mô hình 6 đặc trưng định lượng chuẩn IBM HR Attrition, hỗ trợ kế hoạch giữ chân nhân tài.
-                  </div>
-                </div>
-              </div>
+          {/* Quả cầu PeopleAI trung tâm */}
+          <div className="relative z-10 my-10 flex items-center justify-center">
+            <div className="relative flex items-center justify-center">
+              <div
+                className="absolute w-52 h-52 rounded-full blur-2xl opacity-35"
+                style={{ background: 'radial-gradient(circle, #635BFF 0%, transparent 70%)' }}
+              />
+              <PeopleAIOrb size="xl" state="idle" className="w-40 h-40 sm:w-44 sm:h-44" />
+              {/* Ngôi sao AI 4 cánh phát sáng ở tâm */}
+              <svg
+                viewBox="0 0 64 64"
+                className="w-16 h-16 text-white absolute pointer-events-none drop-shadow-[0_0_16px_rgba(255,255,255,0.8)]"
+                fill="currentColor"
+              >
+                <path d="M32 6 L37.5 26.5 L58 32 L37.5 37.5 L32 58 L26.5 37.5 L6 32 L26.5 26.5 Z" />
+              </svg>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-line text-[11px] text-muted flex items-center justify-between font-mono font-medium">
-            <span>Đại học Nguyễn Trãi • Khoa CNTT</span>
-            <span className="px-2 py-0.5 rounded border border-line bg-surface font-bold text-fg">
-              ISO/IEC 30107-3
-            </span>
+          <div className="relative z-10 text-center text-xs sm:text-sm font-medium text-slate-300 tracking-wide">
+            Nhân sự &nbsp;•&nbsp; Kết nối &nbsp;•&nbsp; Trí tuệ AI
           </div>
         </div>
       </div>

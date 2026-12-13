@@ -124,6 +124,14 @@ export const getAttritionOverview = async (departmentId?: string): Promise<Attri
   return response.data.data;
 };
 
+export const getAttritionOverviewSummary = async (): Promise<{ summary: AttritionSummary; disclaimer: string }> => {
+  const response = await apiClient.get<{ success: boolean; data: { summary: AttritionSummary; disclaimer: string } }>(
+    '/analytics/attrition-risk',
+    { params: { summaryOnly: 'true' } }
+  );
+  return response.data.data;
+};
+
 /**
  * Lấy chi tiết phân tích nguy cơ thôi việc của 1 nhân sự cụ thể
  */

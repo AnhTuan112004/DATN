@@ -140,7 +140,7 @@ describe('Kiểm thử Tải lên Ảnh Đại diện Cloudinary (POST /api/user
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.avatarUrl).toBeDefined();
-    expect(res.body.data.avatarUrl).toContain('cloudinary.com');
+    expect(res.body.data.avatarUrl).toMatch(/^data:image\/jpeg;base64,/);
 
     // Kiểm tra trong CSDL qua tenant context
     await tenantStore.run({ companyId }, async () => {
@@ -168,7 +168,7 @@ describe('Kiểm thử Tải lên Ảnh Đại diện Cloudinary (POST /api/user
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.avatarUrl).toContain('cloudinary.com');
+    expect(res.body.data.avatarUrl).toMatch(/^data:image\/jpeg;base64,/);
 
     await tenantStore.run({ companyId }, async () => {
       const updatedUser = await User.findById(employee2User._id);

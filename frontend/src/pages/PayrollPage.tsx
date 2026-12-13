@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { payrollApi } from '../api/payroll';
 import { PayrollRecord } from '../types/payroll';
 import { PayslipModal } from '../components/payroll/PayslipModal';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { formatVND } from '../utils/formatters';
 import {
   Lock,
@@ -56,6 +57,8 @@ export const PayrollPage: React.FC = () => {
   const [confirmLockOpen, setConfirmLockOpen] = useState(false);
   const [confirmUnlockOpen, setConfirmUnlockOpen] = useState(false);
   const [unlockReason, setUnlockReason] = useState('Mở khóa kỳ lương để điều chỉnh số liệu');
+  const lockConfirmationRef = useDialogA11y<HTMLDivElement>(confirmLockOpen, () => setConfirmLockOpen(false));
+  const unlockConfirmationRef = useDialogA11y<HTMLDivElement>(confirmUnlockOpen, () => setConfirmUnlockOpen(false));
   const [searchTerm, setSearchTerm] = useState('');
 
   // Mode cho HR/CEO: xem toàn công ty vs xem phiếu lương cá nhân
@@ -464,7 +467,7 @@ export const PayrollPage: React.FC = () => {
                         Kỳ {p.period} {isPeriodLocked && '• Đã khóa'}
                       </span>
                       <button
-                        onClick={() => setSelectedPayroll(p)}
+                        onClick={() => handleViewPayslip(p)}
                         className="px-3 py-1.5 bg-primary hover:bg-blue-700 text-white rounded-xl text-xs font-semibold border border-transparent shadow-sm cursor-pointer uppercase tracking-wider hover:translate-x-0.5 hover:translate-y-0.5 transition"
                       >
                         Xem phiếu lương
@@ -695,25 +698,27 @@ export const PayrollPage: React.FC = () => {
 
       {/* Modal xác nhận KHÓA kỳ lương */}
       {confirmLockOpen && createPortal(
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true">
+        <div ref={lockConfirmationRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="lock-payroll-title">
           <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-sard-lg space-y-4 text-fg">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 shadow-sm">
               <Lock className="w-6 h-6" />
             </div>
 
-            <h3 className="text-lg font-black text-fg font-display">Khóa Nguyên Tử Kỳ Lương?</h3>
+            <h3 id="lock-payroll-title" className="text-lg font-black text-fg font-display">Khóa Nguyên Tử Kỳ Lương?</h3>
             <p className="text-xs text-muted leading-relaxed font-medium">
               Khi kỳ lương <strong>{formatPeriodVN(period)}</strong> được khóa, toàn bộ số liệu công, OT, bảo hiểm và tiền lương của {safePayrolls.length} nhân sự sẽ đóng băng bất biến.
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
               <button
+                type="button"
                 onClick={() => setConfirmLockOpen(false)}
                 className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg text-xs font-bold transition cursor-pointer shadow-sm"
               >
                 Hủy
               </button>
               <button
+                type="button"
                 onClick={handleLockPayroll}
                 disabled={locking}
                 className="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-selack border border-line shadow-sm uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
@@ -729,20 +734,21 @@ export const PayrollPage: React.FC = () => {
 
       {/* Modal xác nhận MỞ KHÓA kỳ lương */}
       {confirmUnlockOpen && createPortal(
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true">
+        <div ref={unlockConfirmationRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="unlock-payroll-title">
           <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-sard-lg space-y-4 text-fg">
             <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center shadow-sm">
               <Unlock className="w-6 h-6" />
             </div>
 
-            <h3 className="text-lg font-black text-fg font-display">Mở Khóa Kỳ Lương {formatPeriodVN(period)}?</h3>
+            <h3 id="unlock-payroll-title" className="text-lg font-black text-fg font-display">Mở Khóa Kỳ Lương {formatPeriodVN(period)}?</h3>
             <p className="text-xs text-muted leading-relaxed font-medium">
               Thao tác này dành riêng cho <strong>Ban Giám Đốc (CEO)</strong> và <strong>Trưởng phòng HR</strong> để cho phép tính toán lại hoặc điều chỉnh số liệu lương. Mọi thao tác mở khóa sẽ được ghi lại vào nhật ký kiểm toán (AuditLog).
             </p>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-fg">Lý do mở khóa kỳ lương:</label>
+              <label htmlFor="unlock-payroll-reason" className="text-xs font-bold text-fg">Lý do mở khóa kỳ lương:</label>
               <input
+                id="unlock-payroll-reason"
                 type="text"
                 value={unlockReason}
                 onChange={(e) => setUnlockReason(e.target.value)}
@@ -753,12 +759,14 @@ export const PayrollPage: React.FC = () => {
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
               <button
+                type="button"
                 onClick={() => setConfirmUnlockOpen(false)}
                 className="px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-fg text-xs font-bold transition cursor-pointer shadow-sm"
               >
                 Hủy
               </button>
               <button
+                type="button"
                 onClick={handleUnlockPayroll}
                 disabled={unlocking}
                 className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-selack border border-line shadow-sm uppercase tracking-wider transition hover:translate-x-0.5 hover:translate-y-0.5 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"

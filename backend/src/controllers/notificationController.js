@@ -1,4 +1,5 @@
 import * as notificationService from '../services/notificationService.js';
+import { z } from 'zod';
 
 /**
  * Lấy danh sách thông báo của người dùng đăng nhập
@@ -63,6 +64,31 @@ export const markAsRead = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+};
+
+export const setImportant = async (req, res, next) => {
+  try {
+    const { companyId, userId } = req.user;
+    const { isImportant } = z.object({ isImportant: z.boolean() }).strict().parse(req.body);
+    const data = await notificationService.setNotificationImportant({ companyId, userId, notificationId: req.params.id, isImportant });
+    res.status(200).json({ success: true, data });
+  } catch (err) { next(err); }
+};
+
+export const snooze = async (req, res, next) => {
+  try {
+    const { companyId, userId } = req.user;
+    const { remindAt } = z.object({ remindAt: z.string().datetime() }).strict().parse(req.body);
+    const reminderDate = new Date(remindAt);
+    const now = Date.now();
+    if (reminderDate.getTime() < now + 60_000 || reminderDate.getTime() > now + 30 * 24 * 60 * 60_000) {
+      const error = new Error('Thời điểm nhắc lại phải nằm trong khoảng từ 1 phút đến 30 ngày tới');
+      error.statusCode = 400;
+      throw error;
+    }
+    const result = await notificationService.snoozeNotification({ companyId, userId, notificationId: req.params.id, remindAt: reminderDate });
+    res.status(200).json({ success: true, data: result.notification, unreadCount: result.unreadCount });
+  } catch (err) { next(err); }
 };
 
 /**

@@ -135,3 +135,29 @@ export const kioskLimiter = createRateLimiter({
     (process.env.NODE_ENV === 'test' && !req.headers['x-enable-rate-limit-test']) ||
     req.headers['x-load-test'] === 'k6-load-test-2026',
 });
+
+export const candidatePortalRequestLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => {
+    const forwarded = req.headers['x-forwarded-for'];
+    const ip = (forwarded ? (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : forwarded[0]) : null) || req.ip || req.socket?.remoteAddress || 'unknown';
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    return `candidate_portal_${ip}_${email}`;
+  },
+  message: 'Bạn đã yêu cầu liên kết quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+  skip: (req) => process.env.NODE_ENV === 'test' && !req.headers['x-enable-rate-limit-test'],
+});
+
+export const candidateCvSmartFillLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  message: 'Bạn đã phân tích CV quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+  skip: (req) => process.env.NODE_ENV === 'test' && !req.headers['x-enable-rate-limit-test'],
+});
+
+export const anonymousFeedbackLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'Bạn đã gửi đủ số góp ý trong giờ này. Vui lòng thử lại sau.',
+});

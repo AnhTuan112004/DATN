@@ -4,55 +4,57 @@ import { tenantPlugin } from '../plugins/tenantPlugin.js';
 
 const { Schema } = mongoose;
 
+// Schema lưu nhật ký chấm công hàng ngày của từng nhân viên (FaceID Kiosk, GPS, hoặc mã QR)
 const AttendanceLogSchema = new Schema({
   companyId: {
     type: Schema.Types.ObjectId,
     ref: 'Company',
     required: true,
     index: true,
-    immutable: true,
+    immutable: true, // Mã công ty không thể sửa đổi
   },
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true }, // Nhân viên chấm công
 
-  date: { type: String, required: true, index: true }, // YYYY-MM-DD
-  checkInTime: { type: Date, default: null },
-  checkOutTime: { type: Date, default: null },
+  date: { type: String, required: true, index: true }, // Ngày chấm công (định dạng YYYY-MM-DD)
+  checkInTime: { type: Date, default: null },          // Thời điểm vào ca
+  checkOutTime: { type: Date, default: null },         // Thời điểm tan ca
 
-  method: {
+  method: {                                            // Phương thức chấm công: FACE, GPS, QR
     type: String,
     enum: Object.values(ATTENDANCE_METHODS),
     required: true,
   },
 
-  status: {
+  status: {                                            // Trạng thái bản ghi công (VALID, INVALID...)
     type: String,
     enum: Object.values(ATTENDANCE_STATUS),
     default: ATTENDANCE_STATUS.VALID,
     index: true,
   },
 
-  deviceId: { type: String, default: null },
-  location: {
+  deviceId: { type: String, default: null },           // Mã thiết bị Kiosk hoặc trình duyệt
+  location: {                                          // Thông tin vị trí GPS khi chấm công
     latitude: { type: Number, default: null },
     longitude: { type: Number, default: null },
     accuracy: { type: Number, default: null },
-    distanceMeters: { type: Number, default: null },
+    distanceMeters: { type: Number, default: null },   // Khoảng cách tới văn phòng (mét)
   },
 
-  workDurationMinutes: { type: Number, default: 0 },
-  overtimeMinutes: { type: Number, default: 0 },
-  nightShiftMinutes: { type: Number, default: 0 },
-  isLate: { type: Boolean, default: false },
-  isEarlyLeave: { type: Boolean, default: false },
+  workDurationMinutes: { type: Number, default: 0 },   // Tổng số phút làm việc thực tế trong ngày
+  overtimeMinutes: { type: Number, default: 0 },       // Số phút làm thêm giờ (OT)
+  nightShiftMinutes: { type: Number, default: 0 },     // Số phút làm ca đêm (22h - 06h)
+  isLate: { type: Boolean, default: false },           // Đánh dấu đi muộn (sau 08:45)
+  isEarlyLeave: { type: Boolean, default: false },     // Đánh dấu về sớm
 
-  adjustmentReason: { type: String, default: null },
-  adjustedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  adjustmentReason: { type: String, default: null },   // Lý do điều chỉnh công (nếu có giải trình được duyệt)
+  adjustedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // Người thực hiện điều chỉnh
 }, { timestamps: true });
 
-// Ensure unique attendance log per user per day
+// Đảm bảo mỗi nhân viên chỉ có duy nhất 1 bản ghi chấm công cho mỗi ngày
 AttendanceLogSchema.index({ companyId: 1, userId: 1, date: 1 }, { unique: true });
+AttendanceLogSchema.index({ companyId: 1, date: 1, status: 1 });
 
-// Áp dụng plugin Multi-tenant Fail-Closed
+// Áp dụng plugin cách ly dữ liệu theo từng công ty (Multi-tenant Fail-Closed)
 AttendanceLogSchema.plugin(tenantPlugin);
 
 export const AttendanceLog = mongoose.model('AttendanceLog', AttendanceLogSchema);

@@ -18,7 +18,32 @@ export interface GetUsersParams {
   search?: string;
 }
 
+export interface WorkspacePreferences {
+  density: 'COMFORTABLE' | 'COMPACT';
+  visibleWidgets: string[];
+  widgetOrder: string[];
+  favoriteShortcuts: string[];
+}
+
+export interface CelebrationPreferences {
+  dateOfBirth: string;
+  showBirthdayInHub: boolean;
+  showWorkAnniversaryInHub: boolean;
+}
+
 export const usersApi = {
+  getWorkspacePreferences: async (): Promise<WorkspacePreferences> => (
+    await apiClient.get<{ success: boolean; data: WorkspacePreferences }>('/users/me/workspace-preferences')
+  ).data.data,
+  saveWorkspacePreferences: async (preferences: WorkspacePreferences): Promise<WorkspacePreferences> => (
+    await apiClient.put<{ success: boolean; data: WorkspacePreferences }>('/users/me/workspace-preferences', preferences)
+  ).data.data,
+  getCelebrationPreferences: async (): Promise<CelebrationPreferences> => (
+    await apiClient.get<{ success: boolean; data: CelebrationPreferences }>('/users/me/celebration-preferences')
+  ).data.data,
+  saveCelebrationPreferences: async (preferences: CelebrationPreferences): Promise<CelebrationPreferences> => (
+    await apiClient.put<{ success: boolean; data: CelebrationPreferences }>('/users/me/celebration-preferences', preferences)
+  ).data.data,
   getUsers: async (params?: GetUsersParams): Promise<UsersResponse> => {
     const res = await apiClient.get<UsersResponse>('/users', { params });
     return res.data;

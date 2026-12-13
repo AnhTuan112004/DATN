@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, UserPlus, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { usersApi } from '../../api/users';
 import { UserItem, DepartmentItem, ContractType } from '../../types/user';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface CreateUserModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
   departments,
   managers,
 }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -92,6 +94,8 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="create-user-dialog-title"
+      ref={dialogRef}
     >
       <div className="relative w-full max-w-2xl bg-surface border border-line rounded-3xl shadow-md overflow-hidden flex flex-col max-h-[90vh] text-fg">
         {/* Header */}
@@ -100,10 +104,12 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
             <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-line flex items-center justify-center text-fg shadow-sm">
               <UserPlus className="w-5 h-5" />
             </div>
-            <h3 className="font-black text-lg text-fg font-display">Thêm Mới Hồ Sơ Nhân Sự</h3>
+            <h3 id="create-user-dialog-title" className="font-black text-lg text-fg font-display">Thêm Mới Hồ Sơ Nhân Sự</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng tạo hồ sơ nhân sự"
             className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             <X className="w-5 h-5" />
