@@ -460,7 +460,12 @@ export const getCareerContent = async (companyId) => {
     error.statusCode = 404;
     throw error;
   }
-  return { ...(company.settings?.careerContent || {}), campaignBanners: company.settings?.careerContent?.campaignBanners || [] };
+  return {
+    ...(company.settings?.careerContent || {}),
+    benefits: company.settings?.careerContent?.benefits || [],
+    faqs: company.settings?.careerContent?.faqs || [],
+    campaignBanners: company.settings?.careerContent?.campaignBanners || [],
+  };
 };
 
 const surveyVoterHash = (surveyId, nonce) => createHash('sha256').update(`${surveyId}:${nonce}`).digest('hex');
@@ -699,7 +704,7 @@ export const submitAnonymousEmployeeFeedback = async (companyId, { category, mes
 };
 
 export const updateCareerContent = async (companyId, payload, currentUser) => {
-  const company = await Company.findById(companyId).select('_id settings.careerContent.campaignBanners');
+  const company = await Company.findById(companyId).select('_id settings.careerContent.campaignBanners settings.careerContent.benefits settings.careerContent.faqs');
   if (!company) {
     const error = new Error('Doanh nghiệp không tồn tại');
     error.statusCode = 404;
@@ -715,6 +720,8 @@ export const updateCareerContent = async (companyId, payload, currentUser) => {
   }));
   const careerContent = {
     ...payload,
+    benefits: payload.benefits ?? company.settings?.careerContent?.benefits ?? [],
+    faqs: payload.faqs ?? company.settings?.careerContent?.faqs ?? [],
     campaignBanners: payload.campaignBanners ?? company.settings?.careerContent?.campaignBanners ?? [],
     newsArticles,
   };

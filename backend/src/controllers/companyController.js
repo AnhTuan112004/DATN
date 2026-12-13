@@ -118,6 +118,21 @@ const careerContentSchema = z.object({
     status: z.enum(['DRAFT', 'PUBLISHED']).default('DRAFT'),
     order: z.number().int().min(0).max(100).default(0),
   }).strict()).max(12).default([]),
+  benefits: z.array(z.object({
+    id: z.string().trim().min(1).max(60).regex(/^[a-zA-Z0-9_-]+$/),
+    title: z.string().trim().min(2).max(100),
+    description: z.string().trim().min(5).max(400),
+    icon: z.enum(['wellbeing', 'flexible-work', 'learning', 'family-support', 'time-off', 'financial-wellness', 'career-growth', 'equipment', 'community', 'recognition', 'mental-health', 'workplace-comfort']).default('wellbeing'),
+    published: z.boolean().default(false),
+    order: z.number().int().min(0).max(100).default(0),
+  }).strict()).max(12).optional(),
+  faqs: z.array(z.object({
+    id: z.string().trim().min(1).max(60).regex(/^[a-zA-Z0-9_-]+$/),
+    question: z.string().trim().min(5).max(200),
+    answer: z.string().trim().min(5).max(1000),
+    published: z.boolean().default(false),
+    order: z.number().int().min(0).max(100).default(0),
+  }).strict()).max(15).optional(),
   campaignBanners: z.array(careerCampaignBannerSchema).max(30).optional(),
   newsArticles: z.array(z.object({
     _id: z.string().regex(/^[a-f\d]{24}$/i).optional(),

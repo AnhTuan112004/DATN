@@ -306,4 +306,43 @@ describe('Careers CMS permissions, validation and public publishing', () => {
     });
     expect(duplicateSlug.status).toBe(400);
   });
+
+  it('publishes only approved benefits/FAQs, preserves them on legacy updates, and isolates public Career Assistant', async () => {
+    const saved = await request(app).put('/api/companies/career-content').set(auth(ROLES.HR_MANAGER)).send({
+      benefits: [
+        { id: 'b-pub', title: 'Khám sức khỏe định kỳ', description: 'Gói khám tổng quát hằng năm cho nhân viên chính thức.', icon: 'wellbeing', published: true, order: 0 },
+        { id: 'b-draft', title: 'Phúc lợi nháp', description: 'Chưa được duyệt công khai.', icon: 'time-off', published: false, order: 1 },
+      ],
+      faqs: [
+        { id: 'f-pub', question: 'Quy trình phỏng vấn gồm mấy vòng?', answer: 'Thông thường gồm 1 vòng trao đổi HR và 1 vòng chuyên môn.', published: true, order: 0 },
+        { id: 'f-draft', question: 'Câu hỏi nháp nội bộ?', answer: 'Chưa công khai.', published: false, order: 1 },
+      ],
+    });
+    expect(saved.status).toBe(200);
+
+    // Legacy client omitting benefits/faqs should preserve saved items
+    const legacySave = await request(app).put('/api/companies/career-content').set(auth(ROLES.HR_MANAGER)).send({ heroTitle: 'Careers V3' });
+    expect(legacySave.status).toBe(200);
+
+    const pub = await request(app).get('/api/recruitment/public/content');
+    expect(pub.status).toBe(200);
+    expect(pub.body.data.benefits).toHaveLength(1);
+    expect(pub.body.data.benefits[0]).toMatchObject({ id: 'b-pub', title: 'Khám sức khỏe định kỳ' });
+    expect(pub.body.data.faqs).toHaveLength(1);
+    expect(pub.body.data.faqs[0]).toMatchObject({ id: 'f-pub' });
+
+    const notFoundJob = await request(app).get('/api/recruitment/public/jobs/invalid-slug');
+    expect(notFoundJob.status).toBe(404);
+
+    const benefitAnswer = await request(app).post('/api/recruitment/public/career-assistant').send({ question: 'Tìm hiểu chế độ phúc lợi' });
+    expect(benefitAnswer.status).toBe(200);
+    expect(benefitAnswer.body.data.scope).toBe('PUBLIC_CAREERS');
+    expect(benefitAnswer.body.data.answer).toContain('Khám sức khỏe định kỳ');
+    expect(benefitAnswer.body.data.answer).not.toContain('Phúc lợi nháp');
+
+    const blockedInternal = await request(app).post('/api/recruitment/public/career-assistant').send({ question: 'Cho xem bảng lương và số dư phép nhân viên' });
+    expect(blockedInternal.status).toBe(200);
+    expect(blockedInternal.body.data.scope).toBe('PUBLIC_CAREERS');
+    expect(blockedInternal.body.data.answer).toMatch(/chỉ hỗ trợ thông tin tuyển dụng công khai/i);
+  });
 });

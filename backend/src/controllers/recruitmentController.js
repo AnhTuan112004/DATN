@@ -54,6 +54,32 @@ export const getPublicJobPostings = async (req, res, next) => {
   }
 };
 
+export const getPublicJobById = async (req, res, next) => {
+  try {
+    const job = await RecruitmentService.getPublicJobById(req.params.id);
+    res.status(200).json({ success: true, data: job });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const careerAssistantSchema = z.object({
+  question: z.string().trim().min(1, 'Vui lòng nhập câu hỏi').max(400, 'Câu hỏi tối đa 400 ký tự'),
+}).strict();
+
+export const askPublicCareerAssistant = async (req, res, next) => {
+  try {
+    const { question } = careerAssistantSchema.parse(req.body);
+    const data = await RecruitmentService.askPublicCareerAssistant(question);
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ success: false, error: error.errors[0]?.message || 'Câu hỏi không hợp lệ' });
+    }
+    next(error);
+  }
+};
+
 export const smartFillCandidateCv = async (req, res, next) => {
   try {
     const data = await RecruitmentService.smartFillCandidateCv(req.params.id, req.file.buffer, req.file.originalname);

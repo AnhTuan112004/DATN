@@ -141,6 +141,14 @@ export class RecruitmentService {
           source: isBundledConceptAsset(imageUrl) ? 'CONCEPT' : source,
           externalUrl: /^https:\/\//i.test(externalUrl || '') ? externalUrl : '',
         })),
+      benefits: (content.benefits || [])
+        .filter((benefit) => benefit.published)
+        .sort((a, b) => a.order - b.order)
+        .map(({ id, title, description, icon }) => ({ id, title, description, icon })),
+      faqs: (content.faqs || [])
+        .filter((faq) => faq.published)
+        .sort((a, b) => a.order - b.order)
+        .map(({ id, question, answer }) => ({ id, question, answer })),
       newsArticles: (content.newsArticles || [])
         .filter((article) => article.status === 'PUBLISHED')
         .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
@@ -167,6 +175,176 @@ export class RecruitmentService {
 
       return jobs;
     });
+  }
+
+  /**
+   * Lấy chi tiết 1 tin tuyển dụng công khai theo ID hoặc slug kết thúc bằng ObjectId (EX04)
+   */
+  static async getPublicJobById(idOrSlug) {
+    const match = String(idOrSlug || '').trim().match(/([a-f0-9]{24})$/i);
+    if (!match) {
+      const error = new Error('Không tìm thấy vị trí tuyển dụng');
+      error.statusCode = 404;
+      throw error;
+    }
+    const jobId = match[1];
+    const company = await Company.findOne().lean();
+    if (!company) {
+      const error = new Error('Không tìm thấy vị trí tuyển dụng');
+      error.statusCode = 404;
+      throw error;
+    }
+    return tenantStore.run({ companyId: company._id }, async () => {
+      const job = await JobPosting.findOne({ _id: jobId, status: 'OPEN' })
+        .populate('departmentId', 'name code')
+        .populate('companyId', 'name code')
+        .select('title jobDescription requirements salaryRange status createdAt departmentId companyId')
+        .lean();
+      if (!job) {
+        const error = new Error('Vị trí tuyển dụng không tồn tại hoặc đã đóng');
+        error.statusCode = 404;
+        throw error;
+      }
+      return job;
+    });
+  }
+
+  /**
+   * PeopleAI Career Assistant công khai (EX05): tách biệt hoàn toàn khỏi AI & dữ liệu nội bộ.
+   * Chỉ đọc tin tuyển dụng OPEN, nội dung Careers đã xuất bản và địa điểm công khai.
+   */
+  static async askPublicCareerAssistant(rawQuestion) {
+    const question = String(rawQuestion || '').trim();
+    const norm = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+
+    // Chặn tuyệt đối câu hỏi yêu cầu dữ liệu nội bộ / cá nhân (lương nhân viên, phép, hồ sơ người khác)
+    if (/(bang luong|phieu luong|so du phep|nghi phep|cham cong|du lieu noi bo|ho so ung vien khac|danh sach nhan vien|audit log|thue tncn|bhxh)/.test(norm)) {
+      return {
+        scope: 'PUBLIC_CAREERS',
+        answer: 'Trợ lý nghề nghiệp công khai chỉ hỗ trợ thông tin tuyển dụng công khai (việc làm đang mở, phúc lợi đã công bố, quy trình phỏng vấn và hướng dẫn ứng tuyển). Dữ liệu nội bộ như lương, phép năm hay hồ sơ cá nhân yêu cầu đăng nhập tài khoản nhân sự.',
+        links: [
+          { label: 'Xem vị trí đang tuyển', href: '/careers#jobs' },
+          { label: 'Đăng nhập nhân viên', href: '/login' },
+        ],
+      };
+    }
+
+    const [jobs, content, locations] = await Promise.all([
+      this.getPublicJobPostings(),
+      this.getPublicCareerContent(),
+      this.getPublicCompanyLocations(),
+    ]);
+
+    const toSlug = (job) => {
+      const base = String(job.title || 'vi-tri')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60) || 'vi-tri';
+      return `/careers/${base}-${job._id}`;
+    };
+
+    // 1. Tra cứu hồ sơ / Candidate Portal
+    if (/(tra cuu|theo doi ho so|trang thai ho so|candidate portal|ho so cua toi|otp)/.test(norm)) {
+      return {
+        scope: 'PUBLIC_CAREERS',
+        answer: 'Để bảo vệ thông tin cá nhân, bạn cần xác thực qua email đã dùng khi nộp đơn tại Candidate Portal. Sau khi xác thực phiên, bạn có thể xem tiến trình tuyển dụng, cập nhật portfolio, xem lịch phỏng vấn và kiểm tra camera/micro.',
+        links: [{ label: 'Mở Candidate Portal', href: '/candidate-portal' }],
+      };
+    }
+
+    // 2. Chế độ phúc lợi
+    if (/(phuc loi|dai ngo|quyen loi|bao hiem|thuong|benefit|perk)/.test(norm)) {
+      if (content.benefits.length > 0) {
+        const lines = content.benefits.map((b) => `- **${b.title}**: ${b.description}`).join('\n');
+        return {
+          scope: 'PUBLIC_CAREERS',
+          answer: `Các chế độ phúc lợi do ${content.companyName || 'doanh nghiệp'} công bố:\n${lines}`,
+          links: [{ label: 'Xem mục Phúc lợi', href: '/careers#benefits' }],
+        };
+      }
+      return {
+        scope: 'PUBLIC_CAREERS',
+        answer: 'Hiện tại doanh nghiệp chưa công bố danh mục phúc lợi riêng trên cổng tuyển dụng. Bạn có thể xem chi tiết đãi ngộ trong từng tin tuyển dụng hoặc trao đổi trực tiếp với đội ngũ HR khi phỏng vấn.',
+        links: [{ label: 'Xem vị trí đang tuyển', href: '/careers#jobs' }],
+      };
+    }
+
+    // 3. Chuẩn bị phỏng vấn / quy trình
+    if (/(phong van|chuan bi|quy trinh|interview|camera|micro)/.test(norm)) {
+      return {
+        scope: 'PUBLIC_CAREERS',
+        answer: 'Quy trình tuyển dụng minh bạch gồm các bước: Tiếp nhận hồ sơ → Xem xét tiêu chí → Phỏng vấn cùng HR/Chuyên môn → Đề nghị nhận việc. Khi có lịch phỏng vấn trực tuyến, bạn có thể kiểm tra sẵn camera, micro và tải tệp lịch `.ics` ngay trong Candidate Portal.',
+        links: [
+          { label: 'Mở Candidate Portal', href: '/candidate-portal' },
+          { label: 'Xem vị trí đang tuyển', href: '/careers#jobs' },
+        ],
+      };
+    }
+
+    // 4. Khớp FAQ đã xuất bản từ CMS
+    if (content.faqs.length > 0) {
+      const tokens = norm.split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+      let bestFaq = null;
+      let bestScore = 0;
+      for (const faq of content.faqs) {
+        const faqNorm = `${faq.question} ${faq.answer}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+        const score = tokens.reduce((acc, t) => acc + (faqNorm.includes(t) ? 1 : 0), 0);
+        if (score > bestScore && score >= 2) {
+          bestScore = score;
+          bestFaq = faq;
+        }
+      }
+      if (bestFaq) {
+        return {
+          scope: 'PUBLIC_CAREERS',
+          answer: `**${bestFaq.question}**\n${bestFaq.answer}`,
+          links: [{ label: 'Xem tất cả FAQ', href: '/careers#faq' }],
+        };
+      }
+    }
+
+    // 5. Tìm việc theo kỹ năng / vị trí
+    const stopWords = new Set(['tim', 'viec', 'phu', 'hop', 'voi', 'ky', 'nang', 'cho', 'toi', 'co', 'vi', 'tri', 'nao', 'dang', 'tuyen', 'khong', 'cua', 'cong', 'ty', 'can', 'lam']);
+    const searchTokens = norm.split(/[^a-z0-9+#.]+/).filter((t) => t.length >= 2 && !stopWords.has(t));
+    const matchedJobs = searchTokens.length
+      ? jobs.filter((job) => {
+        const hay = `${job.title} ${job.departmentId?.name || ''} ${(job.requirements?.skills || []).join(' ')} ${job.jobDescription || ''}`
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+        return searchTokens.some((token) => hay.includes(token));
+      })
+      : jobs;
+
+    if (matchedJobs.length > 0) {
+      const top = matchedJobs.slice(0, 5);
+      const intro = searchTokens.length
+        ? `Tìm thấy **${matchedJobs.length} vị trí đang mở** có liên quan:`
+        : `Hiện có **${jobs.length} vị trí đang mở**${locations[0]?.name ? ` (văn phòng: ${locations[0].name})` : ''}:`;
+      const list = top.map((job) => {
+        const skills = (job.requirements?.skills || []).slice(0, 4).join(', ');
+        return `- **${job.title}** (${job.departmentId?.name || 'PeopleInsight AI'})${skills ? ` — Kỹ năng: ${skills}` : ''}`;
+      }).join('\n');
+      return {
+        scope: 'PUBLIC_CAREERS',
+        answer: `${intro}\n${list}\n\nBạn có thể mở chi tiết từng vị trí bên dưới để xem yêu cầu đầy đủ và nộp CV.`,
+        links: top.map((job) => ({ label: `Chi tiết: ${job.title}`, href: toSlug(job) })),
+      };
+    }
+
+    return {
+      scope: 'PUBLIC_CAREERS',
+      answer: jobs.length > 0
+        ? `Chưa tìm thấy vị trí khớp trực tiếp với từ khóa của bạn. Hiện hệ thống đang có ${jobs.length} vị trí mở — bạn có thể xem toàn bộ danh sách hoặc dùng bộ lọc trên trang Careers.`
+        : 'Hiện tại chưa có vị trí tuyển dụng nào đang mở. Bạn có thể quay lại sau hoặc xem thêm tin tức doanh nghiệp tại Newsroom.',
+      links: [
+        { label: 'Xem danh sách việc làm', href: '/careers#jobs' },
+        { label: 'Đọc Newsroom', href: '/newsroom' },
+      ],
+    };
   }
 
   /**

@@ -3,6 +3,8 @@ import {
   getJobPostings,
   getInterviewSuggestions,
   getPublicJobPostings,
+  getPublicJobById,
+  askPublicCareerAssistant,
   getPublicCareerContent,
   requestCandidatePortalAccess,
   exchangeCandidatePortalToken,
@@ -36,7 +38,9 @@ const router = express.Router();
 // ==========================================
 router.get('/public/locations', getPublicLocations);
 router.get('/public/content', getPublicCareerContent);
+router.post('/public/career-assistant', candidatePortalRequestLimiter, askPublicCareerAssistant);
 router.get('/public/jobs', getPublicJobPostings);
+router.get('/public/jobs/:id', getPublicJobById);
 router.post('/public/jobs/:id/smart-fill', candidateCvSmartFillLimiter, cvSmartFillUpload, smartFillCandidateCv);
 router.post('/public/jobs/:id/apply', cvUpload.single('cvFile'), applyJobPublic);
 router.post('/public/portal/request-access', candidatePortalRequestLimiter, requestCandidatePortalAccess);

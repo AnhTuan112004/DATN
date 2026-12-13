@@ -1,0 +1,217 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
+import { ArrowLeft, ArrowRight, Briefcase, Check, MapPin, Share2, ShieldCheck } from 'lucide-react';
+import { formatVND } from '../utils/formatters';
+import { ThemeToggle } from '../components/common/ThemeToggle';
+import { careerContentApi, type PublicCareerContent } from '../api/careerContent';
+import { CareerAssistantWidget } from '../components/careers/CareerAssistantWidget';
+
+interface PublicJobDetail {
+  _id: string;
+  title: string;
+  departmentId?: { _id: string; name: string; code?: string };
+  jobDescription: string;
+  requirements?: {
+    experienceYears?: number;
+    minYearsOfExp?: number;
+    skills?: string[];
+    education?: string;
+  };
+  salaryRange?: { min?: number; max?: number; currency?: string };
+  createdAt?: string;
+}
+
+const HIRING_STEPS = [
+  { step: '01', title: 'Gửi hồ sơ', desc: 'Điền thông tin và tải CV PDF/DOCX.' },
+  { step: '02', title: 'HR rà soát', desc: 'Đối chiếu tiêu chí công việc thủ công.' },
+  { step: '03', title: 'Trao đổi HR', desc: 'Giới thiệu vai trò và giải đáp thắc mắc.' },
+  { step: '04', title: 'Chuyên môn', desc: 'Phỏng vấn cùng đội nhóm phụ trách.' },
+  { step: '05', title: 'Thư mời', desc: 'Thống nhất đãi ngộ và ngày nhận việc.' },
+  { step: '06', title: 'Gia nhập', desc: 'Hội nhập cùng tài liệu Employee Hub.' },
+];
+
+export const CareerJobDetailPage: React.FC = () => {
+  const { slug = '' } = useParams();
+  const navigate = useNavigate();
+  const [job, setJob] = useState<PublicJobDetail | null>(null);
+  const [primaryLocation, setPrimaryLocation] = useState('');
+  const [careerContent, setCareerContent] = useState<PublicCareerContent | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'not_found' | 'error'>('loading');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setStatus('loading');
+    Promise.all([
+      axios.get(`/api/recruitment/public/jobs/${encodeURIComponent(slug)}`),
+      axios.get('/api/recruitment/public/locations').catch(() => ({ data: { data: [] } })),
+      careerContentApi.getPublic().catch(() => null),
+    ]).then(([jobRes, locRes, contentRes]) => {
+      if (cancelled) return;
+      const loadedJob = jobRes.data?.data;
+      if (!loadedJob) { setStatus('not_found'); return; }
+      setJob(loadedJob);
+      const locs = Array.isArray(locRes.data?.data) ? locRes.data.data : [];
+      const primary = locs.find((item: { isPrimary?: boolean }) => item.isPrimary) || locs[0];
+      setPrimaryLocation(primary?.name || '');
+      if (contentRes) setCareerContent(contentRes);
+      document.title = `${loadedJob.title} · ${contentRes?.companyName || 'PeopleInsight AI Careers'}`;
+      setStatus('ready');
+    }).catch((err) => {
+      if (cancelled) return;
+      const code = (err as { response?: { status?: number } }).response?.status;
+      setStatus(code === 404 ? 'not_found' : 'error');
+    });
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  const shareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[100svh] bg-bg pb-24 text-fg sm:pb-12">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+        <div className="mx-auto flex h-[72px] max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/careers" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-fg hover:text-primary">
+            <ArrowLeft size={16} /> Quay lại danh sách việc làm
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link to="/candidate-portal" className="hidden min-h-10 items-center rounded-xl border border-line px-3 text-xs font-semibold text-fg hover:border-primary/40 sm:inline-flex">
+              Hồ sơ ứng tuyển
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+        {status === 'loading' && (
+          <div role="status" className="space-y-4">
+            <div className="h-10 w-2/3 rounded-xl bg-surface-2" />
+            <div className="h-44 w-full rounded-2xl bg-surface-2" />
+          </div>
+        )}
+
+        {status === 'not_found' && (
+          <div className="rounded-3xl border border-line bg-surface p-8 text-center">
+            <h1 className="font-display text-2xl font-semibold">Vị trí tuyển dụng không tồn tại hoặc đã đóng</h1>
+            <p className="mt-3 text-sm text-muted">Tin tuyển dụng này có thể đã hết hạn nhận hồ sơ. Bạn có thể xem các vị trí khác đang mở.</p>
+            <Link to="/careers#jobs" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white">
+              Xem tất cả vị trí đang mở <ArrowRight size={16} />
+            </Link>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+            Không tải được thông tin vị trí tuyển dụng. Vui lòng thử lại sau hoặc quay lại trang Careers.
+          </div>
+        )}
+
+        {status === 'ready' && job && (
+          <div className="space-y-8">
+            <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">{job.departmentId?.name || careerContent?.companyName || 'PeopleInsight AI'}</p>
+                  <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{job.title}</h1>
+                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted">
+                    <span className="inline-flex items-center gap-1.5"><MapPin size={15} /> {primaryLocation || 'Địa điểm trao đổi khi tuyển dụng'}</span>
+                    <span className="inline-flex items-center gap-1.5"><Briefcase size={15} /> {job.salaryRange?.min != null && job.salaryRange?.max != null ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Thu nhập chưa công bố'}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void shareLink()}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-fg hover:border-primary/40"
+                  >
+                    {copied ? <Check size={16} className="text-emerald-600" /> : <Share2 size={16} />}
+                    <span>{copied ? 'Đã sao chép liên kết' : 'Chia sẻ'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/careers?apply=${job._id}#jobs`)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:brightness-105"
+                  >
+                    Ứng tuyển ngay <ArrowRight size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {!!job.requirements?.skills?.length && (
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
+                  {job.requirements.skills.map((skill) => (
+                    <span key={skill} className="rounded-lg bg-surface-2 px-3 py-1 text-xs font-medium text-fg">{skill}</span>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <div className="grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
+              <section className="space-y-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+                <h2 className="font-display text-xl font-semibold">Mô tả công việc &amp; yêu cầu</h2>
+                <p className="whitespace-pre-line text-sm leading-7 text-muted">{job.jobDescription}</p>
+                {(job.requirements?.education || job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && (
+                  <dl className="grid gap-4 rounded-2xl bg-surface-2/70 p-4 text-sm sm:grid-cols-2">
+                    {job.requirements?.education && (
+                      <div><dt className="text-xs text-muted">Học vấn</dt><dd className="mt-1 font-medium">{job.requirements.education}</dd></div>
+                    )}
+                    {(job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && (
+                      <div><dt className="text-xs text-muted">Kinh nghiệm</dt><dd className="mt-1 font-medium">{job.requirements.experienceYears ?? job.requirements.minYearsOfExp} năm</dd></div>
+                    )}
+                  </dl>
+                )}
+              </section>
+
+              <aside className="space-y-5">
+                <section className="rounded-3xl border border-line bg-surface p-6">
+                  <h2 className="text-base font-semibold">Hành trình ứng tuyển minh bạch</h2>
+                  <ol className="mt-4 space-y-3">
+                    {HIRING_STEPS.map((item) => (
+                      <li key={item.step} className="flex items-start gap-3">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-xs font-semibold text-primary">{item.step}</span>
+                        <div>
+                          <p className="text-sm font-semibold">{item.title}</p>
+                          <p className="text-xs leading-5 text-muted">{item.desc}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-bg p-3 text-xs leading-5 text-muted">
+                    <ShieldCheck size={15} className="mt-0.5 shrink-0 text-primary" />
+                    <span>Điểm so khớp từ khóa chỉ hỗ trợ rà soát, không tự động loại ứng viên.</span>
+                  </p>
+                </section>
+              </aside>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {status === 'ready' && job && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur sm:hidden">
+          <button
+            type="button"
+            onClick={() => navigate(`/careers?apply=${job._id}#jobs`)}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white"
+          >
+            Ứng tuyển · {job.title} <ArrowRight size={16} />
+          </button>
+        </div>
+      )}
+
+      <CareerAssistantWidget />
+    </div>
+  );
+};
+
+export default CareerJobDetailPage;

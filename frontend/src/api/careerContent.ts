@@ -61,6 +61,31 @@ export interface CareerCampaignBanner {
   updatedAt?: string;
 }
 
+export type CareerBenefitIcon = 'wellbeing' | 'flexible-work' | 'learning' | 'family-support' | 'time-off' | 'financial-wellness' | 'career-growth' | 'equipment' | 'community' | 'recognition' | 'mental-health' | 'workplace-comfort';
+
+export interface CareerBenefit {
+  id: string;
+  title: string;
+  description: string;
+  icon: CareerBenefitIcon;
+  published: boolean;
+  order: number;
+}
+
+export interface CareerFaq {
+  id: string;
+  question: string;
+  answer: string;
+  published: boolean;
+  order: number;
+}
+
+export interface PublicCareerAssistantResponse {
+  scope: 'PUBLIC_CAREERS';
+  answer: string;
+  links: Array<{ label: string; href: string }>;
+}
+
 export interface CareerDepartmentHighlight {
   departmentId: string;
   introduction: string;
@@ -80,6 +105,8 @@ export interface CareerContent {
   officeTour: CareerOfficeStop[];
   mediaGallery: CareerMediaItem[];
   products: CareerProduct[];
+  benefits?: CareerBenefit[];
+  faqs?: CareerFaq[];
   campaignBanners: CareerCampaignBanner[];
   newsArticles: CareerNewsArticle[];
 }
@@ -91,12 +118,28 @@ export interface PublicCareerContent {
   departmentHighlights: CareerDepartmentHighlight[];
   mediaGallery: Array<Pick<CareerMediaItem, 'id' | 'category' | 'source' | 'title' | 'altText' | 'imageUrl'>>;
   products: Array<Pick<CareerProduct, 'id' | 'title' | 'category' | 'description' | 'imageUrl' | 'source' | 'externalUrl'>>;
+  benefits?: Array<Pick<CareerBenefit, 'id' | 'title' | 'description' | 'icon'>>;
+  faqs?: Array<Pick<CareerFaq, 'id' | 'question' | 'answer'>>;
   officeTour: Array<Omit<CareerOfficeStop, 'approvedForPublic'>>;
   newsArticles: CareerNewsArticle[];
 }
 
+export const buildJobSlug = (job: { _id: string; title: string }) => {
+  const base = String(job.title || 'vi-tri')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60) || 'vi-tri';
+  return `${base}-${job._id}`;
+};
+
 export const careerContentApi = {
   getPublic: async () => (await apiClient.get<{ success: boolean; data: PublicCareerContent }>('/recruitment/public/content')).data.data,
+  askCareerAssistant: async (question: string) => (await apiClient.post<{ success: boolean; data: PublicCareerAssistantResponse }>('/recruitment/public/career-assistant', { question })).data.data,
   getAdmin: async () => (await apiClient.get<{ success: boolean; data: CareerContent }>('/companies/career-content')).data.data,
   save: async (content: CareerContent) => (await apiClient.put<{ success: boolean; data: CareerContent }>('/companies/career-content', content)).data.data,
   getCampaignBanners: async () => (await apiClient.get<{ success: boolean; data: CareerCampaignBanner[] }>('/companies/career-content/campaign-banners')).data.data,

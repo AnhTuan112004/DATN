@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Briefcase, Building2, Check,
   CheckCircle2, Clock3, FileText, Heart, Layers3, MapPin, Menu, Search,
@@ -15,7 +15,8 @@ import { OfficeConceptTour } from '../components/careers/OfficeConceptTour';
 import { DepartmentIllustration } from '../components/careers/DepartmentIllustration';
 import { CareerHeroArtwork } from '../components/careers/CareerHeroArtwork';
 import { CareerGallery, type CareersImage } from '../components/careers/CareerGallery';
-import { careerContentApi } from '../api/careerContent';
+import { CareerAssistantWidget } from '../components/careers/CareerAssistantWidget';
+import { buildJobSlug, careerContentApi } from '../api/careerContent';
 import type { PublicCareerContent, CareerMediaCategory } from '../api/careerContent';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -113,6 +114,7 @@ function classifyJob(job: JobPosting): Exclude<Category, 'ALL'> {
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated } = useAuth();
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [locations, setLocations] = useState<CompanyLocation[]>([]);
@@ -266,7 +268,7 @@ export const LandingPage: React.FC = () => {
     return [...grouped.entries()];
   }, [jobs]);
 
-  const openApplication = (job: JobPosting) => {
+  const openApplication = useCallback((job: JobPosting) => {
     setSelectedJob(job);
     setFullName(user?.fullName || '');
     setEmail(user?.email || '');
@@ -301,7 +303,18 @@ export const LandingPage: React.FC = () => {
       setDraftNotice('Không đọc được bản nháp trên thiết bị này. Bạn có thể tiếp tục nhập và lưu lại.');
     }
     setApplicationOpen(true);
-  };
+  }, [user?.email, user?.fullName]);
+
+  useEffect(() => {
+    const applyJobId = searchParams.get('apply');
+    if (!applyJobId || !jobs.length) return;
+    const targetJob = jobs.find((job) => job._id === applyJobId);
+    if (!targetJob) return;
+    openApplication(targetJob);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('apply');
+    setSearchParams(nextParams, { replace: true });
+  }, [jobs, openApplication, searchParams, setSearchParams]);
 
   const saveDraft = () => {
     if (!selectedJob) return;
@@ -729,7 +742,10 @@ export const LandingPage: React.FC = () => {
                         <p className="inline-flex items-center gap-1.5"><MapPin size={14} /> {primaryLocation?.name ? `Văn phòng: ${primaryLocation.name}` : 'Địa điểm trao đổi khi tuyển dụng'}</p>
                         <p className="inline-flex items-center gap-1.5"><Briefcase size={14} /> {job.salaryRange?.min != null && job.salaryRange?.max != null ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Thu nhập chưa công bố'}</p>
                       </div>
-                      <button type="button" onClick={() => openApplication(job)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-105">Ứng tuyển <ArrowRight size={15} /></button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link to={`/careers/${buildJobSlug(job)}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-fg transition hover:border-primary/40 hover:text-primary">Trang chi tiết <ArrowUpRight size={14} /></Link>
+                        <button type="button" onClick={() => openApplication(job)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-105">Ứng tuyển <ArrowRight size={15} /></button>
+                      </div>
                     </div>
                   </article>;
                 })}
@@ -767,10 +783,54 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {!!careerContent?.benefits?.length && (
+          <section id="benefits" aria-labelledby="benefits-title" className="scroll-mt-24 bg-surface py-20 sm:py-24">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Benefits &amp; Perks</p>
+                  <h2 id="benefits-title" className="mt-3 font-display text-4xl font-semibold tracking-tight">Phúc lợi &amp; đãi ngộ.</h2>
+                </div>
+                <p className="max-w-md text-sm leading-6 text-muted">Thông tin phúc lợi do doanh nghiệp xác nhận và công bố qua Careers CMS.</p>
+              </div>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {careerContent.benefits.map((benefit) => (
+                  <article key={benefit.id} className="rounded-2xl border border-line bg-bg p-5">
+                    <img src={`/images/art-v1-6/benefits-concepts/${benefit.icon}.svg`} alt="" width="48" height="48" loading="lazy" decoding="async" className="h-12 w-12 rounded-xl object-cover" />
+                    <h3 className="mt-4 text-base font-semibold">{benefit.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted">{benefit.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section id="products" className="scroll-mt-24 py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Product universe</p><h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">Sản phẩm và công nghệ.</h2></div><p className="max-w-md text-sm leading-6 text-muted">Chỉ nội dung đã xuất bản từ doanh nghiệp mới xuất hiện. Ảnh minh họa được phân biệt với ảnh sản phẩm đã xác nhận.</p></div>
             {careerContent?.products?.length ? <div className="mt-8 grid gap-5 md:grid-cols-2">{careerContent.products.map((product) => <article key={product.id} className="min-w-0 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm"><div className="relative overflow-hidden bg-surface-2">{product.imageUrl ? <img src={product.imageUrl} alt={product.source === 'CONCEPT' ? `Ảnh concept minh họa: ${product.title}` : `Ảnh sản phẩm: ${product.title}`} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" /> : <div className="grid aspect-[16/9] place-items-center bg-[radial-gradient(circle_at_35%_25%,rgba(99,91,255,.2),transparent_45%),linear-gradient(135deg,#F6F8FC,#E7E9FF)]"><Layers3 size={42} className="text-primary" /></div>}{product.imageUrl && <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-[11px] font-semibold text-white">{product.source === 'CONCEPT' ? 'Ảnh concept · minh họa' : 'Ảnh sản phẩm doanh nghiệp'}</span>}</div><div className="p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-wide text-primary">{product.category}</p><h3 className="mt-2 text-xl font-semibold">{product.title}</h3><p className="mt-3 text-sm leading-6 text-muted">{product.description}</p>{product.externalUrl && <a href={product.externalUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">Khám phá sản phẩm <ArrowUpRight size={15} /></a>}</div></article>)}</div> : <div className="mt-8 grid gap-4 md:grid-cols-3">{[{ icon: Clock3, title: 'Chấm công đa phương thức', text: 'Theo dõi ca làm và lịch sử chấm công trong cùng một luồng.' }, { icon: FileText, title: 'Đơn từ có quy trình', text: 'Trạng thái phê duyệt được thể hiện rõ theo vai trò.' }, { icon: Heart, title: 'Không gian cho nhân viên', text: 'Tác vụ cá nhân và thông tin của tôi ở một nơi.' }].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-surface p-6"><Icon size={20} className="text-primary" /><h3 className="mt-6 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{text}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-muted">PeopleInsight AI <Layers3 size={13} /></span></article>)}</div>}
+          </div>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-surface py-20 sm:py-24">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">FAQ</p>
+              <h2 id="faq-title" className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Câu hỏi thường gặp khi ứng tuyển</h2>
+            </div>
+            <div className="mt-8 space-y-3">
+              {(careerContent?.faqs?.length ? careerContent.faqs : [
+                { id: 'default-cv', question: 'Tôi có thể nộp CV ở định dạng nào?', answer: 'Application Studio hỗ trợ kéo-thả hoặc chọn tệp PDF, DOC, DOCX tối đa 10 MB, hoặc cung cấp liên kết HTTPS tới CV/Portfolio của bạn.' },
+                { id: 'default-track', question: 'Làm thế nào để theo dõi trạng thái hồ sơ sau khi gửi?', answer: 'Truy cập Candidate Portal và xác thực qua email đã dùng khi ứng tuyển để xem tiến trình, cập nhật portfolio, tải lịch phỏng vấn (.ics) và kiểm tra camera/micro.' },
+                { id: 'default-ai', question: 'Hệ thống có tự động loại hồ sơ bằng AI không?', answer: 'Không. Tính năng đối chiếu kỹ năng chỉ so khớp từ khóa hỗ trợ rà soát; đội ngũ tuyển dụng xem xét trực tiếp và đưa ra quyết định.' },
+              ]).map((faq) => (
+                <details key={faq.id} className="rounded-2xl border border-line bg-bg px-5 py-4">
+                  <summary className="cursor-pointer text-sm font-semibold text-fg">{faq.question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-muted">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
       </main>
@@ -892,6 +952,7 @@ export const LandingPage: React.FC = () => {
           </section>
         </div>
       )}
+      <CareerAssistantWidget />
     </div>
   );
 };

@@ -30,6 +30,7 @@ const AttritionAnalyticsPage = lazy(() => import('./pages/AttritionAnalyticsPage
 const RecruitmentPage = lazy(() => import('./pages/RecruitmentPage').then((m) => ({ default: m.RecruitmentPage })));
 const RecruitmentCmsPage = lazy(() => import('./pages/RecruitmentCmsPage').then((m) => ({ default: m.RecruitmentCmsPage })));
 const CandidatePortalPage = lazy(() => import('./pages/CandidatePortalPage').then((m) => ({ default: m.CandidatePortalPage })));
+const CareerJobDetailPage = lazy(() => import('./pages/CareerJobDetailPage').then((m) => ({ default: m.CareerJobDetailPage })));
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px] w-full" role="status" aria-label="Đang tải trang">
@@ -63,6 +64,7 @@ export const App: React.FC = () => {
               <Routes>
               {/* 1. Public Routes: Bất kỳ ai cũng có thể xem & nộp CV */}
               <Route path="/careers" element={<LandingPage />} />
+              <Route path="/careers/:slug" element={<CareerJobDetailPage />} />
               <Route path="/about" element={<Navigate to="/careers" replace />} />
               <Route path="/landing" element={<Navigate to="/careers" replace />} />
               <Route path="/newsroom" element={<NewsroomPage />} />

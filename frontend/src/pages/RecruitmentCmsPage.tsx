@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, FilePlus2, Globe2, Newspaper, Save, Trash2 } from 'lucide-react';
 import { careerContentApi } from '../api/careerContent';
 import { departmentsApi } from '../api/departments';
-import type { CareerContent, CareerDepartmentHighlight, CareerNewsArticle, CareerOfficeStop, CareerProduct } from '../api/careerContent';
+import type { CareerBenefit, CareerBenefitIcon, CareerContent, CareerDepartmentHighlight, CareerFaq, CareerNewsArticle, CareerOfficeStop, CareerProduct } from '../api/careerContent';
 import type { CareerMediaCategory, CareerMediaItem } from '../api/careerContent';
 import type { DepartmentItem } from '../types/user';
 import { CareerAssetPicker } from '../components/careers/CareerAssetPicker';
@@ -10,7 +10,14 @@ import { CareerAssetPicker } from '../components/careers/CareerAssetPicker';
 const emptyContent: CareerContent = {
   brandLogoUrl: '', brandAccentColor: '#635BFF',
   heroKicker: '', heroTitle: '', heroDescription: '', heroImageUrl: '', heroImageApprovedForPublic: false,
-  departmentHighlights: [], officeTour: [], mediaGallery: [], products: [], campaignBanners: [], newsArticles: [],
+  departmentHighlights: [], officeTour: [], mediaGallery: [], products: [], benefits: [], faqs: [], campaignBanners: [], newsArticles: [],
+};
+
+const benefitIconLabels: Record<CareerBenefitIcon, string> = {
+  wellbeing: 'Sức khỏe & an sinh', 'flexible-work': 'Làm việc linh hoạt', learning: 'Đào tạo & phát triển',
+  'family-support': 'Hỗ trợ gia đình', 'time-off': 'Nghỉ phép', 'financial-wellness': 'Thu nhập & thưởng',
+  'career-growth': 'Lộ trình thăng tiến', equipment: 'Thiết bị làm việc', community: 'Cộng đồng',
+  recognition: 'Ghi nhận đóng góp', 'mental-health': 'Chăm sóc tinh thần', 'workplace-comfort': 'Không gian làm việc',
 };
 
 const mediaCategoryLabels: Record<CareerMediaCategory, string> = { TEAM: 'Đội ngũ', OFFICE: 'Không gian làm việc', CULTURE: 'Hoạt động và văn hóa' };
@@ -96,6 +103,20 @@ export const RecruitmentCmsPage: React.FC = () => {
     if (content.products.length >= 12) return;
     const product: CareerProduct = { id: `product-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title: '', category: 'Phần mềm', description: '', imageUrl: '', source: 'CONCEPT', externalUrl: '', status: 'DRAFT', order: content.products.length };
     setContent((current) => ({ ...current, products: [...current.products, product] }));
+  };
+
+  const addBenefit = () => {
+    const list = content.benefits || [];
+    if (list.length >= 12) return;
+    const item: CareerBenefit = { id: `benefit-${Date.now().toString(36)}`, title: '', description: '', icon: 'wellbeing', published: false, order: list.length };
+    setContent((current) => ({ ...current, benefits: [...(current.benefits || []), item] }));
+  };
+
+  const addFaq = () => {
+    const list = content.faqs || [];
+    if (list.length >= 15) return;
+    const item: CareerFaq = { id: `faq-${Date.now().toString(36)}`, question: '', answer: '', published: false, order: list.length };
+    setContent((current) => ({ ...current, faqs: [...(current.faqs || []), item] }));
   };
 
   const updateProduct = (id: string, patch: Partial<CareerProduct>) => {
@@ -219,6 +240,53 @@ export const RecruitmentCmsPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2"><label className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-surface-2 px-3 text-sm"><input type="checkbox" checked={stop.approvedForPublic} disabled={isBundledConceptAsset(stop.imageUrl)} onChange={(event) => setContent((current) => ({ ...current, officeTour: current.officeTour.map((item) => item.id === stop.id ? { ...item, approvedForPublic: event.target.checked } : item) }))} /> Được phép công khai</label>{isBundledConceptAsset(stop.imageUrl) && <span className="text-xs leading-5 text-muted">\u1ea2nh concept kh\u00f4ng th\u1ec3 \u0111\u01b0\u1ee3c duy\u1ec7t nh\u01b0 \u1ea3nh \u0111\u1ecba \u0111i\u1ec3m th\u1ef1c.</span>}<button type="button" aria-label="Di chuyển lên" disabled={index === 0} onClick={() => moveOfficeStop(index, -1)} className="app-button-secondary min-h-10 px-3 disabled:opacity-40"><ArrowUp size={15} /></button><button type="button" aria-label="Di chuyển xuống" disabled={index === content.officeTour.length - 1} onClick={() => moveOfficeStop(index, 1)} className="app-button-secondary min-h-10 px-3 disabled:opacity-40"><ArrowDown size={15} /></button><button type="button" onClick={() => setContent((current) => ({ ...current, officeTour: current.officeTour.filter((item) => item.id !== stop.id) }))} className="ml-auto inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50"><Trash2 size={15} /> Xóa</button></div>
         </fieldset>)}</div>
         {!content.officeTour.length && <p className="mt-4 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có tour văn phòng thật được cấu hình.</p>}
+      </section>
+
+      <section className="rounded-2xl bg-surface p-5 sm:p-7" aria-labelledby="benefits-cms-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 id="benefits-cms-heading" className="text-xl font-semibold">Phúc lợi &amp; đãi ngộ (Benefits &amp; Perks)</h2><p className="mt-1 text-sm text-muted">Chỉ phúc lợi đã bật “Xuất bản” mới hiển thị trên trang Careers và trợ lý nghề nghiệp công khai.</p></div>
+          <button type="button" disabled={(content.benefits || []).length >= 12} onClick={addBenefit} className="app-button-secondary min-h-10 disabled:opacity-50"><FilePlus2 size={16} /> Thêm phúc lợi ({(content.benefits || []).length}/12)</button>
+        </div>
+        <div className="mt-5 grid gap-4 xl:grid-cols-2">
+          {(content.benefits || []).map((benefit, index) => (
+            <fieldset key={benefit.id} className="rounded-2xl border border-line p-4">
+              <legend className="px-1 text-sm font-semibold">Phúc lợi {index + 1}</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm font-medium">Tiêu đề<input maxLength={100} value={benefit.title} onChange={(e) => setContent((c) => ({ ...c, benefits: (c.benefits || []).map((b) => b.id === benefit.id ? { ...b, title: e.target.value } : b) }))} className="app-input mt-1" /></label>
+                <label className="text-sm font-medium">Biểu tượng<select value={benefit.icon} onChange={(e) => setContent((c) => ({ ...c, benefits: (c.benefits || []).map((b) => b.id === benefit.id ? { ...b, icon: e.target.value as CareerBenefitIcon } : b) }))} className="app-input mt-1">{(Object.keys(benefitIconLabels) as CareerBenefitIcon[]).map((key) => <option key={key} value={key}>{benefitIconLabels[key]}</option>)}</select></label>
+                <label className="text-sm font-medium sm:col-span-2">Mô tả<textarea maxLength={400} rows={2} value={benefit.description} onChange={(e) => setContent((c) => ({ ...c, benefits: (c.benefits || []).map((b) => b.id === benefit.id ? { ...b, description: e.target.value } : b) }))} className="app-input mt-1" /></label>
+                <div className="flex items-center justify-between gap-2 sm:col-span-2">
+                  <label className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-surface-2 px-3 text-sm"><input type="checkbox" checked={benefit.published} onChange={(e) => setContent((c) => ({ ...c, benefits: (c.benefits || []).map((b) => b.id === benefit.id ? { ...b, published: e.target.checked } : b) }))} /> Xuất bản</label>
+                  <button type="button" onClick={() => setContent((c) => ({ ...c, benefits: (c.benefits || []).filter((b) => b.id !== benefit.id).map((b, order) => ({ ...b, order })) }))} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50"><Trash2 size={15} /> Xóa</button>
+                </div>
+              </div>
+            </fieldset>
+          ))}
+        </div>
+        {!(content.benefits || []).length && <p className="mt-4 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có phúc lợi nào được cấu hình. Khối phúc lợi sẽ tự ẩn trên trang Careers cho tới khi có mục xuất bản.</p>}
+      </section>
+
+      <section className="rounded-2xl bg-surface p-5 sm:p-7" aria-labelledby="faq-cms-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 id="faq-cms-heading" className="text-xl font-semibold">Câu hỏi thường gặp (FAQ tuyển dụng)</h2><p className="mt-1 text-sm text-muted">Hiển thị trên trang Careers và được PeopleAI Career dùng để giải đáp ứng viên.</p></div>
+          <button type="button" disabled={(content.faqs || []).length >= 15} onClick={addFaq} className="app-button-secondary min-h-10 disabled:opacity-50"><FilePlus2 size={16} /> Thêm FAQ ({(content.faqs || []).length}/15)</button>
+        </div>
+        <div className="mt-5 space-y-3">
+          {(content.faqs || []).map((faq, index) => (
+            <fieldset key={faq.id} className="rounded-2xl border border-line p-4">
+              <legend className="px-1 text-sm font-semibold">FAQ {index + 1}</legend>
+              <div className="space-y-3">
+                <label className="block text-sm font-medium">Câu hỏi<input maxLength={200} value={faq.question} onChange={(e) => setContent((c) => ({ ...c, faqs: (c.faqs || []).map((f) => f.id === faq.id ? { ...f, question: e.target.value } : f) }))} className="app-input mt-1" /></label>
+                <label className="block text-sm font-medium">Câu trả lời<textarea maxLength={1000} rows={3} value={faq.answer} onChange={(e) => setContent((c) => ({ ...c, faqs: (c.faqs || []).map((f) => f.id === faq.id ? { ...f, answer: e.target.value } : f) }))} className="app-input mt-1" /></label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-surface-2 px-3 text-sm"><input type="checkbox" checked={faq.published} onChange={(e) => setContent((c) => ({ ...c, faqs: (c.faqs || []).map((f) => f.id === faq.id ? { ...f, published: e.target.checked } : f) }))} /> Xuất bản</label>
+                  <button type="button" onClick={() => setContent((c) => ({ ...c, faqs: (c.faqs || []).filter((f) => f.id !== faq.id).map((f, order) => ({ ...f, order })) }))} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50"><Trash2 size={15} /> Xóa</button>
+                </div>
+              </div>
+            </fieldset>
+          ))}
+        </div>
+        {!(content.faqs || []).length && <p className="mt-4 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có FAQ riêng. Trang Careers hiển thị 3 câu hỏi hướng dẫn nộp hồ sơ mặc định.</p>}
       </section>
 
       <section className="rounded-2xl bg-surface p-5 sm:p-7" aria-labelledby="news-heading">

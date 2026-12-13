@@ -134,6 +134,27 @@ const CareerCampaignBannerSchema = new Schema({
   updatedAt: { type: Date, default: Date.now },
 }, { _id: false });
 
+const CareerBenefitSchema = new Schema({
+  id: { type: String, required: true, trim: true, maxlength: 60 },
+  title: { type: String, required: true, trim: true, maxlength: 100 },
+  description: { type: String, required: true, trim: true, maxlength: 400 },
+  icon: {
+    type: String,
+    enum: ['wellbeing', 'flexible-work', 'learning', 'family-support', 'time-off', 'financial-wellness', 'career-growth', 'equipment', 'community', 'recognition', 'mental-health', 'workplace-comfort'],
+    default: 'wellbeing',
+  },
+  published: { type: Boolean, default: false },
+  order: { type: Number, default: 0, min: 0, max: 100 },
+}, { _id: false });
+
+const CareerFaqSchema = new Schema({
+  id: { type: String, required: true, trim: true, maxlength: 60 },
+  question: { type: String, required: true, trim: true, maxlength: 200 },
+  answer: { type: String, required: true, trim: true, maxlength: 1000 },
+  published: { type: Boolean, default: false },
+  order: { type: Number, default: 0, min: 0, max: 100 },
+}, { _id: false });
+
 const CareerContentSchema = new Schema({
   brandLogoUrl: { type: String, default: '', maxlength: 1200 },
   brandAccentColor: { type: String, default: '#635BFF', match: /^#[a-f\d]{6}$/i },
@@ -146,6 +167,8 @@ const CareerContentSchema = new Schema({
   officeTour: { type: [CareerOfficeStopSchema], default: [] },
   mediaGallery: { type: [CareerMediaSchema], default: [] },
   products: { type: [CareerProductSchema], default: [] },
+  benefits: { type: [CareerBenefitSchema], default: [] },
+  faqs: { type: [CareerFaqSchema], default: [] },
   campaignBanners: { type: [CareerCampaignBannerSchema], default: [] },
   newsArticles: { type: [CareerNewsArticleSchema], default: [] },
 }, { _id: false });
