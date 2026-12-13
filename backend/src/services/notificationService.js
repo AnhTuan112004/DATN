@@ -80,7 +80,7 @@ export const getNotifications = async ({ companyId, userId, query = {} }) => {
     const filter = {
       companyId: new mongoose.Types.ObjectId(companyId),
       userId: new mongoose.Types.ObjectId(userId),
-      $or: [{ remindAt: null }, { remindAt: { $exists: false } }],
+      $or: [{ remindAt: null }, { remindAt: mongoose.trusted({ $exists: false }) }],
     };
 
     if (query.isRead !== undefined && query.isRead !== '') {
@@ -137,10 +137,13 @@ export const getUnreadCount = async ({ companyId, userId }) => {
 };
 
 const releaseDueReminders = async ({ companyId, userId }) => {
-  const scope = {
+  const baseScope = {
     companyId: new mongoose.Types.ObjectId(companyId),
     userId: new mongoose.Types.ObjectId(userId),
-    remindAt: { $lte: new Date() },
+  };
+  const scope = {
+    ...baseScope,
+    remindAt: mongoose.trusted({ $lte: new Date() }),
   };
   const due = await Notification.find(scope).sort({ remindAt: 1 }).limit(100).lean();
   if (!due.length) return;
@@ -152,7 +155,7 @@ const releaseDueReminders = async ({ companyId, userId }) => {
     ).lean();
     if (updated) emitToUser(companyId, userId, 'notification', updated);
   }
-  const unreadCount = await Notification.countDocuments({ ...scope, isRead: false, remindAt: null });
+  const unreadCount = await Notification.countDocuments({ ...baseScope, isRead: false, remindAt: null });
   emitToUser(companyId, userId, 'unread_count_update', { count: unreadCount });
 };
 

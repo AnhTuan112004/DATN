@@ -1,324 +1,507 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Sparkles,
-  Briefcase,
-  ShieldCheck,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  MapPin,
-  LogIn,
-  LayoutDashboard,
-  X,
-  FileText,
-  Search,
-  ChevronRight,
-  Upload,
-  Coffee,
-  GraduationCap,
-  Music,
-  Radio,
-  Tent,
-  Heart,
-  Check,
-  Play,
-  Volume2,
-  Scale,
-  MessageCircle,
+  ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Briefcase, Building2, Check,
+  CheckCircle2, Clock3, FileText, Heart, Layers3, MapPin, Menu, Search,
+  ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import axios from 'axios';
 import { formatVND } from '../utils/formatters';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { PeopleAIOrb } from '../components/common/PeopleAIOrb';
+import { PWAInstallAction } from '../components/common/PWAInstallAction';
+import { OfficeConceptTour } from '../components/careers/OfficeConceptTour';
+import { DepartmentIllustration } from '../components/careers/DepartmentIllustration';
+import { CareerHeroArtwork } from '../components/careers/CareerHeroArtwork';
+import { CareerGallery, type CareersImage } from '../components/careers/CareerGallery';
+import { careerContentApi } from '../api/careerContent';
+import type { PublicCareerContent, CareerMediaCategory } from '../api/careerContent';
+import { useDialogA11y } from '../hooks/useDialogA11y';
+
+type Category = 'ALL' | 'ENGINEERING' | 'DESIGN' | 'PEOPLE' | 'OTHER';
 
 interface JobPosting {
   _id: string;
   title: string;
-  departmentId?: {
-    _id: string;
-    name: string;
-    code: string;
-  };
+  departmentId?: { _id: string; name: string; code?: string };
   jobDescription: string;
   requirements?: {
     experienceYears?: number;
+    minYearsOfExp?: number;
     skills?: string[];
     education?: string;
   };
-  salaryRange?: {
-    min?: number;
-    max?: number;
-    currency?: string;
-  };
-  status: string;
-  createdAt?: string;
+  salaryRange?: { min?: number; max?: number; currency?: string };
 }
 
 interface CompanyLocation {
-  locationId: string;
+  locationId?: string;
   name: string;
   address?: string;
   isPrimary?: boolean;
 }
 
+type PortfolioLink = {
+  label: string;
+  type: 'WEBSITE' | 'GITHUB' | 'VIDEO' | 'PRODUCT' | 'OTHER';
+  url: string;
+};
+
+const careerGalleryTabs: Array<{ id: CareerMediaCategory; label: string }> = [
+  { id: 'TEAM', label: 'Đội ngũ' },
+  { id: 'OFFICE', label: 'Không gian' },
+  { id: 'CULTURE', label: 'Hoạt động và văn hóa' },
+];
+
+const careerConceptGallery: Record<CareerMediaCategory, CareersImage[]> = {
+  TEAM: [
+    { title: 'Cùng phát triển ý tưởng', imageUrl: '/images/careers/team-concept.webp', altText: 'Ảnh concept AI minh họa các đồng nghiệp cùng trao đổi bên laptop' },
+    { title: 'Góc nhìn của đội ngũ', imageUrl: '/images/master-design-v1-6/team-wide-01.webp', altText: 'Ảnh concept AI panorama về một nhóm làm việc' },
+    { title: 'Một ngày làm việc nhóm', imageUrl: '/images/master-design-v1-6/team-wide-02.webp', altText: 'Ảnh concept AI minh họa một nhóm cộng tác' },
+  ],
+  OFFICE: [
+    { title: 'Không gian làm việc', imageUrl: '/images/careers/office-concept.webp', altText: 'Ảnh concept AI về một văn phòng hiện đại giả định' },
+    { title: 'Phòng làm việc mở', imageUrl: '/images/master-design-v1-6/office-wide-01.webp', altText: 'Ảnh concept AI panorama về không gian văn phòng' },
+  ],
+  CULTURE: [
+    { title: 'Trao đổi trong nhóm', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/team-dialogue.svg', altText: 'Minh họa vector concept: nhóm đồng nghiệp trao đổi quanh một chiếc bàn' },
+    { title: 'Chào đón thành viên mới', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/new-teammate.svg', altText: 'Minh họa vector concept về khoảnh khắc chào đón đồng nghiệp mới' },
+    { title: 'Cùng phát triển ý tưởng', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/idea-session.svg', altText: 'Minh họa vector concept về nhóm cùng đóng góp ý tưởng trên bảng' },
+    { title: 'Buổi chia sẻ kỹ năng', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/team-workshop.svg', altText: 'Minh họa vector concept về buổi chia sẻ kỹ năng trong nhóm' },
+    { title: 'Cùng chăm sóc khu vườn', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/community-garden.svg', altText: 'Minh họa vector concept về đồng nghiệp cùng chăm sóc cây xanh' },
+    { title: 'Góp ý và lắng nghe', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/peer-feedback.svg', altText: 'Minh họa vector concept về trao đổi phản hồi giữa đồng nghiệp' },
+    { title: 'Chia sẻ kinh nghiệm', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/knowledge-share.svg', altText: 'Minh họa vector concept về đồng nghiệp cùng đọc và chia sẻ kiến thức' },
+    { title: 'Giới thiệu sản phẩm', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/product-demo.svg', altText: 'Minh họa vector concept về buổi giới thiệu sản phẩm cho nhóm' },
+    { title: 'Khoảnh khắc chúc mừng', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/small-celebration.svg', altText: 'Minh họa vector concept về một khoảnh khắc chúc mừng' },
+    { title: 'Giờ nghỉ giữa ngày', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/quiet-break.svg', altText: 'Minh họa vector concept về giờ nghỉ của đồng nghiệp' },
+    { title: 'Bữa trưa cùng đồng nghiệp', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/team-lunch.svg', altText: 'Minh họa vector concept về nhóm đồng nghiệp dùng bữa cùng nhau' },
+    { title: 'Đồng hành phát triển', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/peer-mentoring.svg', altText: 'Minh họa vector concept về hoạt động hướng dẫn và đồng hành' },
+    { title: 'Ghi nhận đóng góp', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/recognition-moment.svg', altText: 'Minh họa vector concept về khoảnh khắc ghi nhận đóng góp' },
+    { title: 'Hướng dẫn ngày đầu tiên', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/first-day-guide.svg', altText: 'Minh họa vector concept về hướng dẫn thành viên mới' },
+    { title: 'Nhiều góc nhìn cùng tham gia', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/inclusive-team.svg', altText: 'Minh họa vector concept về nhóm có nhiều góc nhìn cùng tham gia' },
+    { title: 'Cùng nhìn lại chặng đường', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/team-retrospective.svg', altText: 'Minh họa vector concept về nhóm cùng nhìn lại quá trình làm việc' },
+  ],
+};
+
+const categoryLabels: Record<Category, string> = {
+  ALL: 'Tất cả', ENGINEERING: 'Công nghệ', DESIGN: 'Thiết kế', PEOPLE: 'Con người', OTHER: 'Khác',
+};
+
+const officeWorldZones = [
+  { id: 'development', label: 'Development Zone', description: 'Góc concept cho hoạt động lập trình và cộng tác kỹ thuật; đây không phải sơ đồ mặt bằng thật.', color: 'rgba(224,231,255,.88)' },
+  { id: 'creative', label: 'Creative Studio', description: 'Gợi ý không gian sáng tạo cho thiết kế; nội dung tiện ích thực tế cần doanh nghiệp xác nhận.', color: 'rgba(237,233,254,.9)' },
+  { id: 'ai-lab', label: 'AI Lab', description: 'Minh họa một khu vực nghiên cứu công nghệ, không khẳng định doanh nghiệp có phòng lab riêng.', color: 'rgba(224,242,254,.9)' },
+  { id: 'meeting', label: 'Meeting Room', description: 'Mô tả concept về một điểm trao đổi nhóm; không đại diện số lượng hoặc trang thiết bị phòng họp.', color: 'rgba(254,243,199,.9)' },
+  { id: 'relax', label: 'Relax Zone', description: 'Ý tưởng về khu vực nghỉ ngắn; chính sách và tiện ích thật chỉ công bố khi được duyệt.', color: 'rgba(209,250,229,.9)' },
+  { id: 'common', label: 'Common Area', description: 'Một điểm kết nối cộng đồng trong bản phác thảo, chưa xác minh theo văn phòng thực tế.', color: 'rgba(219,234,254,.9)' },
+];
+
+const departmentAccents: Record<Exclude<Category, 'ALL'>, string> = {
+  ENGINEERING: '#0EA5E9', DESIGN: '#A855F7', PEOPLE: '#635BFF', OTHER: '#64748B', // taste-skill-ignore: category colors distinguish real job departments in the document's career explorer
+};
+
+const peopleAiOrbClasses = 'relative grid h-[54%] w-[54%] place-items-center rounded-full border border-white/20 bg-[radial-gradient(circle_at_32%_27%,#fff_0%,#93c5fd_7%,#8b83ff_38%,#312e81_76%,#111827_100%)] shadow-[inset_-18px_-22px_44px_rgba(9,12,36,.6),0_24px_80px_rgba(99,91,255,.3)] motion-safe:animate-orb-breathe'; // taste-skill-ignore: approved PeopleAI orb from the design reference
+
+function classifyJob(job: JobPosting): Exclude<Category, 'ALL'> {
+  const label = `${job.title} ${job.departmentId?.name || ''}`.toLocaleLowerCase('vi');
+  if (/design|artist|ui|ux|thiết kế|mỹ thuật/.test(label)) return 'DESIGN';
+  if (/hr|human|people|nhân sự|tuyển dụng/.test(label)) return 'PEOPLE';
+  if (/engineer|developer|software|data|ai|kỹ sư|lập trình|công nghệ/.test(label)) return 'ENGINEERING';
+  return 'OTHER';
+}
+
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
-
   const [jobs, setJobs] = useState<JobPosting[]>([]);
-  const [companyLocations, setCompanyLocations] = useState<CompanyLocation[]>([]);
-  const [isLoadingJobs, setIsLoadingJobs] = useState(false);
-  const [searchKeyword, setSearchKeyword] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-
-  // Interactive Culture Tabs
-  const [activeCultureTab, setActiveCultureTab] = useState<
-    'learning' | 'pantry' | 'radio' | 'travel' | 'sports'
-  >('learning');
-  const [isRadioPlaying, setIsRadioPlaying] = useState(false);
-
-  // Modal Ứng tuyển
+  const [locations, setLocations] = useState<CompanyLocation[]>([]);
+  const [careerContent, setCareerContent] = useState<PublicCareerContent | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [category, setCategory] = useState<Category>('ALL');
+  const [interest, setInterest] = useState<Category>('ALL');
+  const [experienceLevel, setExperienceLevel] = useState('');
+  const [savedJobIds, setSavedJobIds] = useState<string[]>(() => {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem('peopleinsight-career-saved-jobs') || '[]');
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string').slice(0, 100) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareNotice, setCompareNotice] = useState('');
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
-  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
-  const [applyStep, setApplyStep] = useState<1 | 2 | 3>(1);
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [applicationOpen, setApplicationOpen] = useState(false);
+  const [step, setStep] = useState(1);
+  const [fullName, setFullName] = useState(user?.fullName || '');
+  const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState('');
-  const [experience, setExperience] = useState('');
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvPreviewUrl, setCvPreviewUrl] = useState('');
+  const [cvDropActive, setCvDropActive] = useState(false);
+  const [smartFillLoading, setSmartFillLoading] = useState(false);
+  const [smartFillError, setSmartFillError] = useState('');
+  const [smartFillSuggestions, setSmartFillSuggestions] = useState<{ fullName: string; email: string; phone: string; skills: string[] } | null>(null);
+  const [smartFillNotes, setSmartFillNotes] = useState<string[]>([]);
+  const [draftNotice, setDraftNotice] = useState('');
+  const [cvUrl, setCvUrl] = useState('');
+  const [portfolioLinks, setPortfolioLinks] = useState<PortfolioLink[]>([]);
   const [skills, setSkills] = useState('');
   const [summary, setSummary] = useState('');
-  const [cvUrl, setCvUrl] = useState('');
-  const [cvFile, setCvFile] = useState<File | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [applySuccessMessage, setApplySuccessMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const submissionInFlight = useRef(false);
+  const [applicationMessage, setApplicationMessage] = useState('');
+  const [applicationSuccess, setApplicationSuccess] = useState(false);
+  const [cvError, setCvError] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [activeOfficeZoneId, setActiveOfficeZoneId] = useState(officeWorldZones[0].id);
+  const [activeGalleryCategory, setActiveGalleryCategory] = useState<CareerMediaCategory>('TEAM');
+  const [showAllCultureFallbacks, setShowAllCultureFallbacks] = useState(false);
+  const heroSceneRef = useRef<HTMLDivElement | null>(null);
+  const smartFillRequest = useRef<AbortController | null>(null);
 
-  // So sánh 2-3 vị trí tuyển dụng (PX09) & PeopleAI Career Helper (EX05)
-  // So sánh 2-3 vị trí tuyển dụng (PX09) & PeopleAI Career Helper (EX05) & Master-Detail Job (EX04)
-  const [activeJobId, setActiveJobId] = useState<string | null>(null);
-  const [compareJobIds, setCompareJobIds] = useState<string[]>([]);
-  const [isCompareOpen, setIsCompareOpen] = useState(false);
-  const [careerChatOpen, setCareerChatOpen] = useState(false);
-  const [careerReply, setCareerReply] = useState<string>(
-    'Xin chào! Tôi là PeopleAI Career. Bạn muốn tìm hiểu về vị trí đang tuyển, địa điểm văn phòng hay quy trình phỏng vấn?'
-  );
-
-  const toggleCompareJob = (id: string) => {
-    setCompareJobIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 3 ? [...prev.slice(1), id] : [...prev, id]
-    );
-  };
-
-  const comparedJobs = useMemo(
-    () => jobs.filter((j) => compareJobIds.includes(j._id)),
-    [jobs, compareJobIds]
-  );
-
-  const answerCareerQuestion = (topic: 'jobs' | 'location' | 'process' | 'benefits') => {
-    if (topic === 'jobs') {
-      const titles = jobs.slice(0, 4).map((j) => j.title).join(', ');
-      setCareerReply(
-        jobs.length > 0
-          ? `Hiện công ty đang mở ${jobs.length} vị trí tuyển dụng${titles ? `: ${titles}` : ''}. Bạn có thể lọc theo phòng ban hoặc chọn tối đa 3 vị trí để so sánh quyền lợi ngay bên dưới.`
-          : 'Hiện chưa có vị trí mới được đăng tải. Bạn có thể quay lại sau hoặc liên hệ tuyendung@peopleinsight.vn.'
-      );
-    } else if (topic === 'location') {
-      const locs = companyLocations.map((l) => l.address || l.name).join(' • ');
-      setCareerReply(
-        locs
-          ? `Địa điểm làm việc hiện tại: ${locs}. Giờ làm việc hành chính: Thứ 2 – Thứ 6 (08:30 – 17:30).`
-          : 'Trụ sở chính làm việc từ Thứ 2 – Thứ 6 (08:30 – 17:30).'
-      );
-    } else if (topic === 'process') {
-      setCareerReply(
-        'Quy trình tuyển dụng gồm 6 bước minh bạch: 1. Nộp hồ sơ -> 2. Đánh giá mức độ phù hợp -> 3. Phỏng vấn chuyên môn -> 4. Trao đổi văn hóa -> 5. Đề nghị hợp đồng -> 6. Onboarding.'
-      );
-    } else {
-      setCareerReply(
-        'Nhân viên chính thức được đóng bảo hiểm đầy đủ theo luật 2026, hưởng phụ cấp ăn ca, miễn thuế thu nhập với giờ làm thêm hợp lệ (Điều 98 BLLĐ) và có lộ trình đào tạo hàng năm.'
-      );
-    }
-  };
-
-  // Văn hóa & Đời sống thực tế
-  const cultureData = {
-    learning: {
-      tag: 'Phát triển chuyên môn',
-      title: 'Đào tạo liên tục & Tài trợ 100% chứng chỉ quốc tế',
-      desc: 'Tại PeopleInsight, mỗi thành viên đều có ngân sách học tập $1,500/năm. Chúng tôi khuyến khích bạn thử thách bản thân với các chứng chỉ AWS, Google Cloud, PMP hoặc các khóa học Deep Learning chuyên sâu. Định kỳ hàng tuần đều có buổi Tech Sharing do chính các kỹ sư chia sẻ về các giải pháp xử lý dữ liệu lớn, thị giác máy tính và AI Agents.',
-      stats: ['Ngân sách $1,500/năm', 'Buổi Tech Sharing thứ Năm', 'Tài trợ 100% thi chứng chỉ'],
-      image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Buổi Tech Sharing và thảo luận giải pháp AI Agent tại phòng hội thảo',
-    },
-    pantry: {
-      tag: 'Không gian thư giãn',
-      title: 'Khu Pantry Barista với cà phê hạt pha máy & hoa quả tươi',
-      desc: 'Một ngày làm việc hiệu quả bắt đầu từ một tách cà phê thơm ngon. Khu Pantry mở của chúng tôi được trang bị máy pha cà phê chuyên nghiệp Breville, đầy đủ các loại hạt Arabica Cầu Đất hảo hạng, trà thảo mộc, tủ lạnh ngập tràn sữa chua, hoa quả theo mùa và đồ ăn nhẹ miễn phí 24/7 để tiếp thêm năng lượng sáng tạo.',
-      stats: ['Cà phê pha máy Espresso', 'Hoa quả tươi & snack 24/7', 'Khu nghỉ ngơi & đọc sách'],
-      image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Góc Pantry ngập tràn ánh sáng tự nhiên và cây xanh',
-    },
-    radio: {
-      tag: 'Thanh âm kết nối',
-      title: 'Radio nội bộ "Insight Station" phát sóng chiều thứ Sáu',
-      desc: 'Chương trình phát thanh do chính các thành viên PeopleInsight biên tập và dẫn dắt. Nơi gửi gắm những lời cảm ơn đồng đội đã hỗ trợ vượt qua deadline sprint, chúc mừng sinh nhật, chia sẻ những câu chuyện dở khóc dở cười của nghề lập trình và tuyển dụng, cùng playlist âm nhạc acoustic thư giãn trước khi bước vào kỳ nghỉ cuối tuần.',
-      stats: ['Phát sóng 16:30 thứ 6', 'Hòm thư gửi lời nhắn ẩn danh', 'Playlist nhạc acoustic'],
-      image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Studio thu âm Podcast Insight Station tại văn phòng',
-    },
-    travel: {
-      tag: 'Gắn kết bền chặt',
-      title: 'Company Trip 5 sao hàng năm & Dã ngoại quý',
-      desc: 'Mỗi năm một lần, toàn thể đại gia đình PeopleInsight cùng nhau khám phá những bãi biển đẹp nhất Việt Nam (Đà Nẵng, Phú Quốc, Nha Trang) với kỳ nghỉ dưỡng tại resort 5 sao trọn gói. Ngoài ra, mỗi quý từng bộ phận đều có ngân sách riêng để tổ chức cắm trại dã ngoại, chèo SUP, trekking hoặc tiệc nướng BBQ ấm cúng.',
-      stats: ['Kỳ nghỉ 5 sao toàn công ty', 'Quỹ Teambuilding hàng quý', 'Party sinh nhật hàng tháng'],
-      image: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Kỷ niệm Summer Trip rực rỡ tại bãi biển Phú Quốc',
-    },
-    sports: {
-      tag: 'Sức khỏe & Đam mê',
-      title: 'Các câu lạc bộ thể thao & Âm nhạc sôi động',
-      desc: 'Cân bằng giữa công việc và sức khỏe là tôn chỉ hàng đầu. Công ty tài trợ sân bóng đá hàng tuần cho FC PeopleInsight, sân cầu lông thứ Tư, CLB chạy bộ Road Runners và nhóm nhạc Acoustic Band với đầy đủ nhạc cụ (Guitar, Cajon, Piano điện). Giải thể thao nội bộ "Insight Cup" tranh tài nảy lửa hàng năm với phần thưởng cực kỳ hấp dẫn.',
-      stats: ['Tài trợ 100% tiền sân tập', 'CLB Bóng đá & Cầu lông', 'Band nhạc Acoustic'],
-      image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80',
-      caption: 'Giải bóng đá nội bộ Insight League tranh cúp vàng hàng năm',
-    },
-  };
-
-  // Tải danh sách việc làm & địa điểm công khai
-  useEffect(() => {
-    fetchPublicJobs();
-    fetchPublicLocations();
+  const resetSmartFill = useCallback(() => {
+    smartFillRequest.current?.abort();
+    smartFillRequest.current = null;
+    setSmartFillLoading(false);
+    setSmartFillSuggestions(null);
+    setSmartFillNotes([]);
+    setSmartFillError('');
   }, []);
 
-  const fetchPublicLocations = async () => {
-    try {
-      const res = await axios.get('/api/recruitment/public/locations');
-      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        setCompanyLocations(res.data.data);
-      }
-    } catch (err) {
-      console.warn('Lỗi tải danh sách địa điểm công khai:', err);
-    }
-  };
+  useEffect(() => () => smartFillRequest.current?.abort(), []);
 
-  const fetchPublicJobs = async () => {
-    setIsLoadingJobs(true);
-    try {
-      const res = await axios.get('/api/recruitment/public/jobs');
-      if (res.data?.success && Array.isArray(res.data.data)) {
-        setJobs(res.data.data);
-      }
-    } catch (err) {
-      console.warn('Lỗi tải danh sách việc làm:', err);
-    } finally {
-      setIsLoadingJobs(false);
-    }
-  };
+  const closeApplication = useCallback(() => {
+    if (submissionInFlight.current) return;
+    resetSmartFill();
+    setCvFile(null);
+    setCvDropActive(false);
+    setApplicationOpen(false);
+  }, [resetSmartFill]);
 
-  const locationDisplayText = useMemo(() => {
-    if (companyLocations.length > 0) {
-      const primaryLoc = companyLocations.find((l) => l.isPrimary) || companyLocations[0];
-      return primaryLoc.name;
-    }
-    return 'Trụ sở chính — Hà Nội';
-  }, [companyLocations]);
+  const applicationDialogRef = useDialogA11y<HTMLElement>(applicationOpen, closeApplication);
+  const previousStep = useRef<number | null>(null);
 
-  const handleOpenApplyModal = (job: JobPosting) => {
+  useEffect(() => {
+    if (applicationOpen && previousStep.current !== null) {
+      const dialog = applicationDialogRef.current;
+      dialog?.querySelector<HTMLElement>('[data-application-result], [aria-current="step"]')?.focus();
+      dialog?.scrollTo(0, 0);
+    }
+    previousStep.current = applicationOpen ? step : null;
+  }, [applicationOpen, step, applicationMessage, applicationDialogRef]);
+
+  useEffect(() => {
+    if (!cvFile || !/\.pdf$/i.test(cvFile.name)) { setCvPreviewUrl(''); return; }
+    const objectUrl = URL.createObjectURL(cvFile);
+    setCvPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [cvFile]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem('peopleinsight-career-saved-jobs', JSON.stringify(savedJobIds)); } catch { /* Saving jobs remains available for this page session when storage is disabled. */ }
+  }, [savedJobIds]);
+
+  useEffect(() => {
+    if (loading || loadError) return;
+    const openJobIds = new Set(jobs.map((job) => job._id));
+    setSavedJobIds((current) => {
+      const activeSavedIds = current.filter((id) => openJobIds.has(id));
+      return activeSavedIds.length === current.length ? current : activeSavedIds;
+    });
+  }, [jobs, loading, loadError]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      axios.get('/api/recruitment/public/jobs'),
+      axios.get('/api/recruitment/public/locations'),
+      careerContentApi.getPublic().catch(() => null),
+    ]).then(([jobResponse, locationResponse, careerResponse]) => {
+      if (cancelled) return;
+      if (jobResponse.data?.success && Array.isArray(jobResponse.data.data)) setJobs(jobResponse.data.data);
+      if (locationResponse.data?.success && Array.isArray(locationResponse.data.data)) setLocations(locationResponse.data.data);
+      if (careerResponse) setCareerContent(careerResponse);
+    }).catch(() => {
+      if (!cancelled) setLoadError(true);
+    }).finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  const primaryLocation = locations.find((location) => location.isPrimary) || locations[0];
+  const activeOfficeZone = officeWorldZones.find((zone) => zone.id === activeOfficeZoneId) || officeWorldZones[0];
+  const approvedGalleryItems = careerContent?.mediaGallery?.filter((item) => item.category === activeGalleryCategory) || [];
+  const allGalleryItems = approvedGalleryItems.length ? approvedGalleryItems : careerConceptGallery[activeGalleryCategory];
+  const displayedGalleryItems = !approvedGalleryItems.length && activeGalleryCategory === 'CULTURE' && !showAllCultureFallbacks
+    ? allGalleryItems.slice(0, 6)
+    : allGalleryItems;
+
+  const visibleJobs = useMemo(() => jobs.filter((job) => {
+    const matchesCategory = category === 'ALL' || classifyJob(job) === category;
+    const normalizedKeyword = keyword.trim().toLocaleLowerCase('vi');
+    const matchesKeyword = !normalizedKeyword || `${job.title} ${job.departmentId?.name || ''} ${(job.requirements?.skills || []).join(' ')}`.toLocaleLowerCase('vi').includes(normalizedKeyword);
+    const matchesInterest = interest === 'ALL' || classifyJob(job) === interest;
+    const expYears = job.requirements?.experienceYears ?? job.requirements?.minYearsOfExp;
+    const matchesExperience = !experienceLevel || (expYears != null && (experienceLevel === 'Intern' ? expYears === 0 : experienceLevel === 'Junior' ? expYears <= 2 : expYears >= 3));
+    const matchesSaved = !savedOnly || savedJobIds.includes(job._id);
+    return matchesCategory && matchesKeyword && matchesInterest && matchesExperience && matchesSaved;
+  }), [jobs, category, keyword, interest, experienceLevel, savedOnly, savedJobIds]);
+
+  const comparedJobs = jobs.filter((job) => compareIds.includes(job._id));
+
+  const departmentGroups = useMemo(() => {
+    const grouped = new Map<string, { job: JobPosting; count: number }>();
+    jobs.forEach((job) => {
+      const name = job.departmentId?.name || 'Chưa phân phòng ban';
+      const existing = grouped.get(name);
+      grouped.set(name, { job: existing?.job || job, count: (existing?.count || 0) + 1 });
+    });
+    return [...grouped.entries()];
+  }, [jobs]);
+
+  const openApplication = (job: JobPosting) => {
     setSelectedJob(job);
     setFullName(user?.fullName || '');
     setEmail(user?.email || '');
     setPhone('');
-    setExperience('');
+    setCvFile(null);
+    setCvUrl('');
+    setPortfolioLinks([]);
     setSkills('');
     setSummary('');
-    setCvUrl('');
-    setCvFile(null);
-    setApplySuccessMessage(null);
-    setIsApplyModalOpen(true);
+    setStep(1);
+    setApplicationMessage('');
+    setApplicationSuccess(false);
+    setCvError('');
+    setDraftNotice('');
+    try {
+      const savedDraft = window.sessionStorage.getItem(`peopleinsight-application-draft:${job._id}`);
+      if (savedDraft) {
+        const draft = JSON.parse(savedDraft);
+        setFullName(typeof draft.fullName === 'string' ? draft.fullName : user?.fullName || '');
+        setEmail(typeof draft.email === 'string' ? draft.email : user?.email || '');
+        setPhone(typeof draft.phone === 'string' ? draft.phone : '');
+        setCvUrl(typeof draft.cvUrl === 'string' ? draft.cvUrl : '');
+        setPortfolioLinks(Array.isArray(draft.portfolioLinks) ? draft.portfolioLinks.slice(0, 10) : []);
+        setSkills(typeof draft.skills === 'string' ? draft.skills : '');
+        setSummary(typeof draft.summary === 'string' ? draft.summary : '');
+        setStep(draft.step === 3 && !draft.hadLocalFile ? 3 : draft.step === 2 || draft.step === 3 ? 2 : 1);
+        setDraftNotice(draft.hadLocalFile
+          ? 'Đã khôi phục bản nháp trong tab này. Vì lý do riêng tư, tệp CV không được lưu; hãy chọn lại tệp để xem trước và gửi.'
+          : 'Đã khôi phục bản nháp trong tab này. Bản nháp chưa được gửi đến nhà tuyển dụng.');
+      }
+    } catch {
+      setDraftNotice('Không đọc được bản nháp trên thiết bị này. Bạn có thể tiếp tục nhập và lưu lại.');
+    }
+    setApplicationOpen(true);
   };
 
-  const handleSubmitApplication = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveDraft = () => {
     if (!selectedJob) return;
-
-    if (!cvFile && !cvUrl) {
-      alert('Vui lòng chọn tải tệp CV lên hoặc cung cấp đường dẫn liên kết hồ sơ của bạn!');
-      return;
+    try {
+      window.sessionStorage.setItem(`peopleinsight-application-draft:${selectedJob._id}`, JSON.stringify({
+        fullName, email, phone, cvUrl, portfolioLinks, skills, summary, step, hadLocalFile: !!cvFile, savedAt: new Date().toISOString(),
+      }));
+      setDraftNotice('Đã lưu bản nháp trong phiên tab này. Tệp CV không được lưu; hãy chọn lại nếu cần gửi.');
+    } catch {
+      setDraftNotice('Trình duyệt không lưu được bản nháp. Nội dung vẫn còn trong biểu mẫu đang mở.');
     }
+  };
 
-    setIsSubmitting(true);
+  const selectCvFile = (file?: File) => {
+    if (!file) return;
+    resetSmartFill();
+    const allowedExt = /\.(pdf|docx?)$/i.test(file.name);
+    if (file.size > 10 * 1024 * 1024) {
+      setCvError('Tệp vượt quá giới hạn 10 MB.');
+      setCvFile(null);
+    } else if (allowedExt) {
+      setCvError('');
+      setCvFile(file);
+    } else {
+      setCvError('Chọn tệp PDF, DOC hoặc DOCX.');
+      setCvFile(null);
+    }
+  };
+
+  const runSmartFill = async () => {
+    if (!selectedJob || !cvFile || smartFillLoading) return;
+    setSmartFillLoading(true);
+    setSmartFillError('');
+    setSmartFillSuggestions(null);
+    setSmartFillNotes([]);
+    const formData = new FormData();
+    formData.append('cvFile', cvFile);
+    const controller = new AbortController();
+    smartFillRequest.current = controller;
+    try {
+      const response = await axios.post(`/api/recruitment/public/jobs/${selectedJob._id}/smart-fill`, formData, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setSmartFillSuggestions(response.data?.data?.suggestions || null);
+      setSmartFillNotes(Array.isArray(response.data?.data?.reviewNotes) ? response.data.data.reviewNotes : []);
+      if (!response.data?.data?.suggestions) setSmartFillError('Chưa nhận được gợi ý từ CV. Bạn có thể nhập thủ công.');
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        const err = error as { response?: { data?: { error?: string } } };
+        setSmartFillError(err.response?.data?.error || 'Chưa đọc được CV. Vui lòng kiểm tra tệp hoặc nhập thủ công.');
+      }
+    } finally {
+      if (smartFillRequest.current === controller) {
+        smartFillRequest.current = null;
+        setSmartFillLoading(false);
+      }
+    }
+  };
+
+  const applySmartFill = () => {
+    if (!smartFillSuggestions) return;
+    if (smartFillSuggestions.fullName) setFullName(smartFillSuggestions.fullName);
+    if (smartFillSuggestions.email) setEmail(smartFillSuggestions.email);
+    if (smartFillSuggestions.phone) setPhone(smartFillSuggestions.phone);
+    if (smartFillSuggestions.skills.length) {
+      setSkills((current) => [...new Set([...current.split(',').map((item) => item.trim()).filter(Boolean), ...smartFillSuggestions.skills])].join(', '));
+    }
+    setDraftNotice('Đã áp dụng gợi ý. Hãy kiểm tra và chỉnh sửa thông tin trước khi gửi.');
+  };
+
+  const isValidHttpsUrl = (value: string) => {
+    try {
+      const parsed = new URL(value);
+      return /^https:\/\//i.test(value) && !parsed.username && !parsed.password;
+    } catch {
+      return false;
+    }
+  };
+
+  const step1Valid = !!fullName.trim() && /^\S+@\S+\.\S+$/.test(email) && (!cvUrl || isValidHttpsUrl(cvUrl));
+  const portfolioLinksValid = portfolioLinks.every((link) => link.label.trim() && isValidHttpsUrl(link.url));
+  const canSubmit = step1Valid && portfolioLinksValid && !!(cvFile || cvUrl) && !cvError;
+  const canContinue = step === 1 ? step1Valid : canSubmit;
+
+  const submitApplication = async () => {
+    if (submissionInFlight.current || !selectedJob || step !== 3 || !canSubmit) return;
+    submissionInFlight.current = true;
+    setSubmitting(true);
     try {
       const formData = new FormData();
       formData.append('fullName', fullName);
       formData.append('email', email);
       formData.append('candidateName', fullName);
       formData.append('candidateEmail', email);
-      if (phone) {
-        formData.append('phone', phone);
-        formData.append('candidatePhone', phone);
-      }
-      if (experience) formData.append('experience', experience);
+      if (phone) { formData.append('phone', phone); formData.append('candidatePhone', phone); }
       if (skills) formData.append('skills', skills);
       if (summary) formData.append('summary', summary);
       if (cvUrl) formData.append('cvUrl', cvUrl);
+      if (portfolioLinks.length) formData.append('portfolioLinks', JSON.stringify(portfolioLinks));
       if (cvFile) formData.append('cvFile', cvFile);
-
-      const endpoint = `/api/recruitment/public/jobs/${selectedJob._id}/apply`;
-      const res = await axios.post(endpoint, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      if (res.data?.success) {
-        setApplySuccessMessage(
-          `Cảm ơn bạn ${fullName}! Hồ sơ của bạn đã được chuyển đến hệ thống sàng lọc tự động ATS của PeopleInsight AI. Đội ngũ tuyển dụng sẽ phản hồi trong vòng 24–48h tới email ${email}.`
-        );
+      const response = await axios.post(`/api/recruitment/public/jobs/${selectedJob._id}/apply`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      if (response.data?.success) {
+        setApplicationSuccess(true);
+        setApplicationMessage('Hồ sơ đã được gửi. Đội ngũ tuyển dụng sẽ liên hệ qua email bạn cung cấp.');
+        try { window.sessionStorage.removeItem(`peopleinsight-application-draft:${selectedJob._id}`); } catch { /* ignore */ }
       } else {
-        alert(res.data?.message || 'Có lỗi xảy ra khi nộp hồ sơ.');
+        setApplicationSuccess(false);
+        setApplicationMessage(response.data?.message || 'Chưa gửi được hồ sơ. Vui lòng thử lại.');
       }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Có lỗi khi gửi hồ sơ ứng tuyển. Vui lòng thử lại.');
+    } catch (error) {
+      const err = error as { response?: { data?: { message?: string } } };
+      setApplicationSuccess(false);
+      setApplicationMessage(err.response?.data?.message || 'Chưa gửi được hồ sơ. Vui lòng thử lại.');
     } finally {
-      setIsSubmitting(false);
+      submissionInFlight.current = false;
+      setSubmitting(false);
     }
   };
 
-  const filteredJobs = jobs.filter((j) => {
-    if (searchKeyword.trim()) {
-      const kw = searchKeyword.toLowerCase();
-      const matchTitle = j.title.toLowerCase().includes(kw);
-      const matchDept = j.departmentId?.name?.toLowerCase().includes(kw);
-      const matchDesc = j.jobDescription.toLowerCase().includes(kw);
-      const matchSkill = j.requirements?.skills?.some((s) => s.toLowerCase().includes(kw));
-      if (!matchTitle && !matchDept && !matchDesc && !matchSkill) return false;
+  const handleApplicationSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (step < 3) {
+      if (canContinue) setStep(step + 1);
+      return;
     }
+    void submitApplication();
+  };
 
-    if (selectedCategory !== 'ALL') {
-      const titleLower = j.title.toLowerCase();
-      if (selectedCategory === 'TECH') {
-        return (
-          titleLower.includes('developer') ||
-          titleLower.includes('engineer') ||
-          titleLower.includes('ai') ||
-          titleLower.includes('kỹ sư') ||
-          titleLower.includes('lập trình') ||
-          titleLower.includes('frontend') ||
-          titleLower.includes('backend')
-        );
-      }
-      if (selectedCategory === 'HR') {
-        return (
-          titleLower.includes('hr') ||
-          titleLower.includes('nhân sự') ||
-          titleLower.includes('tuyển dụng') ||
-          titleLower.includes('c&b') ||
-          titleLower.includes('hành chính')
-        );
-      }
+  const toggleCompare = (jobId: string) => {
+    if (compareIds.includes(jobId)) {
+      setCompareIds((current) => current.filter((id) => id !== jobId));
+      setCompareNotice('');
+      return;
     }
-    return true;
-  });
+    if (compareIds.length >= 3) {
+      setCompareNotice('Bạn đã chọn đủ 3 vị trí. Hãy bỏ chọn một vị trí trước khi thêm vị trí khác.');
+      return;
+    }
+    setCompareIds((current) => [...current, jobId]);
+    setCompareNotice('');
+  };
+
+  const chapters = [
+    { label: 'Khởi nguồn', title: 'Một bài toán thực tế', text: 'PeopleInsight AI gom các quy trình thường bị chia nhỏ giữa chấm công, đơn từ, lương và thông tin nội bộ.', background: '#635BFF', foreground: '#FFFFFF' },
+    { label: 'Khát vọng', title: 'Thông tin rõ ràng', text: 'Mỗi màn hình đặt dữ liệu và thao tác trong đúng phạm vi vai trò, để mọi người tập trung vào việc cần xử lý.', background: '#EEF2F7', foreground: '#0F172A' },
+    { label: 'Sáng tạo', title: 'AI hỗ trợ công việc', text: 'Công cụ AI giải thích và tổng hợp theo ngữ cảnh. Quyết định nhân sự và dữ liệu nhạy cảm vẫn theo quyền của người dùng.', background: '#0EA5E9', foreground: '#082F49' },
+    { label: 'Con người', title: 'Dành cho mọi vai trò', text: 'CEO, HR, quản lý và nhân viên có không gian làm việc riêng, từ điều hành đến tác vụ cá nhân hằng ngày.', background: '#0F172A', foreground: '#F8FAFC' },
+    { label: 'Tương lai', title: 'Cơ hội bắt đầu từ đây', text: 'Khám phá vị trí đang mở và đọc yêu cầu công việc trước khi gửi hồ sơ.', background: '#F6F8FC', foreground: '#0F172A' },
+  ];
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveChapter(Number((visible.target as HTMLElement).dataset.chapterIndex));
+    }, { threshold: [0.3, 0.55, 0.8], rootMargin: '-20% 0px -20% 0px' });
+    document.querySelectorAll<HTMLElement>('[data-chapter-index]').forEach((chapter) => observer.observe(chapter));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const scene = heroSceneRef.current;
+    if (!scene) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+    const updateScrollLight = () => {
+      rafId = 0;
+      if (mediaQuery.matches) {
+        scene.style.setProperty('--hero-scroll-y', '0px');
+        scene.style.setProperty('--hero-scroll-light', '0.62');
+        return;
+      }
+      const rect = scene.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+      scene.style.setProperty('--hero-scroll-y', `${((0.5 - progress) * 14).toFixed(2)}px`);
+      scene.style.setProperty('--hero-scroll-light', (0.46 + progress * 0.34).toFixed(2));
+    };
+    const scheduleUpdate = () => { if (!rafId) rafId = window.requestAnimationFrame(updateScrollLight); };
+    const handleMotionChange = () => {
+      if (mediaQuery.matches) {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+      } else {
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate);
+      }
+      scheduleUpdate();
+    };
+    if (!mediaQuery.matches) {
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate);
+    }
+    mediaQuery.addEventListener('change', handleMotionChange);
+    scheduleUpdate();
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      mediaQuery.removeEventListener('change', handleMotionChange);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
     <div className="min-h-[100svh] bg-bg text-fg selection:bg-primary/20">
@@ -347,17 +530,8 @@ export const LandingPage: React.FC = () => {
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
-
-          <div className="hidden md:flex items-center gap-4 shrink-0 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-              <span>{locationDisplayText}</span>
-            </span>
-            <span>•</span>
-            <span className="text-white font-medium">tuyendung@peopleinsight.vn</span>
-          </div>
         </div>
-      </div>
+      </header>
 
       <main id="top">
         <section className="relative isolate overflow-hidden bg-[#10132B] text-white" style={{ '--career-accent': careerContent?.brand?.accentColor || '#A9A4FF' } as React.CSSProperties}>
@@ -370,22 +544,23 @@ export const LandingPage: React.FC = () => {
                 <a href="#jobs" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-white transition hover:brightness-110">Khám phá việc làm <ArrowRight size={17} /></a>
                 <a href="#story" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 px-5 font-semibold text-white transition hover:bg-white/10">Tìm hiểu thêm <ArrowDown size={16} /></a>
               </div>
-              <div className="text-[11px] text-muted hidden sm:block font-normal">
-                Hệ sinh thái Quản trị Nhân sự 2026
+              <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 pt-6 text-sm text-slate-300">
+                <span className="inline-flex items-center gap-2"><Briefcase size={16} className="rounded bg-[var(--career-accent)] p-0.5 text-white" /> {loading ? 'Đang tải vị trí' : `${jobs.length} vị trí đang mở`}</span>
+                <span className="inline-flex items-center gap-2"><MapPin size={16} className="rounded bg-[var(--career-accent)] p-0.5 text-white" /> {primaryLocation?.name || 'Địa điểm theo tin tuyển dụng'}</span>
               </div>
             </div>
             <div
               role="img"
-              ref={careerHeroSceneRef}
+              ref={heroSceneRef}
               className="career-hero-scene relative mx-auto flex aspect-square w-full max-w-[460px] items-center justify-center"
               aria-label="Đồ họa 3D PeopleInsight AI: con người, dữ liệu và trợ lý PeopleAI kết nối trong cùng một quỹ đạo"
               onPointerMove={(event) => {
                 if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 const bounds = event.currentTarget.getBoundingClientRect();
-                const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 14;
-                const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * -12;
-                event.currentTarget.style.setProperty('--hero-tilt-x', `${x.toFixed(2)}deg`);
-                event.currentTarget.style.setProperty('--hero-tilt-y', `${y.toFixed(2)}deg`);
+                const tiltX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 14;
+                const tiltY = ((event.clientY - bounds.top) / bounds.height - 0.5) * -12;
+                event.currentTarget.style.setProperty('--hero-tilt-x', `${tiltX.toFixed(2)}deg`);
+                event.currentTarget.style.setProperty('--hero-tilt-y', `${tiltY.toFixed(2)}deg`);
               }}
               onPointerLeave={(event) => {
                 event.currentTarget.style.setProperty('--hero-tilt-x', '0deg');
@@ -409,28 +584,63 @@ export const LandingPage: React.FC = () => {
                 <span data-ui="peopleai-orbit" className="career-hero-scene__satellite absolute right-[11%] top-[23%] h-3 w-3 rounded-full bg-sky-300 shadow-[0_0_22px_#38bdf8]" />
                 <span data-ui="peopleai-orbit" className="career-hero-scene__satellite absolute bottom-[19%] left-[13%] h-2 w-2 rounded-full bg-[#A9A4FF] shadow-[0_0_18px_#a5b4fc]" />
                 <div className="career-hero-scene__assistant absolute bottom-[7%] right-[4%] rounded-2xl border border-white/15 bg-[#282B49] p-4">
-                  <div className="flex items-center gap-2"><PeopleAIMascot state="responding" className="h-10 w-10" /><span className="text-xs font-semibold">PeopleAI</span></div>
+                  <div className="flex items-center gap-2"><PeopleAIOrb state="responding" className="h-10 w-10" /><span className="text-xs font-semibold">PeopleAI</span></div>
                   <p className="mt-2 text-xs text-slate-300">AI hỗ trợ theo đúng ngữ cảnh</p>
                 </div>
               </div>
             </div>
           </div>
+        </section>
 
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold text-muted tracking-wide">
-            <a href="#about" className="hover:text-fg transition-colors">Về chúng tôi</a>
-            <a href="#culture" className="hover:text-fg transition-colors">Đời sống &amp; Văn hóa</a>
-            <a href="#perks" className="hover:text-fg transition-colors">Đãi ngộ 2026</a>
-            <a href="#jobs" className="hover:text-fg transition-colors text-primary flex items-center gap-1">
-              <span>Việc làm</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 text-[10px] font-bold">
-                {jobs.length}
-              </span>
-            </a>
-            <a href="#testimonials" className="hover:text-fg transition-colors">Người thật việc thật</a>
+        <section id="story" className="scroll-mt-24">
+          <nav aria-label="Điều hướng câu chuyện" className="sticky top-[72px] z-30 overflow-x-auto bg-surface px-4 py-2 sm:px-6">
+            <div className="mx-auto flex min-w-max max-w-7xl gap-2 lg:min-w-0 lg:justify-between">
+              {chapters.map((chapter, index) => <button key={chapter.label} type="button" aria-current={activeChapter === index ? 'step' : undefined} onClick={() => { setActiveChapter(index); document.getElementById(`chapter-${index}`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${activeChapter === index ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2 hover:text-fg'}`}>{chapter.label}</button>)}
+              <a href="#jobs" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Đến việc làm <ArrowRight size={15} className="ml-1" /></a>
+            </div>
           </nav>
+          {chapters.map((chapter, index) => <article id={`chapter-${index}`} data-chapter-index={index} key={chapter.label} style={{ backgroundColor: chapter.background, color: chapter.foreground }} className="flex min-h-[82svh] scroll-mt-[128px] items-center px-6 py-20 sm:px-10 lg:min-h-[90svh] lg:px-[8vw]">
+            <div className="grid w-full grid-cols-12 items-end gap-6">
+              <div className="col-span-12 lg:col-span-7">
+                <p className="mb-6 text-lg font-semibold">{chapter.label}</p>
+                <h2 className="max-w-[14ch] font-display text-5xl font-semibold leading-[1.02] tracking-[-.035em] sm:text-6xl lg:text-[clamp(5rem,9vw,9rem)]">{chapter.title}</h2>
+              </div>
+              <div className="col-span-12 flex flex-col items-start gap-7 lg:col-span-4 lg:col-start-9">
+                <p className="max-w-[38ch] text-lg leading-8">{chapter.text}</p>
+                {index === chapters.length - 1 && <a href="#jobs" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#635BFF] px-5 font-semibold text-white transition hover:brightness-110">Khám phá việc làm <ArrowRight size={17} /></a>}
+              </div>
+            </div>
+          </article>)}
+        </section>
 
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
+        <section id="culture" aria-labelledby="culture-title" className="scroll-mt-24 bg-[#10132B] py-20 text-white sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-7 lg:grid-cols-[.75fr_1.25fr] lg:items-end">
+              <div><h2 id="culture-title" className="max-w-[12ch] font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Một tập thể. Nhiều góc nhìn.</h2><p className="mt-4 max-w-lg text-sm leading-7 text-slate-300">Khám phá hình ảnh đội ngũ, không gian và hoạt động. Tư liệu doanh nghiệp chỉ xuất hiện sau khi được HR duyệt; nếu chưa có, trang dùng ảnh concept hoặc minh họa vector có nhãn.</p></div>
+              <span className="inline-flex items-center gap-2 text-xs text-slate-300"><ShieldCheck size={16} className="text-[#A9A4FF]" /> {approvedGalleryItems.length ? 'Bộ ảnh đã duyệt để công khai' : 'Tư liệu concept · chưa xác minh doanh nghiệp'}</span>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Chọn nhóm ảnh Careers">
+              {careerGalleryTabs.map((tab) => <button key={tab.id} type="button" aria-pressed={activeGalleryCategory === tab.id} onClick={() => { setActiveGalleryCategory(tab.id); setShowAllCultureFallbacks(false); }} className={`min-h-11 rounded-full px-4 text-sm font-semibold transition ${activeGalleryCategory === tab.id ? 'bg-white text-[#171A39]' : 'border border-white/20 text-slate-200 hover:bg-white/10'}`}>{tab.label}</button>)}
+            </div>
+            <div id="careers-gallery-grid" data-ui="careers-gallery" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <CareerGallery key={activeGalleryCategory} items={displayedGalleryItems} />
+              <div className="flex min-h-56 flex-col justify-center rounded-2xl bg-[#171A39] p-6 sm:p-8">
+                <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#A9A4FF]">Human × Technology × Creativity</p>
+                <p className="mt-4 max-w-2xl font-display text-2xl font-medium leading-snug sm:text-3xl">Tìm một vai trò phù hợp và xem công việc thực tế đang mở.</p>
+                <a href="#jobs" className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:brightness-110">Xem vị trí đang tuyển <ArrowRight size={16} /></a>
+              </div>
+            </div>
+            {!approvedGalleryItems.length && activeGalleryCategory === 'CULTURE' && allGalleryItems.length > 6 && (
+              <div className="mt-5 flex justify-center">
+                <button type="button" aria-expanded={showAllCultureFallbacks} aria-controls="careers-gallery-grid" onClick={() => setShowAllCultureFallbacks((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white transition hover:bg-white/10">
+                  {showAllCultureFallbacks ? 'Thu gọn minh họa' : `Xem thêm ${allGalleryItems.length - 6} minh họa`}
+                  <ArrowDown size={15} className={showAllCultureFallbacks ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                </button>
+              </div>
+            )}
+            <OfficeConceptTour approvedStops={careerContent?.officeTour} />
+          </div>
+        </section>
 
         <section id="teams" className="scroll-mt-24 bg-surface py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -441,1240 +651,247 @@ export const LandingPage: React.FC = () => {
             </div>
             <a href="/newsroom" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-fg transition hover:border-primary/40 hover:text-primary">Đọc tin tức doanh nghiệp <ArrowRight size={15} /></a>
           </div>
+        </section>
+
+        <section className="py-20 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[.85fr_1.15fr] lg:px-8">
+            <div><h2 className="font-display text-4xl font-semibold tracking-tight">Tìm hướng đi phù hợp.</h2><p className="mt-4 max-w-md text-sm leading-7 text-muted">Chọn mối quan tâm và kinh nghiệm để lọc danh sách công việc đang mở. Gợi ý chỉ giúp khám phá, không dùng để đánh giá hay loại hồ sơ.</p>
+              <div className="mt-7 space-y-4"><label className="block text-sm font-medium">Lĩnh vực quan tâm<select value={interest} onChange={(event) => setInterest(event.target.value as Category)} className="app-input mt-2"><option value="ALL">Tất cả lĩnh vực</option><option value="ENGINEERING">Lập trình và dữ liệu</option><option value="DESIGN">Thiết kế và mỹ thuật</option><option value="PEOPLE">Nhân sự và con người</option><option value="OTHER">Lĩnh vực khác</option></select></label><label className="block text-sm font-medium">Mức kinh nghiệm<select value={experienceLevel} onChange={(event) => setExperienceLevel(event.target.value)} className="app-input mt-2"><option value="">Tất cả cấp độ</option><option value="Intern">Intern</option><option value="Junior">Junior</option><option value="Senior">Senior</option></select></label><p className="text-xs leading-5 text-muted">Cấp độ là bộ lọc khám phá. Hãy xem yêu cầu cụ thể trong từng tin tuyển dụng.</p></div>
+            </div>
+            <div data-ui="career-explorer" className="rounded-3xl bg-[#171A39] p-6 text-white sm:p-8"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10"><Sparkles size={20} className="text-primary" /></span><div><p className="text-xs text-primary">CAREER EXPLORER</p><h3 className="mt-1 text-lg font-semibold">Cơ hội theo lựa chọn của bạn</h3></div></div><div className="mt-6 space-y-2">{visibleJobs.slice(0, 4).map((job) => <a key={job._id} href="#jobs" className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[.04] p-4 transition hover:bg-white/[.08]"><span><span className="block font-medium">{job.title}</span><span className="mt-1 block text-xs text-slate-300">{job.departmentId?.name || 'PeopleInsight AI'}</span></span><ArrowRight size={16} className="shrink-0 text-primary" /></a>)}{!loading && visibleJobs.length === 0 && <p className="rounded-xl border border-white/10 p-4 text-sm text-slate-300">Chưa có vị trí phù hợp bộ lọc hiện tại.</p>}</div><p className="mt-4 text-xs text-slate-400">{experienceLevel ? `Mức kinh nghiệm đã chọn: ${experienceLevel}.` : 'Chọn cấp độ nếu muốn thu hẹp danh sách.'}</p></div>
+          </div>
+        </section>
+
+        <section className="bg-surface py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
+              <div><h2 className="font-display text-4xl font-semibold tracking-tight">Một ngày làm việc, qua nhiều góc nhìn.</h2><p className="mt-4 max-w-xl text-sm leading-7 text-muted">Sơ đồ dưới đây là hình minh họa cho trải nghiệm tham quan trong tài liệu thiết kế, không mô tả văn phòng thật. Ảnh và thông tin địa điểm chỉ được bổ sung khi đã được duyệt công khai.</p><div className="mt-6 flex items-center gap-2 text-xs text-muted"><ShieldCheck size={16} className="text-primary" /> Không hiển thị tài liệu, màn hình hoặc hồ sơ nội bộ.</div></div>
+              <div data-ui="office-world" className="rounded-3xl border border-line bg-bg p-5 sm:p-7">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold text-fg">Chọn một khu vực concept</p><span className="rounded-full border border-line bg-surface px-2.5 py-1 text-[10px] font-semibold text-muted">Mô hình minh họa · chưa xác minh</span></div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="group" aria-label="Các khu vực trong bản phác thảo văn phòng">
+                  {officeWorldZones.map((zone, index) => {
+                    const active = activeOfficeZoneId === zone.id;
+                    return <button key={zone.id} type="button" aria-pressed={active} aria-controls="office-world-description" onClick={() => setActiveOfficeZoneId(zone.id)} style={{ backgroundColor: zone.color }} className={`min-h-28 rounded-2xl border p-4 text-left transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active ? 'border-primary shadow-hard -translate-y-0.5' : 'border-white/70 hover:-translate-y-0.5 hover:border-primary/50'}`}>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/70 bg-white/70 text-xs font-bold text-primary"><Building2 size={16} aria-hidden="true" /><span className="sr-only">Khu vực {index + 1}</span></span>
+                      <span className="mt-5 block text-xs font-semibold text-slate-800">{zone.label}</span>
+                    </button>;
+                  })}
+                </div>
+                <div id="office-world-description" role="status" aria-live="polite" className="mt-4 rounded-2xl border border-line bg-surface p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold text-fg">{activeOfficeZone.label}</h3><span className="text-[11px] font-medium text-muted">Khu concept {officeWorldZones.findIndex((zone) => zone.id === activeOfficeZone.id) + 1}/6</span></div>
+                  <p className="mt-2 text-xs leading-5 text-muted">{activeOfficeZone.description}</p>
+                </div>
+                <p className="mt-3 text-center text-[11px] leading-5 text-muted">Bản phác thảo tương tác · không phải sơ đồ hoặc tour văn phòng thật</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="jobs" className="scroll-mt-24 py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div><h2 className="font-display text-4xl font-semibold tracking-tight">Các vị trí đang tuyển</h2><p className="mt-3 text-sm text-muted">Yêu cầu, địa điểm và mức thu nhập được lấy từ tin tuyển dụng công khai.</p></div>
+              <label className="relative block w-full sm:max-w-xs"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Tìm vị trí hoặc kỹ năng" className="app-input pl-9" /></label>
+            </div>
+            <div className="mt-7 flex gap-2 overflow-x-auto pb-2">{(Object.keys(categoryLabels) as Category[]).map((key) => <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold ${category === key ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-muted hover:text-fg'}`}>{categoryLabels[key]}</button>)}</div>
+            <div className="mt-3"><button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((current) => !current)} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition ${savedOnly ? 'border-primary bg-primary/10 text-primary' : 'border-line bg-surface text-muted hover:text-fg'}`}><Bookmark size={15} aria-hidden="true" /> Vị trí đã lưu <span>({savedJobIds.length})</span></button></div>
+            {loadError && <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Không tải được danh sách việc làm. Vui lòng tải lại trang sau.</div>}
+            {!loading && !loadError && <p role="status" aria-live="polite" className="mt-5 text-sm text-muted">{visibleJobs.length} vị trí phù hợp{jobs.length !== visibleJobs.length ? ` trên tổng ${jobs.length} vị trí đang mở` : ''}.</p>}
+            {loading ? (
+              <div aria-hidden="true" className="mt-8 grid gap-4 md:grid-cols-2"><div className="h-52 rounded-2xl bg-surface-2" /><div className="h-52 rounded-2xl bg-surface-2" /></div>
+            ) : visibleJobs.length ? (
+              <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                {visibleJobs.map((job) => {
+                  const selected = compareIds.includes(job._id);
+                  const compareFull = compareIds.length >= 3 && !selected;
+                  const saved = savedJobIds.includes(job._id);
+                  return <article key={job._id} className="rounded-2xl border border-line bg-surface p-5 sm:p-6 transition hover:border-primary/35">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0"><p className="text-xs font-medium text-primary">{job.departmentId?.name || 'PeopleInsight AI'}</p><h3 className="mt-2 text-xl font-semibold tracking-tight">{job.title}</h3></div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <button type="button" onClick={() => setSavedJobIds((current) => saved ? current.filter((id) => id !== job._id) : [...current, job._id].slice(-100))} aria-pressed={saved} aria-label={`${saved ? 'Bỏ lưu vị trí' : 'Lưu vị trí'} ${job.title}`} className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${saved ? 'border-primary bg-primary/10 text-primary' : 'border-line text-muted hover:text-fg'}`}><Bookmark size={14} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" /><span>{saved ? 'Đã lưu' : 'Lưu vị trí'}</span></button>
+                        <button type="button" onClick={() => toggleCompare(job._id)} aria-pressed={selected} title={compareFull ? 'Bạn chỉ có thể so sánh tối đa 3 vị trí' : undefined} className={`min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold ${selected ? 'border-primary bg-primary/10 text-primary' : compareFull ? 'cursor-help border-line text-muted/70' : 'border-line text-muted hover:text-fg'}`}>{selected ? <><Check size={14} className="mr-1 inline" /> Đã chọn</> : 'So sánh'}</button>
+                      </div>
+                    </div>
+                    <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted">{job.jobDescription}</p>
+                    <div className="mt-4 flex flex-wrap gap-2">{(job.requirements?.skills || []).slice(0, 5).map((skill) => <span key={skill} className="rounded-md bg-surface-2 px-2 py-1 text-xs text-muted">{skill}</span>)}</div>
+                    <details className="mt-4 rounded-xl border border-line bg-surface-2/60 px-4 py-3">
+                      <summary className="min-h-8 cursor-pointer py-1 text-sm font-semibold text-fg focus-visible:rounded">Xem chi tiết vị trí</summary>
+                      <div className="mt-3 space-y-3 pt-3 text-sm leading-6">
+                        <p className="whitespace-pre-line">{job.jobDescription}</p>
+                        {job.requirements?.education && <p><strong>Học vấn:</strong> {job.requirements.education}</p>}
+                        {(job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && <p><strong>Kinh nghiệm:</strong> {job.requirements.experienceYears ?? job.requirements.minYearsOfExp} năm</p>}
+                        {(job.requirements?.skills || []).length > 5 && <p><strong>Kỹ năng:</strong> {job.requirements?.skills?.join(', ')}</p>}
+                      </div>
+                    </details>
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-2/60 p-3">
+                      <div className="space-y-1 text-xs text-muted">
+                        <p className="inline-flex items-center gap-1.5"><MapPin size={14} /> {primaryLocation?.name ? `Văn phòng: ${primaryLocation.name}` : 'Địa điểm trao đổi khi tuyển dụng'}</p>
+                        <p className="inline-flex items-center gap-1.5"><Briefcase size={14} /> {job.salaryRange?.min != null && job.salaryRange?.max != null ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Thu nhập chưa công bố'}</p>
+                      </div>
+                      <button type="button" onClick={() => openApplication(job)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-105">Ứng tuyển <ArrowRight size={15} /></button>
+                    </div>
+                  </article>;
+                })}
+              </div>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-dashed border-line p-10 text-center">
+                <Briefcase size={24} className="mx-auto text-muted" />
+                <p className="mt-3 font-medium">{savedOnly && savedJobIds.length === 0 ? 'Bạn chưa lưu vị trí nào.' : 'Không có vị trí khớp bộ lọc.'}</p>
+                <p className="mt-1 text-sm text-muted">{savedOnly && savedJobIds.length === 0 ? 'Dùng nút “Lưu vị trí” trên thẻ công việc để tạo danh sách của bạn.' : 'Thử một từ khóa hoặc lĩnh vực khác.'}</p>
+                <button type="button" onClick={() => { setKeyword(''); setCategory('ALL'); setInterest('ALL'); setExperienceLevel(''); setSavedOnly(false); }} className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white">{savedOnly ? 'Xem tất cả vị trí' : 'Xóa bộ lọc'}</button>
+              </div>
+            )}
+
+            {!!compareIds.length && <div className="sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-surface p-4">
+              <div><span className="text-sm font-medium">Đã chọn {compareIds.length}/3 vị trí để so sánh</span>{compareNotice && <p role="status" aria-live="polite" className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{compareNotice}</p>}</div>
+              <div className="flex gap-2"><button type="button" onClick={() => { setCompareIds([]); setCompareNotice(''); }} className="rounded-lg border border-line px-3 py-2 text-xs font-medium">Xóa lựa chọn</button><a href="#comparison" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white">Xem so sánh</a></div>
+            </div>}
+
+            {comparedJobs.length >= 2 && <div id="comparison" className="mt-10 scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+              <div className="flex items-center justify-between"><h3 className="text-xl font-semibold">So sánh vị trí</h3><span className="text-xs text-muted">Thông tin theo tin tuyển dụng</span></div>
+              <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr><th className="w-40 py-3 text-xs font-medium text-muted">Tiêu chí</th>{comparedJobs.map((job) => <th key={job._id} className="p-3 font-semibold">{job.title}</th>)}</tr></thead><tbody>{([
+                ['Phòng ban', (job: JobPosting) => job.departmentId?.name || 'Chưa công bố'],
+                ['Kinh nghiệm', (job: JobPosting) => job.requirements?.experienceYears ? `${job.requirements.experienceYears}+ năm` : 'Theo mô tả công việc'],
+                ['Thu nhập', (job: JobPosting) => job.salaryRange?.min && job.salaryRange?.max ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Chưa công bố'],
+                ['Kỹ năng', (job: JobPosting) => (job.requirements?.skills || []).join(', ') || 'Theo mô tả công việc'],
+              ] as Array<[string, (job: JobPosting) => string]>).map(([label, getter]) => <tr key={label}><th className="py-3 pr-3 text-xs font-medium text-muted">{label}</th>{comparedJobs.map((job) => <td key={job._id} className="p-3 align-top">{getter(job)}</td>)}</tr>)}</tbody></table></div>
+            </div>}
+          </div>
+        </section>
+
+        <section className="bg-[#171A39] py-16 text-white sm:py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-8">
+            <div><h2 className="font-display text-4xl font-semibold tracking-tight">Cuộc trò chuyện bắt đầu từ sự chuẩn bị tốt.</h2><p className="mt-4 text-sm leading-7 text-slate-300">Thông tin lịch phỏng vấn, người tham gia và đường dẫn sẽ được cung cấp trực tiếp khi có lời mời. Chưa có lịch hẹn công khai trên trang này.</p></div>
+            <div className="grid gap-3 sm:grid-cols-3">{[{ t: 'Xem mô tả vị trí', d: 'Đọc yêu cầu và chuẩn bị câu hỏi.' }, { t: 'Gửi hồ sơ', d: 'Đội ngũ tuyển dụng xem xét hồ sơ.' }, { t: 'Nhận lịch hẹn', d: 'Thông tin cuộc hẹn được gửi riêng.' }].map((item) => <div key={item.t} className="rounded-2xl bg-white/[.08] p-5"><h3 className="font-semibold">{item.t}</h3><p className="mt-3 text-sm leading-5 text-slate-300">{item.d}</p></div>)}</div>
+          </div>
+        </section>
+
+        <section id="products" className="scroll-mt-24 py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Product universe</p><h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">Sản phẩm và công nghệ.</h2></div><p className="max-w-md text-sm leading-6 text-muted">Chỉ nội dung đã xuất bản từ doanh nghiệp mới xuất hiện. Ảnh minh họa được phân biệt với ảnh sản phẩm đã xác nhận.</p></div>
+            {careerContent?.products?.length ? <div className="mt-8 grid gap-5 md:grid-cols-2">{careerContent.products.map((product) => <article key={product.id} className="min-w-0 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm"><div className="relative overflow-hidden bg-surface-2">{product.imageUrl ? <img src={product.imageUrl} alt={product.source === 'CONCEPT' ? `Ảnh concept minh họa: ${product.title}` : `Ảnh sản phẩm: ${product.title}`} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" /> : <div className="grid aspect-[16/9] place-items-center bg-[radial-gradient(circle_at_35%_25%,rgba(99,91,255,.2),transparent_45%),linear-gradient(135deg,#F6F8FC,#E7E9FF)]"><Layers3 size={42} className="text-primary" /></div>}{product.imageUrl && <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-[11px] font-semibold text-white">{product.source === 'CONCEPT' ? 'Ảnh concept · minh họa' : 'Ảnh sản phẩm doanh nghiệp'}</span>}</div><div className="p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-wide text-primary">{product.category}</p><h3 className="mt-2 text-xl font-semibold">{product.title}</h3><p className="mt-3 text-sm leading-6 text-muted">{product.description}</p>{product.externalUrl && <a href={product.externalUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">Khám phá sản phẩm <ArrowUpRight size={15} /></a>}</div></article>)}</div> : <div className="mt-8 grid gap-4 md:grid-cols-3">{[{ icon: Clock3, title: 'Chấm công đa phương thức', text: 'Theo dõi ca làm và lịch sử chấm công trong cùng một luồng.' }, { icon: FileText, title: 'Đơn từ có quy trình', text: 'Trạng thái phê duyệt được thể hiện rõ theo vai trò.' }, { icon: Heart, title: 'Không gian cho nhân viên', text: 'Tác vụ cá nhân và thông tin của tôi ở một nơi.' }].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-surface p-6"><Icon size={20} className="text-primary" /><h3 className="mt-6 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{text}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-muted">PeopleInsight AI <Layers3 size={13} /></span></article>)}</div>}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line bg-surface py-10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <span className="font-display font-semibold">PeopleInsight <span className="text-primary">AI</span></span>
+          <span className="text-xs text-muted">Vị trí và thông tin tuyển dụng theo dữ liệu được công bố.</span>
+          <a href="#top" className="inline-flex items-center gap-1 text-xs font-medium text-primary">Lên đầu trang <ArrowUpRight size={14} /></a>
         </div>
-      </header>
+      </footer>
 
-      {/* 3. HERO SECTION: TINH GIẢN, TRANG NHÃ */}
-      <section id="about" className="relative overflow-hidden pt-14 pb-20 lg:pt-24 lg:pb-28 border-b border-line bg-surface">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          {/* 3. CINEMATIC HERO SECTION (HÌNH F1 - MASTER DESIGN) */}
-          <section id="about" className="relative overflow-hidden pt-14 pb-16 lg:pt-20 lg:pb-24 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#172554] text-white border-b border-white/10">
-            <div
-              className="absolute -top-32 -right-32 w-96 h-96 rounded-full blur-3xl opacity-25 pointer-events-none"
-              style={{ background: '#635BFF' }}
-            />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                <div className="lg:col-span-7 space-y-6">
-                  {/* Eyebrow Pill */}
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 text-primary border border-blue-200 dark:border-blue-900 text-xs font-semibold tracking-wide">
-                    <Sparkles className="w-3.5 h-3.5 text-primary" />
-                    <span>Hệ thống Quản trị Doanh nghiệp Thông minh Thế hệ Mới</span>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-indigo-200 border border-white/15 text-[11px] font-mono font-bold uppercase tracking-wider">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-                      <span>CƠ HỘI NGHỀ NGHIỆP</span>
-                    </div>
+      {applicationOpen && selectedJob && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeApplication(); }}>
+          <section ref={applicationDialogRef} role="dialog" aria-modal="true" aria-labelledby="application-title" className="max-h-[94svh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-surface p-5 sm:rounded-3xl sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div><p className="text-sm font-semibold text-primary">Application Studio</p><h2 id="application-title" className="mt-2 text-2xl font-semibold">{selectedJob.title}</h2></div>
+              <button type="button" disabled={submitting} onClick={closeApplication} aria-label="Đóng cửa sổ ứng tuyển" className="grid h-10 w-10 place-items-center rounded-xl border border-line"><X size={18} /></button>
+            </div>
+            {draftNotice && !applicationMessage && <p role="status" className="mt-4 rounded-xl bg-primary/5 p-3 text-sm text-muted">{draftNotice}</p>}
+            {applicationMessage ? (
+              <div data-application-result tabIndex={-1} role={applicationSuccess ? 'status' : 'alert'} className={`mt-8 rounded-2xl border p-6 text-center ${applicationSuccess ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}>
+                {applicationSuccess ? <CheckCircle2 size={30} className="mx-auto" /> : <X size={30} className="mx-auto" />}
+                <p className="mt-3 text-sm font-medium">{applicationMessage}</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  {applicationSuccess && <a href="/candidate-portal" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white">Theo dõi hồ sơ <ArrowRight size={16} aria-hidden="true" /></a>}
+                  {!applicationSuccess && <button type="button" onClick={() => setApplicationMessage('')} className="min-h-11 rounded-xl border border-current px-4 py-2 text-sm font-semibold">Giữ hồ sơ và thử lại</button>}
+                  <button type="button" onClick={closeApplication} className="min-h-11 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white">{applicationSuccess ? 'Đóng' : 'Đóng biểu mẫu'}</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="mt-6 grid grid-cols-3 gap-2">{['Thông tin', 'CV & kỹ năng', 'Xác nhận'].map((label, index) => <div key={label} tabIndex={-1} aria-current={step === index + 1 ? 'step' : undefined} className={`rounded-xl px-3 py-2 text-center text-xs font-medium ${step === index + 1 ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{String(index + 1).padStart(2, '0')} · {label}</div>)}</div>
+                <form className="mt-6 space-y-4" onSubmit={handleApplicationSubmit}>
+                  {step === 1 && <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="text-sm font-medium">Họ và tên<input required value={fullName} onChange={(event) => setFullName(event.target.value)} className="app-input mt-2" autoComplete="name" /></label>
+                    <label className="text-sm font-medium">Email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="app-input mt-2" autoComplete="email" /></label>
+                    <label className="text-sm font-medium">Số điện thoại<input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className="app-input mt-2" autoComplete="tel" /></label>
+                    <label className="text-sm font-medium">Liên kết CV (PDF) hoặc portfolio
+                      <input type="url" value={cvUrl} onChange={(event) => { setCvUrl(event.target.value); if (event.target.value.startsWith('https://') || event.target.value.startsWith('http://')) setCvError(''); }} placeholder="https://" className="app-input mt-2" />
+                      <span className="mt-1 block text-xs text-muted">{cvUrl && !isValidHttpsUrl(cvUrl) ? 'Nhập liên kết HTTPS hợp lệ hoặc để trống để tải tệp ở bước sau.' : 'Có thể tải tệp CV ở bước kế tiếp.'}</span>
+                    </label>
+                  </div>}
 
-                    {/* Huge Clean Title */}
-                    <h1 className="text-3xl sm:text-5xl lg:text-5xl font-extrabold text-fg tracking-tight leading-[1.15]">
-                      Kiến tạo tương lai nhân sự cùng đội ngũ{' '}
-                      <span className="text-primary">
-                        PeopleInsight AI
-                      </span>
-                      <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.15] font-display">
-                        Cùng nhau kiến tạo{' '}
-                        <span className="text-[#818CF8]">những điều khác biệt.</span>
-                      </h1>
-
-                      <p className="text-base text-muted font-normal leading-relaxed max-w-2xl">
-                        Không chỉ là một công việc. Đây là hành trình phát triển cùng đội ngũ kỹ sư phần mềm, chuyên gia thị giác máy tính và AI Agents tại <strong className="text-fg font-semibold">{locationDisplayText}</strong>. Trải nghiệm văn hóa minh bạch, tôn trọng tự do sáng tạo và chính sách đãi ngộ chuẩn mực pháp lý 2026.
-                        <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed max-w-xl">
-                          Nơi ý tưởng được lắng nghe và tài năng được phát huy mỗi ngày tại{' '}
-                          <strong className="text-white font-semibold">{locationDisplayText}</strong>. Văn hóa minh bạch, làm chủ công nghệ và đãi ngộ chuẩn mực 2026.
-                        </p>
-
-                        {/* Call to action buttons */}
-                        <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                          <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                            <a
-                              href="#jobs"
-                              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold text-white bg-primary hover:bg-blue-700 shadow-sm transition cursor-pointer"
-                              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-[#635BFF] hover:bg-[#5248F5] shadow-lg transition cursor-pointer"
-                            >
-                              <Briefcase className="w-4 h-4" />
-                              <span>Khám phá các vị trí tuyển dụng</span>
-                              <span>Khám phá việc làm</span>
-                              <ArrowRight className="w-4 h-4" />
-                            </a>
-
-                            <a
-                              href="#culture"
-                              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium border border-line bg-surface hover:bg-surface-2 text-fg shadow-sm transition cursor-pointer"
-                              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium border border-white/20 bg-white/10 hover:bg-white/15 text-white transition cursor-pointer"
-                            >
-                              <Heart className="w-4 h-4 text-rose-500" />
-                              <span>Trải nghiệm văn hóa nội bộ</span>
-                              <span>Về chúng tôi</span>
-                            </a>
-                          </div>
-
-                          {/* 4 Thống kê thanh lịch dạng Clean Cards */}
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-6">
-                            <div className="p-4 rounded-xl bg-surface-2 border border-line">
-                              <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">98.4%</div>
-                              <div className="text-xs text-muted font-medium mt-1 leading-tight">Nhân sự gắn bó &gt; 2 năm</div>
-                              {/* 3 Chỉ số nổi bật theo Hình F1 */}
-                              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg">
-                                <div>
-                                  <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">50+</div>
-                                  <div className="text-xs text-slate-300 mt-0.5">Thành viên</div>
-                                </div>
-
-                                <div className="p-4 rounded-xl bg-surface-2 border border-line">
-                                  <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">22 ngày</div>
-                                  <div className="text-xs text-muted font-medium mt-1 leading-tight">Phép năm &amp; WFH linh hoạt</div>
-                                  <div>
-                                    <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
-                                      {jobs.length > 0 ? String(jobs.length).padStart(2, '0') : '08'}
-                                    </div>
-                                    <div className="text-xs text-slate-300 mt-0.5">Vị trí đang tuyển</div>
-                                  </div>
-
-                                  <div className="p-4 rounded-xl bg-surface-2 border border-line">
-                                    <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">100%</div>
-                                    <div className="text-xs text-muted font-medium mt-1 leading-tight">OT miễn thuế TNCN 2026</div>
-                                    <div>
-                                      <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">2026</div>
-                                      <div className="text-xs text-slate-300 mt-0.5">Cơ hội phát triển</div>
-                                    </div>
-
-                                    <div className="p-4 rounded-xl bg-surface-2 border border-line">
-                                      <div className="text-2xl sm:text-3xl font-extrabold text-fg font-mono tracking-tight">Top 10</div>
-                                      <div className="text-xs text-muted font-medium mt-1 leading-tight">Môi trường HR Tech VN</div>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Visual Bento Mosaic bên phải */}
-                                {/* Visual Team Showcase bên phải */}
-                                <div className="lg:col-span-5 relative">
-                                  <div className="relative rounded-3xl overflow-hidden border border-line shadow-sm-lg bg-surface p-2.5">
-                                    <div className="relative rounded-3xl overflow-hidden border border-white/15 bg-white/5 p-2 shadow-2xl">
-                                      <div className="relative rounded-2xl overflow-hidden">
-                                        <img
-                                          src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80"
-                                          alt="Đội ngũ PeopleInsight AI làm việc tại văn phòng"
-                                          className="w-full h-[360px] sm:h-[400px] object-cover hover:scale-105 transition-transform duration-700"
-                                          className="w-full h-[320px] sm:h-[370px] object-cover hover:scale-105 transition-transform duration-700"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-
-                                        <div className="absolute bottom-3 left-3 right-3 p-3.5 rounded-xl bg-surface border border-line shadow-sm text-fg">
-                                          <div className="flex items-center justify-between text-xs pb-1.5 border-b border-line">
-                                            <span className="font-extrabold flex items-center gap-1.5 text-fg">
-                                              <Sparkles className="w-3.5 h-3.5 text-fg dark:text-lime fill-ink dark:fill-lime" />
-                                              <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-transparent to-transparent" />
-                                              <div className="absolute bottom-3 left-3 right-3 p-3.5 rounded-xl bg-[#0F172A]/85 backdrop-blur-md border border-white/15 text-white">
-                                                <div className="flex items-center justify-between text-xs pb-1.5 border-b border-white/10">
-                                                  <span className="font-bold flex items-center gap-2">
-                                                    <PeopleAIOrb size="xs" state="idle" />
-                                                    Không gian làm việc {locationDisplayText}
-                                                  </span>
-                                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary text-white font-mono font-bold border border-line">
-                                                    LIVE • HÀ NỘI
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#635BFF] text-white font-mono font-bold">
-                                                      HÀ NỘI
-                                                    </span>
-                                                </div>
-                                                <p className="text-[11px] text-fg-muted mt-2 leading-relaxed font-semibold">
-                                                  Nơi mỗi buổi sáng bắt đầu bằng ly cà phê thơm lừng, trao đổi thân thiện không rào cản và sự tự do tuyệt đối trong giải pháp công nghệ.
-                                                  <p className="text-[11px] text-slate-300 mt-2 leading-relaxed">
-                                                    Trao đổi cởi mở, môi trường sáng tạo và chính sách làm việc linh hoạt chuẩn 2026.
-                                                  </p>
-                                              </div>
-                                          </div>
-                                        </div>
-
-                                        {/* Floating Badge chân thực Neobrutalism Giấy & Mực */}
-                                        <div className="absolute -top-3 -left-3 p-3 rounded-2xl bg-surface text-fg border border-line shadow-sm hidden sm:flex items-center gap-3">
-                                          <div className="w-10 h-10 rounded-xl bg-primary text-white border border-line flex items-center justify-center font-black font-mono shadow-xs">
-                                            AI
-                                          </div>
-                                          <div>
-                                            <div className="text-xs font-black text-fg">Chấm điểm CV bằng ATS</div>
-                                            <div className="text-[10px] text-muted font-mono font-semibold">Phản hồi ứng viên trong 24h</div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </section>
-
-                                {/* 4. KHỐI ĐỜI SỐNG & VĂN HÓA DOANH NGHIỆP: TƯƠNG TÁC SỐNG ĐỘNG */}
-                                <section id="culture" className="py-20 lg:py-28 border-b border-line bg-surface-2">
-                                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-                                    <div className="max-w-3xl space-y-3">
-                                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500 text-fg border border-line text-xs font-bold uppercase tracking-wider shadow-sm">
-                                        Văn hóa &amp; Con người
-                                      </div>
-                                      <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">
-                                        Đời sống tại PeopleInsight: Năng động, Thấu hiểu &amp; Đầy cảm hứng
-                                      </h2>
-                                      <p className="text-sm sm:text-base text-muted leading-relaxed font-medium">
-                                        Chúng tôi không đo lường giá trị bằng số giờ bạn ngồi tại văn phòng, mà bằng sự hứng khởi mỗi sáng thức dậy và những bước tiến vượt bậc của bạn trong sự nghiệp.
-                                      </p>
-                                    </div>
-
-                                    {/* Bố cục 2 cột tương tác sinh động */}
-                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                                      {/* Cột trái: Danh sách các tab */}
-                                      <div className="lg:col-span-5 space-y-3">
-                                        <button
-                                          type="button"
-                                          onClick={() => setActiveCultureTab('learning')}
-                                          className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${activeCultureTab === 'learning'
-                                            ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
-                                            : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
-                                            }`}
-                                        >
-                                          <div className="flex items-center gap-3.5">
-                                            <div className={`w-10 h-10 rounded-xl border border-line flex items-center justify-center shrink-0 ${activeCultureTab === 'learning' ? 'bg-primary text-on-primary' : 'bg-surface text-fg'
-                                              }`}>
-                                              <GraduationCap className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                              <div className="font-bold text-sm text-fg">Hoạt động đào tạo &amp; Phát triển</div>
-                                              <div className="text-[11px] text-muted">Tài trợ 100% thi chứng chỉ quốc tế</div>
-                                            </div>
-                                          </div>
-                                          <ChevronRight className={`w-4 h-4 transition-transform ${activeCultureTab === 'learning' ? 'translate-x-1 text-primary' : 'text-muted'}`} />
-                                        </button>
-
-                                        <button
-                                          type="button"
-                                          onClick={() => setActiveCultureTab('pantry')}
-                                          className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${activeCultureTab === 'pantry'
-                                            ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
-                                            : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
-                                            }`}
-                                        >
-                                          <div className="flex items-center gap-3.5">
-                                            <div className={`w-10 h-10 rounded-xl border border-line flex items-center justify-center shrink-0 ${activeCultureTab === 'pantry' ? 'bg-primary text-on-primary' : 'bg-surface text-fg'
-                                              }`}>
-                                              <Coffee className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                              <div className="font-bold text-sm text-fg">Khu Relax &amp; Pantry Barista</div>
-                                              <div className="text-[11px] text-muted">Cà phê hạt pha máy, hoa quả &amp; snack 24/7</div>
-                                            </div>
-                                          </div>
-                                          <ChevronRight className={`w-4 h-4 transition-transform ${activeCultureTab === 'pantry' ? 'translate-x-1 text-primary' : 'text-muted'}`} />
-                                        </button>
-
-                                        <button
-                                          type="button"
-                                          onClick={() => setActiveCultureTab('radio')}
-                                          className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${activeCultureTab === 'radio'
-                                            ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
-                                            : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
-                                            }`}
-                                        >
-                                          <div className="flex items-center gap-3.5">
-                                            <div className={`w-10 h-10 rounded-xl border border-line flex items-center justify-center shrink-0 ${activeCultureTab === 'radio' ? 'bg-primary text-on-primary' : 'bg-surface text-fg'
-                                              }`}>
-                                              <Radio className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                              <div className="font-bold text-sm text-fg">Radio nội bộ "Insight Station"</div>
-                                              <div className="text-[11px] text-muted">Thanh âm kết nối chiều thứ Sáu hàng tuần</div>
-                                            </div>
-                                          </div>
-                                          <ChevronRight className={`w-4 h-4 transition-transform ${activeCultureTab === 'radio' ? 'translate-x-1 text-primary' : 'text-muted'}`} />
-                                        </button>
-
-                                        <button
-                                          type="button"
-                                          onClick={() => setActiveCultureTab('travel')}
-                                          className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${activeCultureTab === 'travel'
-                                            ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
-                                            : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
-                                            }`}
-                                        >
-                                          <div className="flex items-center gap-3.5">
-                                            <div className={`w-10 h-10 rounded-xl border border-line flex items-center justify-center shrink-0 ${activeCultureTab === 'travel' ? 'bg-primary text-on-primary' : 'bg-surface text-fg'
-                                              }`}>
-                                              <Tent className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                              <div className="font-bold text-sm text-fg">Company Trip 5 sao &amp; Dã ngoại quý</div>
-                                              <div className="text-[11px] text-muted">Khám phá Đà Nẵng, Phú Quốc &amp; cắm trại</div>
-                                            </div>
-                                          </div>
-                                          <ChevronRight className={`w-4 h-4 transition-transform ${activeCultureTab === 'travel' ? 'translate-x-1 text-primary' : 'text-muted'}`} />
-                                        </button>
-
-                                        <button
-                                          type="button"
-                                          onClick={() => setActiveCultureTab('sports')}
-                                          className={`w-full p-4 rounded-2xl text-left transition-all border-2 flex items-center justify-between group cursor-pointer ${activeCultureTab === 'sports'
-                                            ? 'bg-surface border-line text-fg shadow-sm scale-[1.02]'
-                                            : 'bg-surface-2 border-line/40 text-muted hover:border-line hover:text-fg'
-                                            }`}
-                                        >
-                                          <div className="flex items-center gap-3.5">
-                                            <div className={`w-10 h-10 rounded-xl border border-line flex items-center justify-center shrink-0 ${activeCultureTab === 'sports' ? 'bg-primary text-on-primary' : 'bg-surface text-fg'
-                                              }`}>
-                                              <Music className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                              <div className="font-bold text-sm text-fg">CLB Thể thao &amp; Acoustic Band</div>
-                                              <div className="text-[11px] text-muted">Bóng đá, Cầu lông &amp; ban nhạc giao lưu</div>
-                                            </div>
-                                          </div>
-                                          <ChevronRight className={`w-4 h-4 transition-transform ${activeCultureTab === 'sports' ? 'translate-x-1 text-primary' : 'text-muted'}`} />
-                                        </button>
-                                      </div>
-
-                                      {/* Cột phải: Khung hiển thị ĐỘNG hình ảnh thực tế */}
-                                      <div className="lg:col-span-7">
-                                        <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 space-y-6 shadow-sm-lg">
-                                          <div className="relative rounded-2xl overflow-hidden h-[280px] sm:h-[340px] border border-line">
-                                            <img
-                                              src={cultureData[activeCultureTab].image}
-                                              alt={cultureData[activeCultureTab].title}
-                                              className="w-full h-full object-cover transition-all duration-700 hover:scale-105"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-
-                                            <div className="absolute top-4 left-4">
-                                              <span className="px-3 py-1 rounded-xl bg-primary text-white text-xs font-bold border border-line shadow-sm">
-                                                {cultureData[activeCultureTab].tag}
-                                              </span>
-                                            </div>
-
-                                            <div className="absolute bottom-3 left-4 right-4 text-xs text-white font-medium italic">
-                                              📷 {cultureData[activeCultureTab].caption}
-                                            </div>
-                                          </div>
-
-                                          <div className="space-y-4">
-                                            <h3 className="text-xl sm:text-2xl font-bold text-fg tracking-tight font-display">
-                                              {cultureData[activeCultureTab].title}
-                                            </h3>
-                                            <p className="text-sm text-muted leading-relaxed font-medium">
-                                              {cultureData[activeCultureTab].desc}
-                                            </p>
-
-                                            {/* Điểm nổi bật Pills */}
-                                            <div className="flex flex-wrap gap-2.5 pt-2">
-                                              {cultureData[activeCultureTab].stats.map((s, idx) => (
-                                                <span
-                                                  key={idx}
-                                                  className="px-3 py-1 rounded-xl bg-surface-2 border border-line text-fg text-xs font-bold flex items-center gap-1.5 shadow-xs"
-                                                >
-                                                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />
-                                                  <span>{s}</span>
-                                                </span>
-                                              ))}
-                                            </div>
-
-                                            {/* Widget Radio Retro */}
-                                            {activeCultureTab === 'radio' && (
-                                              <div className="p-4 rounded-2xl bg-amber-100 text-fg border border-line shadow-sm flex items-center justify-between text-xs mt-4">
-                                                <div className="flex items-center gap-3">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => setIsRadioPlaying(!isRadioPlaying)}
-                                                    className="w-10 h-10 rounded-xl bg-ink text-lime flex items-center justify-center border border-line shadow-xs transition hover:scale-105 cursor-pointer"
-                                                  >
-                                                    {isRadioPlaying ? <Volume2 className="w-5 h-5 animate-pulse" /> : <Play className="w-5 h-5 ml-0.5" />}
-                                                  </button>
-                                                  <div>
-                                                    <div className="font-bold text-sm text-fg font-display">Insight Station #42: Chuyện người làm AI &amp; Mùa deadline</div>
-                                                    <div className="text-[11px] font-mono font-semibold">{isRadioPlaying ? '🔴 Đang phát sóng trực tuyến...' : '▶ Bấm để nghe thử bản tin'}</div>
-                                                  </div>
-                                                </div>
-                                                <span className="text-[11px] font-mono font-bold hidden sm:inline bg-surface px-2 py-1 rounded border border-line">14:28 min</span>
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </section>
-
-                                {/* 5. ĐẶC QUYỀN ĐÃI NGỘ & CHÍNH SÁCH CHUẨN 2026 */}
-                                <section id="perks" className="py-20 lg:py-24 border-b border-line bg-bg">
-                                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-                                    <div className="text-center max-w-2xl mx-auto space-y-3">
-                                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary text-white border border-line text-xs font-bold uppercase tracking-wider shadow-sm">
-                                        Đãi ngộ thực chất
-                                      </div>
-                                      <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">
-                                        Chính sách phúc lợi chuẩn mực pháp lý 2026
-                                      </h2>
-                                      <p className="text-sm text-muted font-medium">
-                                        Mọi quyền lợi của bạn được minh bạch hóa và tự động hóa qua hệ thống tính lương PeopleInsight Engine.
-                                      </p>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                                      <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-blue-500 text-fg border border-line flex items-center justify-center font-bold">
-                                          <DollarSign className="w-6 h-6" />
-                                        </div>
-                                        <h3 className="font-bold text-base text-fg font-display">Thu nhập cạnh tranh &amp; Thưởng quý</h3>
-                                        <p className="text-xs text-muted leading-relaxed font-medium">
-                                          Lương cạnh tranh theo chuẩn thị trường công nghệ, xét tăng lương 2 lần/năm và thưởng hiệu quả kinh doanh (Bonus tháng 13, 14).
-                                        </p>
-                                      </div>
-
-                                      <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-emerald-400 text-fg border border-line flex items-center justify-center font-bold">
-                                          <ShieldCheck className="w-6 h-6" />
-                                        </div>
-                                        <h3 className="font-bold text-base text-fg font-display">Bảo hiểm sức khỏe Care Premium</h3>
-                                        <p className="text-xs text-muted leading-relaxed font-medium">
-                                          Đóng đầy đủ BHXH/BHYT/BHTN theo 100% lương cơ bản, kèm gói bảo hiểm sức khỏe ngoại trú và nội trú tại các bệnh viện quốc tế hàng đầu.
-                                        </p>
-                                      </div>
-
-                                      <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-violet-300 text-fg border border-line flex items-center justify-center font-bold">
-                                          <Clock className="w-6 h-6" />
-                                        </div>
-                                        <h3 className="font-bold text-base text-fg font-display">Thời gian linh hoạt &amp; Hybrid Work</h3>
-                                        <p className="text-xs text-muted leading-relaxed font-medium">
-                                          Thời gian làm việc từ Thứ 2 đến Thứ 6. Hỗ trợ làm việc từ xa (WFH) 2 ngày/tháng, không chấm công gò bó nhờ Kiosk FaceID và GPS di động.
-                                        </p>
-                                      </div>
-
-                                      <div className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all shadow-sm space-y-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-amber-100 text-fg border border-line flex items-center justify-center font-bold">
-                                          <Sparkles className="w-6 h-6" />
-                                        </div>
-                                        <h3 className="font-bold text-base text-fg font-display">Chế độ OT miễn thuế 100%</h3>
-                                        <p className="text-xs text-muted leading-relaxed font-medium">
-                                          Tuân thủ nghiêm ngặt Điều 98 BLLĐ: Tiền làm thêm giờ được miễn thuế TNCN toàn bộ theo quy định 2026, phụ cấp ăn ca và làm đêm đầy đủ.
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </section>
-
-                                {/* 6. NGƯỜI THẬT VIỆC THẬT (TESTIMONIALS) */}
-                                <section id="testimonials" className="py-20 lg:py-24 border-b border-line bg-surface-2">
-                                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-                                    <div className="text-center max-w-2xl mx-auto space-y-3">
-                                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-300 text-fg border border-line text-xs font-bold uppercase tracking-wider shadow-sm">
-                                        Chia sẻ từ nội bộ
-                                      </div>
-                                      <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">
-                                        Những người đang cùng tạo nên PeopleInsight
-                                      </h2>
-                                      <p className="text-sm text-muted font-medium">
-                                        Lắng nghe cảm nhận chân thực nhất từ các kỹ sư và chuyên viên đang cống hiến mỗi ngày tại công ty.
-                                      </p>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                      <div className="p-6 rounded-3xl bg-surface border border-line shadow-sm flex flex-col justify-between space-y-4">
-                                        <p className="text-xs sm:text-sm text-fg leading-relaxed italic font-medium">
-                                          "Ở PeopleInsight, bạn không bị bó buộc trong các quy trình cứng nhắc. Mọi ý tưởng về Generative AI hay thị giác máy tính đều được đưa vào thử nghiệm trên sản phẩm thật chỉ sau vài tuần chạy sprint."
-                                        </p>
-                                        <div className="flex items-center gap-3 pt-3 border-t border-line/40">
-                                          <img
-                                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
-                                            alt="Trần Minh Đức"
-                                            className="w-10 h-10 rounded-full object-cover border border-line"
-                                          />
-                                          <div>
-                                            <div className="text-xs font-bold text-fg">Trần Minh Đức</div>
-                                            <div className="text-[10px] text-primary font-mono font-semibold">Senior AI Engineer (Gắn bó 3 năm)</div>
-                                          </div>
-                                        </div>
-                                      </div>
-
-                                      <div className="p-6 rounded-3xl bg-surface border border-line shadow-sm flex flex-col justify-between space-y-4">
-                                        <p className="text-xs sm:text-sm text-fg leading-relaxed italic font-medium">
-                                          "Chính sách lương minh bạch và chuẩn mực 2026 giúp phòng HR chúng mình tự tin đối thoại công bằng với từng ứng viên. Không bao giờ có chuyện mập mờ lương gross-net hay làm thêm giờ không được tính đúng."
-                                        </p>
-                                        <div className="flex items-center gap-3 pt-3 border-t border-line/40">
-                                          <img
-                                            src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80"
-                                            alt="Lê Thu Thảo"
-                                            className="w-10 h-10 rounded-full object-cover border border-line"
-                                          />
-                                          <div>
-                                            <div className="text-xs font-bold text-fg">Lê Thu Thảo</div>
-                                            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">HR Specialist &amp; Talent Acquisition</div>
-                                          </div>
-                                        </div>
-                                      </div>
-
-                                      <div className="p-6 rounded-3xl bg-surface border border-line shadow-sm flex flex-col justify-between space-y-4">
-                                        <p className="text-xs sm:text-sm text-fg leading-relaxed italic font-medium">
-                                          "Văn hóa làm việc linh hoạt, đồng nghiệp trẻ trung, sếp luôn lắng nghe và sẵn sàng mời pizza mỗi khi hoàn thành sprint lớn. Đặc biệt khu Pantry pha cà phê hạt cực đỉnh giúp mình luôn tỉnh táo sáng tạo."
-                                        </p>
-                                        <div className="flex items-center gap-3 pt-3 border-t border-line/40">
-                                          <img
-                                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
-                                            alt="Đặng Hoàng Nam"
-                                            className="w-10 h-10 rounded-full object-cover border border-line"
-                                          />
-                                          <div>
-                                            <div className="text-xs font-bold text-fg">Đặng Hoàng Nam</div>
-                                            <div className="text-[10px] text-primary font-mono font-semibold">Frontend Lead &amp; UI Specialist</div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </section>
-
-                                {/* 6.5 HÀNH TRÌNH ỨNG TUYỂN 6 BƯỚC MINH BẠCH (EX04) */}
-                                {/* 6.5 HÀNH TRÌNH ỨNG TUYỂN 6 BƯỚC MINH BẠCH (HÌNH F4 - MASTER DESIGN) */}
-                                <section className="py-16 border-b border-line bg-surface">
-                                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-                                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                                      <div>
-                                        <div className="text-xs font-mono font-bold text-primary uppercase tracking-wider">Hành trình ứng viên</div>
-                                        <h2 className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight font-display">Quy trình tuyển dụng 6 bước minh bạch</h2>
-                                        <h2 className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight font-display">Hành trình ứng tuyển minh bạch</h2>
-                                      </div>
-                                      <span className="text-xs text-muted font-medium">Phản hồi hồ sơ trong 48 giờ làm việc</span>
-                                    </div>
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                                      {[
-                                        { step: '01', title: 'Nộp hồ sơ', desc: 'Điền thông tin hoặc tải CV trực tuyến' },
-                                        { step: '02', title: 'Sàng lọc hồ sơ', desc: 'Đối chiếu kỹ năng & kinh nghiệm thực tế' },
-                                        { step: '03', title: 'Phỏng vấn chuyên môn', desc: 'Trao đổi trực tiếp cùng Trưởng nhóm' },
-                                        { step: '04', title: 'Phù hợp văn hóa', desc: 'Gặp gỡ HR & định hướng đội ngũ' },
-                                        { step: '05', title: 'Đề nghị hợp đồng', desc: 'Thống nhất đãi ngộ chuẩn 2026' },
-                                        { step: '06', title: 'Gia nhập đội ngũ', desc: 'Onboarding & cấp tài khoản nội bộ' },
-                                      ].map((item) => (
-                                        <div key={item.step} className="p-4 rounded-2xl border border-line bg-bg space-y-1.5">
-                                          <span className="inline-block px-2 py-0.5 rounded-md bg-primary/10 text-primary font-mono text-[11px] font-bold">
-                                            Bước {item.step}
-                                          </span>
-                                          <div className="text-xs font-bold text-fg">{item.title}</div>
-                                          <p className="text-[11px] text-muted leading-relaxed">{item.desc}</p>
-                                        </div>
-                                      ))}
-                                      <div className="relative">
-                                        <div className="hidden lg:block absolute top-5 left-[8%] right-[8%] h-0.5 bg-primary/20" />
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 relative">
-                                          {[
-                                            { step: '1', title: 'Gửi hồ sơ', desc: 'Điền thông tin hoặc tải CV trực tuyến' },
-                                            { step: '2', title: 'HR đánh giá', desc: 'Đối chiếu kỹ năng & kinh nghiệm thực tế' },
-                                            { step: '3', title: 'Trao đổi HR', desc: 'Kết nối định hướng & giải đáp quyền lợi' },
-                                            { step: '4', title: 'Chuyên môn', desc: 'Phỏng vấn trực tiếp cùng Trưởng nhóm' },
-                                            { step: '5', title: 'Thư mời', desc: 'Thống nhất đề nghị & hợp đồng 2026' },
-                                            { step: '6', title: 'Gia nhập', desc: 'Onboarding & cấp tài khoản nội bộ' },
-                                          ].map((item) => (
-                                            <div key={item.step} className="flex flex-col items-center text-center space-y-2">
-                                              <div className="w-10 h-10 rounded-full bg-primary text-on-primary font-bold text-sm flex items-center justify-center shadow-md ring-4 ring-surface">
-                                                {item.step}
-                                              </div>
-                                              <div className="text-xs font-bold text-fg">{item.title}</div>
-                                              <p className="text-[11px] text-muted leading-relaxed">{item.desc}</p>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      </div>
-                                    </div>
-                                </section>
-
-                                {/* 7. DANH SÁCH VIỆC LÀM & NỘP CV TRỰC TUYẾN (JOB BOARD) */}
-                                <section id="jobs" className="py-20 lg:py-28 flex-1 bg-bg">
-                                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                      <div>
-                                        <div className="text-xs font-mono font-bold text-primary uppercase tracking-wider">Cơ hội gia nhập</div>
-                                        <h2 className="text-3xl sm:text-5xl font-extrabold text-fg tracking-tight font-display">Các vị trí đang mở tuyển dụng</h2>
-                                      </div>
-
-                                      {/* Ô tìm kiếm từ khóa */}
-                                      <div className="relative w-full sm:w-80">
-                                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
-                                        <input
-                                          type="text"
-                                          value={searchKeyword}
-                                          onChange={(e) => setSearchKeyword(e.target.value)}
-                                          placeholder="Tìm vị trí, kỹ năng (AI, React, Python)..."
-                                          className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-line bg-surface text-xs text-fg placeholder:text-muted focus:outline-none focus:border-primary shadow-sm font-medium"
-                                        />
-                                      </div>
-                                    </div>
-
-                                    {/* Category Filter Pills */}
-                                    <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                                      <button
-                                        type="button"
-                                        onClick={() => setSelectedCategory('ALL')}
-                                        className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border border-line ${selectedCategory === 'ALL'
-                                          ? 'bg-primary text-on-primary shadow-sm'
-                                          : 'bg-surface text-fg hover:bg-surface-2 shadow-sm'
-                                          }`}
-                                      >
-                                        Tất cả các vị trí ({jobs.length})
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setSelectedCategory('TECH')}
-                                        className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border border-line ${selectedCategory === 'TECH'
-                                          ? 'bg-primary text-on-primary shadow-sm'
-                                          : 'bg-surface text-fg hover:bg-surface-2 shadow-sm'
-                                          }`}
-                                      >
-                                        Công nghệ &amp; AI (Software &amp; MLOps)
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setSelectedCategory('HR')}
-                                        className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border border-line ${selectedCategory === 'HR'
-                                          ? 'bg-primary text-on-primary shadow-sm'
-                                          : 'bg-surface text-fg hover:bg-surface-2 shadow-sm'
-                                          }`}
-                                      >
-                                        Quản trị Nhân sự &amp; Vận hành
-                                      </button>
-                                    </div>
-
-                                    {/* Danh sách thẻ công việc */}
-                                    {isLoadingJobs ? (
-                                      <div className="p-16 text-center text-muted space-y-3 bg-surface rounded-3xl border border-line shadow-sm">
-                                        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
-                                        <p className="text-xs font-semibold">Đang tải danh sách cơ hội nghề nghiệp mới nhất...</p>
-                                      </div>
-                                    ) : filteredJobs.length === 0 ? (
-                                      <div className="p-16 text-center text-muted bg-surface rounded-3xl border border-line shadow-sm space-y-3">
-                                        <FileText className="w-10 h-10 text-muted mx-auto opacity-50" />
-                                        <p className="text-sm font-bold text-fg">Không tìm thấy vị trí tuyển dụng phù hợp với từ khóa "{searchKeyword}"</p>
-                                        <button
-                                          type="button"
-                                          onClick={() => setSearchKeyword('')}
-                                          className="text-xs text-primary font-bold hover:underline cursor-pointer"
-                                        >
-                                          Xóa bộ lọc tìm kiếm
-                                        </button>
-                                      </div>
-                                    ) : (
-                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        {filteredJobs.map((job) => (
-                                          <div
-                                            key={job._id}
-                                            className="p-6 rounded-3xl border border-line bg-surface hover:-translate-y-1 transition-all flex flex-col justify-between space-y-5 shadow-sm group"
-                                          >
-                                            <div className="space-y-3">
-                                              <div className="flex items-start justify-between gap-3">
-                                                <div>
-                                                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-surface-2 text-fg border border-line">
-                                                    {job.departmentId?.name || 'Khối Công Nghệ'}
-                                                  </span>
-                                                  <h3 className="text-base sm:text-xl font-bold text-fg group-hover:text-primary transition-colors mt-2 font-display">
-                                                    {job.title}
-            (() => {
-              const currentJob =
-                filteredJobs.find((j) => j._id === activeJobId) || filteredJobs[0];
-                                                    return (
-                                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                                                      {/* Cột trái: Danh sách vị trí (Hình F3) */}
-                                                      <div className="lg:col-span-5 space-y-3">
-                                                        {filteredJobs.map((job) => {
-                                                          const isActive = currentJob?._id === job._id;
-                                                          return (
-                                                            <div
-                                                              key={job._id}
-                                                              onClick={() => setActiveJobId(job._id)}
-                                                              className={`p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 ${isActive
-                                                                ? 'border-primary bg-primary/5 shadow-sm'
-                                                                : 'border-line bg-surface hover:border-primary/40'
-                                                                }`}
-                                                            >
-                                                              <div className="min-w-0 space-y-1">
-                                                                <h3 className={`text-sm font-bold truncate ${isActive ? 'text-primary' : 'text-fg'}`}>
-                                                                  {job.title}
-                                                                </h3>
-                                                                <div className="text-[11px] text-muted truncate">
-                                                                  {job.departmentId?.name || 'Khối Công Nghệ'} • Full-time
-                                                                </div>
-                                                                <div className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                                                                  {job.salaryRange
-                                                                    ? `${formatVND(job.salaryRange.min)} - ${formatVND(job.salaryRange.max)}`
-                                                                    : 'Thỏa thuận'}
-                                                                </div>
-                                                              </div>
-                                                              <ArrowRight
-                                                                className={`w-4 h-4 shrink-0 transition-transform ${isActive ? 'text-primary translate-x-0.5' : 'text-muted'
-                                                                  }`}
-                                                              />
-                                                            </div>
-                                                          );
-                                                        })}
-                                                      </div>
-
-                                                      {/* Cột phải: Chi tiết công việc đang chọn (Hình F3) */}
-                                                      {currentJob && (
-                    <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl border border-line bg-surface shadow-sm space-y-6 lg:sticky lg:top-24">
-                      <div className="space-y-2 border-b border-line pb-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg bg-primary/10 text-primary">
-                            {currentJob.departmentId?.name || 'Khối Công Nghệ'}
-                          </span>
-                          <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                            {currentJob.salaryRange
-                              ? `${formatVND(currentJob.salaryRange.min)} - ${formatVND(currentJob.salaryRange.max)}`
-                              : 'Thỏa thuận'}
-                          </span>
-                        </div>
-                        <h3 className="text-xl sm:text-2xl font-extrabold text-fg font-display">
-                          {currentJob.title}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-primary" />
-                            {companyLocations.length > 0 ? companyLocations[0].name : 'Hà Nội'}
-                          </span>
-                          <span>•</span>
-                          <span>Kinh nghiệm: {currentJob.requirements?.experienceYears ?? 1}+ năm</span>
-                        </div>
+                  {step === 2 && <div className="space-y-4">
+                    <label htmlFor="application-cv" onDragOver={(event) => { event.preventDefault(); setCvDropActive(true); }} onDragLeave={() => setCvDropActive(false)} onDrop={(event) => { event.preventDefault(); setCvDropActive(false); selectCvFile(event.dataTransfer.files[0]); }} className={`block cursor-pointer focus-within:ring-2 focus-within:ring-primary rounded-2xl border border-dashed p-6 text-center transition ${cvDropActive ? 'border-primary bg-primary/10' : 'border-primary/40 bg-primary/[.03]'}`}>
+                      <FileText className="mx-auto text-primary" />
+                      <span className="mt-2 block text-sm font-semibold">{cvFile?.name || 'Kéo CV vào đây hoặc chọn từ thiết bị'}</span>
+                      <span className="mt-1 block text-xs text-muted">PDF, DOC hoặc DOCX · tối đa 10 MB. Smart Fill gửi tệp tạm để trích xuất; tệp chỉ lưu khi bạn gửi hồ sơ.</span>
+                      <input id="application-cv" type="file" accept=".pdf,.doc,.docx,application/pdf" className="sr-only" onChange={(event) => selectCvFile(event.target.files?.[0])} />
+                    </label>
+                    {cvPreviewUrl && <details open className="rounded-xl border border-line bg-surface p-3"><summary className="cursor-pointer text-sm font-semibold">Xem trước CV PDF</summary><iframe title="Bản xem trước CV PDF" src={cvPreviewUrl} className="mt-3 h-[48svh] min-h-64 w-full rounded-lg border border-line" /><p className="mt-2 text-xs text-muted">Bản xem trước được mở tạm trên thiết bị này.</p></details>}
+                    {cvFile && !cvPreviewUrl && <p className="rounded-lg bg-surface-2 p-3 text-xs text-muted">Đã chọn {cvFile.name}. Trình duyệt không hỗ trợ xem trước định dạng này; bạn có thể thay tệp hoặc tiếp tục.</p>}
+                    {cvError && <p role="alert" className="text-sm text-rose-700">{cvError}</p>}
+                    {cvFile && <div className="rounded-xl border border-primary/20 bg-primary/[.03] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div><p className="text-sm font-semibold">Smart Fill · Gợi ý từ CV</p><p className="mt-1 text-xs text-muted">CV được gửi tạm để trích xuất và không được Smart Fill lưu. Hãy kiểm tra trước khi áp dụng.</p></div>
+                        <button type="button" onClick={() => void runSmartFill()} disabled={smartFillLoading} className="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{smartFillLoading ? 'Đang đọc CV…' : 'Đọc CV và gợi ý'}</button>
                       </div>
-                      <span className="text-xs font-mono font-bold bg-primary text-white px-3 py-1 rounded-xl border border-line shadow-sm whitespace-nowrap">
-                        {job.salaryRange ? `${formatVND(job.salaryRange.min)} - ${formatVND(job.salaryRange.max)}` : 'Thỏa thuận'}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-muted line-clamp-3 leading-relaxed font-medium">
-                      {job.jobDescription}
-                    </p>
-                      <div className="space-y-4">
-                        <div>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-fg mb-1.5">
-                            Công việc &amp; yêu cầu
-                          </h4>
-                          <p className="text-xs sm:text-sm text-muted leading-relaxed whitespace-pre-line">
-                            {currentJob.jobDescription}
-                          </p>
-                        </div>
-
-                    {/* Kỹ năng yêu cầu */}
-                    {job.requirements?.skills && job.requirements.skills.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {job.requirements.skills.slice(0, 5).map((skill, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[10px] px-2.5 py-0.5 rounded-lg bg-surface-2 text-fg border border-line font-mono font-semibold"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                        {currentJob.requirements?.skills && currentJob.requirements.skills.length > 0 && (
-                          <div>
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-fg mb-2">
-                              Kỹ năng chuyên môn
-                            </h4>
-                            <div className="flex flex-wrap gap-1.5">
-                              {currentJob.requirements.skills.map((skill, idx) => (
-                                <span
-                                  key={idx}
-                                  className="text-[11px] px-2.5 py-1 rounded-lg bg-surface-2 text-fg border border-line font-mono font-semibold"
-                                >
-                                  {skill}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+                      {smartFillError && <p role="alert" className="mt-3 text-sm text-rose-700">{smartFillError}</p>}
+                      {smartFillSuggestions && <div className="mt-3 rounded-lg bg-surface p-3">
+                        <p className="text-xs leading-5 text-muted">{[smartFillSuggestions.fullName, smartFillSuggestions.email, smartFillSuggestions.phone, ...(smartFillSuggestions.skills.length ? [`Kỹ năng khớp: ${smartFillSuggestions.skills.join(', ')}`] : [])].filter(Boolean).join(' · ') || 'Không tìm thấy thông tin phù hợp.'}</p>
+                        <button type="button" onClick={applySmartFill} disabled={!smartFillSuggestions.fullName && !smartFillSuggestions.email && !smartFillSuggestions.phone && !smartFillSuggestions.skills.length} className="mt-3 min-h-10 rounded-lg border border-primary px-3 py-2 text-sm font-semibold text-primary disabled:opacity-50">Áp dụng gợi ý để kiểm tra</button>
+                      </div>}
+                    </div>}
+                    {smartFillSuggestions && <div className="rounded-xl border border-line bg-surface-2 p-4">
+                      <p className="text-sm font-semibold">CV Assistant · Checklist rà soát</p>
+                      <p className="mt-1 text-xs text-muted">Đối chiếu từ khóa trong CV, không phải đánh giá năng lực. Hãy chỉ bổ sung điều đúng với kinh nghiệm của bạn.</p>
+                      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">{smartFillNotes.map((note, idx) => <li key={`${idx}-${note}`}>{note}</li>)}</ul>
+                    </div>}
+                    <section aria-labelledby="application-portfolio-links-title" className="rounded-xl border border-line p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div><h3 id="application-portfolio-links-title" className="text-sm font-semibold">Portfolio &amp; sản phẩm</h3><p className="mt-1 text-xs text-muted">Thêm tối đa 10 liên kết HTTPS: GitHub, video, website hoặc sản phẩm. Không bắt buộc.</p></div>
+                        <button type="button" disabled={portfolioLinks.length >= 10} onClick={() => setPortfolioLinks((current) => [...current, { label: '', type: 'OTHER', url: '' }])} className="min-h-9 rounded-lg bg-surface-2 px-3 text-xs font-semibold">Thêm liên kết</button>
                       </div>
+                      {portfolioLinks.map((link, index) => <div key={index} className="mt-3 grid gap-2 rounded-lg bg-surface-2 p-3 sm:grid-cols-3">
+                        <label className="text-xs font-medium">Tên liên kết<input aria-label={`Tên portfolio ${index + 1}`} maxLength={120} value={link.label} onChange={(event) => setPortfolioLinks((current) => current.map((item, idx) => idx === index ? { ...item, label: event.target.value } : item))} placeholder="GitHub" className="app-input mt-1" /></label>
+                        <label className="text-xs font-medium">Loại<select aria-label={`Loại portfolio ${index + 1}`} value={link.type} onChange={(event) => setPortfolioLinks((current) => current.map((item, idx) => idx === index ? { ...item, type: event.target.value as PortfolioLink['type'] } : item))} className="app-input mt-1"><option value="WEBSITE">Website</option><option value="GITHUB">GitHub</option><option value="VIDEO">Video</option><option value="PRODUCT">Sản phẩm</option><option value="OTHER">Khác</option></select></label>
+                        <div className="flex items-end gap-2">
+                          <label className="min-w-0 flex-1 text-xs font-medium">HTTPS URL<input aria-label={`URL portfolio ${index + 1}`} type="url" maxLength={1200} value={link.url} onChange={(event) => setPortfolioLinks((current) => current.map((item, idx) => idx === index ? { ...item, url: event.target.value } : item))} placeholder="https://" className="app-input mt-1" /></label>
+                          <button type="button" aria-label={`Xóa liên kết portfolio ${index + 1}`} onClick={() => setPortfolioLinks((current) => current.filter((_, idx) => idx !== index))} className="min-h-10 rounded-lg border border-line px-3 text-xs font-semibold">Xóa</button>
+                        </div>
+                      </div>)}
+                      {!portfolioLinksValid && <p role="status" className="text-sm text-danger">Nhập tên và địa chỉ HTTPS hợp lệ cho từng liên kết hoặc xóa dòng chưa dùng.</p>}
+                    </section>
+                    <label className="block text-sm font-medium">Kỹ năng liên quan<input value={skills} onChange={(event) => setSkills(event.target.value)} className="app-input mt-2" placeholder="React, TypeScript…" /></label>
+                    <label className="block text-sm font-medium">Giới thiệu ngắn<textarea value={summary} onChange={(event) => setSummary(event.target.value)} rows={3} className="app-input mt-2" /></label>
+                  </div>}
+
+                  {step === 3 && <div className="rounded-2xl bg-surface-2 p-5 text-sm">
+                    <h3 className="font-semibold">Kiểm tra hồ sơ trước khi gửi</h3>
+                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div><dt className="text-xs text-muted">Ứng viên</dt><dd className="mt-1 font-medium">{fullName}</dd></div>
+                      <div><dt className="text-xs text-muted">Email</dt><dd className="mt-1 font-medium">{email}</dd></div>
+                      <div><dt className="text-xs text-muted">CV</dt><dd className="mt-1 break-all font-medium">{cvFile?.name || cvUrl || 'Chưa có'}</dd></div>
+                      <div><dt className="text-xs text-muted">Vị trí</dt><dd className="mt-1 font-medium">{selectedJob.title}</dd></div>
+                      <div><dt className="text-xs text-muted">Điện thoại</dt><dd className="mt-1 font-medium">{phone || 'Chưa cung cấp'}</dd></div>
+                      <div><dt className="text-xs text-muted">Kỹ năng</dt><dd className="mt-1 break-words font-medium">{skills || 'Chưa cung cấp'}</dd></div>
+                      <div className="sm:col-span-2"><dt className="text-xs text-muted">Portfolio &amp; sản phẩm</dt><dd className="mt-1 font-medium">{portfolioLinks.filter((link) => link.label.trim() && /^https:\/\//i.test(link.url)).map((link) => link.label).join(', ') || 'Chưa cung cấp'}</dd></div>
+                      <div className="sm:col-span-2"><dt className="text-xs text-muted">Giới thiệu</dt><dd className="mt-1 whitespace-pre-wrap font-medium">{summary || 'Chưa cung cấp'}</dd></div>
+                    </dl>
+                    <p className="mt-5 text-xs leading-5 text-muted">Thông tin sẽ được chuyển đến hệ thống tuyển dụng để xem xét cho vị trí đã chọn.</p>
+                    <p className="mt-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs leading-5 text-muted">Hệ thống có thể so khớp các cụm kỹ năng đã cấu hình với nội dung bạn cung cấp và CV trích xuất được. Đây chỉ là đối chiếu từ khóa, không xác nhận năng lực hoặc quyết định tuyển dụng; nhà tuyển dụng sẽ xem xét hồ sơ.</p>
+                  </div>}
+
+                  {step === 2 && !step1Valid && <p role="alert">Quay lại để kiểm tra họ tên, email và liên kết CV.</p>}
+                  <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-4">
+                    <button type="button" disabled={submitting} onClick={() => step === 1 ? closeApplication() : setStep(step - 1)} className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium">{step === 1 ? 'Hủy' : 'Quay lại'}</button>
+                    <button type="button" disabled={submitting} onClick={saveDraft} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">Lưu bản nháp</button>
+                    {step < 3 ? (
+                      <button type="submit" disabled={!canContinue} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Tiếp tục <ArrowRight size={15} className="ml-1 inline" /></button>
+                    ) : (
+                      <button type="submit" disabled={submitting || !canSubmit} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{submitting ? 'Đang gửi…' : 'Gửi hồ sơ'}</button>
                     )}
                   </div>
-
-                  <div className="pt-4 border-t border-line/40 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 text-xs text-muted font-medium">
-                      <MapPin className="w-3.5 h-3.5 text-primary" />
-                      <span>{companyLocations.length > 0 ? companyLocations[0].name : 'Văn phòng chính'}</span>
-                      <div className="pt-4 border-t border-line flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenApplyModal(currentJob)}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-primary hover:brightness-105 shadow-sm transition cursor-pointer"
-                        >
-                          <span>Ứng tuyển ngay</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleCompareJob(currentJob._id)}
-                          className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                            compareJobIds.includes(currentJob._id)
-                              ? 'bg-primary/10 text-primary border-primary/40'
-                              : 'bg-surface-2 text-fg border-line hover:bg-surface'
-                          }`}
-                        >
-                          <Scale className="w-3.5 h-3.5" />
-                          <span>{compareJobIds.includes(currentJob._id) ? 'Đã chọn so sánh' : 'So sánh vị trí'}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleCompareJob(job._id)}
-                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                          compareJobIds.includes(job._id)
-                            ? 'bg-primary/10 text-primary border-primary/40'
-                            : 'bg-surface-2 text-muted border-line hover:text-fg'
-                        }`}
-                      >
-                        <Scale className="w-3.5 h-3.5" />
-                        <span>{compareJobIds.includes(job._id) ? 'Đã chọn' : 'So sánh'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenApplyModal(job)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-primary border border-line shadow-sm transition cursor-pointer"
-                      >
-                        <span>Ứng tuyển ngay</span>
-                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
-                      </button>
-                    </div>
-                  </div>
-                                                      )}
-                                                    </div>
-              ))}
-                                                </div>
-                                                );
-            })()
-          )}
-                                              </div>
-                                            </section>
-
-                                            {/* 8. MODAL ỨNG TUYỂN TRỰC TUYẾN KÈM AI ATS */}
-                                            {isApplyModalOpen && selectedJob && (
-                                              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-                                                <div className="w-full max-w-xl bg-surface border border-line rounded-3xl shadow-sm-lg p-6 sm:p-8 space-y-6 max-h-[92vh] overflow-y-auto text-fg">
-                                                  <div className="flex items-center justify-between pb-4 border-b border-line">
-                                                    <div>
-                                                      <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">Nộp hồ sơ ứng tuyển</span>
-                                                      <h3 className="text-xl font-bold text-fg mt-0.5 font-display">{selectedJob.title}</h3>
-                                                    </div>
-                                                    <button
-                                                      type="button"
-                                                      onClick={() => setIsApplyModalOpen(false)}
-                                                      className="p-1.5 rounded-xl border border-line text-muted hover:text-fg hover:bg-surface-2 transition cursor-pointer"
-                                                    >
-                                                      <X className="w-5 h-5" />
-                                                    </button>
-                                                  </div>
-
-                                                  {applySuccessMessage ? (
-                                                    <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm space-y-4 text-center">
-                                                      <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
-                                                      <p className="leading-relaxed font-semibold">{applySuccessMessage}</p>
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => setIsApplyModalOpen(false)}
-                                                        className="px-6 py-2.5 rounded-xl bg-primary text-white border border-line font-bold text-xs shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition cursor-pointer"
-                                                      >
-                                                        Đóng cửa sổ
-                                                      </button>
-                                                    </div>
-                                                  ) : (
-                                                    <form onSubmit={handleSubmitApplication} className="space-y-5 text-xs">
-                                                      {/* Thanh tiến trình 3 bước Application Studio (PX07) */}
-                                                      <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-surface-2 border border-line">
-                                                        {[
-                                                          { id: 1 as const, label: '01 Thông tin' },
-                                                          { id: 2 as const, label: '02 CV & Kỹ năng' },
-                                                          { id: 3 as const, label: '03 Xác nhận' },
-                                                        ].map((s) => (
-                                                          <button
-                                                            key={s.id}
-                                                            type="button"
-                                                            onClick={() => setApplyStep(s.id)}
-                                                            className={`py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer ${applyStep === s.id
-                                                              ? 'bg-primary text-on-primary shadow-xs'
-                                                              : 'text-muted hover:text-fg'
-                                                              }`}
-                                                          >
-                                                            {s.label}
-                                                          </button>
-                                                        ))}
-                                                      </div>
-
-                                                      {applyStep === 1 && (
-                                                        <div className="space-y-4">
-                                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                            <div className="space-y-1.5">
-                                                              <label className="text-fg font-bold">Họ và tên <span className="text-rose-500">*</span></label>
-                                                              <input
-                                                                type="text"
-                                                                required
-                                                                value={fullName}
-                                                                onChange={(e) => setFullName(e.target.value)}
-                                                                placeholder="Ví dụ: Nguyễn Văn An"
-                                                                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted focus:outline-none focus:border-primary font-medium"
-                                                              />
-                                                            </div>
-                                                            <div className="space-y-1.5">
-                                                              <label className="text-fg font-bold">Email liên hệ <span className="text-rose-500">*</span></label>
-                                                              <input
-                                                                type="email"
-                                                                required
-                                                                value={email}
-                                                                onChange={(e) => setEmail(e.target.value)}
-                                                                placeholder="an.nguyen@example.com"
-                                                                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted focus:outline-none focus:border-primary font-medium"
-                                                              />
-                                                            </div>
-                                                          </div>
-
-                                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                            <div className="space-y-1.5">
-                                                              <label className="text-fg font-bold">Số điện thoại <span className="text-rose-500">*</span></label>
-                                                              <input
-                                                                type="tel"
-                                                                required
-                                                                value={phone}
-                                                                onChange={(e) => setPhone(e.target.value)}
-                                                                placeholder="0912 345 678"
-                                                                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted focus:outline-none focus:border-primary font-medium"
-                                                              />
-                                                            </div>
-                                                            <div className="space-y-1.5">
-                                                              <label className="text-fg font-bold">Số năm kinh nghiệm</label>
-                                                              <input
-                                                                type="text"
-                                                                value={experience}
-                                                                onChange={(e) => setExperience(e.target.value)}
-                                                                placeholder="Ví dụ: 2 năm làm việc với React/NodeJS"
-                                                                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted focus:outline-none focus:border-primary font-medium"
-                                                              />
-                                                            </div>
-                                                          </div>
-                                                        </div>
-                                                      )}
-
-                                                      {applyStep === 2 && (
-                                                        <div className="space-y-4">
-                                                          <div className="space-y-1.5">
-                                                            <label className="text-fg font-bold">Kỹ năng chuyên môn chính</label>
-                                                            <input
-                                                              type="text"
-                                                              value={skills}
-                                                              onChange={(e) => setSkills(e.target.value)}
-                                                              placeholder="Python, ReactJS, MongoDB, MediaPipe, Docker..."
-                                                              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted focus:outline-none focus:border-primary font-medium"
-                                                            />
-                                                          </div>
-
-                                                          <div className="space-y-1.5">
-                                                            <label className="text-fg font-bold">Giới thiệu ngắn về bản thân</label>
-                                                            <textarea
-                                                              rows={2}
-                                                              value={summary}
-                                                              onChange={(e) => setSummary(e.target.value)}
-                                                              placeholder="Tóm tắt kinh nghiệm nổi bật hoặc điều bạn mong muốn đóng góp..."
-                                                              className="w-full px-3.5 py-2 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted focus:outline-none focus:border-primary font-medium"
-                                                            />
-                                                          </div>
-
-                                                          {/* Tải CV File hoặc URL */}
-                                                          <div className="space-y-2 pt-1">
-                                                            <label className="text-fg font-bold">Tệp CV đính kèm (PDF / Word) <span className="text-rose-500">*</span></label>
-                                                            <div className="p-4 rounded-2xl border-2 border-dashed border-line bg-surface-2 text-center hover:border-primary transition">
-                                                              <input
-                                                                type="file"
-                                                                accept=".pdf,.doc,.docx"
-                                                                id="cvFileInput"
-                                                                className="hidden"
-                                                                onChange={(e) => {
-                                                                  const file = e.target.files?.[0];
-                                                                  if (file) setCvFile(file);
-                                                                }}
-                                                              />
-                                                              <label htmlFor="cvFileInput" className="cursor-pointer space-y-2 block">
-                                                                <Upload className="w-7 h-7 text-primary mx-auto" />
-                                                                <div className="text-xs text-fg font-semibold">
-                                                                  {cvFile ? <b className="text-emerald-600 dark:text-emerald-400 font-mono">{cvFile.name}</b> : 'Bấm để chọn tệp CV từ thiết bị của bạn'}
-                                                                </div>
-                                                                <div className="text-[10px] text-muted font-mono">Định dạng hỗ trợ: PDF, DOCX (Tối đa 10MB)</div>
-                                                              </label>
-                                                            </div>
-                                                          </div>
-
-                                                          <div className="space-y-1.5">
-                                                            <label className="text-muted font-medium">Hoặc liên kết CV trực tuyến (Google Drive, LinkedIn)</label>
-                                                            <input
-                                                              type="url"
-                                                              value={cvUrl}
-                                                              onChange={(e) => setCvUrl(e.target.value)}
-                                                              placeholder="https://drive.google.com/file/..."
-                                                              className="w-full px-3.5 py-2 rounded-xl bg-surface-2 border border-line text-fg placeholder:text-muted text-xs focus:outline-none focus:border-primary font-medium"
-                                                            />
-                                                          </div>
-                                                        </div>
-                                                      )}
-
-                                                      {applyStep === 3 && (
-                                                        <div className="p-4 rounded-2xl border border-line bg-surface-2 space-y-3">
-                                                          <div className="flex items-center gap-3 pb-3 border-b border-line">
-                                                            <div className="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">
-                                                              {(fullName || 'U').charAt(0).toUpperCase()}
-                                                            </div>
-                                                            <div>
-                                                              <div className="text-sm font-bold text-fg">{fullName || 'Chưa nhập họ tên'}</div>
-                                                              <div className="text-[11px] text-muted font-mono">
-                                                                {email || 'Chưa có email'} • {phone || 'Chưa có SĐT'}
-                                                              </div>
-                                                            </div>
-                                                          </div>
-                                                          <div className="space-y-1 text-xs">
-                                                            <div><span className="text-muted">Vị trí ứng tuyển: </span><strong className="text-fg">{selectedJob.title}</strong></div>
-                                                            <div><span className="text-muted">Kinh nghiệm: </span><span className="text-fg">{experience || 'Chưa khai báo'}</span></div>
-                                                            <div><span className="text-muted">Kỹ năng: </span><span className="text-fg">{skills || 'Chưa khai báo'}</span></div>
-                                                            <div><span className="text-muted">Tệp CV / Link: </span><span className="font-mono text-primary">{cvFile?.name || cvUrl || 'Chưa đính kèm'}</span></div>
-                                                          </div>
-                                                          <p className="text-[11px] text-muted pt-2 border-t border-line">
-                                                            Thông tin của bạn chỉ dùng cho mục đích tuyển dụng theo chính sách bảo mật dữ liệu cá nhân.
-                                                          </p>
-                                                        </div>
-                                                      )}
-
-                                                      <div className="pt-4 flex items-center justify-between gap-3 border-t border-line">
-                                                        <button
-                                                          type="button"
-                                                          onClick={() => (applyStep > 1 ? setApplyStep((applyStep - 1) as 1 | 2) : setIsApplyModalOpen(false))}
-                                                          className="px-4 py-2.5 rounded-xl border border-line text-muted hover:text-fg hover:bg-surface-2 transition font-bold cursor-pointer"
-                                                        >
-                                                          {applyStep > 1 ? 'Quay lại' : 'Hủy bỏ'}
-                                                        </button>
-                                                        {applyStep < 3 ? (
-                                                          <button
-                                                            type="button"
-                                                            onClick={() => setApplyStep((applyStep + 1) as 2 | 3)}
-                                                            className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold shadow-sm transition cursor-pointer"
-                                                          >
-                                                            Tiếp tục &rarr;
-                                                          </button>
-                                                        ) : (
-                                                          <button
-                                                            type="submit"
-                                                            disabled={isSubmitting}
-                                                            className="px-6 py-2.5 rounded-xl bg-primary text-white border border-line font-bold shadow-sm transition disabled:opacity-50 cursor-pointer"
-                                                          >
-                                                            {isSubmitting ? 'Đang gửi hồ sơ...' : 'Gửi hồ sơ ứng tuyển'}
-                                                          </button>
-                                                        )}
-                                                      </div>
-                                                    </form>
-                                                  )}
-                                                </div>
-                                              </div>
-                                            )}
-
-                                            {/* Thanh nổi so sánh vị trí (PX09) & Trợ lý tuyển dụng công khai PeopleAI Career (EX05) */}
-                                            {compareJobIds.length > 0 && (
-                                              <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-surface border border-primary/30 shadow-xl flex items-center gap-3 animate-fadeIn">
-                                                <Scale className="w-4 h-4 text-primary" />
-                                                <span className="text-xs font-bold text-fg">Đã chọn {compareJobIds.length}/3 vị trí</span>
-                                                <button
-                                                  type="button"
-                                                  onClick={() => setIsCompareOpen(true)}
-                                                  disabled={compareJobIds.length < 2}
-                                                  className="px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-semibold disabled:opacity-40 cursor-pointer"
-                                                >
-                                                  So sánh ngay
-                                                </button>
-                                                <button
-                                                  type="button"
-                                                  onClick={() => setCompareJobIds([])}
-                                                  className="p-1 rounded-lg text-muted hover:text-fg cursor-pointer"
-                                                  aria-label="Xóa danh sách so sánh"
-                                                >
-                                                  <X className="w-4 h-4" />
-                                                </button>
-                                              </div>
-                                            )}
-
-                                            {isCompareOpen && comparedJobs.length >= 2 && (
-                                              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-                                                <div className="w-full max-w-4xl bg-surface border border-line rounded-3xl p-6 space-y-5 max-h-[90vh] overflow-y-auto text-fg">
-                                                  <div className="flex items-center justify-between border-b border-line pb-3">
-                                                    <div className="flex items-center gap-2">
-                                                      <Scale className="w-5 h-5 text-primary" />
-                                                      <h3 className="text-lg font-bold font-display">So sánh cơ hội nghề nghiệp</h3>
-                                                    </div>
-                                                    <button
-                                                      type="button"
-                                                      onClick={() => setIsCompareOpen(false)}
-                                                      className="p-1.5 rounded-xl border border-line text-muted hover:text-fg cursor-pointer"
-                                                    >
-                                                      <X className="w-4 h-4" />
-                                                    </button>
-                                                  </div>
-                                                  <div className={`grid grid-cols-1 ${comparedJobs.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
-                                                    {comparedJobs.map((job) => (
-                                                      <div key={job._id} className="p-4 rounded-2xl border border-line bg-bg space-y-3">
-                                                        <div>
-                                                          <span className="text-[10px] font-mono font-bold text-primary">{job.departmentId?.name || 'Công nghệ'}</span>
-                                                          <h4 className="text-sm font-bold text-fg mt-0.5">{job.title}</h4>
-                                                        </div>
-                                                        <div className="text-xs">
-                                                          <span className="text-muted">Mức lương: </span>
-                                                          <span className="font-bold text-fg">
-                                                            {job.salaryRange ? `${formatVND(job.salaryRange.min)} - ${formatVND(job.salaryRange.max)}` : 'Thỏa thuận'}
-                                                          </span>
-                                                        </div>
-                                                        <div className="text-xs">
-                                                          <span className="text-muted">Kinh nghiệm: </span>
-                                                          <span className="font-semibold text-fg">{job.requirements?.experienceYears ?? 1}+ năm</span>
-                                                        </div>
-                                                        <div className="flex flex-wrap gap-1">
-                                                          {(job.requirements?.skills || []).slice(0, 5).map((s, i) => (
-                                                            <span key={i} className="px-2 py-0.5 rounded-md bg-surface border border-line text-[10px] font-mono">
-                                                              {s}
-                                                            </span>
-                                                          ))}
-                                                        </div>
-                                                        <button
-                                                          type="button"
-                                                          onClick={() => {
-                                                            setIsCompareOpen(false);
-                                                            handleOpenApplyModal(job);
-                                                          }}
-                                                          className="w-full py-2 rounded-xl bg-primary text-on-primary text-xs font-bold cursor-pointer"
-                                                        >
-                                                          Ứng tuyển vị trí này
-                                                        </button>
-                                                      </div>
-                                                    ))}
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            )}
-
-                                            {/* Trợ lý tuyển dụng công khai PeopleAI Career (EX05) */}
-                                            <div className="fixed bottom-5 right-5 z-40">
-                                              {careerChatOpen ? (
-                                                <div className="w-80 sm:w-96 rounded-3xl border border-line bg-surface shadow-2xl overflow-hidden animate-fadeIn">
-                                                  <div className="px-4 py-3 bg-surface-2 border-b border-line flex items-center justify-between">
-                                                    <div className="flex items-center gap-2.5">
-                                                      <PeopleAIOrb size="sm" state="idle" />
-                                                      <div>
-                                                        <div className="text-xs font-bold text-fg">PeopleAI Career</div>
-                                                        <div className="text-[10px] text-muted">Giải đáp tuyển dụng &amp; văn hóa</div>
-                                                      </div>
-                                                    </div>
-                                                    <button
-                                                      type="button"
-                                                      onClick={() => setCareerChatOpen(false)}
-                                                      className="p-1 rounded-lg text-muted hover:text-fg cursor-pointer"
-                                                    >
-                                                      <X className="w-4 h-4" />
-                                                    </button>
-                                                  </div>
-                                                  <div className="p-4 space-y-3 text-xs">
-                                                    <div className="p-3 rounded-2xl bg-bg border border-line text-fg leading-relaxed">
-                                                      {careerReply}
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-1.5">
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => answerCareerQuestion('jobs')}
-                                                        className="px-2.5 py-1.5 rounded-xl bg-primary/10 text-primary font-semibold hover:bg-primary/15 cursor-pointer"
-                                                      >
-                                                        Vị trí đang tuyển?
-                                                      </button>
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => answerCareerQuestion('location')}
-                                                        className="px-2.5 py-1.5 rounded-xl bg-primary/10 text-primary font-semibold hover:bg-primary/15 cursor-pointer"
-                                                      >
-                                                        Địa điểm làm việc?
-                                                      </button>
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => answerCareerQuestion('process')}
-                                                        className="px-2.5 py-1.5 rounded-xl bg-primary/10 text-primary font-semibold hover:bg-primary/15 cursor-pointer"
-                                                      >
-                                                        Quy trình phỏng vấn?
-                                                      </button>
-                                                      <button
-                                                        type="button"
-                                                        onClick={() => answerCareerQuestion('benefits')}
-                                                        className="px-2.5 py-1.5 rounded-xl bg-primary/10 text-primary font-semibold hover:bg-primary/15 cursor-pointer"
-                                                      >
-                                                        Đãi ngộ 2026?
-                                                      </button>
-                                                    </div>
-                                                  </div>
-                                                </div>
-                                              ) : (
-                                                <button
-                                                  type="button"
-                                                  onClick={() => setCareerChatOpen(true)}
-                                                  aria-label="Mở trợ lý tuyển dụng PeopleAI Career"
-                                                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface border border-line shadow-lg hover:border-primary transition cursor-pointer"
-                                                >
-                                                  <PeopleAIOrb size="sm" state="idle" />
-                                                  <span className="text-xs font-bold text-fg hidden sm:inline">Hỏi đáp tuyển dụng</span>
-                                                  <MessageCircle className="w-4 h-4 text-primary sm:hidden" />
-                                                </button>
-                                              )}
-                                            </div>
-
-                                            {/* 9. CHÂN TRANG THÔNG TIN DOANH NGHIỆP */}
-                                            <footer className="bg-surface-2 border-t border-line text-xs text-muted py-16">
-                                              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-                                                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                                                  <div className="space-y-4 md:col-span-1">
-                                                    <div className="flex items-center gap-3">
-                                                      <div className="w-9 h-9 rounded-xl bg-primary text-white border border-line flex items-center justify-center shadow-sm">
-                                                        <Sparkles className="w-5 h-5 text-fg" strokeWidth={2.5} />
-                                                      </div>
-                                                      <span className="font-extrabold text-base text-fg font-display">PeopleInsight AI</span>
-                                                    </div>
-                                                    <p className="text-muted text-xs leading-relaxed font-medium">
-                                                      Nền tảng quản trị nhân sự doanh nghiệp tích hợp trí tuệ nhân tạo, tối ưu hóa điểm danh FaceID Kiosk, tính lương chuẩn mực 2026 và dự báo thôi việc ML.
-                                                    </p>
-                                                  </div>
-
-                                                  <div className="space-y-3">
-                                                    <h4 className="font-bold text-fg text-sm uppercase tracking-wider font-mono">Văn phòng làm việc</h4>
-                                                    <ul className="space-y-2 text-muted leading-relaxed font-medium">
-                                                      <li className="flex items-start gap-1.5">
-                                                        <span className="text-primary font-bold shrink-0">📍</span>
-                                                        <span><strong className="text-fg">Trụ sở chính:</strong> {locationDisplayText}</span>
-                                                      </li>
-                                                    </ul>
-                                                  </div>
-
-                                                  <div className="space-y-3">
-                                                    <h4 className="font-bold text-fg text-sm uppercase tracking-wider font-mono">Liên hệ tuyển dụng</h4>
-                                                    <ul className="space-y-2 text-muted leading-relaxed font-medium">
-                                                      <li>Hotline: <span className="text-fg font-bold font-mono">(+84) 24-7303-9996</span></li>
-                                                      <li>Email HR: <span className="text-primary font-bold font-mono">tuyendung@peopleinsight.vn</span></li>
-                                                      <li>Thời gian làm việc: Thứ Hai - Thứ Sáu (08:30 - 17:30)</li>
-                                                    </ul>
-                                                  </div>
-
-                                                  <div className="space-y-3">
-                                                    <h4 className="font-bold text-fg text-sm uppercase tracking-wider font-mono">Đồ án Tốt nghiệp CNTT</h4>
-                                                    <p className="text-muted leading-relaxed font-medium">
-                                                      Trường Đại học Nguyễn Trãi — Khoa CNTT &amp; Chuyển đổi số.
-                                                      <br />Sinh viên: <strong className="text-fg">Nguyễn Anh Tuấn</strong> (MSV: 2310900113).
-                                                      <br />GVHD: <strong className="text-fg">ThS. Lê Trọng Nhất</strong>.
-                                                    </p>
-                                                  </div>
-                                                </div>
-
-                                                <div className="pt-8 border-t border-line/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted font-medium">
-                                                  <div>© 2026 PeopleInsight AI. Mọi quyền được bảo lưu theo Luật Bảo vệ dữ liệu cá nhân.</div>
-                                                  <div className="flex items-center gap-6 font-mono font-bold">
-                                                    <a href="#about" className="hover:text-primary transition">Về chúng tôi</a>
-                                                    <a href="#culture" className="hover:text-primary transition">Văn hóa doanh nghiệp</a>
-                                                    <a href="#perks" className="hover:text-primary transition">Chính sách 2026</a>
-                                                    <a href="#jobs" className="hover:text-primary transition">Cơ hội việc làm</a>
-                                                  </div>
-                                                </div>
-                                              </div>
-                                            </footer>
-                                          </div>
-                                        );
+                </form>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  );
 };
-
-                                        export default LandingPage;
