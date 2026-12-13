@@ -22,7 +22,6 @@ const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default:
 const DepartmentsPage = lazy(() => import('./pages/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage })));
 const LocationsPage = lazy(() => import('./pages/LocationsPage').then((m) => ({ default: m.LocationsPage })));
 const KioskPage = lazy(() => import('./pages/KioskPage').then((m) => ({ default: m.KioskPage })));
-const SpikeFaceBench = lazy(() => import('./features/face/SpikeFaceBench').then((m) => ({ default: m.SpikeFaceBench })));
 const LearningPage = lazy(() => import('./pages/LearningPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage').then((m) => ({ default: m.AttendancePage })));
 const LeaveRequestsPage = lazy(() => import('./pages/LeaveRequestsPage').then((m) => ({ default: m.LeaveRequestsPage })));
@@ -64,8 +63,8 @@ export const App: React.FC = () => {
               <Routes>
               {/* 1. Public Routes: Bất kỳ ai cũng có thể xem & nộp CV */}
               <Route path="/careers" element={<LandingPage />} />
-              <Route path="/about" element={<LandingPage />} />
-              <Route path="/landing" element={<LandingPage />} />
+              <Route path="/about" element={<Navigate to="/careers" replace />} />
+              <Route path="/landing" element={<Navigate to="/careers" replace />} />
               <Route path="/newsroom" element={<NewsroomPage />} />
               <Route path="/newsroom/:slug" element={<NewsroomPage />} />
               <Route path="/candidate-portal" element={<CandidatePortalPage />} />
@@ -85,9 +84,6 @@ export const App: React.FC = () => {
               {/* 2. Root Route: Landing Page cho khách / AppLayout cho nhân viên */}
               <Route path="/" element={<HomeOrLanding />}>
                 <Route index element={<DashboardPage />} />
-
-                {/* Spike FaceID Benchmark */}
-                <Route path="face-bench" element={<SpikeFaceBench />} />
 
                 {/* Quản lý Nhân sự */}
                 <Route

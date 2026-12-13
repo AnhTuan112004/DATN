@@ -224,10 +224,10 @@ export const DashboardPage: React.FC = () => {
     if (signal?.cancelled) return;
     const myRequests = myRequestsResult?.items || [];
     const pendingRequests = pendingResult?.items || [];
-    const pendingTotal = pendingResult?.pagination.total || 0;
+    const pendingTotal = pendingResult?.pagination?.total || 0;
     const attendance = attendanceResult?.data || null;
     const attendanceHistory = historyResult?.data || [];
-    const activeEmployees = employeesResult?.stats?.activeCount ?? employeesResult?.pagination.total ?? null;
+    const activeEmployees = employeesResult?.stats?.activeCount ?? employeesResult?.pagination?.total ?? null;
     const payroll = payrollResult?.data || null;
     const openJobs = recruitmentResult?.data?.filter((job) => job.status === 'OPEN') || [];
     const recruitmentSummary = recruitmentResult ? {
