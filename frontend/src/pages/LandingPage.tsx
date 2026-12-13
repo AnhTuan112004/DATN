@@ -524,7 +524,7 @@ export const LandingPage: React.FC = () => {
             {careerContent?.brand?.logoUrl ? <img src={careerContent.brand.logoUrl} alt="" className="h-10 max-w-36 object-contain" /> : <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="40" height="40" loading="eager" decoding="async" className="h-10 w-10 shrink-0 object-contain" />}
             <span className="truncate font-display text-lg font-bold tracking-tight">{careerContent?.companyName || <>PeopleInsight <span className="text-primary">AI</span></>}</span>
           </a>
-          <nav className={`${menuOpen ? 'absolute inset-x-0 top-[71px] flex flex-col bg-surface p-4' : 'hidden'} gap-5 text-sm font-medium text-muted md:static md:flex md:flex-row md:items-center md:bg-transparent md:p-0`}>
+          <nav className={`${menuOpen ? 'absolute inset-x-0 top-[71px] flex flex-col border-b border-line bg-surface p-4 shadow-lg' : 'hidden'} gap-4 text-sm font-medium text-muted md:static md:flex md:flex-row md:items-center md:gap-5 md:border-none md:bg-transparent md:p-0 md:shadow-none`}>
             <a href="#story" onClick={() => setMenuOpen(false)} className="hover:text-primary">Câu chuyện</a>
             <a href="#culture" onClick={() => setMenuOpen(false)} className="hover:text-primary">Văn hóa</a>
             <a href="#teams" onClick={() => setMenuOpen(false)} className="hover:text-primary">Đội nhóm</a>
@@ -532,12 +532,22 @@ export const LandingPage: React.FC = () => {
             <a href="/newsroom" onClick={() => setMenuOpen(false)} className="hover:text-primary">Tin tức</a>
             <a href="/candidate-portal" onClick={() => setMenuOpen(false)} className="hover:text-primary">Hồ sơ ứng tuyển</a>
             <a href="#jobs" onClick={() => setMenuOpen(false)} className="hover:text-primary">Việc làm</a>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                navigate(isAuthenticated ? '/' : '/login');
+              }}
+              className="mt-1 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:brightness-105 sm:hidden"
+            >
+              {isAuthenticated ? 'Vào ứng dụng' : 'Đăng nhập hệ thống'} <ArrowUpRight size={16} />
+            </button>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <PWAInstallAction />
             <ThemeToggle />
-            <button type="button" onClick={() => navigate(isAuthenticated ? '/' : '/login')} className="hidden min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:brightness-105 sm:inline-flex">
-              {isAuthenticated ? 'Vào ứng dụng' : 'Đăng nhập'} <ArrowUpRight size={16} />
+            <button type="button" onClick={() => navigate(isAuthenticated ? '/' : '/login')} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-semibold text-white transition hover:brightness-105 sm:gap-2 sm:px-4 sm:text-sm">
+              {isAuthenticated ? 'Vào ứng dụng' : 'Đăng nhập'} <ArrowUpRight size={15} />
             </button>
             <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 place-items-center rounded-xl border border-line md:hidden" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}>
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
