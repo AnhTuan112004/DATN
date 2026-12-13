@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://peopleinsight-backend.onrender.com/api/$1"
+      "destination": "https://datn-vvir.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
