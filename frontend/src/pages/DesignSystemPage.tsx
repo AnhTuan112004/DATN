@@ -9,6 +9,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { THEME_OPTIONS } from '../components/common/ThemeToggle';
 import { PeopleAIOrb, PeopleAIOrbState } from '../components/common/PeopleAIOrb';
+import { editorialPhotos } from '../components/careers/editorialPhotos';
 import { BrandWallpaper } from '../components/common/BrandWallpaper';
 import { PEOPLE_AI_MASCOT_POSES, PeopleAIMascot } from '../components/common/PeopleAIMascot';
 import { EmptyState, SkeletonBlock } from '../components/common/UiStates';
@@ -213,9 +214,9 @@ const conceptPhotoReferences = [
 ].map(({ title, src }, index) => ({ title, src, code: `MEDIA${String(index + 1).padStart(2, '0')}` })); // taste-skill-ignore: MEDIA IDs distinguish the nine design-reference assets in the V1.6 catalog.
 
 const exclusiveArtPlan = [
-  { code: 'ART01', name: 'Đội ngũ công ty', target: 12, current: 'Có 4 ảnh concept AI và 4 ảnh stock concept trong thư viện CMS; chưa có ảnh nhân viên PeopleInsight được duyệt.', type: 'Có concept · thiếu tư liệu doanh nghiệp' },
-  { code: 'ART02', name: 'Không gian văn phòng', target: 12, current: 'Có 6 ảnh concept AI và 1 ảnh stock concept trong CMS; địa điểm PeopleInsight chưa được xác minh bằng ảnh đã duyệt.', type: 'Có concept · thiếu tư liệu doanh nghiệp' },
-  { code: 'ART03', name: 'Hoạt động và văn hóa', target: 16, current: 'Có 16 minh họa vector concept và 2 ảnh stock concept trong CMS; chưa có ảnh hoạt động PeopleInsight thật đã duyệt.', type: 'Có concept · thiếu tư liệu doanh nghiệp' },
+  { code: 'ART01', name: 'Đội ngũ công ty', target: 12, current: 'Có 8 ảnh AI và 4 ảnh stock trong CMS. chưa có ảnh nhân viên PeopleInsight được duyệt.', type: 'Có concept · thiếu tư liệu doanh nghiệp' },
+  { code: 'ART02', name: 'Không gian văn phòng', target: 12, current: 'Có 11 ảnh AI và 1 ảnh stock trong CMS. địa điểm PeopleInsight chưa được xác minh bằng ảnh đã duyệt.', type: 'Có concept · thiếu tư liệu doanh nghiệp' },
+  { code: 'ART03', name: 'Hoạt động và văn hóa', target: 16, current: 'Có 14 ảnh AI, 2 ảnh stock và 16 minh họa vector trong CMS. chưa có ảnh hoạt động PeopleInsight thật đã duyệt.', type: 'Có concept · thiếu tư liệu doanh nghiệp' },
   { code: 'ART04', name: 'Giới thiệu phòng ban', target: 8, current: '8 minh họa vector đang dùng trên Careers; CMS có thể thay bằng ảnh đã duyệt.', type: 'Đã có trong giao diện · vector' },
   { code: 'ART05', name: 'Trình diễn HRTech', target: 16, current: '16 ảnh chụp từ route sản phẩm thật; dùng phản hồi API demo tổng hợp, không có hồ sơ doanh nghiệp.', type: 'Đã có trong giao diện · screenshot demo' },
   { code: 'ART06', name: 'Hero Careers', target: 6, current: '6 concept vector trong Visual Lab; một biến thể đang dùng ở Careers.', type: 'Đã có trong giao diện · vector' },
@@ -234,12 +235,17 @@ const producedArtPacks: Array<{ code: string; title: string; folder: string; des
   {
     code: 'ART01', title: 'Đội ngũ công ty · concept AI bổ sung', folder: 'team-concepts', format: 'webp',
     description: 'Ảnh editorial concept AI bổ sung cho thư viện Careers CMS. Đây là ảnh minh họa, không phải ảnh nhân viên thật của PeopleInsight AI.',
-    items: [['art01-welcome-teammate', 'Chào đón thành viên mới tại studio']],
+    items: [...editorialPhotos('team').map(({ id, title }): [string, string] => [id, title]), ['art01-welcome-teammate', 'Chào đón thành viên mới tại studio']],
   },
   {
     code: 'ART02', title: 'Không gian văn phòng · concept AI bổ sung', folder: 'office-concepts', format: 'webp',
     description: 'Ảnh không gian làm việc concept AI bổ sung cho thư viện Careers CMS. Đây là ảnh minh họa, không phải văn phòng thực tế đã xác minh.',
-    items: [['art02-open-tech-office', 'Không gian làm việc mở nhiều ánh sáng'], ['art02-collaboration-nook', 'Góc thảo luận nhỏ có vách tiêu âm']],
+    items: [...editorialPhotos('office').map(({ id, title }): [string, string] => [id, title]), ['art02-open-tech-office', 'Không gian làm việc mở nhiều ánh sáng'], ['art02-collaboration-nook', 'Góc thảo luận nhỏ có vách tiêu âm']],
+  },
+  {
+    code: 'ART03-photo', title: 'Hoạt động và văn hóa · ảnh AI', folder: 'culture-concepts', format: 'webp',
+    description: 'Hình minh họa hoạt động đội nhóm do AI tạo.',
+    items: editorialPhotos('culture').map(({ id, title }) => [id, title]),
   },
   {
     code: 'ART03', title: 'Hoạt động và văn hóa · 16 concept vector', folder: 'culture-scenes',

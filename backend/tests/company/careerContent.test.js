@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { Department } from '../../src/models/Department.js';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../../src/app.js';
@@ -51,6 +52,80 @@ describe('Careers CMS permissions, validation and public publishing', () => {
   });
 
   const auth = (role) => ({ Authorization: `Bearer ${tokens.get(role)}` });
+
+  it('only publishes approved product video and preserves metadata from older clients', async () => {
+    const product = { id: 'film', title: 'PeopleInsight', category: 'HRTech', description: 'Giới thiệu sản phẩm', status: 'PUBLISHED' };
+    const metadata = { videoUrl: 'https://example.test/film.mp4', technologies: ['React', 'Node.js'], teamName: 'Studio QA' };
+    const save = changes => request(app).put('/api/companies/career-content').set(auth(ROLES.HR_MANAGER)).send({ products: [{ ...product, ...changes }] });
+    const read = async () => (await request(app).get('/api/recruitment/public/content').expect(200)).body.data.products[0];
+    await save({ videoUrl: 'javascript:void(0)' }).expect(400);
+    await save({ ...metadata }).expect(200);
+    expect(await read()).not.toHaveProperty('videoUrl');
+    await save({ ...metadata, videoApproved: true, status: 'DRAFT' }).expect(200);
+    expect(await read()).toBeUndefined();
+    await save({ ...metadata, videoApproved: true }).expect(200);
+    await save({}).expect(200);
+    expect(await read()).toMatchObject(metadata);
+    await save({ videoUrl: 'https://example.test/new.mp4' }).expect(200);
+    expect(await read()).not.toHaveProperty('videoUrl');
+  });
+
+  it('publishes recruiter work details consistently and protects edits', async () => {
+    const department = await tenantStore.run({ companyId: company.id }, () => Department.create({
+      companyId: company.id, code: 'DEV', name: 'Phát triển',
+    }));
+    const workDetails = { mode: 'HYBRID', location: 'Hà Nội', growth: 'Đào tạo chuyên sâu' };
+    const payload = { title: 'Developer', departmentId: department.id, jobDescription: 'Web', workDetails };
+    const base = '/api/recruitment/jobs';
+    await request(app).post(base).set(auth(ROLES.CEO)).send({ ...payload, workDetails: { mode: 'OTHER' } }).expect(400);
+    const created = await request(app).post(base).set(auth(ROLES.HR_MANAGER)).send(payload).expect(201);
+    const id = created.body.data._id;
+    const patch = (role, body) => request(app).patch(base + '/' + id + '/work-details').set(auth(role)).send(body);
+    for (const role of [ROLES.MANAGER, ROLES.EMPLOYEE]) await patch(role, { location: 'X' }).expect(403);
+    await patch(ROLES.CEO, { candidates: [] }).expect(400);
+    await patch(ROLES.CEO, { growth: 'x'.repeat(601) }).expect(400);
+    await patch(ROLES.HR_MANAGER, { location: '  Đà Nẵng  ' }).expect(200);
+    const other = jwt.sign({ role: ROLES.CEO, companyId: new mongoose.Types.ObjectId().toString(), userId: new mongoose.Types.ObjectId().toString() }, config.jwt.accessSecret, { expiresIn: '1h' });
+    await request(app).patch(base + '/' + id + '/work-details').set('Authorization', 'Bearer ' + other).send({ location: '' }).expect(404);
+    const list = await request(app).get('/api/recruitment/public/jobs').expect(200);
+    const detail = await request(app).get('/api/recruitment/public/jobs/' + id).expect(200);
+    for (const job of [list.body.data.find(item => item._id === id), detail.body.data]) {
+      expect(job.workDetails).toEqual({ ...workDetails, location: 'Đà Nẵng' });
+      expect(job).not.toHaveProperty('candidates');
+    }
+    const cleared = await patch(ROLES.CEO, { growth: '' }).expect(200);
+    expect(cleared.body.data.workDetails.growth).toBe('');
+    await request(app).delete(base + '/' + id).set(auth(ROLES.CEO)).expect(200);
+  });
+
+  it('keeps team stories private until consent and removes them on withdrawal', async () => {
+    const team = { departmentId: new mongoose.Types.ObjectId().toString(), memberStory: 'Chia sẻ cá nhân', productsSummary: 'Cổng tuyển dụng', workEnvironment: 'Làm việc nhóm' };
+    for (const storyConsent of [false, true, false]) {
+      await request(app).put('/api/companies/career-content').set(auth(ROLES.HR_MANAGER))
+        .send({ departmentHighlights: [{ ...team, storyConsent }] }).expect(200);
+      const response = await request(app).get('/api/recruitment/public/content').expect(200);
+      const published = response.body.data.departmentHighlights[0];
+      expect(published.productsSummary).toBe(team.productsSummary);
+      expect(published).not.toHaveProperty('storyConsent');
+      if (storyConsent) expect(published.memberStory).toBe(team.memberStory);
+      else expect(JSON.stringify(response.body)).not.toContain(team.memberStory);
+    }
+  });
+
+  it('preserves profile fields for old editors and resets consent on a changed story', async () => {
+    const departmentId = new mongoose.Types.ObjectId().toString();
+    const save = body => request(app).put('/api/companies/career-content').set(auth(ROLES.CEO)).send(body).expect(200);
+    const readTeam = async () => (await request(app).get('/api/recruitment/public/content').expect(200)).body.data.departmentHighlights[0];
+    await save({ departmentHighlights: [{ departmentId, memberStory: 'Lời chia sẻ', storyConsent: true, workEnvironment: 'Linh hoạt' }] });
+    await save({ heroTitle: 'Careers' });
+    await save({ departmentHighlights: [{ departmentId, introduction: 'Nhóm' }] });
+    expect(await readTeam()).toMatchObject({ memberStory: 'Lời chia sẻ', workEnvironment: 'Linh hoạt' });
+    await save({ departmentHighlights: [{ departmentId, memberStory: 'Lời mới', workEnvironment: '' }] });
+    expect(await readTeam()).not.toHaveProperty('memberStory');
+    expect((await readTeam()).workEnvironment).toBe('');
+    await save({ departmentHighlights: [] });
+    expect(await readTeam()).toBeUndefined();
+  });
 
   it('allows only CEO and HR to read and update private Careers CMS', async () => {
     for (const role of [ROLES.MANAGER, ROLES.EMPLOYEE]) {

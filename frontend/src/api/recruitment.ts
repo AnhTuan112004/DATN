@@ -23,6 +23,10 @@ export interface Candidate {
   email: string;
   phone: string;
   cvUrl?: string;
+  summary?: string;
+  skills?: string[];
+  projects?: Array<{ name: string; description: string }>;
+  experience?: Array<{ title: string; organization: string }>;
   aiScore: number | null;
   aiSummary: string;
   aiScreening?: {
@@ -39,7 +43,16 @@ export interface Candidate {
   appliedAt: string;
 }
 
+export const workModes = { ONSITE: 'Tại văn phòng', HYBRID: 'Kết hợp', REMOTE: 'Từ xa' };
+export interface WorkDetails {
+  mode?: keyof typeof workModes | '';
+  location?: string;
+  growth?: string;
+}
+export const workModeLabel = (mode: WorkDetails['mode']) => mode ? workModes[mode] : 'Chưa công bố';
+
 export interface JobPosting {
+  workDetails?: WorkDetails;
   _id: string;
   title: string;
   departmentId?: { _id: string; name: string };
@@ -91,6 +104,18 @@ export const recruitmentApi = {
       data
     );
     return res.data;
+  },
+
+  getCvHighlights: async (jobId: string, candidateId: string) => {
+    const res = await apiClient.get<{ data: { source: 'external' | 'upload'; excerpts: string[] } }>(
+      '/recruitment/jobs/' + jobId + '/candidates/' + candidateId + '/cv-highlights',
+    );
+    return res.data.data;
+  },
+
+  updateWorkDetails: async (id: string, details: WorkDetails) => {
+    const res = await apiClient.patch<{ data: Pick<JobPosting, '_id' | 'workDetails'> }>('/recruitment/jobs/' + id + '/work-details', details);
+    return res.data.data;
   },
 
   createJob: async (data: any) => {

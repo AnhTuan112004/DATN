@@ -85,11 +85,15 @@ const careerContentSchema = z.object({
   heroImageUrl: assetUrlSchema.default(''),
   heroImageApprovedForPublic: z.boolean().default(false),
   departmentHighlights: z.array(z.object({
+    productsSummary: z.string().trim().max(800).optional(),
+    workEnvironment: z.string().trim().max(800).optional(),
+    memberStory: z.string().trim().max(800).optional(),
+    storyConsent: z.boolean().optional(),
     departmentId: z.string().regex(/^[a-f\d]{24}$/i),
     introduction: z.string().max(800).default(''),
     accent: z.string().regex(/^$|^#[a-f\d]{6}$/i).default(''),
     artworkUrl: assetUrlSchema.default(''),
-  }).strict()).max(40).default([]),
+  }).strict()).max(40).optional(),
   officeTour: z.array(z.object({
     id: z.string().trim().min(1).max(60),
     title: z.string().trim().min(1).max(100),
@@ -108,6 +112,16 @@ const careerContentSchema = z.object({
     order: z.number().int().min(0).max(100).default(0),
   }).strict()).max(40).default([]),
   products: z.array(z.object({
+    teamName: z.string().trim().max(120).optional(),
+    technologies: z.array(z.string().trim().min(1).max(50)).max(16).optional(),
+    videoUrl: z.string().trim().max(1200).refine(value => {
+      if (!value) return true;
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password;
+      } catch { return false; }
+    }, 'Video phải dùng liên kết HTTPS hợp lệ').optional(),
+    videoApproved: z.boolean().optional(),
     id: z.string().trim().min(1).max(60).regex(/^[a-zA-Z0-9_-]+$/),
     title: z.string().trim().min(2).max(120),
     category: z.string().trim().min(2).max(60),
@@ -117,7 +131,7 @@ const careerContentSchema = z.object({
     externalUrl: z.string().max(1200).refine((value) => value === '' || /^https:\/\//i.test(value), 'Liên kết sản phẩm phải dùng HTTPS').default(''),
     status: z.enum(['DRAFT', 'PUBLISHED']).default('DRAFT'),
     order: z.number().int().min(0).max(100).default(0),
-  }).strict()).max(12).default([]),
+  }).strict()).max(12).optional(),
   benefits: z.array(z.object({
     id: z.string().trim().min(1).max(60).regex(/^[a-zA-Z0-9_-]+$/),
     title: z.string().trim().min(2).max(100),
@@ -164,7 +178,7 @@ const careerContentSchema = z.object({
     }
   });
   const productIds = new Set();
-  content.products.forEach((product, index) => {
+  content.products?.forEach((product, index) => {
     if (productIds.has(product.id)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['products', index, 'id'], message: 'Mã sản phẩm Careers phải là duy nhất' });
     productIds.add(product.id);
     if (product.source === 'COMPANY' && isBundledConceptAsset(product.imageUrl)) {
@@ -180,7 +194,7 @@ const careerContentSchema = z.object({
     }
   });
   const departments = new Set();
-  content.departmentHighlights.forEach((highlight, index) => {
+  content.departmentHighlights?.forEach((highlight, index) => {
     if (departments.has(highlight.departmentId)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['departmentHighlights', index, 'departmentId'], message: 'Mỗi phòng ban chỉ có một điểm nhấn' });
     departments.add(highlight.departmentId);
   });

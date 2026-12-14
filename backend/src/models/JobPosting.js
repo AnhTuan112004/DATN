@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { tenantPlugin } from '../plugins/tenantPlugin.js';
 
 const { Schema } = mongoose;
 
@@ -77,6 +78,11 @@ const JobPostingSchema = new Schema({
   companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true }, // Mã công ty
   title: { type: String, required: true },                                                 // Tiêu đề vị trí tuyển dụng
   departmentId: { type: Schema.Types.ObjectId, ref: 'Department', required: true },        // Phòng ban cần tuyển
+  workDetails: {
+    mode: { type: String, enum: ['', 'ONSITE', 'HYBRID', 'REMOTE'] },
+    location: { type: String, trim: true, maxlength: 160 },
+    growth: { type: String, trim: true, maxlength: 600 },
+  },
   jobDescription: { type: String, required: true },                                        // Mô tả công việc
   requirements: {                                                                          // Tiêu chí đánh giá tự động
     skills: [String],                                                                      // Danh sách kỹ năng yêu cầu
@@ -91,6 +97,7 @@ const JobPostingSchema = new Schema({
   candidates: [CandidateSchema],                                                           // Mảng ứng viên đã nộp hồ sơ
 }, { timestamps: true });
 
+JobPostingSchema.plugin(tenantPlugin);
 JobPostingSchema.index({ companyId: 1, 'candidates.status': 1 });
 
 export const JobPosting = mongoose.model('JobPosting', JobPostingSchema);

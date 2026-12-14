@@ -1,4 +1,4 @@
-# PeopleInsight AI · tài nguyên thiết kế V1.6
+﻿# PeopleInsight AI · tài nguyên thiết kế V1.6
 
 Thư viện trong `/design-system` giữ đủ **76 ảnh nhúng** từ tài liệu bàn giao:
 
@@ -72,9 +72,9 @@ Bảng ART riêng trong tài liệu có tổng mục tiêu **186**. Nhiều nhó
 
 | Mã | Nhóm | Mục tiêu | Trạng thái trong repository |
 | --- | --- | ---: | --- |
-| ART01 | Đội ngũ công ty | 12 | Có 4 ảnh concept AI (3 từ tài liệu + 1 ảnh WebP mới) và 4 ảnh stock concept trong CMS; chưa có ảnh nhân viên PeopleInsight được duyệt |
-| ART02 | Không gian văn phòng | 12 | Có 6 ảnh concept AI (4 từ tài liệu + 2 ảnh WebP mới) và 1 ảnh stock concept trong CMS; địa điểm PeopleInsight chưa được xác minh bằng ảnh đã duyệt |
-| ART03 | Hoạt động và văn hóa | 16 | Có 16 SVG concept và 2 ảnh stock concept trong CMS; chưa có ảnh hoạt động PeopleInsight thật đã duyệt |
+| ART01 | Đội ngũ công ty | 12 | 8 ảnh AI và 4 ảnh Unsplash minh họa |
+| ART02 | Không gian văn phòng | 12 | 11 ảnh AI và 1 ảnh Unsplash minh họa |
+| ART03 | Hoạt động và văn hóa | 16 | 14 ảnh AI và 2 ảnh Unsplash minh họa. 16 SVG được quản lý riêng |
 | ART04 | Giới thiệu phòng ban | 8 | Có 8 minh họa React/SVG trên Careers |
 | ART05 | Trình diễn HRTech | 16 | Có 16 ảnh chụp route sản phẩm với API demo tổng hợp; không phải dữ liệu doanh nghiệp |
 | ART06 | Hero Careers | 6 | Có 6 concept vector; một biến thể đang dùng trên Careers |
@@ -151,3 +151,11 @@ PX15 bổ sung trạng thái tải/lỗi riêng cho lịch sử chấm công và
 PX15 Kho tri thức AI giữ nguyên API và parser hiện có, đồng thời hoàn thiện trạng thái người dùng: lỗi tải danh sách tách khỏi kho rỗng và có retry; tệp PDF/DOCX/DOC/TXT được kéo-thả hoặc chọn, kiểm tra phần mở rộng/kích thước 10 MB, xem tên/dung lượng, bỏ tệp và theo dõi upload. Form nhập tay, sửa và xóa vẫn dùng dữ liệu hiện tại; thao tác sửa/xóa có nhãn truy cập, trạng thái bận và báo lỗi tại đúng vùng. QA production kiểm tra lỗi API/khôi phục, tệp sai/ quá cỡ, kéo-thả thật, multipart boundary, tạo/sửa/xóa và 360/390/768/1440px. Không thêm endpoint hoặc collection.
 
 Bổ sung 3 ảnh concept AI WebP mới (`1344×756`, chất lượng 82, không chữ/logo/watermark) vào thư mục `frontend/public/images/art-v1-6/` (1 ảnh `team-concepts/art01-welcome-teammate.webp` cho ART01 và 2 ảnh `office-concepts/art02-open-tech-office.webp`, `art02-collaboration-nook.webp` cho ART02); batch sinh thêm dừng khi hết hạn mức API ảnh (429). Cả 3 ảnh được đưa vào Visual Lab và Career Asset Picker với nhãn `CONCEPT` bắt buộc ở backend (`isBundledConceptAsset`), không được dùng làm ảnh doanh nghiệp thật. Trong lượt QA toàn diện sau build production, phát hiện và sửa lỗi thiếu optional chaining (`careerContent?.brand?.logoUrl`, `accentColor`, `hero.*`, `departmentHighlights?.find`) trên `LandingPage.tsx` khiến trang Careers rơi vào ErrorBoundary khi payload thiếu trường `brand`. Visual Lab QA (`qa-art-plan-responsive.mjs`) xác nhận đủ 93/93 ảnh ART (gồm 1 ART01 + 2 ART02 WebP mới), 76/76 ảnh tham khảo WebP, 24 GLB WebGL tại 390/768/1440px; `qa-office-world.mjs`, `qa-career-media-gallery.mjs`, `qa-campaign-banner-composer.mjs`, `qa-theme-contrast.mjs`, `qa-pwa.mjs`, `qa-px18-assets.mjs`, `qa-employee-hub-assets.mjs` (bao gồm `LearningPage`) và `lint:ui` đều PASS.
+
+## Bộ ảnh Careers và video giới thiệu V1.6
+
+Đã thêm 23 ảnh WebP trong các thư mục `team-concepts`, `office-concepts` và `culture-concepts` thuộc `frontend/public/images/art-v1-6/`. Danh mục và mô tả tiếng Việt nằm trong `frontend/src/components/careers/editorialPhotos.ts`. CMS có đủ 40 ảnh raster minh họa riêng biệt cho ba nhóm khi tính cả các ảnh đã có. Đây là ảnh AI và ảnh stock. Vẫn cần tư liệu được doanh nghiệp duyệt để xác nhận nhân sự và địa điểm thực tế.
+
+Phim `frontend/public/media/peopleinsight-v16.mp4` dài 24 giây, dùng ảnh minh họa ở hai cảnh đầu và cuối, ảnh giao diện ART05 với dữ liệu mẫu, chữ tiếng Việt và nhạc nền tổng hợp. Có ảnh bìa WebP và phụ đề WebVTT cùng tên. Phim chỉ phát theo yêu cầu. Để dựng lại, đặt biến môi trường `FFMPEG_PATH` trỏ đến FFmpeg hỗ trợ H.264 và AAC, sau đó chạy `node scripts/render-careers-film.mjs` từ thư mục gốc với Chrome và Playwright.
+
+Trong CMS, trường video riêng của mỗi sản phẩm nhận URL HTTPS. Đường dẫn trực tiếp MP4 hoặc WebM sử dụng trình phát trên trang khi người xem mở. Các liên kết khác mở riêng. Khi thay đổi liên kết, cần xác nhận lại quyền công khai. API chỉ trả video của sản phẩm đã xuất bản và được duyệt. Công nghệ và tên đội ngũ là trường tùy chọn. Dữ liệu dùng lại `Company.settings.careerContent.products`.

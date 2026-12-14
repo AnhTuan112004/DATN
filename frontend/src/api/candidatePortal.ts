@@ -41,7 +41,7 @@ export const candidatePortalApi = {
   exchange: async (token: string) => (await client.post('/session', { token })).data,
   getApplications: async () => (await client.get<{ success: boolean; data: CandidatePortalApplication[] }>('/applications')).data.data,
   updateProfile: async (jobId: string, candidateId: string, payload: {
-    fullName: string; phone: string; summary: string; skills: string[]; portfolioUrl: string;
+    fullName?: string; phone: string; summary: string; skills: string[]; portfolioUrl: string;
     portfolioLinks: CandidatePortalApplication['portfolioLinks'];
     experience: CandidatePortalApplication['experience']; projects: CandidatePortalApplication['projects'];
   }) => (

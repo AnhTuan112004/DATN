@@ -85,6 +85,10 @@ const CareerNewsArticleSchema = new Schema({
 }, { _id: true });
 
 const CareerDepartmentHighlightSchema = new Schema({
+  productsSummary: { type: String, default: '', maxlength: 800 },
+  workEnvironment: { type: String, default: '', maxlength: 800 },
+  memberStory: { type: String, default: '', maxlength: 800 },
+  storyConsent: { type: Boolean, default: false },
   departmentId: { type: Schema.Types.ObjectId, ref: 'Department', required: true },
   introduction: { type: String, default: '', maxlength: 800 },
   accent: { type: String, default: '' },
@@ -111,6 +115,10 @@ const CareerMediaSchema = new Schema({
 }, { _id: false });
 
 const CareerProductSchema = new Schema({
+  teamName: { type: String, trim: true, maxlength: 120 },
+  technologies: [{ type: String, trim: true, maxlength: 50 }],
+  videoUrl: { type: String, trim: true, maxlength: 1200 },
+  videoApproved: { type: Boolean, default: false },
   id: { type: String, required: true, trim: true, maxlength: 60 },
   title: { type: String, required: true, trim: true, maxlength: 120 },
   category: { type: String, required: true, trim: true, maxlength: 60 },

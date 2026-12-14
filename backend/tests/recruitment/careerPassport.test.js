@@ -45,6 +45,37 @@ describe('Candidate Career Passport', () => {
     if (mongoose.connection.readyState !== 0) await mongoose.connection.close();
   });
 
+  it('scopes passport reads, CV downloads and edits to the company even with the same email', async () => {
+    const other = jwt.sign({ tokenType: 'candidate_portal', companyId: new mongoose.Types.ObjectId().toString(), candidateId: candidate.id, email }, config.jwt.accessSecret, { expiresIn: '1h' });
+    const otherCookie = 'candidatePortalToken=' + other;
+    const base = '/api/recruitment/public/portal/applications';
+    const route = base + '/' + job.id + '/' + candidate.id;
+    const listed = await request(app).get(base).set('Cookie', otherCookie).expect(200);
+    expect(listed.body.data).toEqual([]);
+    await request(app).get(route + '/cv').set('Cookie', otherCookie).expect(404);
+    await request(app).patch(route + '/profile').set('Cookie', otherCookie).send({ summary: 'Not permitted' }).expect(404);
+    await expect(JobPosting.findById(job.id).exec()).rejects.toThrow('Missing tenant context');
+  });
+
+  it('restricts CV extracts to recruiters, avoids external links and returns only short source excerpts', async () => {
+    const read = (role, companyId = company.id) => request(app)
+      .get('/api/recruitment/jobs/' + job.id + '/candidates/' + candidate.id + '/cv-highlights')
+      .set('Authorization', 'Bearer ' + jwt.sign({ userId: new mongoose.Types.ObjectId().toString(), companyId, role }, config.jwt.accessSecret, { expiresIn: '1h' }));
+    for (const role of ['MANAGER', 'EMPLOYEE']) await read(role).expect(403);
+    await read('HR_MANAGER', new mongoose.Types.ObjectId().toString()).expect(404);
+    const external = await read('CEO').expect(200);
+    expect(external.headers['cache-control']).toContain('no-store');
+    expect(external.body.data).toEqual({ source: 'external', excerpts: [] });
+    const file = jest.spyOn(RecruitmentService, 'getCandidateCvResource').mockResolvedValue({ filePath: 'package.json', filename: 'cv.pdf' });
+    const parse = jest.spyOn(CvParserService, 'parseCvBuffer').mockResolvedValue({
+      text: 'Kinh nghiệm liên hệ user@test.invalid\nThiết kế giao diện ứng dụng nội bộ.\nThiết kế giao diện ứng dụng nội bộ.\nDự án phân tích thị trường.\nSố điện thoại quản lý 0912345678',
+    });
+    try {
+      const result = await read('HR_MANAGER').expect(200);
+      expect(result.body.data.excerpts).toEqual(['Thiết kế giao diện ứng dụng nội bộ.', 'Dự án phân tích thị trường.']);
+    } finally { file.mockRestore(); parse.mockRestore(); }
+  });
+
   it('restricts internal candidate records to CEO and HR roles', async () => {
     const tokenFor = (role) => jwt.sign({
       userId: new mongoose.Types.ObjectId().toString(),
@@ -179,7 +210,7 @@ describe('Candidate Career Passport', () => {
       .field('cvUrl', 'https://files.example.test/application.pdf');
     const responses = await Promise.all([apply(address), apply(address.toUpperCase())]);
     expect(responses.map(response => response.status).sort()).toEqual([201, 409]);
-    const saved = await tenantStore.run({ companyId: company._id }, () => JobPosting.findById(job._id).lean());
+    const saved = await tenantStore.run({ companyId: company._id }, () => JobPosting.findById(job._id).lean().exec());
     const matches = saved.candidates.filter(item => item.email === address);
     expect(matches).toHaveLength(1);
     expect(responses.find(response => response.status === 201).body.data.candidateId).toBe(String(matches[0]._id));

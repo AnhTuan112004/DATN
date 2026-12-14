@@ -5,10 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const previewUrl = 'http://127.0.0.1:4174';
+const previewUrl = 'http://127.0.0.1:4199';
 const outputDir = path.join(root, '.taste-skill', 'career-media-qa');
 fs.mkdirSync(outputDir, { recursive: true });
-const preview = spawn(process.execPath, [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--host', '127.0.0.1', '--port', '4174', '--strictPort'], {
+const preview = spawn(process.execPath, [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--host', '127.0.0.1', '--port', '4199', '--strictPort'], {
   cwd: path.join(root, 'frontend'), stdio: 'ignore', windowsHide: true,
 });
 const browser = await chromium.launch({ headless: true, executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', args: ['--no-sandbox', '--disable-gpu'] });
@@ -17,10 +17,10 @@ const approvedGalleryItem = {
   id: 'qa-culture-approved', category: 'CULTURE', source: 'COMPANY', title: 'Đội ngũ sản phẩm',
   altText: 'Đồng nghiệp cùng trao đổi quanh bản mẫu sản phẩm', imageUrl: 'https://res.cloudinary.com/peopleinsight-test/image/upload/team.webp',
 };
-const publicProduct = { id: 'qa-product', title: 'PeopleInsight Suite', category: 'Nền tảng HRTech', description: 'Bộ công cụ quản trị nhân sự được doanh nghiệp quản lý nội dung.', imageUrl: '/images/careers/product-mockup.jpg', source: 'CONCEPT', externalUrl: '' };
+const publicProduct = { teamName: 'Studio QA', technologies: ['React', 'Express'], videoUrl: 'https://example.test/demo.mp4', id: 'qa-product', title: 'PeopleInsight Suite', category: 'Nền tảng HRTech', description: 'Bộ công cụ quản trị nhân sự được doanh nghiệp quản lý nội dung.', imageUrl: '/images/careers/product-mockup.jpg', source: 'CONCEPT', externalUrl: '' };
 const mockJobs = [
   { _id: 'job-intern', title: 'Thực tập Phân tích dữ liệu', departmentId: { _id: 'dept-data', name: 'Dữ liệu' }, jobDescription: 'Cơ hội thực tập dữ liệu.', requirements: { experienceYears: 0, skills: ['SQL'] }, salaryRange: {}, status: 'OPEN' },
-  { _id: 'job-junior', title: 'Thiết kế sản phẩm Junior', departmentId: { _id: 'dept-design', name: 'Thiết kế' }, jobDescription: 'Thiết kế trải nghiệm số.', requirements: { experienceYears: 2, skills: ['Figma'] }, salaryRange: {}, status: 'OPEN' },
+  { _id: 'job-junior', title: 'Thiết kế sản phẩm Junior', departmentId: { _id: 'dept-design', name: 'Thiết kế' }, jobDescription: 'Thiết kế trải nghiệm số.', workDetails: { mode: 'HYBRID', location: 'Đà Nẵng', growth: 'Có người hướng dẫn' }, requirements: { minYearsOfExp: 2, skills: ['Figma'] }, salaryRange: {}, status: 'OPEN' },
   { _id: 'job-senior', title: 'Kỹ sư dữ liệu Senior', departmentId: { _id: 'dept-data', name: 'Dữ liệu' }, jobDescription: 'Xây dựng nền tảng dữ liệu.', requirements: { experienceYears: 4, skills: ['SQL'] }, salaryRange: {}, status: 'OPEN' },
   { _id: 'job-unknown', title: 'Chuyên viên Nhân sự', departmentId: { _id: 'dept-people', name: 'Nhân sự' }, jobDescription: 'Hỗ trợ hoạt động nhân sự.', requirements: { skills: ['Giao tiếp'] }, salaryRange: {}, status: 'OPEN' },
 ];
@@ -32,7 +32,7 @@ try {
   let ready = false;
   const deadline = Date.now() + 90000;
   while (!ready && Date.now() < deadline) {
-    if (preview.exitCode !== null) throw new Error('Vite preview could not start on port 4174.');
+    if (preview.exitCode !== null) throw new Error('Vite preview could not start on port 4199.');
     try { ready = (await fetch(previewUrl, { method: 'HEAD', signal: AbortSignal.timeout(4000) })).ok; } catch { /* Vite is still starting. */ }
     if (!ready) await new Promise(resolve => setTimeout(resolve, 250));
   }
@@ -92,14 +92,35 @@ try {
     const heroAccent = page.locator('section[style*="--career-accent"] p').first();
     if (await heroAccent.evaluate((element) => getComputedStyle(element).backgroundColor) !== 'rgb(11, 110, 105)' || await heroAccent.evaluate((element) => getComputedStyle(element).color) !== 'rgb(255, 255, 255)') throw new Error('The Careers brand accent was not applied with readable contrast.');
     const productSection = page.locator('#products');
+    await productSection.getByText('Đội ngũ phát triển · Studio QA').waitFor();
+    await productSection.getByLabel('Công nghệ sản phẩm').getByText('Express').waitFor();
+    const film = productSection.getByLabel('Giới thiệu PeopleInsight AI', { exact: true });
+    await film.evaluate(async video => {
+      if (video.autoplay || !video.paused || !video.controls) throw Error('Video must start on demand');
+      video.muted = true;
+      await video.play();
+    });
+    await page.waitForFunction(() => document.querySelector('#products video').currentTime > 0.15);
+    const meta = await film.evaluate(video => {
+      video.pause();
+      video.currentTime = 11;
+      return [video.duration, video.videoWidth, video.videoHeight];
+    });
+    if (Math.abs(meta[0] - 24) > 0.1 || meta[1] !== 1280 || meta[2] !== 720) throw Error('Incorrect MP4 metadata');
+    await page.waitForFunction(() => !document.querySelector('#products video').seeking);
+    await film.screenshot({ path: path.join(outputDir, 'product-film-' + viewport.width + '.png') });
+    await page.route('https://example.test/demo.mp4', route => route.abort());
+    await productSection.getByRole('button', { name: 'Xem video sản phẩm' }).click();
+    await productSection.getByRole('link', { name: 'Mở video sản phẩm' }).waitFor();
+    console.log(viewport.width, 'Product film play/seek, team, stack and external fallback PASS');
     await page.getByRole('heading', { name: 'Sản phẩm và công nghệ.' }).waitFor({ state: 'visible', timeout: 15000 });
     if (!await productSection.getByRole('heading', { name: publicProduct.title }).isVisible() || !await productSection.getByText('Ảnh concept · minh họa').isVisible()) throw new Error('The published product showcase did not render with its concept label.');
     const gallery = page.locator('[data-ui="careers-gallery"]');
     await gallery.waitFor({ state: 'visible', timeout: 15000 });
     await gallery.scrollIntoViewIfNeeded();
-    if (await gallery.locator('img').count() !== 3 || !await gallery.getByText('Ảnh concept AI').first().isVisible()) throw new Error('The default concept gallery did not render with its source label.');
+    if (await gallery.locator('img').count() !== 6 || !await gallery.getByText('Ảnh concept AI').first().isVisible()) throw new Error('The default concept gallery did not render with its source label.');
     await page.getByRole('button', { name: 'Đội ngũ', exact: true }).click();
-    if (await gallery.locator('img').count() !== 3) throw new Error('The team concept fallback did not render.');
+    if (await gallery.locator('img').count() !== 6) throw new Error('The team concept fallback did not render.');
     await page.getByRole('button', { name: 'Hoạt động và văn hóa', exact: true }).click();
     await gallery.getByText('Ảnh doanh nghiệp · đã duyệt').waitFor();
     await gallery.getByText(approvedGalleryItem.altText).waitFor();
@@ -147,8 +168,28 @@ try {
     for (const title of ['Thực tập Phân tích dữ liệu', 'Thiết kế sản phẩm Junior', 'Kỹ sư dữ liệu Senior']) await page.locator('#jobs article').filter({ has: page.getByRole('heading', { name: title }) }).getByRole('button', { name: 'So sánh' }).click();
     await page.locator('#jobs article').filter({ has: page.getByRole('heading', { name: 'Chuyên viên Nhân sự' }) }).getByRole('button', { name: 'So sánh' }).click();
     if (!await page.getByRole('status').filter({ hasText: 'Bạn đã chọn đủ 3 vị trí' }).isVisible()) throw new Error('The comparison limit did not explain how to proceed.');
+    const comparison = page.locator('#comparison');
+    if (await comparison.locator('tbody tr').count() !== 7) throw Error('Missing comparison criteria');
+    for (const text of ['Kết hợp', 'Đà Nẵng', 'Có người hướng dẫn', 'Từ 2 năm', 'Không yêu cầu kinh nghiệm']) {
+      if (await comparison.getByText(text, { exact: true }).count() !== 1) throw Error('Comparison missing ' + text);
+    }
+    if (await comparison.locator('tbody tr').filter({ hasText: 'Nơi làm việc' }).getByText('Chưa công bố').count() !== 2) throw Error('Undisclosed locations must stay unknown');
+    if (await comparison.locator('thead a').count() !== 3) throw Error('Missing links to job details');
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Comparison overflow');
+    console.log(viewport.width, 'Seven comparison criteria, both experience fields and missing details PASS');
     if ((await page.locator('#comparison thead th').count()) !== 4) throw new Error('Career comparison should keep exactly three selected jobs plus its criteria column.');
+    await page.getByRole('button', { name: 'Danh sách gọn' }).click();
+    if (await page.locator('#jobs article details').count() || await comparison.locator('thead a').count() !== 3) throw Error('Compact view lost selection or retained expanded cards');
+    await page.getByLabel('Mức kinh nghiệm').selectOption('Intern');
+    await page.getByRole('button', { name: 'Bỏ so sánh Thiết kế sản phẩm Junior' }).click();
+    if (await comparison.locator('thead a').count() !== 2) throw Error('Removing a filtered position did not update comparison');
+    await page.getByRole('button', { name: 'Bỏ so sánh Kỹ sư dữ liệu Senior' }).click();
+    if (await comparison.count() || await page.locator('a[href="#comparison"]').count()) throw Error('A single selection should have no comparison link');
+    if (await page.locator('#jobs article').count() !== 1 || await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Compact filter or mobile layout failed');
     await page.getByRole('button', { name: 'Xóa lựa chọn' }).click();
+    await page.getByLabel('Mức kinh nghiệm').selectOption('');
+    await page.getByRole('button', { name: 'Thẻ việc làm' }).click();
+    console.log(viewport.width, 'Compact list and removing positions hidden by filters PASS');
     const applyButton = page.locator('#jobs article').first().getByRole('button', { name: 'Ứng tuyển' });
     await applyButton.click();
     const applicationDialog = page.getByRole('dialog', { name: 'Thực tập Phân tích dữ liệu' });
@@ -265,21 +306,21 @@ try {
     await cultureGallery.waitFor({ state: 'visible', timeout: 15000 });
     await fallbackPage.getByRole('button', { name: 'Hoạt động và văn hóa', exact: true }).click();
     const cultureImages = cultureGallery.locator('img');
-    if (await cultureImages.count() !== 6 || await cultureGallery.getByText('Minh họa vector · concept').count() !== 6) throw new Error('ART03 fallback gallery should show six distinctly labeled culture illustrations.');
+    if (await cultureImages.count() !== 6 || await cultureGallery.getByText('Ảnh concept AI').count() !== 6) throw new Error('ART03 fallback gallery should show six labeled culture photos.');
     if (viewport.width === 390) await cultureGallery.screenshot({ path: path.join(outputDir, 'art03-culture-mobile.png') });
-    const expandCulture = fallbackPage.getByRole('button', { name: 'Xem thêm 10 minh họa' });
+    const expandCulture = fallbackPage.getByRole('button', { name: 'Xem thêm 24 minh họa' });
     await expandCulture.click();
     const collapseCulture = fallbackPage.getByRole('button', { name: 'Thu gọn minh họa' });
-    if (await cultureImages.count() !== 16 || await cultureGallery.getByText('Minh họa vector · concept').count() !== 16 || await collapseCulture.getAttribute('aria-expanded') !== 'true') throw new Error('Expanding ART03 did not show all 16 labeled vector concepts.');
+    if (await cultureImages.count() !== 30 || await cultureGallery.getByText('Ảnh concept AI').count() !== 14 || await cultureGallery.getByText('Minh họa vector · concept').count() !== 16 || await collapseCulture.getAttribute('aria-expanded') !== 'true') throw new Error('Expanding ART03 did not show all 16 labeled vector concepts.');
     await cultureImages.evaluateAll((images) => images.forEach((image) => { image.loading = 'eager'; }));
     await fallbackPage.waitForFunction(() => [...document.querySelectorAll('[data-ui="careers-gallery"] img')].every((image) => image.complete && image.naturalWidth > 0), undefined, { timeout: 10000 });
     const cultureState = await cultureImages.evaluateAll((images) => images.map(({ alt, naturalWidth }) => ({ alt, naturalWidth })));
     const cultureLayout = await fallbackPage.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: innerWidth }));
     if (cultureLayout.document > viewport.width || cultureState.some((item) => !item.alt || item.naturalWidth === 0)) throw new Error(`ART03 culture fallback failed: ${JSON.stringify({ cultureLayout, cultureState })}`);
-    if (cultureState.length !== 16 || cultureLayout.document > viewport.width) throw new Error('Expanded ART03 collection did not stay responsive.');
+    if (cultureState.length !== 30 || cultureLayout.document > viewport.width) throw new Error('Expanded ART03 collection did not stay responsive.');
     await collapseCulture.click();
     if (await cultureImages.count() !== 6) throw new Error('ART03 collection did not collapse back to six illustrations.');
-    console.log(`${viewport.width}px culture fallback: expand/collapse exposes 16 labeled vectors, all load and fit the viewport.`);
+    console.log(`${viewport.width}px culture fallback: expand/collapse exposes 14 AI photos and 16 labeled vectors, all load and fit the viewport.`);
     await fallbackPage.close();
   }
 
@@ -342,11 +383,20 @@ try {
   await productCard.getByLabel('Nhóm sản phẩm').fill('Nền tảng HRTech');
   await productCard.getByLabel('Mô tả', { exact: true }).fill('Bộ công cụ quản trị nhân sự cho doanh nghiệp.');
   await productCard.locator('input[placeholder^="/images/"]').fill('/images/careers/product-mockup.jpg');
+  await productCard.getByLabel('Đội ngũ phát triển').fill('Studio QA');
+  await productCard.getByLabel('Công nghệ').fill('React, Express');
+  await productCard.getByLabel('Video giới thiệu').fill('https://example.test/draft.mp4');
+  const approval = productCard.getByLabel('Đã có quyền công khai video này');
+  await approval.check();
+  await productCard.getByLabel('Video giới thiệu').fill('https://example.test/demo.mp4');
+  if (await approval.isChecked()) throw Error('Stale video approval');
+  await approval.check();
   await productCard.getByLabel('Xuất bản').check();
   if (await productCard.getByLabel('Nguồn hình').inputValue() !== 'CONCEPT' || !await productCard.getByLabel('Nguồn hình').isDisabled()) throw new Error('A bundled product mockup was not protected as a concept asset.');
   await cmsPage.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await cmsPage.getByRole('status').filter({ hasText: 'Đã lưu nội dung' }).waitFor({ state: 'visible', timeout: 10000 });
   const savedProduct = cmsSavedPayload?.products?.[0];
+  if (!savedProduct?.videoApproved || savedProduct.videoUrl !== publicProduct.videoUrl || savedProduct.technologies.join() !== 'React,Express' || savedProduct.teamName !== 'Studio QA') throw Error('Product metadata did not persist');
   if (savedProduct?.title !== 'PeopleInsight Suite' || savedProduct.status !== 'PUBLISHED' || savedProduct.source !== 'CONCEPT' || savedProduct.imageUrl !== '/images/careers/product-mockup.jpg' || savedProduct.order !== 0) throw new Error(`CMS did not save the ordered product showcase with its concept provenance: ${JSON.stringify(cmsSavedPayload?.products)}`);
   console.log('390px Careers CMS: create/upload/approve/save flow passed with no overflow or runtime errors.');
   await cmsPage.close();

@@ -2,6 +2,25 @@ import { RecruitmentService } from '../services/recruitmentService.js';
 import { z } from 'zod';
 import { config } from '../config/env.js';
 
+const workDetailsSchema = z.object({
+  mode: z.enum(['', 'ONSITE', 'HYBRID', 'REMOTE']),
+  location: z.string().trim().max(160),
+  growth: z.string().trim().max(600),
+}).strict();
+
+export const updateWorkDetails = async (req, res, next) => {
+  try {
+    const id = z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id);
+    const details = workDetailsSchema.partial().refine(value => Object.keys(value).length > 0).parse(req.body);
+    const job = await RecruitmentService.updateWorkDetails(id, details);
+    if (!job) return res.status(404).json({ success: false, message: 'Tin tuyển dụng không tồn tại' });
+    res.json({ success: true, data: job });
+  } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json({ success: false, error: 'Thông tin công việc không hợp lệ' });
+    next(error);
+  }
+};
+
 const portalAccessSchema = z.object({ email: z.string().trim().email().max(254) }).strict();
 const portalExchangeSchema = z.object({ token: z.string().min(80).max(512) }).strict();
 const portalProfileSchema = z.object({
@@ -165,6 +184,19 @@ export const logoutCandidatePortal = (req, res) => {
   res.status(200).json({ success: true });
 };
 
+export const getCandidateCvHighlights = async (req, res, next) => {
+  try {
+    const objectId = z.string().regex(/^[a-f0-9]{24}$/i);
+    const { jobId, candidateId } = z.object({ jobId: objectId, candidateId: objectId }).strict().parse(req.params);
+    res.set('Cache-Control', 'private, no-store');
+    const data = await RecruitmentService.getCandidateCvHighlights(jobId, candidateId);
+    res.json({ success: true, data });
+  } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json({ success: false, error: 'Mã hồ sơ không hợp lệ' });
+    next(error);
+  }
+};
+
 export const downloadCandidateCv = async (req, res, next) => {
   try {
     const resource = await RecruitmentService.getCandidateCvResource(
@@ -224,9 +256,12 @@ export const getInterviewSuggestions = async (req, res, next) => {
  */
 export const createJobPosting = async (req, res, next) => {
   try {
-    const job = await RecruitmentService.createJobPosting(req.body);
+    const payload = { ...req.body };
+    if (payload.workDetails !== undefined) payload.workDetails = workDetailsSchema.partial().parse(payload.workDetails);
+    const job = await RecruitmentService.createJobPosting(payload);
     res.status(201).json({ success: true, data: job });
   } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json({ success: false, error: 'Thông tin công việc không hợp lệ' });
     next(error);
   }
 };

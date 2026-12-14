@@ -125,7 +125,12 @@ export class RecruitmentService {
         description: content.heroDescription || '',
         imageUrl: content.heroImageApprovedForPublic && !isBundledConceptAsset(content.heroImageUrl) ? (content.heroImageUrl || '') : '',
       },
-      departmentHighlights: content.departmentHighlights || [],
+      departmentHighlights: (content.departmentHighlights || []).map((team) => ({
+        departmentId: team.departmentId, introduction: team.introduction,
+        accent: team.accent, artworkUrl: team.artworkUrl,
+        productsSummary: team.productsSummary || '', workEnvironment: team.workEnvironment || '',
+        ...(team.storyConsent === true && team.memberStory ? { memberStory: team.memberStory } : {}),
+      })),
       mediaGallery: (content.mediaGallery || [])
         .filter((item) => item.approvedForPublic)
         .sort((a, b) => a.order - b.order)
@@ -136,8 +141,11 @@ export class RecruitmentService {
       products: (content.products || [])
         .filter((product) => product.status === 'PUBLISHED')
         .sort((a, b) => a.order - b.order)
-        .map(({ id, title, category, description, imageUrl, source, externalUrl }) => ({
+        .map(({ id, title, category, description, imageUrl, source, externalUrl, technologies, teamName, videoUrl, videoApproved }) => ({
           id, title, category, description, imageUrl: imageUrl || '',
+          ...(technologies?.length ? { technologies } : {}),
+          ...(teamName ? { teamName } : {}),
+          ...(videoApproved === true && /^https:\/\//i.test(videoUrl || '') ? { videoUrl } : {}),
           source: isBundledConceptAsset(imageUrl) ? 'CONCEPT' : source,
           externalUrl: /^https:\/\//i.test(externalUrl || '') ? externalUrl : '',
         })),
@@ -169,7 +177,7 @@ export class RecruitmentService {
       const jobs = await JobPosting.find({ status: 'OPEN' })
         .populate('departmentId', 'name code')
         .populate('companyId', 'name code')
-        .select('title jobDescription requirements salaryRange status createdAt departmentId companyId')
+        .select('title jobDescription requirements salaryRange workDetails status createdAt departmentId companyId')
         .sort({ createdAt: -1 })
         .lean();
 
@@ -198,7 +206,7 @@ export class RecruitmentService {
       const job = await JobPosting.findOne({ _id: jobId, status: 'OPEN' })
         .populate('departmentId', 'name code')
         .populate('companyId', 'name code')
-        .select('title jobDescription requirements salaryRange status createdAt departmentId companyId')
+        .select('title jobDescription requirements salaryRange workDetails status createdAt departmentId companyId')
         .lean();
       if (!job) {
         const error = new Error('Vị trí tuyển dụng không tồn tại hoặc đã đóng');
@@ -676,6 +684,20 @@ export class RecruitmentService {
     return safeCandidate(updated.candidates.id(candidateId), updated);
   }
 
+  static async getCandidateCvHighlights(jobId, candidateId) {
+    const resource = await this.getCandidateCvResource(jobId, candidateId);
+    if (resource.externalUrl) return { source: 'external', excerpts: [] };
+    const file = await fs.promises.readFile(resource.filePath);
+    const parsed = await CvParserService.parseCvBuffer(file, resource.filename, { suppressErrors: true, strict: true });
+    const text = String(parsed.text || '').slice(0, 100000);
+    const lines = text.split(/\n|(?<=[.!?])\s+/u).map(line => line.trim());
+    const relevant = /dự án|kinh nghiệm|phụ trách|xây dựng|thiết kế|triển khai|phát triển|tối ưu|quản lý|hợp tác|phân tích|project|developed|built|designed|implemented|managed|delivered|experience|engineer/iu;
+    const excerpts = [...new Set(lines.filter(line => line.length >= 20 && relevant.test(line) &&
+      !/[@\u0000-\u001f\ufffd]|https?:\/\/|(?:\d[ .-]?){9}/i.test(line)))].slice(0, 3)
+      .map(line => line.length > 300 ? line.slice(0, 299) + '…' : line);
+    return { source: 'upload', excerpts };
+  }
+
   static async getCandidateCvResource(jobId, candidateId, expectedEmail) {
     const job = await JobPosting.findOne({ _id: jobId, 'candidates._id': candidateId });
     const candidate = job?.candidates.id(candidateId);
@@ -719,6 +741,18 @@ export class RecruitmentService {
       companyId: tenant?.companyId,
     });
     return job.save();
+  }
+
+  static async updateWorkDetails(jobId, details) {
+    const companyId = tenantStore.getStore()?.companyId;
+    if (!companyId) throw new Error('Thiếu ngữ cảnh doanh nghiệp');
+    const updates = {};
+    for (const field of ['mode', 'location', 'growth']) {
+      if (details[field] !== undefined) updates['workDetails.' + field] = details[field];
+    }
+    return JobPosting.findOneAndUpdate({ _id: jobId, companyId }, { $set: updates }, {
+      new: true, runValidators: true,
+    }).select('_id workDetails').lean();
   }
 
   /**
@@ -820,6 +854,8 @@ export class RecruitmentService {
       };
 
     }
+    const companyName = job.companyId?.name;
+    job.depopulate('companyId');
     await job.save();
     if (status === 'INTERVIEW' && interviewDetails) {
       invitationSent = false;
@@ -835,7 +871,7 @@ export class RecruitmentService {
           interviewerName: candidate.interviewDetails.publicInterviewer,
           notes: interviewDetails.notes,
           candidatePortalUrl: `${config.clientUrl.replace(/\/$/, '')}/candidate-portal`,
-          companyName: job.companyId?.name || 'PeopleInsight AI Corporation',
+          companyName: companyName || 'PeopleInsight AI Corporation',
         });
         invitationSent = delivery?.sentRealEmail === true;
       } catch (emailErr) {

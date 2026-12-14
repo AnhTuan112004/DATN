@@ -704,7 +704,7 @@ export const submitAnonymousEmployeeFeedback = async (companyId, { category, mes
 };
 
 export const updateCareerContent = async (companyId, payload, currentUser) => {
-  const company = await Company.findById(companyId).select('_id settings.careerContent.campaignBanners settings.careerContent.benefits settings.careerContent.faqs');
+  const company = await Company.findById(companyId).select('_id settings.careerContent.campaignBanners settings.careerContent.benefits settings.careerContent.faqs settings.careerContent.departmentHighlights settings.careerContent.products');
   if (!company) {
     const error = new Error('Doanh nghiệp không tồn tại');
     error.statusCode = 404;
@@ -718,8 +718,36 @@ export const updateCareerContent = async (companyId, payload, currentUser) => {
     updatedAt: now,
     updatedBy: currentUser.userId || currentUser.id,
   }));
+  // Older editors omit the team list or individual profile fields. An explicit [] removes all teams.
+  const savedTeams = company.settings?.careerContent?.departmentHighlights || [];
+  const departmentHighlights = payload.departmentHighlights?.map((team) => {
+    const previous = savedTeams.find(item => String(item.departmentId) === team.departmentId.toLowerCase());
+    const memberStory = team.memberStory ?? previous?.memberStory ?? '';
+    const changed = memberStory !== previous?.memberStory;
+    return {
+      ...team,
+      productsSummary: team.productsSummary ?? previous?.productsSummary ?? '',
+      workEnvironment: team.workEnvironment ?? previous?.workEnvironment ?? '',
+      memberStory,
+      storyConsent: Boolean(memberStory && (team.storyConsent ?? (!changed && previous?.storyConsent))),
+    };
+  }) ?? savedTeams;
+  const savedProducts = company.settings?.careerContent?.products || [];
+  const products = payload.products?.map(product => {
+    const previous = savedProducts.find(item => item.id === product.id);
+    const videoUrl = product.videoUrl ?? previous?.videoUrl ?? '';
+    return {
+      ...product,
+      technologies: [...new Set(product.technologies ?? previous?.technologies ?? [])],
+      teamName: product.teamName ?? previous?.teamName ?? '',
+      videoUrl,
+      videoApproved: Boolean(videoUrl && (product.videoApproved ?? (previous?.videoUrl === videoUrl && previous?.videoApproved))),
+    };
+  }) ?? savedProducts;
   const careerContent = {
     ...payload,
+    departmentHighlights,
+    products,
     benefits: payload.benefits ?? company.settings?.careerContent?.benefits ?? [],
     faqs: payload.faqs ?? company.settings?.careerContent?.faqs ?? [],
     campaignBanners: payload.campaignBanners ?? company.settings?.careerContent?.campaignBanners ?? [],

@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, ArrowRight, Briefcase, Check, MapPin, Share2, ShieldCheck } from 'lucide-react';
+import { workModeLabel, type WorkDetails } from '../api/recruitment';
 import { formatVND } from '../utils/formatters';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { careerContentApi, type PublicCareerContent } from '../api/careerContent';
 import { CareerAssistantWidget } from '../components/careers/CareerAssistantWidget';
 
 interface PublicJobDetail {
+  workDetails?: WorkDetails;
   _id: string;
   title: string;
   departmentId?: { _id: string; name: string; code?: string };
@@ -35,7 +37,6 @@ export const CareerJobDetailPage: React.FC = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const [job, setJob] = useState<PublicJobDetail | null>(null);
-  const [primaryLocation, setPrimaryLocation] = useState('');
   const [careerContent, setCareerContent] = useState<PublicCareerContent | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'not_found' | 'error'>('loading');
   const [copied, setCopied] = useState(false);
@@ -45,16 +46,12 @@ export const CareerJobDetailPage: React.FC = () => {
     setStatus('loading');
     Promise.all([
       axios.get(`/api/recruitment/public/jobs/${encodeURIComponent(slug)}`),
-      axios.get('/api/recruitment/public/locations').catch(() => ({ data: { data: [] } })),
       careerContentApi.getPublic().catch(() => null),
-    ]).then(([jobRes, locRes, contentRes]) => {
+    ]).then(([jobRes, contentRes]) => {
       if (cancelled) return;
       const loadedJob = jobRes.data?.data;
       if (!loadedJob) { setStatus('not_found'); return; }
       setJob(loadedJob);
-      const locs = Array.isArray(locRes.data?.data) ? locRes.data.data : [];
-      const primary = locs.find((item: { isPrimary?: boolean }) => item.isPrimary) || locs[0];
-      setPrimaryLocation(primary?.name || '');
       if (contentRes) setCareerContent(contentRes);
       document.title = `${loadedJob.title} · ${contentRes?.companyName || 'PeopleInsight AI Careers'}`;
       setStatus('ready');
@@ -121,10 +118,11 @@ export const CareerJobDetailPage: React.FC = () => {
             <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">{job.departmentId?.name || careerContent?.companyName || 'PeopleInsight AI'}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">{job.departmentId?._id ? <Link className="hover:underline" to={'/careers/teams/' + job.departmentId._id}>{job.departmentId.name}</Link> : job.departmentId?.name || careerContent?.companyName || 'PeopleInsight AI'}</p>
                   <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{job.title}</h1>
                   <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted">
-                    <span className="inline-flex items-center gap-1.5"><MapPin size={15} /> {primaryLocation || 'Địa điểm trao đổi khi tuyển dụng'}</span>
+                    <span className="inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><MapPin className="shrink-0" size={15} /> {job.workDetails?.location || 'Chưa công bố nơi làm việc'}</span>
+                    <span>{workModeLabel(job.workDetails?.mode)}</span>
                     <span className="inline-flex items-center gap-1.5"><Briefcase size={15} /> {job.salaryRange?.min != null && job.salaryRange?.max != null ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Thu nhập chưa công bố'}</span>
                   </div>
                 </div>
@@ -160,6 +158,7 @@ export const CareerJobDetailPage: React.FC = () => {
               <section className="space-y-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
                 <h2 className="font-display text-xl font-semibold">Mô tả công việc &amp; yêu cầu</h2>
                 <p className="whitespace-pre-line text-sm leading-7 text-muted">{job.jobDescription}</p>
+                {job.workDetails?.growth && <section className="mt-6"><h2 className="text-lg font-semibold">Cơ hội phát triển</h2><p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted [overflow-wrap:anywhere]">{job.workDetails.growth}</p></section>}
                 {(job.requirements?.education || job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && (
                   <dl className="grid gap-4 rounded-2xl bg-surface-2/70 p-4 text-sm sm:grid-cols-2">
                     {job.requirements?.education && (

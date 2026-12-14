@@ -117,7 +117,7 @@ try {
         await completeLearning.click();
         if (learningRequest?.pathId !== 'learning-start' || learningRequest?.itemId !== 'security-basics' || learningRequest?.completed !== true) throw new Error('Learning completion did not call the self-scoped progress API.');
         await page.getByRole('button', { name: 'Bỏ đánh dấu hoàn thành: Bảo mật tài khoản' }).waitFor({ state: 'visible' });
-        if (await page.getByRole('progressbar', { name: 'Tiến độ Hội nhập PeopleInsight' }).getAttribute('aria-valuenow') !== '100') throw new Error('Learning path progress did not update after completion.');
+        if (await page.getByRole('progressbar', { name: 'Tiến độ Hội nhập PeopleInsight' }).evaluate(element => element instanceof HTMLProgressElement && element.position === 1) !== true) throw new Error('Learning path progress did not update after completion.');
         const executiveCopy = await page.locator('[aria-labelledby="executive-center-title"]').innerText();
         if (!executiveCopy.includes('nguy cơ cao') || !executiveCopy.includes('45.000.000 đ')) throw new Error(`Executive center did not render the expected summary: ${executiveCopy}`);
         if (!executiveCopy.includes('đã khóa') || (await page.getByText('Kỳ lương đã khóa', { exact: true }).count()) !== 1) throw new Error('Dashboard payroll lock status does not match the company payroll summary.');
@@ -151,7 +151,7 @@ try {
         for (const name of ['Tạo cuộc trò chuyện mới', 'Đóng trợ lý PeopleAI', 'Chọn mô hình thông minh', 'Chọn mô hình siêu tốc']) {
           if ((await page.getByRole('button', { name }).count()) !== 1) throw new Error(`PeopleAI accessibility label missing: ${name}`);
         }
-        if (await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) !== 'Đóng trợ lý PeopleAI') throw new Error('Opening PeopleAI did not move keyboard focus into the panel.');
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Nhập câu hỏi cho PeopleAI');
         await page.keyboard.press('Escape');
         await page.getByRole('button', { name: 'Mở trợ lý PeopleAI' }).waitFor({ state: 'visible' });
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Mở trợ lý PeopleAI');

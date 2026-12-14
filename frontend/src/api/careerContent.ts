@@ -36,6 +36,10 @@ export interface CareerMediaItem {
 }
 
 export interface CareerProduct {
+  teamName?: string;
+  technologies?: string[];
+  videoUrl?: string;
+  videoApproved?: boolean;
   id: string;
   title: string;
   category: string;
@@ -87,6 +91,10 @@ export interface PublicCareerAssistantResponse {
 }
 
 export interface CareerDepartmentHighlight {
+  productsSummary?: string;
+  workEnvironment?: string;
+  memberStory?: string;
+  storyConsent?: boolean;
   departmentId: string;
   introduction: string;
   accent: string;
@@ -117,7 +125,7 @@ export interface PublicCareerContent {
   hero: { kicker: string; title: string; description: string; imageUrl: string };
   departmentHighlights: CareerDepartmentHighlight[];
   mediaGallery: Array<Pick<CareerMediaItem, 'id' | 'category' | 'source' | 'title' | 'altText' | 'imageUrl'>>;
-  products: Array<Pick<CareerProduct, 'id' | 'title' | 'category' | 'description' | 'imageUrl' | 'source' | 'externalUrl'>>;
+  products: Array<Pick<CareerProduct, 'teamName' | 'technologies' | 'videoUrl' | 'id' | 'title' | 'category' | 'description' | 'imageUrl' | 'source' | 'externalUrl'>>;
   benefits?: Array<Pick<CareerBenefit, 'id' | 'title' | 'description' | 'icon'>>;
   faqs?: Array<Pick<CareerFaq, 'id' | 'question' | 'answer'>>;
   officeTour: Array<Omit<CareerOfficeStop, 'approvedForPublic'>>;

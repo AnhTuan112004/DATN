@@ -15,6 +15,8 @@ import {
   downloadCandidateCv,
   getPublicLocations,
   createJobPosting,
+  updateWorkDetails,
+  getCandidateCvHighlights,
   applyJob,
   applyJobPublic,
   smartFillCandidateCv,
@@ -59,10 +61,12 @@ router.use(authenticate);
 // Lấy danh sách tin tuyển dụng nội bộ
 router.get('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getJobPostings);
 router.get('/jobs/:id/interview-suggestions', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getInterviewSuggestions);
+router.get('/jobs/:jobId/candidates/:candidateId/cv-highlights', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCandidateCvHighlights);
 router.get('/jobs/:jobId/candidates/:candidateId/cv', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), downloadCandidateCv);
 
 // Tạo tin tuyển dụng (CEO, HR_MANAGER)
 router.post('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createJobPosting);
+router.patch('/jobs/:id/work-details', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateWorkDetails);
 
 // Nộp hồ sơ ứng tuyển nội bộ
 router.post('/jobs/:id/apply', applyJob);

@@ -24,16 +24,24 @@ try {
   for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     const page = await browser.newPage({ viewport });
     page.on('pageerror', (error) => errors.push(error.message));
+    page.setDefaultTimeout(12000);
+    const jobs = ['Frontend', 'Backend', 'Design'].map((title, index) => ({
+      _id: String(index + 1).repeat(24), title, jobDescription: 'Mô tả công việc',
+      departmentId: { name: 'Sản phẩm', _id: index === 2 ? 'b' : 'a' },
+      requirements: { skills: [index === 2 ? 'Figma' : 'TypeScript'] },
+    }));
     await page.route('**/socket.io/**', (route) => route.abort());
     await page.route('**/api/**', async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       if (pathname.includes('/auth/')) {
         return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'Unauthorized' }) });
       }
-      const data = pathname.endsWith('/recruitment/public/jobs') || pathname.endsWith('/recruitment/public/locations')
+      if (pathname.endsWith('/recruitment/public/jobs')) return route.fulfill({ json: { success: true, data: jobs } });
+      if (pathname.includes('/recruitment/public/jobs/')) return route.fulfill({ json: { success: true, data: jobs[0] } });
+      const data = pathname.endsWith('/recruitment/public/locations')
         ? { success: true, data: [] }
         : pathname.endsWith('/recruitment/public/content')
-          ? { success: true, data: { companyName: 'QA concept', hero: {}, departmentHighlights: [], officeTour: [], mediaGallery: [], products: [], newsArticles: [] } }
+          ? { success: true, data: { companyName: 'QA concept', hero: {}, departmentHighlights: [{ departmentId: 'a', productsSummary: 'Cổng dữ liệu', workEnvironment: 'Làm việc kết hợp', memberStory: 'Tôi thích chia sẻ kiến thức.' }], officeTour: [], mediaGallery: [], products: [], newsArticles: [] } }
           : { success: true, data: [] };
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
     });
@@ -50,6 +58,18 @@ try {
     const layout = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: innerWidth }));
     if (layout.document > viewport.width) throw new Error(`Office concept overflows at ${viewport.width}px: ${JSON.stringify(layout)}`);
     console.log(`${viewport.width}px office-world QA PASS: six selectable zones, descriptions, keyboard operation, no horizontal overflow.`);
+    await page.locator('#teams a[href="/careers/teams/a"]').click();
+    await page.getByText('Cổng dữ liệu').waitFor();
+    await page.getByText('Làm việc kết hợp').waitFor();
+    await page.getByText(/Tôi thích chia sẻ kiến thức/).waitFor();
+    if (await page.locator('#openings a').count() !== 2 || await page.getByText('Figma').count() || await page.getByText('TypeScript').count() !== 1) throw Error('Teams with identical names were mixed');
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Team page overflow');
+    await page.getByRole('link', { name: 'Frontend' }).click();
+    await page.locator('a[href="/careers/teams/a"]').first().click();
+    await page.getByText('Cổng dữ liệu').waitFor();
+    await page.goto(url + '/careers/teams/closed');
+    await page.getByText('Nhóm này hiện không có vị trí đang tuyển.').waitFor();
+    console.log(viewport.width, 'Team page, same-name departments, detail links and closed roles PASS');
     await page.close();
   }
   if (errors.length) throw new Error(`Browser runtime errors: ${errors.join('; ')}`);

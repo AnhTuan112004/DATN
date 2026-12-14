@@ -29,6 +29,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { EmptyState } from '../components/common/UiStates';
+import { CandidateBrief } from '../components/careers/CandidateBrief';
+import { WorkDetailsEditor, WorkDetailsFields } from '../components/careers/WorkDetailsEditor';
+import type { WorkDetails } from '../api/recruitment';
 import { recruitmentApi, Candidate, CandidateInterviewDetails, JobPosting } from '../api/recruitment';
 import { departmentsApi } from '../api/departments';
 import { apiClient } from '../api/client';
@@ -143,6 +146,7 @@ export const RecruitmentPage: React.FC = () => {
 
   // Modal Tạo Tin Tuyển Dụng Thật
   const [isCreateJobOpen, setIsCreateJobOpen] = useState(false);
+  const [newWorkDetails, setNewWorkDetails] = useState<WorkDetails>({});
   const [newJobTitle, setNewJobTitle] = useState('');
   const [newJobDeptId, setNewJobDeptId] = useState('');
   const [newJobDesc, setNewJobDesc] = useState('');
@@ -379,6 +383,13 @@ export const RecruitmentPage: React.FC = () => {
     setActionSuccessMessage(null);
   };
 
+  const preparationSuggestion = [
+    'Bạn vui lòng chuẩn bị một ví dụ thực tế về công việc đã thực hiện' +
+      (selectedJob?.requirements?.skills?.length ? ' liên quan đến ' + selectedJob.requirements.skills.slice(0, 2).join(' hoặc ') : '') + '.',
+    interviewType.startsWith('Trực tuyến') ? 'Hãy kiểm tra kết nối, camera và micro trước giờ hẹn.' :
+      'Vui lòng đến trước giờ hẹn ít phút để làm thủ tục.',
+  ].join(' ');
+
   const askPeopleAIAboutScreening = () => {
     const draft = 'Giải thích cách đọc kết quả so khớp từ khóa ATS-lite: điểm phần trăm được tính thế nào, dữ liệu nào chưa được xác minh, và vì sao không nên dùng điểm này để tự động tuyển hoặc từ chối. Không phân tích hồ sơ hay dữ liệu ứng viên cụ thể.';
     setActiveCandidate(null);
@@ -502,6 +513,7 @@ export const RecruitmentPage: React.FC = () => {
       const skillsArr = newJobSkills.split(',').map((s) => s.trim()).filter(Boolean);
       await recruitmentApi.createJob({
         title: newJobTitle.trim(),
+        workDetails: newWorkDetails,
         departmentId: newJobDeptId || (departments.length ? departments[0]._id : undefined),
         jobDescription: newJobDesc.trim() || 'Tuyển dụng nhân sự cho dự án mới.',
         requirements: {
@@ -518,6 +530,7 @@ export const RecruitmentPage: React.FC = () => {
       await fetchJobs();
       setIsCreateJobOpen(false);
       setNewJobTitle('');
+      setNewWorkDetails({});
       setNewJobDesc('');
       setNewJobSkills('');
     } catch (err: any) {
@@ -751,6 +764,12 @@ export const RecruitmentPage: React.FC = () => {
                 </div>
               </div>
 
+              <div className="px-4 sm:px-6">
+                <WorkDetailsEditor key={selectedJob._id} job={selectedJob} onSaved={result => {
+                  setJobs(current => current.map(job => job._id === result._id ? { ...job, ...result } : job));
+                  setSelectedJob(current => current?._id === result._id ? { ...current, ...result } : current);
+                }} />
+              </div>
               {/* Bảng Danh Sách Ứng Viên */}
               <div className="p-4 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1180,7 +1199,7 @@ export const RecruitmentPage: React.FC = () => {
       {/* Modal 1: Lên Lịch Phỏng Vấn & Tự Động Gửi Email */}
       {interviewCandidate && selectedJob && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="interview-dialog-title">
-          <div ref={interviewDialogRef} className="bg-surface border border-line rounded-3xl max-w-lg w-full shadow-md overflow-hidden flex flex-col text-xs text-fg">
+          <div ref={interviewDialogRef} className="bg-surface border border-line rounded-3xl max-w-lg w-full max-h-[calc(100dvh-2rem)] shadow-md overflow-hidden flex flex-col text-xs text-fg [overflow-wrap:anywhere]">
             <div className="px-6 py-4 border-b border-line bg-surface flex items-center justify-between">
               <div>
                 <h3 id="interview-dialog-title" className="text-base font-black text-fg font-display">Lên lịch & Gửi email mời phỏng vấn</h3>
@@ -1199,7 +1218,7 @@ export const RecruitmentPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleConfirmInterview} className="p-6 space-y-4">
+            <form onSubmit={handleConfirmInterview} className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
               {actionSuccessMessage ? (
                 <div role="status" aria-live="polite" className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg text-center space-y-2 py-6 shadow-sm">
                   <CheckCircle2 className="w-10 h-10 text-fg mx-auto" />
@@ -1316,6 +1335,27 @@ export const RecruitmentPage: React.FC = () => {
                     />
                   </div>
 
+                  <details className="rounded-xl border border-line bg-bg p-3 text-sm [overflow-wrap:anywhere]">
+                    <summary className="cursor-pointer py-2 font-semibold">PeopleAI · Soạn và xem trước thư mời</summary>
+                    <p className="mt-2 text-xs leading-5 text-muted">Bản xem trước dùng thông tin lịch hiện tại. Bạn có thể sửa hướng dẫn trước khi duyệt gửi.</p>
+                    <div className="my-3 space-y-2 rounded-xl bg-surface p-3" aria-label="Nội dung thư dự kiến" role="group">
+                      <p>Kính gửi {interviewCandidate.fullName},</p>
+                      <p>Chúng tôi trân trọng kính mời bạn tham dự buổi phỏng vấn cho vị trí {selectedJob?.title}.</p>
+                      <p>{interviewTime} · {interviewDate} · Giờ Việt Nam (UTC+7)</p>
+                      <p>{interviewType} · {interviewLocation || 'Chưa điền địa điểm'}</p>
+                      {publicInterviewer.trim() && <p>Người phỏng vấn · {publicInterviewer.trim()}</p>}
+                      {interviewNotes && <p className="whitespace-pre-line">{interviewNotes}</p>}
+                      <p>Bạn vui lòng phản hồi email này để xác nhận tham dự.</p>
+                    </div>
+                    <p className="text-xs leading-5 text-muted">Gợi ý theo yêu cầu vị trí và hình thức phỏng vấn</p>
+                    <p className="mt-1">{preparationSuggestion}</p>
+                    <button type="button" disabled={interviewNotes.includes(preparationSuggestion)}
+                      onClick={() => {
+                        setInterviewNotes(current => [current.trim(), preparationSuggestion].filter(Boolean).join('\n'));
+                        document.getElementById('interview-notes')?.focus();
+                      }}
+                      className="mt-2 min-h-11 rounded-lg border border-line px-3 font-semibold text-primary disabled:opacity-60">Thêm vào hướng dẫn</button>
+                  </details>
                   <div className="pt-3 border-t border-line flex items-center justify-end gap-3">
                     <button
                       type="button"
@@ -1427,10 +1467,12 @@ export const RecruitmentPage: React.FC = () => {
                 </div>
               )}
 
+              {selectedJob && <CandidateBrief key={activeCandidate._id} job={selectedJob} candidate={activeCandidate} />}
+
               <div className="space-y-1.5">
                 <div className="font-black text-fg font-display">Tóm tắt đối chiếu từ khóa:</div>
                 <div className="p-3.5 rounded-2xl bg-surface-2 border border-line text-fg leading-relaxed font-medium shadow-sm">
-                  {activeCandidate.aiSummary || 'Hồ sơ đã được phân tích từ khóa và kinh nghiệm so với bản mô tả công việc.'}
+                  {activeCandidate.aiSummary || 'Chưa có kết quả đối chiếu. Hãy xem CV gốc.'}
                 </div>
               </div>
 
@@ -1444,7 +1486,7 @@ export const RecruitmentPage: React.FC = () => {
                   ))}
                   {(activeCandidate.aiScreening?.missingSkills || []).map((s, idx) => (
                     <span key={idx} className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 border border-line font-bold text-xs shadow-sm">
-                      ✗ Thiếu: {s}
+                      Chưa tìm thấy · {s}
                     </span>
                   ))}
                 </div>
@@ -1704,6 +1746,7 @@ export const RecruitmentPage: React.FC = () => {
                 </select>
               </div>
 
+              <WorkDetailsFields value={newWorkDetails} onChange={setNewWorkDetails} />
               <div className="space-y-1">
                 <label className="font-bold text-fg">Mô tả công việc (Job Description)</label>
                 <textarea
@@ -1858,10 +1901,12 @@ export const RecruitmentPage: React.FC = () => {
               <div className="space-y-2">
                 <h4 className="text-xs font-black text-fg uppercase tracking-wider flex items-center gap-1.5 font-display">
                   <Briefcase className="w-4 h-4 text-accent" />
-                  Tóm Tắt Năng Lực &amp; Kinh Nghiệm Làm Việc
+                  Thông tin do ứng viên cung cấp
                 </h4>
                 <div className="p-4 rounded-xl bg-surface-2 border border-line text-fg leading-relaxed text-xs shadow-sm font-medium">
-                  {previewCvCandidate.aiSummary || 'Chưa có kết quả đối chiếu từ khóa. HR cần xem xét hồ sơ trực tiếp.'}
+                  <p className="whitespace-pre-line">{previewCvCandidate.summary || 'Ứng viên chưa nhập phần giới thiệu.'}</p>
+                  {previewCvCandidate.experience?.map((entry, index) => <p key={index}>{entry.title} · {entry.organization}</p>)}
+                  <p className="mt-3 text-muted">{previewCvCandidate.aiSummary || 'Chưa có kết quả đối chiếu từ khóa.'}</p>
                 </div>
               </div>
 

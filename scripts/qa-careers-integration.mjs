@@ -29,7 +29,7 @@ try {
   config.clientUrl = origin;
   config.env = 'test';
   app.use(express.static(dist));
-  app.get(['/careers', '/candidate-portal'], (_req, res) => res.sendFile('index.html', { root: dist }));
+  app.get(['/careers', '/careers/teams/:teamId', '/careers/:slug', '/candidate-portal'], (_req, res) => res.sendFile('index.html', { root: dist }));
   app.use(createApp());
   await mongoose.connect('mongodb://127.0.0.1:27017/' + dbName, { serverSelectionTimeoutMS: 6000 });
   assert.equal(mongoose.connection.name, dbName);
@@ -51,9 +51,13 @@ try {
   const job = await withinCompany(async () => {
     const department = await Department.create({ companyId: company.id, name: 'Sản phẩm', code: 'PRODUCT' });
     return JobPosting.create({ companyId: company.id, departmentId: department.id, title,
+      workDetails: { mode: 'HYBRID', location: 'Đà Nẵng', growth: 'Đào tạo thiết kế' },
       jobDescription: 'Thiết kế sản phẩm số', requirements: { skills: ['Figma'] }, status: 'OPEN' });
   });
-  const readJob = () => withinCompany(() => JobPosting.findById(job.id).lean());
+  await Company.updateOne({ _id: company.id }, { $set: { 'settings.careerContent.departmentHighlights': [{
+    departmentId: job.departmentId, productsSummary: 'Sản phẩm số QA', memberStory: 'Bản nháp riêng QA', storyConsent: false,
+  }] } }, { runValidators: true });
+  const readJob = () => withinCompany(() => JobPosting.findById(job.id).lean().exec());
   let invitation;
   EmailService.sendCandidatePortalAccessEmail = async message => {
     assert.equal(message.candidateEmail, email);
@@ -68,6 +72,18 @@ try {
   context.on('weberror', event => errors.push(event.error().message));
   await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   const button = (scope, name) => scope.getByRole('button', { name, exact: true });
+  await page.goto(origin + '/careers');
+  await page.locator('#teams a[href="/careers/teams/' + job.departmentId + '"]').click();
+  await page.getByText('Sản phẩm số QA').waitFor();
+  assert.equal(await page.getByText(/Bản nháp riêng QA/).count(), 0);
+  await page.locator('#openings a').click();
+  await page.getByRole('heading', { name: title, exact: true }).first().waitFor();
+  await page.getByText('Đà Nẵng', { exact: true }).first().waitFor();
+  await page.getByText('Kết hợp', { exact: true }).first().waitFor();
+  await page.getByText('Đào tạo thiết kế', { exact: true }).waitFor();
+  await page.locator('a[href="/careers/teams/' + job.departmentId + '"]').first().click();
+  await page.getByText('Sản phẩm số QA').waitFor();
+  console.log('Team profile and public job detail round trip passed');
   await page.goto(origin + '/careers');
   await button(page.locator('#jobs article').filter({ hasText: title }), 'Ứng tuyển').click();
   const form = page.getByRole('dialog', { name: title });
@@ -162,6 +178,24 @@ try {
   console.log('Interview Inbox: active HR, CEO fallback, stale reply suppression and private preview PASS');
   await oldTab.close();
   console.log('Interview rescheduling → stale tab prevented → new time confirmed PASS');
+  await button(card, 'Cập nhật Career Passport').click();
+  await card.getByLabel('Giới thiệu').fill('Bản nháp chưa lưu');
+  await button(card, 'Hủy chỉnh sửa').click();
+  await button(card, 'Xóa thông tin bổ sung').click();
+  await button(card, 'Giữ thông tin').click();
+  const beforeClear = (await readJob()).candidates[0];
+  assert.equal(beforeClear.summary, 'Đã cập nhật từ Career Passport');
+  await button(card, 'Xóa thông tin bổ sung').click();
+  await button(card, 'Xác nhận xóa').click();
+  await page.getByText(/Đã xóa thông tin bổ sung/).waitFor();
+  await page.reload();
+  await card.waitFor();
+  assert.equal(await button(card, 'Xóa thông tin bổ sung').count(), 0);
+  const afterClear = (await readJob()).candidates[0];
+  for (const field of ['summary', 'phone', 'portfolioUrl']) assert.equal(afterClear[field], '');
+  for (const field of ['skills', 'experience', 'projects', 'portfolioLinks']) assert.deepEqual(afterClear[field], []);
+  for (const field of ['cvUrl', 'fullName', 'email', 'status', 'statusHistory', 'candidateResponse', 'interviewDetails']) assert.deepEqual(afterClear[field], beforeClear[field]);
+  console.log('Passport cancel, clear optional fields, retain CV and interview PASS');
   await button(page, 'Đăng xuất').click();
   await button(page, 'Gửi liên kết').waitFor();
   await checkCollections();

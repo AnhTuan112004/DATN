@@ -27,6 +27,7 @@ const suggestedDate = new Date();
 suggestedDate.setDate(suggestedDate.getDate() + 3);
 const suggestedDateKey = `${suggestedDate.getFullYear()}-${String(suggestedDate.getMonth() + 1).padStart(2, '0')}-${String(suggestedDate.getDate()).padStart(2, '0')}`;
 const unscoredCandidate = {
+  cvUrl: '/uploads/cvs/qa.pdf', projects: [{ name: 'Phân tích hành vi' }], summary: 'Ứng viên thử nghiệm',
   _id: 'qa-candidate-unscored', fullName: 'Applicant Needs Review', email: 'unscored@example.test', phone: '',
   aiScore: null, aiSummary: 'Chưa chấm điểm: vị trí chưa cấu hình kỹ năng yêu cầu. HR cần xem xét hồ sơ thủ công.',
   status: 'APPLIED', appliedAt: '2026-12-12T00:00:00.000Z',
@@ -48,15 +49,29 @@ try {
   }
   if (!ready) throw new Error('Timed out waiting for the production preview.');
 
-  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+  for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     const page = await browser.newPage({ viewport });
+    let workDetails;
+    let sentInvites = 0;
+    let extracts = 0;
     page.on('pageerror', (error) => runtimeErrors.push(error.message));
     await page.route('**/api/**', async (route) => {
       const url = new URL(route.request().url());
       let data = [];
       if (url.pathname.endsWith('/auth/refresh')) data = { success: true, data: { accessToken: 'recruitment-interview-qa-token' } };
       else if (url.pathname.endsWith('/auth/me')) data = { success: true, data: { _id: 'qa-ceo', employeeCode: 'QA', fullName: 'Visual QA', email: 'qa@example.test', role: 'CEO', companyId: 'qa-company', isActive: true } };
-      else if (url.pathname.endsWith('/recruitment/jobs')) data = { success: true, data: [job] };
+      else if (url.pathname.endsWith('/recruitment/jobs')) data = { success: true, data: [{ ...job, workDetails }] };
+      else if (url.pathname.endsWith('/cv-highlights')) {
+        extracts++;
+        if (extracts === 1) return route.fulfill({ status: 503, json: { success: false } });
+        data = { success: true, data: { source: 'upload', excerpts: ['Xây dựng báo cáo dự án bằng SQL.'] } };
+      }
+      else if (url.pathname.endsWith('/status') && route.request().method() === 'PATCH') sentInvites++;
+      else if (url.pathname.endsWith('/work-details')) {
+        if (route.request().method() !== 'PATCH' || !url.pathname.endsWith('/jobs/' + job._id + '/work-details')) throw Error('Incorrect job patch');
+        workDetails = route.request().postDataJSON();
+        data = { success: true, data: { _id: job._id, workDetails } };
+      }
       else if (url.pathname.endsWith('/interview-suggestions')) data = { success: true, data: { timezone: 'Asia/Ho_Chi_Minh', durationMinutes: 60, source: 'SAVED_INTERNAL_INTERVIEWS', suggestions: [{ date: suggestedDateKey, time: '02:00 PM', durationMinutes: 60 }] } };
       else if (url.pathname.endsWith('/departments/list')) data = { success: true, data: [{ _id: 'qa-department', name: 'Dữ liệu' }] };
       else if (url.pathname.endsWith('/notifications')) data = { success: true, unreadCount: 0, data: [
@@ -69,6 +84,16 @@ try {
     });
 
     await page.goto(`${previewUrl}/recruitment`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Sửa thông tin công việc' }).click();
+    await page.getByLabel('Hình thức làm việc').selectOption('REMOTE');
+    await page.getByLabel('Nơi làm việc').fill('Việt Nam');
+    await page.getByLabel('Cơ hội phát triển').fill('Học chuyên môn');
+    await page.getByRole('button', { name: 'Lưu thông tin công việc' }).click();
+    await page.getByText('Đã lưu thông tin công việc.').waitFor();
+    await page.reload();
+    await page.getByText('Từ xa · Việt Nam').waitFor();
+    await page.getByText('Học chuyên môn').waitFor();
+    console.log(viewport.width, 'Recruiter work details PATCH and reload PASS');
     const openUnscoredReview = page.getByRole('button', { name: 'Xem chi tiết hồ sơ Applicant Needs Review' });
     await openUnscoredReview.focus();
     await page.keyboard.press('Enter');
@@ -86,6 +111,12 @@ try {
     await openUnscoredReview.click();
     const reviewForPeopleAI = page.getByRole('dialog', { name: 'Applicant Needs Review' });
     await reviewForPeopleAI.waitFor({ state: 'visible' });
+    const brief = reviewForPeopleAI.getByRole('region', { name: 'Chuẩn bị phỏng vấn' });
+    await brief.getByText(/Trong dự án “Phân tích hành vi”/).waitFor();
+    if (extracts) throw Error('CV should only be read on request');
+    await brief.getByRole('button', { name: 'Trích ý chính từ CV' }).click();
+    await brief.getByRole('button', { name: 'Thử đọc lại CV' }).click();
+    await brief.getByText(/Xây dựng báo cáo dự án bằng SQL/).waitFor();
     await reviewForPeopleAI.getByRole('button', { name: 'Hỏi PeopleAI về cách đọc thang so khớp từ khóa' }).click();
     await reviewForPeopleAI.waitFor({ state: 'hidden' });
     const peopleAI = page.getByRole('region', { name: 'Trợ lý PeopleAI' });
@@ -194,6 +225,14 @@ try {
     await suggestedSlot.click();
     if (await dateInput.inputValue() !== suggestedDateKey || await dialog.locator('#interview-time').inputValue() !== '02:00 PM') throw new Error('Choosing a suggested interview slot did not update its date and time.');
     if (!await dialog.getByText(/Lịch ngoài PeopleInsight chưa được đồng bộ/).count()) throw new Error('Interview schedule suggestions do not disclose that external calendars are not synced.');
+    await dialog.locator('#interview-notes').fill('Ghi chú của HR');
+    await dialog.getByText('PeopleAI · Soạn và xem trước thư mời').click();
+    await dialog.getByRole('button', { name: 'Thêm vào hướng dẫn' }).click();
+    const preview = dialog.getByRole('group', { name: 'Nội dung thư dự kiến' });
+    await preview.getByText(/Ghi chú của HR.*SQL/s).waitFor();
+    if (sentInvites || (await preview.innerText()).includes('Ứng viên thử nghiệm')) throw Error('Review must stay private and never submit a draft');
+    await dialog.getByText('PeopleAI · Soạn và xem trước thư mời').click();
+    console.log(viewport.width, 'On-demand CV retry, interview questions and invitation preview PASS');
     await dateInput.focus();
     await page.keyboard.press('Shift+Tab');
     if (!await suggestedSlot.evaluate((element) => element === document.activeElement)) throw new Error('Shift+Tab did not move from the date field to the suggested-slot control.');

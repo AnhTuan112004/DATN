@@ -6,6 +6,7 @@ import {
   ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import axios from 'axios';
+import { workModeLabel, type WorkDetails } from '../api/recruitment';
 import { formatVND } from '../utils/formatters';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from '../components/common/ThemeToggle';
@@ -14,6 +15,8 @@ import { PWAInstallAction } from '../components/common/PWAInstallAction';
 import { OfficeConceptTour } from '../components/careers/OfficeConceptTour';
 import { DepartmentIllustration } from '../components/careers/DepartmentIllustration';
 import { CareerHeroArtwork } from '../components/careers/CareerHeroArtwork';
+import { ProductFilm, ProductDetails } from '../components/careers/ProductFilm';
+import { editorialPhotos } from '../components/careers/editorialPhotos';
 import { CareerGallery, type CareersImage } from '../components/careers/CareerGallery';
 import { CareerAssistantWidget } from '../components/careers/CareerAssistantWidget';
 import { buildJobSlug, careerContentApi } from '../api/careerContent';
@@ -23,6 +26,7 @@ import { useDialogA11y } from '../hooks/useDialogA11y';
 type Category = 'ALL' | 'ENGINEERING' | 'DESIGN' | 'PEOPLE' | 'OTHER';
 
 interface JobPosting {
+  workDetails?: WorkDetails;
   _id: string;
   title: string;
   departmentId?: { _id: string; name: string; code?: string };
@@ -57,15 +61,18 @@ const careerGalleryTabs: Array<{ id: CareerMediaCategory; label: string }> = [
 
 const careerConceptGallery: Record<CareerMediaCategory, CareersImage[]> = {
   TEAM: [
+    ...editorialPhotos('team'),
     { title: 'Cùng phát triển ý tưởng', imageUrl: '/images/careers/team-concept.webp', altText: 'Ảnh concept AI minh họa các đồng nghiệp cùng trao đổi bên laptop' },
     { title: 'Góc nhìn của đội ngũ', imageUrl: '/images/master-design-v1-6/team-wide-01.webp', altText: 'Ảnh concept AI panorama về một nhóm làm việc' },
     { title: 'Một ngày làm việc nhóm', imageUrl: '/images/master-design-v1-6/team-wide-02.webp', altText: 'Ảnh concept AI minh họa một nhóm cộng tác' },
   ],
   OFFICE: [
+    ...editorialPhotos('office'),
     { title: 'Không gian làm việc', imageUrl: '/images/careers/office-concept.webp', altText: 'Ảnh concept AI về một văn phòng hiện đại giả định' },
     { title: 'Phòng làm việc mở', imageUrl: '/images/master-design-v1-6/office-wide-01.webp', altText: 'Ảnh concept AI panorama về không gian văn phòng' },
   ],
   CULTURE: [
+    ...editorialPhotos('culture'),
     { title: 'Trao đổi trong nhóm', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/team-dialogue.svg', altText: 'Minh họa vector concept: nhóm đồng nghiệp trao đổi quanh một chiếc bàn' },
     { title: 'Chào đón thành viên mới', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/new-teammate.svg', altText: 'Minh họa vector concept về khoảnh khắc chào đón đồng nghiệp mới' },
     { title: 'Cùng phát triển ý tưởng', kind: 'VECTOR', imageUrl: '/images/art-v1-6/culture-scenes/idea-session.svg', altText: 'Minh họa vector concept về nhóm cùng đóng góp ý tưởng trên bảng' },
@@ -134,6 +141,7 @@ export const LandingPage: React.FC = () => {
     }
   });
   const [savedOnly, setSavedOnly] = useState(false);
+  const [compactJobs, setCompactJobs] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareNotice, setCompareNotice] = useState('');
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
@@ -163,7 +171,7 @@ export const LandingPage: React.FC = () => {
   const [activeChapter, setActiveChapter] = useState(0);
   const [activeOfficeZoneId, setActiveOfficeZoneId] = useState(officeWorldZones[0].id);
   const [activeGalleryCategory, setActiveGalleryCategory] = useState<CareerMediaCategory>('TEAM');
-  const [showAllCultureFallbacks, setShowAllCultureFallbacks] = useState(false);
+  const [showAllGalleryFallbacks, setShowAllGalleryFallbacks] = useState(false);
   const heroSceneRef = useRef<HTMLDivElement | null>(null);
   const smartFillRequest = useRef<AbortController | null>(null);
 
@@ -241,7 +249,7 @@ export const LandingPage: React.FC = () => {
   const activeOfficeZone = officeWorldZones.find((zone) => zone.id === activeOfficeZoneId) || officeWorldZones[0];
   const approvedGalleryItems = careerContent?.mediaGallery?.filter((item) => item.category === activeGalleryCategory) || [];
   const allGalleryItems = approvedGalleryItems.length ? approvedGalleryItems : careerConceptGallery[activeGalleryCategory];
-  const displayedGalleryItems = !approvedGalleryItems.length && activeGalleryCategory === 'CULTURE' && !showAllCultureFallbacks
+  const displayedGalleryItems = (!approvedGalleryItems.length && !showAllGalleryFallbacks)
     ? allGalleryItems.slice(0, 6)
     : allGalleryItems;
 
@@ -262,8 +270,9 @@ export const LandingPage: React.FC = () => {
     const grouped = new Map<string, { job: JobPosting; count: number }>();
     jobs.forEach((job) => {
       const name = job.departmentId?.name || 'Chưa phân phòng ban';
-      const existing = grouped.get(name);
-      grouped.set(name, { job: existing?.job || job, count: (existing?.count || 0) + 1 });
+      const key = job.departmentId?._id || name;
+      const existing = grouped.get(key);
+      grouped.set(key, { job: existing?.job || job, count: (existing?.count || 0) + 1 });
     });
     return [...grouped.entries()];
   }, [jobs]);
@@ -643,7 +652,7 @@ export const LandingPage: React.FC = () => {
               <span className="inline-flex items-center gap-2 text-xs text-slate-300"><ShieldCheck size={16} className="text-[#A9A4FF]" /> {approvedGalleryItems.length ? 'Bộ ảnh đã duyệt để công khai' : 'Tư liệu concept · chưa xác minh doanh nghiệp'}</span>
             </div>
             <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Chọn nhóm ảnh Careers">
-              {careerGalleryTabs.map((tab) => <button key={tab.id} type="button" aria-pressed={activeGalleryCategory === tab.id} onClick={() => { setActiveGalleryCategory(tab.id); setShowAllCultureFallbacks(false); }} className={`min-h-11 rounded-full px-4 text-sm font-semibold transition ${activeGalleryCategory === tab.id ? 'bg-white text-[#171A39]' : 'border border-white/20 text-slate-200 hover:bg-white/10'}`}>{tab.label}</button>)}
+              {careerGalleryTabs.map((tab) => <button key={tab.id} type="button" aria-pressed={activeGalleryCategory === tab.id} onClick={() => { setActiveGalleryCategory(tab.id); setShowAllGalleryFallbacks(false); }} className={`min-h-11 rounded-full px-4 text-sm font-semibold transition ${activeGalleryCategory === tab.id ? 'bg-white text-[#171A39]' : 'border border-white/20 text-slate-200 hover:bg-white/10'}`}>{tab.label}</button>)}
             </div>
             <div id="careers-gallery-grid" data-ui="careers-gallery" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <CareerGallery key={activeGalleryCategory} items={displayedGalleryItems} />
@@ -653,11 +662,11 @@ export const LandingPage: React.FC = () => {
                 <a href="#jobs" className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:brightness-110">Xem vị trí đang tuyển <ArrowRight size={16} /></a>
               </div>
             </div>
-            {!approvedGalleryItems.length && activeGalleryCategory === 'CULTURE' && allGalleryItems.length > 6 && (
+            {!approvedGalleryItems.length && allGalleryItems.length > 6 && (
               <div className="mt-5 flex justify-center">
-                <button type="button" aria-expanded={showAllCultureFallbacks} aria-controls="careers-gallery-grid" onClick={() => setShowAllCultureFallbacks((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white transition hover:bg-white/10">
-                  {showAllCultureFallbacks ? 'Thu gọn minh họa' : `Xem thêm ${allGalleryItems.length - 6} minh họa`}
-                  <ArrowDown size={15} className={showAllCultureFallbacks ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                <button type="button" aria-expanded={showAllGalleryFallbacks} aria-controls="careers-gallery-grid" onClick={() => setShowAllGalleryFallbacks((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white transition hover:bg-white/10">
+                  {showAllGalleryFallbacks ? 'Thu gọn minh họa' : `Xem thêm ${allGalleryItems.length - 6} minh họa`}
+                  <ArrowDown size={15} className={showAllGalleryFallbacks ? 'rotate-180 transition-transform' : 'transition-transform'} />
                 </button>
               </div>
             )}
@@ -669,7 +678,7 @@ export const LandingPage: React.FC = () => {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h2 className="font-display text-4xl font-semibold tracking-tight">Khám phá đội nhóm</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Các nhóm được lấy từ những tin tuyển dụng đang công khai. Hồ sơ cá nhân chỉ hiển thị khi được công ty cho phép.</p></div><span className="text-xs text-muted">Thông tin theo tin tuyển dụng hiện có</span></div>
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {departmentGroups.map(([department, group]) => { const highlight = careerContent?.departmentHighlights?.find((item) => item.departmentId === group.job.departmentId?._id); return <a key={department} href="#jobs" onClick={() => { setKeyword(department === 'Chưa phân phòng ban' ? '' : department); setCategory('ALL'); setInterest('ALL'); }} style={{ borderTopColor: highlight?.accent || departmentAccents[classifyJob(group.job)] }} className="group overflow-hidden rounded-2xl border border-line border-t-4 bg-bg transition hover:border-primary/40 hover:bg-primary/[.03]">{highlight?.artworkUrl ? <img src={highlight.artworkUrl} alt={`Minh họa phòng ban ${department}`} loading="lazy" decoding="async" className="aspect-[16/7] w-full object-cover" /> : <DepartmentIllustration department={department} />}<div className="p-6"><div className="flex items-center justify-between"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><Users size={20} /></span><span className="inline-flex items-center gap-1 text-xs text-muted">{group.count} vị trí <ArrowUpRight size={15} /></span></div><h3 className="mt-6 text-lg font-semibold">{department}</h3><p className="mt-2 text-sm text-muted">{highlight?.introduction || group.job.title}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-primary">Xem cơ hội trong nhóm <ArrowRight size={14} /></span></div></a>; })}
+              {departmentGroups.map(([key, group]) => { const department = group.job.departmentId?.name || 'Chưa phân phòng ban'; const highlight = careerContent?.departmentHighlights?.find((item) => item.departmentId === group.job.departmentId?._id); return <a key={key} href={group.job.departmentId?._id ? '/careers/teams/' + encodeURIComponent(key) : '#jobs'} onClick={() => { if (!group.job.departmentId?._id) { setKeyword(''); setCategory('ALL'); setInterest('ALL'); setSavedOnly(false); setExperienceLevel(''); } }} style={{ borderTopColor: highlight?.accent || departmentAccents[classifyJob(group.job)] }} className="group overflow-hidden rounded-2xl border border-line border-t-4 bg-bg transition hover:border-primary/40 hover:bg-primary/[.03]">{highlight?.artworkUrl ? <img src={highlight.artworkUrl} alt={`Minh họa phòng ban ${department}`} loading="lazy" decoding="async" className="aspect-[16/7] w-full object-cover" /> : <DepartmentIllustration department={department} />}<div className="p-6"><div className="flex items-center justify-between"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><Users size={20} /></span><span className="inline-flex items-center gap-1 text-xs text-muted">{group.count} vị trí <ArrowUpRight size={15} /></span></div><h3 className="mt-6 text-lg font-semibold">{department}</h3><p className="mt-2 text-sm text-muted">{highlight?.introduction || group.job.title}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-primary">Xem cơ hội trong nhóm <ArrowRight size={14} /></span></div></a>; })}
               {!loading && jobs.length === 0 && <div className="col-span-full rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">Chưa có tin tuyển dụng để hiển thị đội nhóm.</div>}
             </div>
             <a href="/newsroom" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-fg transition hover:border-primary/40 hover:text-primary">Đọc tin tức doanh nghiệp <ArrowRight size={15} /></a>
@@ -717,39 +726,49 @@ export const LandingPage: React.FC = () => {
               <label className="relative block w-full sm:max-w-xs"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Tìm vị trí hoặc kỹ năng" className="app-input pl-9" /></label>
             </div>
             <div className="mt-7 flex gap-2 overflow-x-auto pb-2">{(Object.keys(categoryLabels) as Category[]).map((key) => <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold ${category === key ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-muted hover:text-fg'}`}>{categoryLabels[key]}</button>)}</div>
-            <div className="mt-3"><button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((current) => !current)} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition ${savedOnly ? 'border-primary bg-primary/10 text-primary' : 'border-line bg-surface text-muted hover:text-fg'}`}><Bookmark size={15} aria-hidden="true" /> Vị trí đã lưu <span>({savedJobIds.length})</span></button></div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <div role="group" aria-label="Cách hiển thị việc làm" className="inline-flex rounded-xl border border-line bg-surface p-1">
+                {['Thẻ việc làm', 'Danh sách gọn'].map((label, index) => <button key={label} type="button" aria-pressed={compactJobs === Boolean(index)}
+                  onClick={() => setCompactJobs(Boolean(index))}
+                  className={'min-h-10 rounded-lg px-3 text-sm font-semibold ' + (compactJobs === Boolean(index) ? 'bg-primary/10 text-primary' : 'text-muted hover:text-fg')}>{label}</button>)}
+              </div>
+              <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((current) => !current)} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition ${savedOnly ? 'border-primary bg-primary/10 text-primary' : 'border-line bg-surface text-muted hover:text-fg'}`}><Bookmark size={15} aria-hidden="true" /> Vị trí đã lưu <span>({savedJobIds.length})</span></button></div>
             {loadError && <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Không tải được danh sách việc làm. Vui lòng tải lại trang sau.</div>}
             {!loading && !loadError && <p role="status" aria-live="polite" className="mt-5 text-sm text-muted">{visibleJobs.length} vị trí phù hợp{jobs.length !== visibleJobs.length ? ` trên tổng ${jobs.length} vị trí đang mở` : ''}.</p>}
             {loading ? (
               <div aria-hidden="true" className="mt-8 grid gap-4 md:grid-cols-2"><div className="h-52 rounded-2xl bg-surface-2" /><div className="h-52 rounded-2xl bg-surface-2" /></div>
             ) : visibleJobs.length ? (
-              <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <div className={compactJobs ? 'mt-6 divide-y divide-line rounded-2xl border border-line bg-surface' : 'mt-6 grid gap-4 lg:grid-cols-2'}>
                 {visibleJobs.map((job) => {
                   const selected = compareIds.includes(job._id);
                   const compareFull = compareIds.length >= 3 && !selected;
                   const saved = savedJobIds.includes(job._id);
-                  return <article key={job._id} className="rounded-2xl border border-line bg-surface p-5 sm:p-6 transition hover:border-primary/35">
+                  return <article key={job._id} className={compactJobs ? 'min-w-0 space-y-2 p-4 [overflow-wrap:anywhere]' : 'min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6 transition hover:border-primary/35 [overflow-wrap:anywhere]'}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0"><p className="text-xs font-medium text-primary">{job.departmentId?.name || 'PeopleInsight AI'}</p><h3 className="mt-2 text-xl font-semibold tracking-tight">{job.title}</h3></div>
+                      <div className="min-w-0"><p className="flex items-center gap-2 text-xs font-medium text-primary"><Users size={15} aria-hidden="true" />{job.departmentId?.name || 'PeopleInsight AI'}</p><h3 className="mt-2 text-xl font-semibold tracking-tight">{job.title}</h3></div>
                       <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <button type="button" onClick={() => setSavedJobIds((current) => saved ? current.filter((id) => id !== job._id) : [...current, job._id].slice(-100))} aria-pressed={saved} aria-label={`${saved ? 'Bỏ lưu vị trí' : 'Lưu vị trí'} ${job.title}`} className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${saved ? 'border-primary bg-primary/10 text-primary' : 'border-line text-muted hover:text-fg'}`}><Bookmark size={14} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" /><span>{saved ? 'Đã lưu' : 'Lưu vị trí'}</span></button>
                         <button type="button" onClick={() => toggleCompare(job._id)} aria-pressed={selected} title={compareFull ? 'Bạn chỉ có thể so sánh tối đa 3 vị trí' : undefined} className={`min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold ${selected ? 'border-primary bg-primary/10 text-primary' : compareFull ? 'cursor-help border-line text-muted/70' : 'border-line text-muted hover:text-fg'}`}>{selected ? <><Check size={14} className="mr-1 inline" /> Đã chọn</> : 'So sánh'}</button>
                       </div>
                     </div>
+                    {compactJobs ? <p className="text-xs text-muted">{job.requirements?.skills?.slice(0, 5).join(' · ')}</p> : <>
                     <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted">{job.jobDescription}</p>
                     <div className="mt-4 flex flex-wrap gap-2">{(job.requirements?.skills || []).slice(0, 5).map((skill) => <span key={skill} className="rounded-md bg-surface-2 px-2 py-1 text-xs text-muted">{skill}</span>)}</div>
                     <details className="mt-4 rounded-xl border border-line bg-surface-2/60 px-4 py-3">
                       <summary className="min-h-8 cursor-pointer py-1 text-sm font-semibold text-fg focus-visible:rounded">Xem chi tiết vị trí</summary>
                       <div className="mt-3 space-y-3 pt-3 text-sm leading-6">
                         <p className="whitespace-pre-line">{job.jobDescription}</p>
+                        {job.workDetails?.growth && <p className="whitespace-pre-line [overflow-wrap:anywhere]"><strong>Cơ hội phát triển</strong> · {job.workDetails.growth}</p>}
                         {job.requirements?.education && <p><strong>Học vấn:</strong> {job.requirements.education}</p>}
                         {(job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && <p><strong>Kinh nghiệm:</strong> {job.requirements.experienceYears ?? job.requirements.minYearsOfExp} năm</p>}
                         {(job.requirements?.skills || []).length > 5 && <p><strong>Kỹ năng:</strong> {job.requirements?.skills?.join(', ')}</p>}
                       </div>
                     </details>
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-2/60 p-3">
-                      <div className="space-y-1 text-xs text-muted">
-                        <p className="inline-flex items-center gap-1.5"><MapPin size={14} /> {primaryLocation?.name ? `Văn phòng: ${primaryLocation.name}` : 'Địa điểm trao đổi khi tuyển dụng'}</p>
+                    </>}
+                    <div className={compactJobs ? 'flex flex-wrap items-center justify-between gap-2' : 'mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-surface-2/60 p-3'}>
+                      <div className={compactJobs ? 'flex min-w-0 flex-wrap gap-x-4 gap-y-2 text-xs text-muted' : 'min-w-0 space-y-1 text-xs text-muted'}>
+                        <p className="inline-flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"><MapPin className="shrink-0" size={14} /> {job.workDetails?.location || 'Chưa công bố nơi làm việc'}</p>
+                        <p>{workModeLabel(job.workDetails?.mode)}</p>
                         <p className="inline-flex items-center gap-1.5"><Briefcase size={14} /> {job.salaryRange?.min != null && job.salaryRange?.max != null ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Thu nhập chưa công bố'}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -770,18 +789,33 @@ export const LandingPage: React.FC = () => {
             )}
 
             {!!compareIds.length && <div className="sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-surface p-4">
-              <div><span className="text-sm font-medium">Đã chọn {compareIds.length}/3 vị trí để so sánh</span>{compareNotice && <p role="status" aria-live="polite" className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{compareNotice}</p>}</div>
-              <div className="flex gap-2"><button type="button" onClick={() => { setCompareIds([]); setCompareNotice(''); }} className="rounded-lg border border-line px-3 py-2 text-xs font-medium">Xóa lựa chọn</button><a href="#comparison" className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white">Xem so sánh</a></div>
+              <div className="min-w-0 flex-1 basis-64">
+                <div className="flex gap-1 overflow-x-auto pb-1">
+                  {comparedJobs.map(job => <button key={job._id} type="button" onClick={() => toggleCompare(job._id)}
+                    aria-label={'Bỏ so sánh ' + job.title} title={job.title}
+                    className="inline-flex min-h-10 min-w-0 max-w-44 flex-1 items-center justify-between gap-1 rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary">
+                    <span className="truncate">{job.title}</span><span aria-hidden="true">×</span>
+                  </button>)}
+                </div>
+                <span className="text-sm font-medium">Đã chọn {compareIds.length}/3 vị trí để so sánh</span>{compareNotice && <p role="status" aria-live="polite" className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">{compareNotice}</p>}</div>
+              <div className="flex gap-2"><button type="button" onClick={() => { setCompareIds([]); setCompareNotice(''); }} className="rounded-lg border border-line px-3 py-2 text-xs font-medium">Xóa lựa chọn</button>{comparedJobs.length >= 2 ? <a href="#comparison" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white">Xem so sánh</a> : <span className="self-center text-xs text-muted">Chọn thêm một vị trí</span>}</div>
             </div>}
 
-            {comparedJobs.length >= 2 && <div id="comparison" className="mt-10 scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+            {comparedJobs.length >= 2 && <div id="comparison" className="mt-10 min-w-0 scroll-mt-24 rounded-2xl border border-line bg-surface p-3 sm:p-7">
               <div className="flex items-center justify-between"><h3 className="text-xl font-semibold">So sánh vị trí</h3><span className="text-xs text-muted">Thông tin theo tin tuyển dụng</span></div>
-              <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr><th className="w-40 py-3 text-xs font-medium text-muted">Tiêu chí</th>{comparedJobs.map((job) => <th key={job._id} className="p-3 font-semibold">{job.title}</th>)}</tr></thead><tbody>{([
+              <p className="mt-3 text-xs text-muted sm:hidden">Vuốt ngang để xem các vị trí.</p>
+              <div role="region" aria-label="So sánh công việc" tabIndex={0} className="mt-5 overflow-x-auto focus-visible:ring-2 focus-visible:ring-primary"><table aria-label="So sánh vị trí" className="w-full min-w-[580px] table-fixed text-left text-sm [overflow-wrap:anywhere]"><thead><tr><th scope="col" className="sticky left-0 w-24 bg-surface py-3 text-xs font-medium text-muted sm:w-36">Tiêu chí</th>{comparedJobs.map((job) => <th scope="col" key={job._id} className="p-3 font-semibold"><Link className="underline underline-offset-4" to={'/careers/' + buildJobSlug(job)}>{job.title}</Link></th>)}</tr></thead><tbody>{([
                 ['Phòng ban', (job: JobPosting) => job.departmentId?.name || 'Chưa công bố'],
-                ['Kinh nghiệm', (job: JobPosting) => job.requirements?.experienceYears ? `${job.requirements.experienceYears}+ năm` : 'Theo mô tả công việc'],
+                ['Hình thức làm việc', (job: JobPosting) => workModeLabel(job.workDetails?.mode)],
+                ['Nơi làm việc', (job: JobPosting) => job.workDetails?.location || 'Chưa công bố'],
+                ['Kinh nghiệm', (job: JobPosting) => {
+                  const years = job.requirements?.experienceYears ?? job.requirements?.minYearsOfExp;
+                  return years == null ? 'Chưa công bố' : years === 0 ? 'Không yêu cầu kinh nghiệm' : 'Từ ' + years + ' năm';
+                }],
+                ['Cơ hội phát triển', (job: JobPosting) => job.workDetails?.growth || 'Chưa công bố'],
                 ['Thu nhập', (job: JobPosting) => job.salaryRange?.min && job.salaryRange?.max ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : 'Chưa công bố'],
-                ['Kỹ năng', (job: JobPosting) => (job.requirements?.skills || []).join(', ') || 'Theo mô tả công việc'],
-              ] as Array<[string, (job: JobPosting) => string]>).map(([label, getter]) => <tr key={label}><th className="py-3 pr-3 text-xs font-medium text-muted">{label}</th>{comparedJobs.map((job) => <td key={job._id} className="p-3 align-top">{getter(job)}</td>)}</tr>)}</tbody></table></div>
+                ['Kỹ năng', (job: JobPosting) => (job.requirements?.skills || []).join(', ') || 'Chưa công bố'],
+              ] as Array<[string, (job: JobPosting) => string]>).map(([label, getter]) => <tr key={label} className="border-t border-line"><th scope="row" className="sticky left-0 bg-surface py-3 pr-3 text-xs font-medium text-muted">{label}</th>{comparedJobs.map((job) => <td key={job._id} className="p-3 align-top">{getter(job)}</td>)}</tr>)}</tbody></table></div>
             </div>}
           </div>
         </section>
@@ -819,7 +853,8 @@ export const LandingPage: React.FC = () => {
         <section id="products" className="scroll-mt-24 py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Product universe</p><h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">Sản phẩm và công nghệ.</h2></div><p className="max-w-md text-sm leading-6 text-muted">Chỉ nội dung đã xuất bản từ doanh nghiệp mới xuất hiện. Ảnh minh họa được phân biệt với ảnh sản phẩm đã xác nhận.</p></div>
-            {careerContent?.products?.length ? <div className="mt-8 grid gap-5 md:grid-cols-2">{careerContent.products.map((product) => <article key={product.id} className="min-w-0 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm"><div className="relative overflow-hidden bg-surface-2">{product.imageUrl ? <img src={product.imageUrl} alt={product.source === 'CONCEPT' ? `Ảnh concept minh họa: ${product.title}` : `Ảnh sản phẩm: ${product.title}`} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" /> : <div className="grid aspect-[16/9] place-items-center bg-[radial-gradient(circle_at_35%_25%,rgba(99,91,255,.2),transparent_45%),linear-gradient(135deg,#F6F8FC,#E7E9FF)]"><Layers3 size={42} className="text-primary" /></div>}{product.imageUrl && <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-[11px] font-semibold text-white">{product.source === 'CONCEPT' ? 'Ảnh concept · minh họa' : 'Ảnh sản phẩm doanh nghiệp'}</span>}</div><div className="p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-wide text-primary">{product.category}</p><h3 className="mt-2 text-xl font-semibold">{product.title}</h3><p className="mt-3 text-sm leading-6 text-muted">{product.description}</p>{product.externalUrl && <a href={product.externalUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">Khám phá sản phẩm <ArrowUpRight size={15} /></a>}</div></article>)}</div> : <div className="mt-8 grid gap-4 md:grid-cols-3">{[{ icon: Clock3, title: 'Chấm công đa phương thức', text: 'Theo dõi ca làm và lịch sử chấm công trong cùng một luồng.' }, { icon: FileText, title: 'Đơn từ có quy trình', text: 'Trạng thái phê duyệt được thể hiện rõ theo vai trò.' }, { icon: Heart, title: 'Không gian cho nhân viên', text: 'Tác vụ cá nhân và thông tin của tôi ở một nơi.' }].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-surface p-6"><Icon size={20} className="text-primary" /><h3 className="mt-6 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{text}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-muted">PeopleInsight AI <Layers3 size={13} /></span></article>)}</div>}
+            <ProductFilm />
+            {careerContent?.products?.length ? <div className="mt-8 grid gap-5 md:grid-cols-2">{careerContent.products.map((product) => <article key={product.id} className="min-w-0 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm"><div className="relative overflow-hidden bg-surface-2">{product.imageUrl ? <img src={product.imageUrl} alt={product.source === 'CONCEPT' ? `Ảnh concept minh họa: ${product.title}` : `Ảnh sản phẩm: ${product.title}`} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" /> : <div className="grid aspect-[16/9] place-items-center bg-[radial-gradient(circle_at_35%_25%,rgba(99,91,255,.2),transparent_45%),linear-gradient(135deg,#F6F8FC,#E7E9FF)]"><Layers3 size={42} className="text-primary" /></div>}{product.imageUrl && <span className="absolute bottom-3 left-3 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-[11px] font-semibold text-white">{product.source === 'CONCEPT' ? 'Ảnh concept · minh họa' : 'Ảnh sản phẩm doanh nghiệp'}</span>}</div><div className="p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-wide text-primary">{product.category}</p><h3 className="mt-2 text-xl font-semibold">{product.title}</h3><p className="mt-3 text-sm leading-6 text-muted">{product.description}</p><ProductDetails key={product.videoUrl} product={product} />{product.externalUrl && <a href={product.externalUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">Khám phá sản phẩm <ArrowUpRight size={15} /></a>}</div></article>)}</div> : <div className="mt-8 grid gap-4 md:grid-cols-3">{[{ icon: Clock3, title: 'Chấm công đa phương thức', text: 'Theo dõi ca làm và lịch sử chấm công trong cùng một luồng.' }, { icon: FileText, title: 'Đơn từ có quy trình', text: 'Trạng thái phê duyệt được thể hiện rõ theo vai trò.' }, { icon: Heart, title: 'Không gian cho nhân viên', text: 'Tác vụ cá nhân và thông tin của tôi ở một nơi.' }].map(({ icon: Icon, title, text }) => <article key={title} className="rounded-2xl border border-line bg-surface p-6"><Icon size={20} className="text-primary" /><h3 className="mt-6 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{text}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-muted">PeopleInsight AI <Layers3 size={13} /></span></article>)}</div>}
           </div>
         </section>
 

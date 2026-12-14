@@ -1,3 +1,4 @@
+import { photoOptions } from './editorialPhotos';
 import React, { useRef, useState } from 'react';
 import { ImageUp, LoaderCircle } from 'lucide-react';
 import { careerContentApi, type CareerAssetRole } from '../../api/careerContent';
@@ -13,6 +14,7 @@ interface CareerAssetPickerProps {
 
 const conceptAssets: Partial<Record<CareerAssetRole, Array<{ title: string; url: string }>>> = {
   team: [
+    ...photoOptions('team'),
     { title: 'Đội ngũ · concept AI từ tài liệu V1.6', url: '/images/careers/team-concept.webp' },
     { title: 'Đội ngũ rộng · phương án concept AI 1', url: '/images/master-design-v1-6/team-wide-01.webp' },
     { title: 'Đội ngũ rộng · phương án concept AI 2', url: '/images/master-design-v1-6/team-wide-02.webp' },
@@ -23,6 +25,7 @@ const conceptAssets: Partial<Record<CareerAssetRole, Array<{ title: string; url:
     { title: 'Ảnh stock concept · nhóm sáu đồng nghiệp · Ngital / Unsplash', url: '/images/careers/stock-v1-6/team-six-colleagues.webp' },
   ],
   office: [
+    ...photoOptions('office'),
     { title: 'Văn phòng · concept AI từ tài liệu V1.6', url: '/images/careers/office-concept.webp' },
     { title: 'Không gian và sản phẩm · concept AI 1', url: '/images/master-design-v1-6/office-product-01.webp' },
     { title: 'Không gian và sản phẩm · concept AI 2', url: '/images/master-design-v1-6/office-product-02.webp' },
@@ -32,6 +35,7 @@ const conceptAssets: Partial<Record<CareerAssetRole, Array<{ title: string; url:
     { title: 'Ảnh stock concept · phòng họp Seongnam · JIRAN FAMILY / Unsplash', url: '/images/careers/stock-v1-6/office-seongnam-meeting-room.webp' },
   ],
   culture: [
+    ...photoOptions('culture'),
     { title: 'Hoạt động · concept AI từ tài liệu V1.6', url: '/images/careers/team-concept.webp' },
     { title: 'Ảnh stock concept · khoảnh khắc ăn mừng · Vitaly Gariev / Unsplash', url: '/images/careers/stock-v1-6/culture-team-celebration.webp' },
     { title: 'Ảnh stock concept · cùng đặt tay khích lệ · Creatopy / Unsplash', url: '/images/careers/stock-v1-6/culture-team-huddle.webp' },

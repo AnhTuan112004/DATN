@@ -38,7 +38,6 @@ export const AttendancePage: React.FC = () => {
   const [gpsLoading, setGpsLoading] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
-  const [gpsIssue, setGpsIssue] = useState<'unsupported' | 'insecure' | 'denied' | 'unavailable' | 'timeout' | 'unknown' | null>(null);
 
   // Locations of company & Active Location
   const [locations, setLocations] = useState<LocationItem[]>([]);
@@ -104,18 +103,16 @@ export const AttendancePage: React.FC = () => {
   }, [fetchLocations, fetchAttendanceStatus]);
 
   // 3. Lấy vị trí GPS từ thiết bị (HTML5 Geolocation API)
+  const [gpsDenied, setGpsDenied] = useState(false);
   const acquireDeviceGps = useCallback(() => {
-    setGpsError(null);
-    setGpsIssue(null);
+    setGpsDenied(false);
     setCoords(null);
-    if (!navigator.geolocation) {
-      setGpsError('Trình duyệt hoặc thiết bị của bạn không hỗ trợ định vị Geolocation.');
-      setGpsIssue('unsupported');
+    if (!window.isSecureContext) {
+      setGpsError('Hãy mở trang chấm công qua HTTPS để sử dụng vị trí.');
       return;
     }
-    if (!window.isSecureContext) {
-      setGpsError('Trình duyệt chỉ cho phép định vị trên kết nối HTTPS an toàn.');
-      setGpsIssue('insecure');
+    if (!navigator.geolocation) {
+      setGpsError('Trình duyệt hoặc thiết bị của bạn không hỗ trợ định vị Geolocation.');
       return;
     }
 
@@ -129,22 +126,17 @@ export const AttendancePage: React.FC = () => {
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy,
         });
-        setGpsIssue(null);
         setGpsLoading(false);
       },
       (err) => {
         let msg = 'Không thể lấy tọa độ vị trí.';
         if (err.code === err.PERMISSION_DENIED) {
+          setGpsDenied(true);
           msg = 'Quyền truy cập vị trí GPS bị từ chối. Vui lòng cấp quyền trong cài đặt trình duyệt / điện thoại để điểm danh.';
-          setGpsIssue('denied');
         } else if (err.code === err.POSITION_UNAVAILABLE) {
           msg = 'Tín hiệu vệ tinh vị trí hiện không khả dụng. Vui lòng bật GPS trên thiết bị.';
-          setGpsIssue('unavailable');
         } else if (err.code === err.TIMEOUT) {
           msg = 'Quá thời gian lấy tín hiệu định vị GPS. Vui lòng thử lại.';
-          setGpsIssue('timeout');
-        } else {
-          setGpsIssue('unknown');
         }
         setGpsError(msg);
         setGpsLoading(false);
@@ -156,6 +148,15 @@ export const AttendancePage: React.FC = () => {
       }
     );
   }, []);
+
+  // Chỉ tự làm mới khi người dùng đã cấp quyền cho trang này.
+  useEffect(() => {
+    let active = true;
+    navigator.permissions?.query({ name: 'geolocation' }).then(permission => {
+      if (active && permission.state === 'granted') acquireDeviceGps();
+    }).catch(() => { /* Trình duyệt không hỗ trợ truy vấn quyền vẫn dùng nút thủ công. */ });
+    return () => { active = false; };
+  }, [acquireDeviceGps]);
 
   // 4. Tính toán khoảng cách đến địa điểm văn phòng hiện tại (hoặc gần nhất)
   const activeLocation = locations.find((l) => l.isPrimary) || locations[0] || null;
@@ -290,212 +291,206 @@ export const AttendancePage: React.FC = () => {
         {/* Left Column: Chấm công định vị GPS (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
           <div className="rounded-2xl bg-surface border border-line p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-6">
-              {/* Header inside Radar Card */}
-              <div className="flex items-center justify-between border-b border-line pb-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-                  <Navigation className="w-4 h-4 text-emerald-400" />
-                  <span>Trạng Thái Định Vị Vệ Tinh (GPS)</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={acquireDeviceGps}
-                  disabled={gpsLoading}
-                  className="px-3 py-1.5 text-xs text-fg hover:text-fg bg-surface-2 hover:bg-line/40 border border-line rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  title="Lấy lại tọa độ GPS hiện tại"
+            {/* Header inside Radar Card */}
+            <div className="flex items-center justify-between border-b border-line pb-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+                <Navigation className="w-4 h-4 text-emerald-400" />
+                <span>Trạng Thái Định Vị Vệ Tinh (GPS)</span>
+              </div>
+              <button
+                type="button"
+                onClick={acquireDeviceGps}
+                disabled={gpsLoading}
+                className="px-3 py-1.5 text-xs text-fg hover:text-fg bg-surface-2 hover:bg-line/40 border border-line rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                title="Lấy lại tọa độ GPS hiện tại"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${gpsLoading ? 'animate-spin text-emerald-400' : ''}`} />
+                <span>{gpsLoading ? 'Đang định vị...' : 'Làm mới vị trí'}</span>
+              </button>
+            </div>
+
+            {/* Radar Animation & Distance Badge */}
+            <div className="py-6 flex flex-col items-center justify-center relative">
+              <div className="relative flex items-center justify-center w-40 h-40">
+                {/* Outer Pulsing Geofence Ring */}
+                <div
+                  className={`absolute inset-0 rounded-full border-2 transition-all duration-700 ${isWithinGeofence
+                    ? 'border-emerald-500/40 bg-emerald-500/10 animate-ping'
+                    : coords
+                      ? 'border-rose-500/30 bg-rose-500/5'
+                      : 'border-line bg-surface-2'
+                    }`}
+                />
+                {/* Intermediate Concentric Ring */}
+                <div
+                  className={`absolute inset-4 rounded-full border border-dashed transition-all ${isWithinGeofence
+                    ? 'border-emerald-400/60 bg-emerald-500/10'
+                    : coords
+                      ? 'border-rose-400/40 bg-rose-500/10'
+                      : 'border-slate-700'
+                    }`}
+                />
+                {/* Central Radar Target */}
+                <div
+                  className={`relative z-10 w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 ${isWithinGeofence
+                    ? 'bg-primary text-white shadow-blue-600/30 scale-105'
+                    : coords
+                      ? 'bg-rose-600 text-white shadow-rose-600/40'
+                      : 'bg-surface-2 text-muted'
+                    }`}
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${gpsLoading ? 'animate-spin text-emerald-400' : ''}`} />
-                  <span>{gpsLoading ? 'Đang định vị...' : 'Làm mới vị trí'}</span>
-                </button>
-              </div>
-
-              {/* Radar Animation & Distance Badge */}
-              <div className="py-6 flex flex-col items-center justify-center relative">
-                <div className="relative flex items-center justify-center w-40 h-40">
-                  {/* Outer Pulsing Geofence Ring */}
-                  <div
-                    className={`absolute inset-0 rounded-full border-2 transition-all duration-700 ${
-                      isWithinGeofence
-                        ? 'border-emerald-500/40 bg-emerald-500/10 animate-ping'
-                        : coords
-                        ? 'border-rose-500/30 bg-rose-500/5'
-                        : 'border-line bg-surface-2'
-                    }`}
-                  />
-                  {/* Intermediate Concentric Ring */}
-                  <div
-                    className={`absolute inset-4 rounded-full border border-dashed transition-all ${
-                      isWithinGeofence
-                        ? 'border-emerald-400/60 bg-emerald-500/10'
-                        : coords
-                        ? 'border-rose-400/40 bg-rose-500/10'
-                        : 'border-slate-700'
-                    }`}
-                  />
-                  {/* Central Radar Target */}
-                  <div
-                    className={`relative z-10 w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 ${
-                      isWithinGeofence
-                        ? 'bg-primary text-white shadow-blue-600/30 scale-105'
-                        : coords
-                        ? 'bg-rose-600 text-white shadow-rose-600/40'
-                        : 'bg-surface-2 text-muted'
-                    }`}
-                  >
-                    <MapPin className="w-8 h-8" />
-                  </div>
-                </div>
-
-                {/* Status Pill */}
-                <div className="mt-5 text-center space-y-1">
-                  {gpsLoading ? (
-                    <div className="flex items-center justify-center gap-2 text-xs text-muted">
-                      <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                      <span>Đang kết nối tín hiệu vệ tinh GPS độ chính xác cao...</span>
-                    </div>
-                  ) : isWithinGeofence && closestLocation ? (
-                    <div className="space-y-1.5 animate-fade-in">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 font-bold text-xs shadow-md">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        HỢP LỆ — TRONG VÙNG CHẤM CÔNG VĂN PHÒNG
-                      </span>
-                      <p className="text-xs text-fg">
-                        Vị trí hiện tại cách <strong>{closestLocation.name}</strong>:{' '}
-                        <span className="font-mono text-emerald-400 font-bold">{formatDistance(minDistanceMeters)}</span>{' '}
-                        (Bán kính cho phép: {formatDistance(closestLocation.radiusMeters || 100)})
-                      </p>
-                    </div>
-                  ) : coords && closestLocation ? (
-                    <div className="space-y-1.5 animate-fade-in">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 font-bold text-xs shadow-md">
-                        <AlertTriangle className="w-4 h-4 text-rose-400" />
-                        NGOÀI VÙNG CHẤM CÔNG VĂN PHÒNG
-                      </span>
-                      <p className="text-xs text-fg">
-                        Cách văn phòng <strong className="text-rose-400">{formatDistance(minDistanceMeters)}</strong> (yêu cầu ≤{' '}
-                        {formatDistance(closestLocation.radiusMeters || 100)})
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="max-w-sm space-y-2 text-center">
-                      <span className="block text-sm font-semibold text-fg">{gpsLoading ? 'Đang xác định vị trí' : 'Chưa xác định vị trí'}</span>
-                      <p className="text-xs leading-5 text-muted">Bạn chỉ cần cho phép vị trí khi chọn nút lấy GPS. Tọa độ được dùng để đối chiếu vùng chấm công.</p>
-                      {!gpsLoading && <button type="button" onClick={acquireDeviceGps} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Lấy vị trí GPS</button>}
-                    </div>
-                  )}
+                  <MapPin className="w-8 h-8" />
                 </div>
               </div>
 
-              {/* GPS Metrics Bar */}
-              <div className="p-3.5 rounded-2xl border border-line bg-surface-2 text-xs grid grid-cols-3 gap-3 text-center">
-                <div>
-                  <span className="text-[11px] text-muted font-medium">Vĩ độ (Latitude)</span>
-                  <p className="font-mono text-white font-semibold mt-0.5 truncate">
-                    {coords ? coords.lat.toFixed(5) : '—'}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[11px] text-muted font-medium">Kinh độ (Longitude)</span>
-                  <p className="font-mono text-white font-semibold mt-0.5 truncate">
-                    {coords ? coords.lng.toFixed(5) : '—'}
-                  </p>
-                </div>
-                <div>
-                  <span className="text-[11px] text-muted font-medium">Độ sai số vệ tinh</span>
-                  <p
-                    className={`font-mono font-bold mt-0.5 ${
-                      coords && coords.accuracy < 50
-                        ? 'text-emerald-400'
-                        : coords
-                        ? 'text-amber-400'
-                        : 'text-muted'
-                    }`}
-                  >
-                    {coords ? `±${coords.accuracy.toFixed(1)}m` : '—'}
-                  </p>
-                </div>
+              {/* Status Pill */}
+              <div className="mt-5 text-center space-y-1">
+                {gpsLoading ? (
+                  <div className="flex items-center justify-center gap-2 text-xs text-muted">
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                    <span>Đang kết nối tín hiệu vệ tinh GPS độ chính xác cao...</span>
+                  </div>
+                ) : isWithinGeofence && closestLocation ? (
+                  <div className="space-y-1.5 animate-fade-in">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 font-bold text-xs shadow-md">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      HỢP LỆ — TRONG VÙNG CHẤM CÔNG VĂN PHÒNG
+                    </span>
+                    <p className="text-xs text-fg">
+                      Vị trí hiện tại cách <strong>{closestLocation.name}</strong>:{' '}
+                      <span className="font-mono text-emerald-400 font-bold">{formatDistance(minDistanceMeters)}</span>{' '}
+                      (Bán kính cho phép: {formatDistance(closestLocation.radiusMeters || 100)})
+                    </p>
+                  </div>
+                ) : coords && closestLocation ? (
+                  <div className="space-y-1.5 animate-fade-in">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 font-bold text-xs shadow-md">
+                      <AlertTriangle className="w-4 h-4 text-rose-400" />
+                      NGOÀI VÙNG CHẤM CÔNG VĂN PHÒNG
+                    </span>
+                    <p className="text-xs text-fg">
+                      Cách văn phòng <strong className="text-rose-400">{formatDistance(minDistanceMeters)}</strong> (yêu cầu ≤{' '}
+                      {formatDistance(closestLocation.radiusMeters || 100)})
+                    </p>
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted">Vị trí dùng để kiểm tra phạm vi chấm công.</span>
+                )}
               </div>
+            </div>
 
-              {/* Error or Success Alert */}
-              {gpsError && (
-                <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 leading-relaxed"><p>{gpsError}</p>
-                    {gpsIssue === 'denied' && <details className="mt-2"><summary className="min-h-10 cursor-pointer font-semibold underline underline-offset-2">Cách bật quyền vị trí</summary><ol className="ml-5 list-decimal space-y-1 py-2"><li>Mở quyền của trang web từ biểu tượng cạnh thanh địa chỉ hoặc phần cài đặt trang.</li><li>Đặt mục Vị trí thành Cho phép; kiểm tra dịch vụ vị trí của thiết bị đang bật.</li><li>Quay lại đây và chọn “Thử lại vị trí”.</li></ol></details>}
-                    {gpsIssue === 'insecure' && <p className="mt-2">Hãy mở ứng dụng qua HTTPS rồi thử lại.</p>}
-                    {(gpsIssue === 'unavailable' || gpsIssue === 'timeout') && <p className="mt-2">Kiểm tra dịch vụ vị trí, thử ở nơi thoáng hơn rồi chọn “Thử lại vị trí”.</p>}
-                    {gpsIssue === 'unsupported' && <p className="mt-2">Hãy dùng trình duyệt có hỗ trợ GPS hoặc chấm công tại Kiosk của công ty.</p>}
-                  </div>
-                </div>
-              )}
-
-              {actionError && (
-                <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
-                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 leading-relaxed">{actionError}</div>
-                </div>
-              )}
-
-              {actionSuccess && (
-                <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-300 space-y-1.5 animate-fade-in shadow-lg shadow-emerald-500/10">
-                  <div className="flex items-center gap-2 font-bold text-emerald-200">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                    <span className="text-sm">{actionSuccess.message}</span>
-                  </div>
-                  <div className="text-[11px] text-emerald-300/80">
-                    Thời gian ghi nhận: <span className="font-mono font-bold text-fg">{actionSuccess.data.formattedTime}</span> • Địa điểm: {actionSuccess.data.matchedLocation.name}
-                  </div>
-                </div>
-              )}
-
-              {/* CTA Check-In Button */}
-              <div className="pt-2 flex flex-col items-center">
-                <button
-                  type="button"
-                  disabled={submittingGps || gpsLoading || Boolean(coords && !isWithinGeofence)}
-                  onClick={handleGpsCheckIn}
-                  className={`min-h-14 w-full px-5 py-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm cursor-pointer touch-manipulation ${
-                    isWithinGeofence && coords && !submittingGps
-                      ? isCheckedIn && !isCheckedOut
-                        ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
-                        : 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
-                      : 'bg-surface-2 text-muted border border-line cursor-not-allowed'
-                  }`}
-                >
-                  {submittingGps ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Đang xác nhận vị trí…</span>
-                    </>
-                  ) : !coords && gpsIssue ? (
-                    <><RefreshCw className="w-5 h-5" /><span>Thử lại vị trí</span></>
-                  ) : !coords ? (
-                    <>
-                      <MapPin className="w-5 h-5" />
-                      <span>Cho phép vị trí để chấm công</span>
-                    </>
-                  ) : !isWithinGeofence ? (
-                    <>
-                      <AlertTriangle className="w-5 h-5 text-rose-400" />
-                      <span>Chưa ở trong vùng bán kính văn phòng</span>
-                    </>
-                  ) : isCheckedIn && !isCheckedOut ? (
-                    <>
-                      <Clock className="w-5 h-5" />
-                    <span>Tan ca</span>
-                    </>
-                  ) : (
-                    <>
-                      <Check className="w-5 h-5" />
-                    <span>Vào ca</span>
-                    </>
-                  )}
-                </button>
-
-                <p className="text-[11px] text-muted mt-2.5 text-center flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                  Tọa độ được đối chiếu tức thì với bản đồ số doanh nghiệp và lưu vết chống gian lận.
+            {/* GPS Metrics Bar */}
+            <div className="p-3.5 rounded-2xl border border-line bg-surface-2 text-xs grid grid-cols-3 gap-3 text-center">
+              <div>
+                <span className="text-[11px] text-muted font-medium">Vĩ độ (Latitude)</span>
+                <p className="font-mono text-white font-semibold mt-0.5 truncate">
+                  {coords ? coords.lat.toFixed(5) : '—'}
                 </p>
               </div>
+              <div>
+                <span className="text-[11px] text-muted font-medium">Kinh độ (Longitude)</span>
+                <p className="font-mono text-white font-semibold mt-0.5 truncate">
+                  {coords ? coords.lng.toFixed(5) : '—'}
+                </p>
+              </div>
+              <div>
+                <span className="text-[11px] text-muted font-medium">Độ sai số vệ tinh</span>
+                <p
+                  className={`font-mono font-bold mt-0.5 ${coords && coords.accuracy < 50
+                    ? 'text-emerald-400'
+                    : coords
+                      ? 'text-amber-400'
+                      : 'text-muted'
+                    }`}
+                >
+                  {coords ? `±${coords.accuracy.toFixed(1)}m` : '—'}
+                </p>
+              </div>
+            </div>
+
+            {/* Error or Success Alert */}
+            {gpsError && (
+              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="min-w-0 flex-1 leading-relaxed" role="alert">
+                  {gpsError}
+                  {gpsDenied && (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer font-semibold underline">Cách bật quyền vị trí</summary>
+                      <p>Mở cài đặt trang web, chọn Cho phép ở mục Vị trí, bật định vị trên thiết bị rồi chọn Thử lại vị trí.</p>
+                    </details>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {actionError && (
+              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="flex-1 leading-relaxed">{actionError}</div>
+              </div>
+            )}
+
+            {actionSuccess && (
+              <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-300 space-y-1.5 animate-fade-in shadow-lg shadow-emerald-500/10">
+                <div className="flex items-center gap-2 font-bold text-emerald-200">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <span className="text-sm">{actionSuccess.message}</span>
+                </div>
+                <div className="text-[11px] text-emerald-300/80">
+                  Thời gian ghi nhận: <span className="font-mono font-bold text-fg">{actionSuccess.data.formattedTime}</span> • Địa điểm: {actionSuccess.data.matchedLocation.name}
+                </div>
+              </div>
+            )}
+
+            {/* CTA Check-In Button */}
+            <div className="pt-2 flex flex-col items-center">
+              <button
+                type="button"
+                disabled={submittingGps || gpsLoading || (!!coords && !isWithinGeofence)}
+                onClick={coords ? handleGpsCheckIn : acquireDeviceGps}
+                className={`w-full py-3.5 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${(!coords || isWithinGeofence) && !gpsLoading && !submittingGps
+                  ? isCheckedIn && !isCheckedOut
+                    ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
+                    : 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
+                  : 'bg-surface-2 text-muted border border-line cursor-not-allowed'
+                  }`}
+              >
+                {submittingGps ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Đang gửi tọa độ xác thực vào hệ thống...</span>
+                  </>
+                ) : !coords && !gpsLoading ? (
+                  <span>{gpsError ? 'Thử lại vị trí' : 'Cho phép vị trí để chấm công'}</span>
+                ) : !coords ? (
+                  <>
+                    <RefreshCw className="w-5 h-5 animate-spin text-muted" />
+                    <span>Đang tìm kiếm vệ tinh GPS...</span>
+                  </>
+                ) : !isWithinGeofence ? (
+                  <>
+                    <AlertTriangle className="w-5 h-5 text-rose-400" />
+                    <span>Chưa ở trong vùng bán kính văn phòng</span>
+                  </>
+                ) : isCheckedIn && !isCheckedOut ? (
+                  <>
+                    <Clock className="w-5 h-5" />
+                    <span>Tan ca</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-5 h-5" />
+                    <span>Vào ca</span>
+                  </>
+                )}
+              </button>
+
+              <p className="text-[11px] text-muted mt-2.5 text-center flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                Tọa độ được đối chiếu tức thì với bản đồ số doanh nghiệp và lưu vết chống gian lận.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -518,6 +513,12 @@ export const AttendancePage: React.FC = () => {
                 <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
                 <span>Đang tải thông tin điểm danh...</span>
               </div>
+            ) : attendanceDataError && !todayData ? (
+              <div role="status" className="space-y-3 py-6 text-center">
+                <p className="text-sm font-semibold text-fg">Chưa tải được trạng thái chấm công hôm nay.</p>
+                <p className="text-xs text-muted">Chưa thể xác nhận bạn đã vào ca hay chưa.</p>
+                <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10">Thử tải lại</button>
+              </div>
             ) : (
               <div className="space-y-3">
                 {/* Giờ vào */}
@@ -538,11 +539,10 @@ export const AttendancePage: React.FC = () => {
                   </div>
                   {todayData?.hasCheckIn && (
                     <span
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                        isLateShift
-                          ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
-                          : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
-                      }`}
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${isLateShift
+                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+                        }`}
                     >
                       {isLateShift ? 'Đi muộn' : 'Đúng giờ ✓'}
                     </span>
@@ -638,18 +638,10 @@ export const AttendancePage: React.FC = () => {
                   <button type="button" onClick={() => void fetchLocations()} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10">Thử tải lại</button>
                 </div>
               ) : locations.length === 0 ? (
-                <div className="space-y-2 py-4 text-center">
-                  <p className="text-sm font-semibold text-fg">Chưa có địa điểm chấm công.</p>
-                  <p className="text-xs text-muted">Hãy liên hệ quản trị viên để cấu hình văn phòng trước khi chấm công GPS.</p>
-                  {canManageLocations && <Link to="/locations" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white">Cấu hình địa điểm</Link>}
+                <div className="text-xs text-muted text-center py-4">
+                  Chưa có địa điểm nào được cấu hình trong hệ thống.
                 </div>
-            ) : attendanceDataError && !todayData ? (
-              <div role="status" className="space-y-3 py-6 text-center">
-                <p className="text-sm font-semibold text-fg">Chưa tải được trạng thái chấm công hôm nay.</p>
-                <p className="text-xs text-muted">Chưa thể xác nhận bạn đã vào ca hay chưa.</p>
-                <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-11 rounded-xl bg-surface-2 px-4 text-sm font-semibold text-primary hover:bg-primary/10">Thử tải lại</button>
-              </div>
-            ) : (
+              ) : (
                 locations.map((loc) => {
                   let dist: number | null = null;
                   let inRange = false;
@@ -668,13 +660,12 @@ export const AttendancePage: React.FC = () => {
                   return (
                     <div
                       key={loc.locationId}
-                      className={`p-3 rounded-2xl border text-xs transition ${
-                        isCurrentActive
-                          ? 'border-primary bg-blue-50/70 dark:bg-blue-950/30 border-primary/50'
-                          : inRange
+                      className={`p-3 rounded-2xl border text-xs transition ${isCurrentActive
+                        ? 'border-primary bg-blue-50/70 dark:bg-blue-950/30 border-primary/50'
+                        : inRange
                           ? 'border-emerald-500/60 bg-emerald-500/10 shadow-sm'
                           : 'border-line bg-surface-2 hover:border-slate-300 dark:hover:border-slate-700'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 truncate">
@@ -688,11 +679,10 @@ export const AttendancePage: React.FC = () => {
                           )}
                         </div>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                            inRange
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
-                              : 'bg-surface-2 text-muted'
-                          }`}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${inRange
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+                            : 'bg-surface-2 text-muted'
+                            }`}
                         >
                           Bán kính {formatDistance(loc.radiusMeters || 100)}
                         </span>
@@ -704,9 +694,8 @@ export const AttendancePage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           {dist !== null && (
                             <span
-                              className={`font-semibold ${
-                                inRange ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'
-                              }`}
+                              className={`font-semibold ${inRange ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'
+                                }`}
                             >
                               Cách: {formatDistance(dist)}
                             </span>
@@ -743,7 +732,6 @@ export const AttendancePage: React.FC = () => {
             </span>
           </div>
         </div>
-
         {attendanceDataError && (todayData || history.length > 0) && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span>Chưa làm mới được dữ liệu chấm công. Đang giữ lại dữ liệu đã tải trước đó.</span>
           <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-10 font-semibold underline underline-offset-4">Thử lại</button>
@@ -764,18 +752,16 @@ export const AttendancePage: React.FC = () => {
             history.map((item) => (
               <div
                 key={item._id}
-                className={`p-3.5 rounded-xl bg-surface-2 border border-line space-y-2 border-l-2 ${
-                  item.isLate ? 'border-l-amber-500' : 'border-l-teal-500'
-                }`}
+                className={`p-3.5 rounded-xl bg-surface-2 border border-line space-y-2 border-l-2 ${item.isLate ? 'border-l-amber-500' : 'border-l-teal-500'
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-fg">{item.date}</span>
                   <span
-                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium ${
-                      item.isLate
-                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
-                        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
-                    }`}
+                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium ${item.isLate
+                      ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                      : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+                      }`}
                   >
                     {item.isLate ? 'Đi muộn' : 'Hợp lệ ✓'}
                   </span>
@@ -890,11 +876,10 @@ export const AttendancePage: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-3">
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          item.isLate
-                            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
-                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
-                        }`}
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${item.isLate
+                          ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900'
+                          : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900'
+                          }`}
                       >
                         {item.isLate ? 'Đi muộn' : 'Hợp lệ ✓'}
                       </span>

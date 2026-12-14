@@ -205,6 +205,18 @@ export const RecruitmentCmsPage: React.FC = () => {
           return <fieldset key={highlight.departmentId} className="grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-2"><legend className="px-1 text-sm font-semibold">{department?.name || 'Phòng ban không còn tồn tại'}</legend>
             <label className="text-xs font-medium text-muted">Giới thiệu<textarea maxLength={800} rows={3} value={highlight.introduction} onChange={(event) => updateDepartmentHighlight(highlight.departmentId, { introduction: event.target.value })} className="app-input mt-1 text-sm" /></label>
             <div className="grid gap-3"><label className="text-xs font-medium text-muted">Màu nhấn<input type="color" value={highlight.accent || '#635BFF'} onChange={(event) => updateDepartmentHighlight(highlight.departmentId, { accent: event.target.value })} className="app-input mt-1 h-11 p-1" /></label><CareerAssetPicker label="Ảnh phòng ban" assetRole="department" value={highlight.artworkUrl} onChange={(artworkUrl) => updateDepartmentHighlight(highlight.departmentId, { artworkUrl })} /></div>
+            {([['productsSummary', 'Sản phẩm của nhóm'], ['workEnvironment', 'Môi trường làm việc'], ['memberStory', 'Chia sẻ của thành viên']] as const).map(([field, label]) =>
+              <label key={field} className="text-xs font-medium text-muted">{label}
+                <textarea maxLength={800} rows={3} value={highlight[field] || ''} className="app-input mt-1 text-sm"
+                  onChange={event => updateDepartmentHighlight(highlight.departmentId, {
+                    [field]: event.target.value, ...(field === 'memberStory' ? { storyConsent: false } : {}),
+                  })} />
+              </label>)}
+            <label className="flex items-center gap-3 text-sm">
+              <input type="checkbox" disabled={!highlight.memberStory?.trim()} checked={!!highlight.storyConsent}
+                onChange={event => updateDepartmentHighlight(highlight.departmentId, { storyConsent: event.target.checked })} />
+              Thành viên đã đồng ý công khai lời chia sẻ này. Khi sửa lời chia sẻ, cần xác nhận lại.
+            </label>
             <button type="button" onClick={() => setContent((current) => ({ ...current, departmentHighlights: current.departmentHighlights.filter((item) => item.departmentId !== highlight.departmentId) }))} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-rose-700 sm:col-span-2"><Trash2 size={15} /> Xóa điểm nhấn</button>
           </fieldset>;
         })}</div>
@@ -217,6 +229,18 @@ export const RecruitmentCmsPage: React.FC = () => {
           <label className="text-sm font-medium">Tên sản phẩm<input maxLength={120} value={product.title} onChange={(event) => updateProduct(product.id, { title: event.target.value })} className="app-input mt-1" /></label>
           <label className="text-sm font-medium">Nhóm sản phẩm<input maxLength={60} value={product.category} onChange={(event) => updateProduct(product.id, { category: event.target.value })} className="app-input mt-1" placeholder="Nền tảng nhân sự, ứng dụng…" /></label>
           <label className="text-sm font-medium sm:col-span-2">Mô tả<textarea maxLength={600} rows={3} value={product.description} onChange={(event) => updateProduct(product.id, { description: event.target.value })} className="app-input mt-1" /></label>
+          <label className="text-sm font-medium">Đội ngũ phát triển<input className="app-input mt-1" value={product.teamName || ''} maxLength={120} onChange={e => updateProduct(product.id, { teamName: e.target.value })} /></label>
+          <label className="text-sm font-medium">Công nghệ
+            <input className="app-input mt-1" placeholder="React, TypeScript, MongoDB" defaultValue={product.technologies?.join(', ')} onChange={e => updateProduct(product.id, { technologies: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} />
+            <span className="mt-1 block text-xs text-muted">Tối đa 16 tên, ngăn cách bằng dấu phẩy.</span>
+          </label>
+          <label className="text-sm font-medium">Video giới thiệu (HTTPS)
+            <input type="url" className="app-input mt-1" value={product.videoUrl || ''} placeholder="https://…" maxLength={1200} onChange={e => updateProduct(product.id, { videoUrl: e.target.value, videoApproved: false })} />
+          </label>
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" disabled={!product.videoUrl?.trim()} checked={!!product.videoApproved} onChange={e => updateProduct(product.id, { videoApproved: e.target.checked })} />
+            Đã có quyền công khai video này
+          </label>
           <CareerAssetPicker label="Ảnh sản phẩm / ảnh chụp màn hình" assetRole="product" value={product.imageUrl} onChange={(imageUrl) => updateProduct(product.id, { imageUrl, ...(isBundledConceptAsset(imageUrl) ? { source: 'CONCEPT' as const } : {}) })} />
           <div className="space-y-3"><label className="block text-sm font-medium">Nguồn hình<select value={product.source} disabled={isBundledConceptAsset(product.imageUrl)} onChange={(event) => updateProduct(product.id, { source: event.target.value as CareerProduct['source'] })} className="app-input mt-1"><option value="CONCEPT">Concept / minh họa</option><option value="COMPANY" disabled={isBundledConceptAsset(product.imageUrl)}>Ảnh sản phẩm doanh nghiệp</option></select></label>{isBundledConceptAsset(product.imageUrl) && <p className="text-xs leading-5 text-muted">Thư viện V1.6 là tài nguyên concept, không phải ảnh chụp sản phẩm thật.</p>}<label className="block text-sm font-medium">Liên kết sản phẩm (HTTPS)<input type="url" maxLength={1200} value={product.externalUrl} onChange={(event) => updateProduct(product.id, { externalUrl: event.target.value })} className="app-input mt-1" placeholder="https://" /></label></div>
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2"><label className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-surface-2 px-3 text-sm"><input type="checkbox" checked={product.status === 'PUBLISHED'} onChange={(event) => updateProduct(product.id, { status: event.target.checked ? 'PUBLISHED' : 'DRAFT' })} /> Xuất bản</label><button type="button" aria-label={`Di chuyển sản phẩm ${index + 1} lên`} disabled={index === 0} onClick={() => moveProduct(index, -1)} className="app-button-secondary min-h-10 px-3 disabled:opacity-40"><ArrowUp size={15} /></button><button type="button" aria-label={`Di chuyển sản phẩm ${index + 1} xuống`} disabled={index === content.products.length - 1} onClick={() => moveProduct(index, 1)} className="app-button-secondary min-h-10 px-3 disabled:opacity-40"><ArrowDown size={15} /></button><button type="button" onClick={() => setContent((current) => ({ ...current, products: current.products.filter((item) => item.id !== product.id).map((item, order) => ({ ...item, order })) }))} className="ml-auto inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50"><Trash2 size={15} /> Xóa sản phẩm</button></div>

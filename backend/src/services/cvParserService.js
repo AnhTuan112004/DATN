@@ -16,7 +16,7 @@ export class CvParserService {
    * @param {string} originalname - Tên file gốc (để kiểm tra định dạng đuôi)
    * @returns {Promise<{ text: string, email?: string, phone?: string }>}
    */
-  static async parseCvBuffer(buffer, originalname = '', { suppressErrors = false } = {}) {
+  static async parseCvBuffer(buffer, originalname = '', { suppressErrors = false, strict = false } = {}) {
     const ext = path.extname(originalname).toLowerCase();
     let extractedText = '';
 
@@ -32,6 +32,7 @@ export class CvParserService {
         extractedText = buffer.toString('utf-8');
       }
     } catch (parseErr) {
+      if (strict) return { text: '' };
       if (!suppressErrors) console.warn(`[CvParserService] Lỗi khi giải mã file ${originalname}:`, parseErr.message);
       extractedText = buffer.toString('utf-8');
     }

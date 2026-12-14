@@ -57,7 +57,7 @@ try {
     }, undefined, { timeout: 20000 });
     await page.waitForFunction(() => {
       const images = [...document.querySelectorAll('[aria-labelledby$="-pack-title"] img[src^="/images/art-v1-6/"]')];
-      return images.length >= 93 && images.every((image) => image.complete && image.naturalWidth > 0 && image.alt.trim().length > 0);
+      return images.length >= 116 && images.every((image) => image.complete && image.naturalWidth > 0 && image.alt.trim().length > 0);
     }, undefined, { timeout: 30000 }).catch(async (error) => {
       const status = await page.locator('[aria-labelledby$="-pack-title"] img[src^="/images/art-v1-6/"]').evaluateAll((images) => ({ count: images.length, failed: images.filter((image) => !image.complete || image.naturalWidth === 0 || !image.alt.trim()).map((image) => ({ src: image.currentSrc || image.src, complete: image.complete, width: image.naturalWidth, alt: image.alt })) }));
       throw new Error(`ART image load timeout: ${JSON.stringify(status)} (${error.message})`);
@@ -75,6 +75,7 @@ try {
         artImages: images.length,
         teamConcepts: images.filter((image) => image.src.includes('/team-concepts/') && image.currentSrc.endsWith('.webp')).length,
         officeConcepts: images.filter((image) => image.src.includes('/office-concepts/') && image.currentSrc.endsWith('.webp')).length,
+        culturePhotos: images.filter(image => image.src.includes('/culture-concepts/') && image.currentSrc.endsWith('.webp')).length,
         cultureScenes: images.filter((image) => image.src.includes('/culture-scenes/')).length,
         demoScreenshots: images.filter((image) => image.src.includes('/hrtech-demo/')).length,
         demoWebpImages: images.filter((image) => image.src.includes('/hrtech-demo/') && image.currentSrc.endsWith('.webp')).length,
@@ -123,11 +124,11 @@ try {
     const focusRestored = await firstViewerButton.evaluate((button) => document.activeElement === button);
     if (!focusRestored) throw new Error('Closing the GLB viewer did not restore focus to its trigger.');
     evidence.glbViewer = { loaded: viewerStatus.loaded, keyboardRotation: rotatedYaw !== viewerStatus.yaw, pointerRotation: draggedYaw !== rotatedYaw, focusTrap: reverseTabTrapped && forwardTabTrapped, focusRestored };
-    if (evidence.cards !== 15 || evidence.artImages !== 93 || evidence.teamConcepts !== 1 || evidence.officeConcepts !== 2 || evidence.cultureScenes !== 16 || evidence.demoScreenshots !== 16 || evidence.demoWebpImages !== 15 || evidence.isometricScenes !== 24 || evidence.glbDownloads.total !== 24 || evidence.glbDownloads.names.length !== 24 || !glbResponse.ok || glbResponse.magic !== 'glTF' || glbResponse.version !== 2 || evidence.loadedArtImages !== 93 || evidence.referenceImages.total !== 76 || evidence.referenceImages.loaded !== 76 || evidence.referenceImages.webp !== 76 || evidence.document > viewport.width || evidence.sectionWidth > viewport.width || !evidence.targetCount) {
+    if (evidence.cards !== 15 || evidence.artImages !== 116 || evidence.teamConcepts !== 5 || evidence.officeConcepts !== 7 || evidence.culturePhotos !== 14 || evidence.cultureScenes !== 16 || evidence.demoScreenshots !== 16 || evidence.demoWebpImages !== 15 || evidence.isometricScenes !== 24 || evidence.glbDownloads.total !== 24 || evidence.glbDownloads.names.length !== 24 || !glbResponse.ok || glbResponse.magic !== 'glTF' || glbResponse.version !== 2 || evidence.loadedArtImages !== 116 || evidence.referenceImages.total !== 76 || evidence.referenceImages.loaded !== 76 || evidence.referenceImages.webp !== 76 || evidence.document > viewport.width || evidence.sectionWidth > viewport.width || !evidence.targetCount) {
       throw new Error(`Responsive ART inventory failed: ${JSON.stringify(evidence)}`);
     }
     if (runtimeErrors.length) throw new Error(`Runtime errors: ${runtimeErrors.join('; ')}`);
-    console.log(`${viewport.width}px: 15 ART groups, ${evidence.loadedArtImages}/93 assets (${evidence.teamConcepts} ART01 + ${evidence.officeConcepts} ART02 WebP concepts, 16 culture scenes, ${evidence.demoScreenshots} product screenshots (${evidence.demoWebpImages} WebP)), ${evidence.glbDownloads.total} GLB downloads + 3D WebGL/keyboard/pointer/focus PASS, ${evidence.referenceImages.loaded}/76 reference images (${evidence.referenceImages.webp} WebP), ${evidence.document}px document width, no runtime errors${viewport.width === 1440 ? `; screenshot image ${JSON.stringify(evidence.firstScreenshot)}` : ''}`);
+    console.log(`${viewport.width}px: 15 ART groups, ${evidence.loadedArtImages}/116 assets (${evidence.teamConcepts} ART01 + ${evidence.officeConcepts} ART02 WebP concepts, 16 culture scenes, ${evidence.demoScreenshots} product screenshots (${evidence.demoWebpImages} WebP)), ${evidence.glbDownloads.total} GLB downloads + 3D WebGL/keyboard/pointer/focus PASS, ${evidence.referenceImages.loaded}/76 reference images (${evidence.referenceImages.webp} WebP), ${evidence.document}px document width, no runtime errors${viewport.width === 1440 ? `; screenshot image ${JSON.stringify(evidence.firstScreenshot)}` : ''}`);
     if (viewport.width === 1440) {
       for (const code of ['art03', 'art05', 'art09', 'art11', 'art13', 'art15']) {
         const pack = page.locator(`[aria-labelledby="${code}-pack-title"]`);
