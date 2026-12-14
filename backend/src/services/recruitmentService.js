@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { JobPosting } from '../models/JobPosting.js';
 import { Department } from '../models/Department.js';
 import { Company } from '../models/Company.js';
@@ -481,7 +482,7 @@ export class RecruitmentService {
 
       // Recheck the opening and duplicate conditions in the same write as the insert.
       const inserted = await JobPosting.updateOne(
-        { _id: job._id, companyId, status: 'OPEN', 'candidates.email': { $ne: email } },
+        { _id: job._id, companyId, status: 'OPEN', 'candidates.email': mongoose.trusted({ $ne: email }) },
         { $push: { candidates: candidate.toObject() }, $inc: { __v: 1 } },
         { runValidators: true },
       );
@@ -660,10 +661,10 @@ export class RecruitmentService {
       : payload.scheduledAt;
     const updated = await JobPosting.findOneAndUpdate({
       _id: jobId, companyId: candidateContext.companyId,
-      candidates: { $elemMatch: {
+      candidates: mongoose.trusted({ $elemMatch: {
         _id: candidateId, email: candidate.email, status: 'INTERVIEW',
         'interviewDetails.scheduledAt': expected,
-      } },
+      } }),
     }, { $set: { 'candidates.$.candidateResponse': candidateResponse } }, { new: true, runValidators: true });
     if (!updated) {
       const error = new Error('Lịch phỏng vấn đã thay đổi. Hãy xem lại lịch mới trước khi phản hồi.');

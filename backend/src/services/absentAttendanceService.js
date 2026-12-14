@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Company, User, AttendanceLog, LeaveRequest, AuditLog } from '../models/index.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 import { ATTENDANCE_METHODS, ATTENDANCE_STATUS, APPROVAL_STATUS, AUDIT_ACTIONS } from '../config/constants.js';
@@ -102,8 +103,8 @@ export const checkCompanyAbsentForDate = async (companyId, targetDateInput = new
     const approvedLeaves = await LeaveRequest.find({
       companyId,
       status: APPROVAL_STATUS.HR_APPROVED,
-      startDate: { $lte: endOfDay },
-      endDate: { $gte: startOfDay },
+      startDate: mongoose.trusted({ $lte: endOfDay }),
+      endDate: mongoose.trusted({ $gte: startOfDay }),
     }).select('userId type startDate endDate');
 
     // Tạo Set các userId đã có đơn phép được duyệt

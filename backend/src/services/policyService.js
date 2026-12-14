@@ -149,6 +149,6 @@ export class PolicyService {
       },
     ];
 
-    await PolicyChunk.insertMany(samplePolicies);
+    await PolicyChunk.create(samplePolicies);
   }
 }

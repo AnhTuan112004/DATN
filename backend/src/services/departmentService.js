@@ -196,7 +196,7 @@ export const createDepartment = async (data) => {
 export const updateDepartment = async (id, data) => {
   if (data.code) {
     const duplicate = await Department.findOne({
-      _id: { $ne: id },
+      _id: mongoose.trusted({ $ne: id }),
       code: data.code.toUpperCase(),
     });
     if (duplicate) {

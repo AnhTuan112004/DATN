@@ -25,7 +25,7 @@ const _executeCompanyContractReminders = async (companyId, referenceDate = new D
   const usersWithActiveContracts = await User.find({
     isActive: true,
     'contracts.status': 'ACTIVE',
-    'contracts.effectiveTo': { $ne: null },
+    'contracts.effectiveTo': mongoose.trusted({ $ne: null }),
   }).select('_id fullName employeeCode departmentId contracts');
 
   // Tìm danh sách lãnh đạo nhận thông báo (CEO và HR_MANAGER)
