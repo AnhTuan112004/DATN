@@ -37,9 +37,36 @@ export const getAttritionRiskOverview = async (req, res, next) => {
       }
     }
 
+    let riskHistory;
+    if (summaryOnly !== 'true') {
+      const now = new Date(Date.now() + 7 * 3600000);
+      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1, -7));
+      const rows = await AuditLog.aggregate([
+        { $match: {
+          companyId: new mongoose.Types.ObjectId(companyId),
+          action: 'VIEW_ATTRITION_ANALYTICS',
+          'details.departmentFilter': departmentId || 'ALL',
+          'details.totalEmployees': { $gt: 0 },
+          'details.highRiskCount': { $gte: 0 },
+          timestamp: { $gte: start, $lte: new Date() },
+        } },
+        { $sort: { timestamp: -1, _id: -1 } },
+        { $group: {
+          _id: { $dateToString: { format: '%Y-%m', date: '$timestamp', timezone: '+07:00' } },
+          total: { $first: '$details.totalEmployees' },
+          high: { $first: '$details.highRiskCount' },
+        } },
+      ]);
+      riskHistory = Array.from({ length: 6 }, (_, i) => {
+        const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth()-5+i, 1)).toISOString().slice(0,7);
+        const row = rows.find(item => item._id === month);
+        return { month, high: row?.high ?? null, total: row?.total ?? null };
+      });
+    }
+
     const data = summaryOnly === 'true'
       ? { summary: analysis.summary, disclaimer: analysis.disclaimer }
-      : analysis;
+      : { ...analysis, riskHistory };
 
     return res.status(200).json({
       success: true,

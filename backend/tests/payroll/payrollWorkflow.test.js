@@ -28,9 +28,11 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
     app = createApp();
 
@@ -167,6 +169,10 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
       await Notification.deleteMany({ companyId: company._id });
     });
     await Company.deleteOne({ _id: company._id });
+  });
+
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
   });
 
   describe('1. Chạy Tính Lương Toàn Doanh Nghiệp (POST /api/payrolls/calculate)', () => {

@@ -212,6 +212,7 @@ export const AttendancePage: React.FC = () => {
 
     try {
       const res = await attendanceApi.checkInGps({
+        expectedAction: todayData?.hasCheckIn ? 'CHECK_OUT' : 'CHECK_IN',
         latitude: coords.lat,
         longitude: coords.lng,
         accuracy: coords.accuracy,
@@ -227,6 +228,7 @@ export const AttendancePage: React.FC = () => {
           ? err.message
           : 'Không thể thực hiện điểm danh GPS vào lúc này';
       setActionError(errMsg);
+      await fetchAttendanceStatus();
     } finally {
       setSubmittingGps(false);
     }
@@ -235,6 +237,8 @@ export const AttendancePage: React.FC = () => {
   const isLateShift = todayData?.isLate;
   const isCheckedIn = todayData?.hasCheckIn;
   const isCheckedOut = todayData?.hasCheckOut;
+  const blocked = submittingGps || gpsLoading || loadingData || attendanceDataError ||
+    !todayData || isCheckedOut || (!!coords && !isWithinGeofence);
 
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
@@ -263,10 +267,11 @@ export const AttendancePage: React.FC = () => {
             <Clock className="w-4 h-4 text-primary shrink-0" />
             <div>
               <div className="text-base font-bold font-mono text-fg leading-none">
-                {currentTime.toLocaleTimeString('vi-VN')}
+                {currentTime.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
               </div>
               <div className="text-[10px] text-muted capitalize mt-0.5">
                 {currentTime.toLocaleDateString('vi-VN', {
+                  timeZone: 'Asia/Ho_Chi_Minh',
                   weekday: 'short',
                   day: '2-digit',
                   month: '2-digit',
@@ -386,13 +391,13 @@ export const AttendancePage: React.FC = () => {
             <div className="p-3.5 rounded-2xl border border-line bg-surface-2 text-xs grid grid-cols-3 gap-3 text-center">
               <div>
                 <span className="text-[11px] text-muted font-medium">Vĩ độ (Latitude)</span>
-                <p className="font-mono text-white font-semibold mt-0.5 truncate">
+                <p className="font-mono text-fg font-semibold mt-0.5 truncate">
                   {coords ? coords.lat.toFixed(5) : '—'}
                 </p>
               </div>
               <div>
                 <span className="text-[11px] text-muted font-medium">Kinh độ (Longitude)</span>
-                <p className="font-mono text-white font-semibold mt-0.5 truncate">
+                <p className="font-mono text-fg font-semibold mt-0.5 truncate">
                   {coords ? coords.lng.toFixed(5) : '—'}
                 </p>
               </div>
@@ -435,12 +440,12 @@ export const AttendancePage: React.FC = () => {
             )}
 
             {actionSuccess && (
-              <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-300 space-y-1.5 animate-fade-in shadow-lg shadow-emerald-500/10">
-                <div className="flex items-center gap-2 font-bold text-emerald-200">
+              <div className="p-4 rounded-2xl bg-surface-2 border border-emerald-500/40 text-xs text-fg space-y-1.5 animate-fade-in shadow-lg shadow-emerald-500/10">
+                <div className="flex items-center gap-2 font-bold text-fg">
                   <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                   <span className="text-sm">{actionSuccess.message}</span>
                 </div>
-                <div className="text-[11px] text-emerald-300/80">
+                <div className="text-xs text-fg">
                   Thời gian ghi nhận: <span className="font-mono font-bold text-fg">{actionSuccess.data.formattedTime}</span> • Địa điểm: {actionSuccess.data.matchedLocation.name}
                 </div>
               </div>
@@ -450,12 +455,10 @@ export const AttendancePage: React.FC = () => {
             <div className="pt-2 flex flex-col items-center">
               <button
                 type="button"
-                disabled={submittingGps || gpsLoading || (!!coords && !isWithinGeofence)}
+                disabled={blocked}
                 onClick={coords ? handleGpsCheckIn : acquireDeviceGps}
-                className={`w-full py-3.5 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${(!coords || isWithinGeofence) && !gpsLoading && !submittingGps
-                  ? isCheckedIn && !isCheckedOut
-                    ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
-                    : 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
+                className={`w-full py-3.5 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${!blocked
+                  ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
                   : 'bg-surface-2 text-muted border border-line cursor-not-allowed'
                   }`}
               >
@@ -464,6 +467,12 @@ export const AttendancePage: React.FC = () => {
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span>Đang gửi tọa độ xác thực vào hệ thống...</span>
                   </>
+                ) : loadingData ? (
+                  <span>Đang kiểm tra ca làm…</span>
+                ) : attendanceDataError || !todayData ? (
+                  <span>Chưa xác định được ca làm</span>
+                ) : isCheckedOut ? (
+                  <span>Đã kết thúc ca hôm nay</span>
                 ) : !coords && !gpsLoading ? (
                   <span>{gpsError ? 'Thử lại vị trí' : 'Cho phép vị trí để chấm công'}</span>
                 ) : !coords ? (
@@ -507,7 +516,7 @@ export const AttendancePage: React.FC = () => {
                 Trạng thái hôm nay
               </span>
               <span className="text-xs font-mono text-muted">
-                {currentTime.toLocaleDateString('vi-VN')}
+                {currentTime.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
               </span>
             </div>
 
@@ -530,8 +539,8 @@ export const AttendancePage: React.FC = () => {
                     <span className="text-xs text-muted">Giờ vào (Check-in)</span>
                     <p className="mt-0.5">
                       {todayData?.checkInTime ? (
-                        <span className="text-base font-bold font-mono text-white">
-                          {new Date(todayData.checkInTime).toLocaleTimeString('vi-VN')}
+                        <span className="text-base font-bold font-mono text-fg">
+                          {new Date(todayData.checkInTime).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
                         </span>
                       ) : (
                         <span className="text-xs text-muted italic">
@@ -558,8 +567,8 @@ export const AttendancePage: React.FC = () => {
                     <span className="text-xs text-muted">Giờ ra (Check-out)</span>
                     <p className="mt-0.5">
                       {todayData?.checkOutTime ? (
-                        <span className="text-base font-bold font-mono text-white">
-                          {new Date(todayData.checkOutTime).toLocaleTimeString('vi-VN')}
+                        <span className="text-base font-bold font-mono text-fg">
+                          {new Date(todayData.checkOutTime).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
                         </span>
                       ) : (
                         <span className="text-xs text-muted italic">
@@ -593,15 +602,7 @@ export const AttendancePage: React.FC = () => {
                   <div className="flex items-center justify-between text-xs text-muted pt-1 border-t border-line">
                     <span>Phương thức ghi nhận:</span>
                     <span className="font-semibold text-fg flex items-center gap-1">
-                      {todayData.method === 'GPS' ? (
-                        <>
-                          <MapPin className="w-3.5 h-3.5 text-indigo-400" /> GPS Geofencing
-                        </>
-                      ) : (
-                        <>
-                          <ScanFace className="w-3.5 h-3.5 text-emerald-400" /> Kiosk FaceID
-                        </>
-                      )}
+                      {{ GPS: 'GPS Geofencing', FACE: 'Kiosk FaceID', QR: 'Mã QR', MANUAL_ADJUSTMENT: 'Điều chỉnh / Đơn từ' }[todayData.method] ?? 'Chưa rõ phương thức'}
                     </span>
                   </div>
                 )}
@@ -672,7 +673,7 @@ export const AttendancePage: React.FC = () => {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 truncate">
-                          <strong className="text-white font-bold text-fg truncate">
+                          <strong className="font-bold text-fg truncate">
                             {loc.name}
                           </strong>
                           {isCurrentActive && (
@@ -773,11 +774,11 @@ export const AttendancePage: React.FC = () => {
                   <div>
                     <span className="text-[10px] text-muted block font-sans">Giờ vào / ra:</span>
                     <span className="text-fg">
-                      {item.checkInTime ? new Date(item.checkInTime).toLocaleTimeString('vi-VN') : '—'}
+                      {item.checkInTime ? new Date(item.checkInTime).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—'}
                     </span>
                     <span className="text-muted mx-1">→</span>
                     <span className="text-fg">
-                      {item.checkOutTime ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN') : '—'}
+                      {item.checkOutTime ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—'}
                     </span>
                   </div>
                   <div>
@@ -859,14 +860,14 @@ export const AttendancePage: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-3 font-mono text-fg">
                       {item.checkInTime
-                        ? new Date(item.checkInTime).toLocaleTimeString('vi-VN')
+                        ? new Date(item.checkInTime).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
                         : item.method === 'MANUAL_ADJUSTMENT'
                           ? 'Theo đơn'
                           : '—'}
                     </td>
                     <td className="py-3.5 px-3 font-mono text-fg">
                       {item.checkOutTime
-                        ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN')
+                        ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
                         : item.method === 'MANUAL_ADJUSTMENT'
                           ? 'Theo đơn'
                           : '—'}

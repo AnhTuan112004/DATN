@@ -166,7 +166,7 @@ export const companiesApi = {
   },
 
   // Lấy Nhật ký kiểm toán hệ thống (Chỉ CEO)
-  getAuditLogs: async (params?: { page?: number; limit?: number; action?: string }): Promise<{ success: boolean; data: { items: any[]; pagination: any } }> => {
+  getAuditLogs: async (params?: { from?: string; to?: string; employeeCode?: string; page?: number; limit?: number; action?: string }): Promise<{ success: boolean; data: { items: any[]; pagination: any } }> => {
     const res = await apiClient.get('/companies/audit-logs', { params });
     return res.data;
   },

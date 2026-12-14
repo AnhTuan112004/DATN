@@ -40,7 +40,7 @@ try {
       page.on('console', (message) => { if (message.type() === 'error' && !message.text().includes('Failed to load resource')) runtimeErrors.push(`console: ${message.text()}`); });
       await page.route('**/api/**', async (route) => {
         const requestUrl = new URL(route.request().url());
-        const pathname = requestUrl.pathname;
+        const pathname = requestUrl.pathname; if(routeName==='login' && pathname.endsWith('/auth/refresh'))return route.fulfill({status:401,json:{success:false}});
         const method = route.request().method();
         if (pathname.endsWith('/users') && method === 'GET' && requestUrl.searchParams.has('search')) {
           const query = requestUrl.searchParams.get('search');
@@ -115,6 +115,7 @@ try {
         await page.getByRole('heading', { name: 'Trung tâm điều hành' }).waitFor({ state: 'visible', timeout: 15000 });
         const completeLearning = page.getByRole('button', { name: 'Đánh dấu hoàn thành: Bảo mật tài khoản' });
         await completeLearning.click();
+        for(let retry=0;retry<100 && !learningRequest;retry++) await page.waitForTimeout(50);
         if (learningRequest?.pathId !== 'learning-start' || learningRequest?.itemId !== 'security-basics' || learningRequest?.completed !== true) throw new Error('Learning completion did not call the self-scoped progress API.');
         await page.getByRole('button', { name: 'Bỏ đánh dấu hoàn thành: Bảo mật tài khoản' }).waitFor({ state: 'visible' });
         if (await page.getByRole('progressbar', { name: 'Tiến độ Hội nhập PeopleInsight' }).evaluate(element => element instanceof HTMLProgressElement && element.position === 1) !== true) throw new Error('Learning path progress did not update after completion.');
@@ -164,9 +165,11 @@ try {
         await notificationCenter.getByRole('button', { name: 'Quan trọng', exact: true }).click();
         const actionableNotice = notificationCenter.locator('article').filter({ hasText: 'Yêu cầu cần xem lại' });
         await actionableNotice.getByRole('button', { name: 'Đánh dấu quan trọng' }).click();
+        for(let retry=0;retry<100 && !importantRequest;retry++) await page.waitForTimeout(50);
         if (importantRequest?.isImportant !== true) throw new Error('Mark-important action did not call the per-user API.');
         await actionableNotice.getByRole('button', { name: 'Nhắc lại thông báo sau' }).click();
         await notificationCenter.getByRole('button', { name: 'Nhắc sau 1 giờ' }).click();
+        for(let retry=0;retry<100 && !snoozeRequest;retry++) await page.waitForTimeout(50);
         if (!snoozeRequest?.remindAt || new Date(snoozeRequest.remindAt).getTime() < Date.now() + 59 * 60_000) throw new Error('Snooze action did not request a one-hour reminder.');
         await notificationCenter.getByText('Yêu cầu cần xem lại').waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
         if (await notificationCenter.getByText('Yêu cầu cần xem lại').count()) throw new Error('Snoozed notification remained in the inbox before its reminder time.');

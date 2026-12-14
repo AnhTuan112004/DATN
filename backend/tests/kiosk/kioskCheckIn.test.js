@@ -115,7 +115,7 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     const vStart = baseVectorUser1.map((val) => parseFloat((val + 0.005).toFixed(4)));
     const vEnd = baseVectorUser1.map((val) => parseFloat((val + 0.008).toFixed(4)));
 
-    const checkInDate = '2026-10-23T08:15:00'; // 08:15 sáng (đúng giờ, ca 08:30)
+    const checkInDate = '2026-10-23T08:15:00+07:00'; // 08:15 sáng (đúng giờ, ca 08:30)
 
     const res = await request(app)
       .post('/api/kiosk/check-in')
@@ -159,7 +159,7 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     const vEnd = baseVectorUser1.map((val) => parseFloat((val + 0.009).toFixed(4)));
 
     // Check-out lúc 17:45 (sau 9.5 tiếng = 570 phút)
-    const checkOutDate = '2026-10-23T17:45:00';
+    const checkOutDate = '2026-10-23T17:45:00+07:00';
 
     const res = await request(app)
       .post('/api/kiosk/check-in')
@@ -175,6 +175,11 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     expect(res.body.success).toBe(true);
     expect(res.body.data.actionType).toBe('CHECK_OUT');
     expect(res.body.data.attendance.workDurationMinutes).toBe(570);
+
+    const repeated = createKioskChallenge(testCompany._id, deviceId, 'SMILE');
+    await request(app).post('/api/kiosk/check-in').set('x-kiosk-token', rawKioskToken)
+      .send({nonce: repeated.nonce, vStart, vEnd, referenceDate: '2026-10-23T19:00:00+07:00'})
+      .expect(409);
 
     // Xác minh trong DB AttendanceLog đã cập nhật checkOutTime
     await tenantStore.run({ companyId: testCompany._id.toString() }, async () => {

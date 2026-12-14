@@ -34,9 +34,11 @@ describe('Module Chấm Công Di Động GPS Geofencing (Tuần 2)', () => {
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
     app = createApp();
 
@@ -124,6 +126,10 @@ describe('Module Chấm Công Di Động GPS Geofencing (Tuần 2)', () => {
     }
   });
 
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
+  });
+
   it('1. Từ chối yêu cầu không có JWT token xác thực (401)', async () => {
     const res = await request(app).post('/api/attendance/gps').send({
       latitude: OFFICE_A_LAT,
@@ -188,7 +194,7 @@ describe('Module Chấm Công Di Động GPS Geofencing (Tuần 2)', () => {
 
     // Kiểm tra trong CSDL AttendanceLog
     await tenantStore.run({ companyId: companyA._id.toString() }, async () => {
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       const log = await AttendanceLog.findOne({
         companyId: companyA._id,
         userId: employeeUserA._id,
@@ -227,7 +233,7 @@ describe('Module Chấm Công Di Động GPS Geofencing (Tuần 2)', () => {
 
     // Kiểm tra database có checkOutTime
     await tenantStore.run({ companyId: companyA._id.toString() }, async () => {
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       const log = await AttendanceLog.findOne({
         companyId: companyA._id,
         userId: employeeUserA._id,
@@ -238,6 +244,18 @@ describe('Module Chấm Công Di Động GPS Geofencing (Tuần 2)', () => {
       expect(log.checkOutTime).toBeDefined();
       expect(log.workDurationMinutes).toBeGreaterThanOrEqual(0);
     });
+  });
+
+  it('Giữ nguyên giờ ra sau lần bấm thứ ba và từ chối thao tác cũ', async () => {
+    const auth = 'Bearer ' + employeeTokenA;
+    const read = () => request(app).get('/api/attendance/today').set('Authorization', auth);
+    const before = (await read()).body.data;
+    expect(before.hasCheckOut).toBe(true);
+    for (const expectedAction of [undefined, 'CHECK_IN', 'CHECK_OUT']) {
+      await request(app).post('/api/attendance/gps').set('Authorization', auth)
+        .send({ latitude: OFFICE_A_LAT, longitude: OFFICE_A_LNG, accuracy: 8, expectedAction }).expect(409);
+    }
+    expect((await read()).body.data).toEqual(before);
   });
 
   it('6. Lấy trạng thái điểm danh hôm nay của cá nhân (GET /api/attendance/today)', async () => {

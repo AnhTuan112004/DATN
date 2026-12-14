@@ -41,9 +41,11 @@ describe('Phân Hệ ML Dự Báo Nguy Cơ Thôi Việc & Endpoint /api/analytic
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
 
     app = createApp();
@@ -174,6 +176,10 @@ describe('Phân Hệ ML Dự Báo Nguy Cơ Thôi Việc & Endpoint /api/analytic
     }
   });
 
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
+  });
+
   // ==========================================
   // PHẦN 1: KIỂM THỬ THUẬT TOÁN PURE FUNCTION
   // ==========================================
@@ -276,6 +282,19 @@ describe('Phân Hệ ML Dự Báo Nguy Cơ Thôi Việc & Endpoint /api/analytic
       expect(res.body.success).toBe(true);
       expect(res.body.data.summary.totalEmployees).toBeGreaterThanOrEqual(4);
     });
+
+    test('CEO lọc lịch sử phân tích theo ngày và người thực hiện, HR không xem nhật ký', async () => {
+      const date = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10);
+      const getLogs = (token,code,from=date) => request(app).get('/api/companies/audit-logs')
+        .query({employeeCode:code,from,to:date,action:'VIEW_ATTRITION_ANALYTICS'})
+        .set('Authorization','Bearer '+token);
+      const response = await getLogs(ceoToken,ceoUser.employeeCode).expect(200);
+      expect(response.body.data.items.length).toBeGreaterThan(0);
+      expect(response.body.data.items.every(log=>log.userId.employeeCode===ceoUser.employeeCode)).toBe(true);
+      await getLogs(hrManagerToken,hrManagerUser.employeeCode).expect(403);
+      await getLogs(ceoToken,ceoUser.employeeCode,'invalid').expect(400);
+      expect((await getLogs(ceoToken,otherCompanyUser.employeeCode)).body.data.items).toHaveLength(0);
+    });
   });
 
   // ==========================================
@@ -291,6 +310,8 @@ describe('Phân Hệ ML Dự Báo Nguy Cơ Thôi Việc & Endpoint /api/analytic
       const data = res.body.data;
 
       // Kiểm tra Summary KPI
+      expect(data.riskHistory).toHaveLength(6);
+      expect(data.riskHistory.at(-1).high).toBe(data.summary.highRiskCount);
       expect(data.summary).toHaveProperty('totalEmployees');
       expect(data.summary).toHaveProperty('highRiskCount');
       expect(data.summary).toHaveProperty('highRiskPercentage');

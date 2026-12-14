@@ -724,15 +724,15 @@ export const ChatWidget: React.FC = () => {
     <>
       {/* Nút mở trợ lý PeopleAI Orb thu gọn góc phải màn hình */}
       {!isOpen && (
-        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 sm:bottom-5 sm:right-5">
+        <div className="md:fixed md:bottom-5 md:right-5 md:z-40">
           <button
             ref={launcherButtonRef}
             onClick={() => setIsOpen(true)}
             aria-label="Mở trợ lý PeopleAI"
             title="PeopleAI Assistant"
-            className="w-13 h-13 p-1.5 rounded-full bg-surface border border-line shadow-lg hover:scale-105 transition-all flex items-center justify-center cursor-pointer group relative"
+            className="w-11 h-11 md:w-14 md:h-14 p-1 rounded-full bg-surface border border-line shadow-lg hover:scale-105 transition-all flex items-center justify-center cursor-pointer group relative"
           >
-            <PeopleAIMascot state="idle" className="h-11 w-11 transition-transform duration-200 group-hover:scale-105" />
+            <PeopleAIMascot state="idle" className="h-9 w-9 md:h-11 md:w-11 transition-transform duration-200 group-hover:scale-105" />
             <span className="absolute right-16 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-bold text-fg shadow-md opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
               PeopleAI Assistant
             </span>
@@ -756,7 +756,7 @@ export const ChatWidget: React.FC = () => {
           className={
             isFullscreen
               ? 'fixed inset-0 z-50 bg-bg text-fg flex overflow-hidden animate-fadeIn'
-              : 'fixed bottom-16 right-4 z-50 w-[94vw] h-[640px] max-h-[82vh] rounded-3xl sm:top-16 sm:bottom-0 sm:right-0 sm:w-[420px] sm:h-auto sm:max-h-none sm:rounded-none bg-surface border border-line sm:border-y-0 sm:border-r-0 sm:border-l shadow-2xl flex flex-col overflow-hidden animate-fadeIn'
+              : 'fixed bottom-16 right-[3vw] z-50 w-[94vw] h-[640px] max-h-[82vh] rounded-3xl sm:top-16 sm:bottom-0 sm:right-0 sm:w-[420px] sm:h-auto sm:max-h-none sm:rounded-none bg-surface border border-line sm:border-y-0 sm:border-r-0 sm:border-l shadow-2xl flex flex-col overflow-hidden animate-fadeIn'
           }
         >
           {/* TOÀN MÀN HÌNH: CỘT SIDEBAR BÊN TRÁI Y HỆT GOOGLE GEMINI */}

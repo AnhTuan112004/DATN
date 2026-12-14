@@ -1,6 +1,7 @@
 /**
  * [Chấm công & FaceID Kiosk] Tổng hợp công thực tế, số lần đi muộn, giờ OT và biểu đồ chuyên cần theo ngày/tháng.
  */
+import { attendanceDay } from './attendanceClock.js';
 import mongoose from 'mongoose';
 import { AttendanceLog, User } from '../models/index.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
@@ -14,7 +15,7 @@ const runWithTenant = (companyId, fn) => {
 };
 
 export const getCompanyTodayAttendanceSummary = async (companyId) => runWithTenant(companyId, async () => {
-  const date = new Date().toISOString().slice(0, 10);
+  const date = attendanceDay();
   const [activeEmployees, aggregates] = await Promise.all([
     User.countDocuments({ isActive: true }),
     AttendanceLog.aggregate([

@@ -29,9 +29,9 @@ import {
   Fingerprint,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { PeopleDots, PeopleDotItem } from '../components/common/PeopleDots';
+
 import { BrandWallpaper } from '../components/common/BrandWallpaper';
-import { usersApi } from '../api/users';
+import { attendanceApi } from '../api/attendance';
 
 export const KioskPage: React.FC = () => {
   const navigate = useNavigate();
@@ -71,6 +71,8 @@ export const KioskPage: React.FC = () => {
   const [attendanceMode, setAttendanceMode] = useState<'AUTO' | 'CHECK_IN' | 'CHECK_OUT'>('AUTO');
 
   // Direct Face Recognition & Scanning States
+  const [waitingForExit, setWaitingForExit] = useState(false);
+  const emptyFrames = useRef(0);
   const stableFramesRef = useRef<number>(0);
   const [faceCount, setFaceCount] = useState<number>(0);
   const [scanProgress, setScanProgress] = useState<number>(0);
@@ -117,36 +119,27 @@ export const KioskPage: React.FC = () => {
     }>
   >([]);
 
-  // 50 PeopleDots cho Kiosk
-  const [kioskDots, setKioskDots] = useState<PeopleDotItem[]>(() =>
-    Array.from({ length: 50 }, (_, i) => ({
-      id: `kiosk_dot_${i + 1}`,
-      name: `Nhân viên #${i + 1}`,
-      code: `NV${String(i + 1).padStart(4, '0')}`,
-      status: i < 48 ? 'present' : i === 48 ? 'late' : 'leave',
-      checkinTime: '08:24',
-    }))
-  );
-
+  const [summary, setSummary] = useState<Awaited<ReturnType<typeof attendanceApi.getCompanyTodaySummary>>['data'] | null>(null);
   useEffect(() => {
-    usersApi
-      .getUsers({ limit: 50 })
-      .then((res) => {
-        if (res.users && res.users.length > 0) {
-          setKioskDots(
-            res.users.map((u, i) => ({
-              id: u._id,
-              name: u.fullName,
-              code: u.employeeCode,
-              department: u.departmentId?.name,
-              status: i < 48 ? 'present' : i === 48 ? 'late' : 'leave',
-              checkinTime: '08:24',
-            }))
-          );
-        }
-      })
-      .catch(() => {});
-  }, []);
+    if (user?.role !== 'CEO') return;
+    let active = true;
+    let pending = false;
+    const refresh = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const { data } = await attendanceApi.getCompanyTodaySummary();
+        if (active) setSummary(Number.isFinite(data?.activeEmployees) ? data : null);
+      } catch {
+        if (active) setSummary(null);
+      } finally {
+        pending = false;
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 60000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [user?._id, user?.role, recentAttendances]);
 
   // 1. Cập nhật đồng hồ thời gian thực
   useEffect(() => {
@@ -154,6 +147,7 @@ export const KioskPage: React.FC = () => {
       const now = new Date();
       setCurrentTime(
         now.toLocaleTimeString('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh',
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
@@ -162,6 +156,7 @@ export const KioskPage: React.FC = () => {
       );
       setCurrentDate(
         now.toLocaleDateString('vi-VN', {
+          timeZone: 'Asia/Ho_Chi_Minh',
           weekday: 'long',
           year: 'numeric',
           month: '2-digit',
@@ -247,7 +242,7 @@ export const KioskPage: React.FC = () => {
         setStatusMessage('Hệ thống camera sẵn sàng nhận diện!');
       } catch (err: any) {
         console.error('Lỗi nạp model:', err);
-        setStatusMessage(`Lỗi nạp model: ${err.message}`);
+        setStatusMessage('Không tải được nhận diện. Hãy tải lại hoặc dùng GPS.');
       }
     };
     loadModels();
@@ -380,6 +375,8 @@ export const KioskPage: React.FC = () => {
 
         if (res.data.success) {
           const result = res.data.data;
+          emptyFrames.current = 0;
+          setWaitingForExit(true);
           setAttendanceResult(result);
           setIsConnected(true);
           setStatusMessage(
@@ -396,8 +393,8 @@ export const KioskPage: React.FC = () => {
               employeeCode: result.employee.employeeCode,
               departmentName: result.employee.departmentName,
               actionType: result.actionType,
-              time: result.attendance.time || new Date().toLocaleTimeString('vi-VN'),
-              date: result.attendance.date || new Date().toLocaleDateString('vi-VN'),
+              time: result.attendance.time || new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+              date: result.attendance.date || new Date().toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
               isLate: result.attendance.isLate,
               lateMinutes: result.attendance.lateMinutes,
               workDurationMinutes: result.attendance.workDurationMinutes,
@@ -446,6 +443,7 @@ export const KioskPage: React.FC = () => {
     if (!modelsLoaded || !cameraActive) return;
 
     let animId: number;
+    let stopped = false;
     const loop = async () => {
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -456,7 +454,12 @@ export const KioskPage: React.FC = () => {
           .withFaceLandmarks()
           .withFaceDescriptors();
 
+        if (stopped) return;
         const count = detections.length;
+        if (waitingForExit) {
+          emptyFrames.current = count === 0 ? emptyFrames.current + 1 : 0;
+          if (emptyFrames.current >= 3) setWaitingForExit(false);
+        }
         setFaceCount(count);
 
         const targetDetection = count === 1 ? detections[0] : undefined;
@@ -472,7 +475,7 @@ export const KioskPage: React.FC = () => {
           faceapi.draw.drawFaceLandmarks(canvas, resized);
 
           // Tự động nhận diện sau khi mặt ổn định ~6 frames (~0.25 giây)
-          if (!isVerifying && !attendanceResult && !checkInError) {
+          if (!waitingForExit && !isVerifying && !attendanceResult && !checkInError) {
             stableFramesRef.current += 1;
             const pct = Math.min(100, Math.round((stableFramesRef.current / 6) * 100));
             setScanProgress(pct);
@@ -491,8 +494,11 @@ export const KioskPage: React.FC = () => {
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
-  }, [modelsLoaded, cameraActive, minConfidence, isVerifying, attendanceResult, checkInError, performDirectCheckIn]);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(animId);
+    };
+  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isVerifying, attendanceResult, checkInError, performDirectCheckIn]);
 
   // 7. Khởi động camera tự động ĐÚNG 1 LẦN khi nạp xong model lần đầu (Tránh tự bật lại khi bấm tắt)
   const hasAutoStartedRef = useRef<boolean>(false);
@@ -620,7 +626,7 @@ export const KioskPage: React.FC = () => {
         <div className="w-full max-w-4xl flex items-center justify-between text-xs px-2">
           <div className="flex items-center gap-2 text-slate-400">
             <Activity className="w-3.5 h-3.5 text-teal-400 animate-pulse" />
-            <span className="truncate max-w-xs sm:max-w-md">{statusMessage}</span>
+            <span className="break-words max-w-xs sm:max-w-md">{statusMessage}</span>
           </div>
         </div>
 
@@ -679,7 +685,7 @@ export const KioskPage: React.FC = () => {
 
         {/* Khung quét Camera Lớn chiếm trọn trung tâm */}
         <div
-          className={`relative w-full max-w-4xl aspect-[16/10] sm:aspect-[16/9] rounded-3xl overflow-hidden bg-slate-900 border-2 transition-all duration-300 shadow-2xl flex items-center justify-center ${
+          className={`relative w-full max-w-4xl aspect-[16/10] sm:aspect-[16/9] ${!cameraActive ? 'min-h-72' : ''} rounded-3xl overflow-hidden bg-slate-900 border-2 transition-all duration-300 shadow-2xl flex items-center justify-center ${
             faceCount > 1
               ? 'border-rose-500 shadow-rose-500/40 ring-4 ring-rose-500/20'
               : scanProgress > 50
@@ -771,11 +777,11 @@ export const KioskPage: React.FC = () => {
           </div>
 
           {/* Hướng dẫn nhìn thẳng phía trên */}
-          {!attendanceResult && !checkInError && !isVerifying && faceCount <= 1 && (
+          {cameraActive && modelsLoaded && !attendanceResult && !checkInError && !isVerifying && faceCount <= 1 && (
             <div className="absolute top-6 inset-x-0 mx-auto w-fit z-20 pointer-events-none">
               <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950/85 backdrop-blur-md border border-slate-700/80 text-slate-200 text-xs font-medium shadow-2xl">
                 <UserCheck className="w-4 h-4 text-emerald-400" />
-                <span>Vui lòng nhìn thẳng vào ống kính để ghi nhận công</span>
+                <span>{waitingForExit ? 'Đã ghi nhận. Vui lòng rời khung hình để đón lượt tiếp theo.' : 'Vui lòng nhìn thẳng vào ống kính để ghi nhận công'}</span>
               </div>
             </div>
           )}
@@ -912,25 +918,19 @@ export const KioskPage: React.FC = () => {
           )}
         </div>
 
-        {/* Lưới Điểm Danh Hôm Nay — PeopleDots Signature */}
-        <div className="w-full max-w-4xl bg-slate-900/80 border border-slate-800/90 rounded-2xl p-4 shadow-xl card-top-highlight flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Tiến độ điểm danh doanh nghiệp hôm nay</span>
-            </span>
-            <p className="text-xs text-slate-300">
-              Mỗi chấm tương ứng một nhân sự · Khi điểm danh thành công chấm sẽ bật sáng xác nhận
-            </p>
-          </div>
-          <div className="shrink-0">
-            <PeopleDots
-              people={kioskDots}
-              mode="attendance"
-              activePersonId={attendanceResult?.employee?.employeeCode}
-            />
-          </div>
-        </div>
+        {user?.role === 'CEO' && summary && (
+          <section className="w-full max-w-4xl rounded-2xl border border-slate-800 bg-slate-900 p-4" aria-label="Tổng hợp hôm nay">
+            <h2 className="font-semibold text-teal-300">Chấm công hôm nay · {summary.date}</h2>
+            <div className="mt-3 h-2 rounded-full bg-slate-700 overflow-hidden">
+              <div className="h-full bg-teal-400" style={{width: Math.min(100, 100 * summary.checkedIn / Math.max(1, summary.activeEmployees)) + '%'}} />
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+              {[['Đã vào ca', summary.checkedIn], ['Đã tan ca', summary.checkedOut], ['Đi muộn', summary.late], ['Chưa ghi nhận', summary.withoutCheckInRecord]].map(([label, count]) => (
+                <div key={label}><dt className="text-slate-300">{label}</dt><dd className="text-xl font-semibold">{count}</dd></div>
+              ))}
+            </dl>
+          </section>
+        )}
 
         {/* Băng Chuyền Hiển Thị Lịch Sử Lượt Chấm Công Vừa Xong */}
         <div className="w-full max-w-4xl bg-slate-900/80 border border-slate-800/90 rounded-2xl p-4 shadow-xl">

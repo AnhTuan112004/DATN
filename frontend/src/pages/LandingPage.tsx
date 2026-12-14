@@ -579,8 +579,8 @@ export const LandingPage: React.FC = () => {
       <header className="sticky top-0 z-40 bg-surface">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
           <a href="#top" className="flex min-w-0 shrink items-center gap-2" aria-label={`${careerContent?.companyName || 'PeopleInsight AI'}, đầu trang`}>
-            {careerContent?.brand?.logoUrl ? <img src={careerContent.brand.logoUrl} alt="" className="h-8 max-w-32 object-contain sm:h-9" /> : <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="34" height="34" loading="eager" decoding="async" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />}
-            <span className="truncate font-display text-sm font-bold tracking-tight sm:text-lg">PeopleInsight <span className="text-primary">AI</span></span>
+            {careerContent?.brand?.logoUrl ? <img src={careerContent.brand.logoUrl} alt="" className="h-8 max-w-10 object-contain sm:h-9 sm:max-w-32" /> : <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="34" height="34" loading="eager" decoding="async" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />}
+            <span className="font-display text-xs font-bold leading-tight tracking-tight sm:text-lg">PeopleInsight <span className="text-primary">AI</span></span>
           </a>
           <nav className={`${menuOpen ? 'absolute inset-x-0 top-[71px] flex flex-col border-b border-line bg-surface p-4 shadow-lg' : 'hidden'} gap-4 text-sm font-medium text-muted xl:static xl:flex xl:flex-row xl:items-center xl:gap-5 xl:border-none xl:bg-transparent xl:p-0 xl:shadow-none`}>
             <a href="#story" onClick={() => setMenuOpen(false)} className="whitespace-nowrap hover:text-primary">Câu chuyện</a>

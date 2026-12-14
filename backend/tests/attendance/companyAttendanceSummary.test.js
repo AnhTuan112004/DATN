@@ -50,7 +50,7 @@ describe('CEO company attendance summary', () => {
       ceoToken = makeToken(ceo);
       hrManagerToken = makeToken(hrManager);
       employeeToken = makeToken(noRecord);
-      const date = new Date().toISOString().slice(0, 10);
+      const date = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       await AttendanceLog.create([
         { companyId: companyA._id, userId: checkedInLate._id, date, method: ATTENDANCE_METHODS.GPS, status: ATTENDANCE_STATUS.VALID, checkInTime: new Date(), isLate: true },
         { companyId: companyA._id, userId: checkedOut._id, date, method: ATTENDANCE_METHODS.FACE, status: ATTENDANCE_STATUS.VALID, checkInTime: new Date(), checkOutTime: new Date(), isLate: false },
@@ -65,7 +65,7 @@ describe('CEO company attendance summary', () => {
       await AttendanceLog.create({
         companyId: companyB._id,
         userId: employee._id,
-        date: new Date().toISOString().slice(0, 10),
+        date: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }),
         method: ATTENDANCE_METHODS.GPS,
         status: ATTENDANCE_STATUS.VALID,
         checkInTime: new Date(),
@@ -100,7 +100,7 @@ describe('CEO company attendance summary', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data).toMatchObject({ activeEmployees: 5, checkedIn: 2, checkedOut: 1, late: 1, withoutCheckInRecord: 3 });
-    expect(response.body.data.date).toBe(new Date().toISOString().slice(0, 10));
+    expect(response.body.data.date).toBe(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }));
   });
 
   it('denies the company-wide endpoint to employees', async () => {

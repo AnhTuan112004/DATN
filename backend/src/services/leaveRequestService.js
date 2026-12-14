@@ -1,6 +1,7 @@
 /**
  * [Đơn từ 2 cấp] Nghiệp vụ duyệt đơn 2 cấp và khấu trừ/hoàn quỹ phép nguyên tử (MongoDB Transaction / Atomic Precondition).
  */
+import { attendanceDay } from './attendanceClock.js';
 import mongoose from 'mongoose';
 import { LeaveRequest } from '../models/LeaveRequest.js';
 import { User } from '../models/User.js';
@@ -89,8 +90,7 @@ export const createLeaveRequest = async (currentUser, data) => {
       throw error;
     }
     const targetDate = new Date(data.forgotDetails.targetDate);
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
+    const today = new Date(attendanceDay() + 'T23:59:59.999Z');
     if (targetDate > today) {
       const error = new Error('Không thể tạo đơn giải trình công cho ngày trong tương lai.');
       error.statusCode = 422;
@@ -704,6 +704,7 @@ export const getLeaveRequests = async (currentUser, {
   scope = 'all', // 'my', 'team', 'all'
   startDate,
   endDate,
+  calendarMonth,
 }) => {
   const companyId = currentUser.companyId;
   const currentUserId = (currentUser._id || currentUser.userId).toString();
@@ -719,7 +720,7 @@ export const getLeaveRequests = async (currentUser, {
         companyId,
         $or: [
           { managerId: currentUserId },
-          { departmentId: currentUser.departmentId },
+          ...(currentUser.departmentId ? [{ departmentId: currentUser.departmentId }] : []),
         ],
       }).select('_id');
       const teamUserIds = teamUsers.map((u) => u._id);
@@ -731,7 +732,7 @@ export const getLeaveRequests = async (currentUser, {
         companyId,
         $or: [
           { managerId: currentUserId },
-          { departmentId: currentUser.departmentId },
+          ...(currentUser.departmentId ? [{ departmentId: currentUser.departmentId }] : []),
         ],
       }).select('_id');
       const teamUserIds = teamUsers.map((u) => u._id);
@@ -742,7 +743,7 @@ export const getLeaveRequests = async (currentUser, {
         companyId,
         $or: [
           { managerId: currentUserId },
-          { departmentId: currentUser.departmentId },
+          ...(currentUser.departmentId ? [{ departmentId: currentUser.departmentId }] : []),
         ],
       }).select('_id');
       const teamUserIds = teamUsers.map((u) => u._id);
@@ -762,7 +763,18 @@ export const getLeaveRequests = async (currentUser, {
   if (status) filter.status = status;
   if (type) filter.type = type;
 
-  if (startDate || endDate) {
+  if (calendarMonth !== undefined) {
+    if (typeof calendarMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(calendarMonth)) {
+      throw Object.assign(new Error('Tháng không hợp lệ.'), { statusCode: 400 });
+    }
+    const first = new Date(calendarMonth + '-01T00:00:00.000Z');
+    const next = new Date(first);
+    next.setUTCMonth(first.getUTCMonth() + 1);
+    filter.startDate = mongoose.trusted({ $lt: next });
+    filter.endDate = mongoose.trusted({ $gte: first });
+    filter.type = mongoose.trusted({ $in: ['ANNUAL', 'SICK'] });
+    filter.status = APPROVAL_STATUS.HR_APPROVED;
+  } else if (startDate || endDate) {
     const dateRange = {};
     if (startDate) dateRange.$gte = new Date(startDate);
     if (endDate) dateRange.$lte = new Date(endDate);
@@ -775,7 +787,7 @@ export const getLeaveRequests = async (currentUser, {
 
   const [items, total] = await Promise.all([
     LeaveRequest.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(limitNum)
       .populate('userId', 'fullName employeeCode email avatarUrl departmentId role')

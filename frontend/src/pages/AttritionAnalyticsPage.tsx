@@ -1,6 +1,7 @@
 /**
  * [ML Dự báo thôi việc] Trang phân tích & dự báo rủi ro nghỉ việc bằng mô hình Machine Learning (6 đặc trưng định lượng chuẩn IBM HR).
  */
+import { RiskOverview } from '../components/analytics/RiskOverview';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   TrendingDown,
@@ -51,20 +52,26 @@ export const AttritionAnalyticsPage: React.FC = () => {
   }, []);
 
   // 2. Tải dữ liệu phân tích ML
+  const requestId = React.useRef(0);
   const loadData = useCallback(async () => {
+    const id = ++requestId.current;
     try {
       setLoading(true);
       setError(null);
       const res = await getAttritionOverview(selectedDeptId === 'ALL' ? undefined : selectedDeptId);
-      setData(res);
+      if (id !== requestId.current) return;
+      if (!res?.summary) throw new Error('Missing summary');
+      setData({ ...res, departmentBreakdown: res.departmentBreakdown ?? [], allEmployees: res.allEmployees ?? [], featureImportance: res.featureImportance ?? [], topRiskEmployees: res.topRiskEmployees ?? [] });
       if (selectedDeptId === 'ALL' && res.departmentBreakdown && res.departmentBreakdown.length > 0) {
         setCachedBreakdown(res.departmentBreakdown);
       }
     } catch (err: any) {
+      if (id !== requestId.current) return;
+      setData(null);
       console.error('Lỗi khi tải dữ liệu phân tích ML:', err);
       setError(err?.response?.data?.message || 'Không thể tải dữ liệu phân tích rủi ro nhân sự.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [selectedDeptId]);
 
@@ -151,7 +158,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
           ? cachedBreakdown
           : data?.departmentBreakdown;
       const deptStat = activeBreakdown?.find(
-        (d) => d.departmentId === dept._id || d.departmentName === dept.name
+        (d) => d.departmentId ? d.departmentId === dept._id : d.departmentName === dept.name
       );
       tabs.push({
         id: dept._id,
@@ -328,6 +335,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
             </div>
           </div>
 
+          <RiskOverview data={data} />
           {/* 2. Biểu Đồ Recharts */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
@@ -359,7 +367,7 @@ export const AttritionAnalyticsPage: React.FC = () => {
 
                   return (
                     <div
-                      key={dept.departmentName}
+                      key={dept.departmentId || dept.departmentName}
                       className="p-4 rounded-2xl bg-surface border border-line hover:border-primary transition-all shadow-sm flex flex-col justify-between gap-3 group"
                     >
                       <div>

@@ -745,7 +745,7 @@ export const RecruitmentPage: React.FC = () => {
                 <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-fg">Kỹ năng yêu cầu:</span>
-                    {selectedJob.requirements.skills.map((skill) => (
+                    {(selectedJob.requirements?.skills ?? []).map((skill) => (
                       <span
                         key={skill}
                         className="px-2.5 py-0.5 rounded-lg border border-line text-[11px] font-bold bg-surface-2 text-fg shadow-xs"

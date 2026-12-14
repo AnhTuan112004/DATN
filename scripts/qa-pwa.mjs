@@ -86,10 +86,10 @@ try {
   });
   const iosPage = await iosContext.newPage();
   await iosPage.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
-  const iosInstall = iosPage.getByRole('button', { name: 'Cách cài PeopleInsight lên màn hình chính' });
+  const iosInstall = iosPage.getByRole('button', { name: 'Cài ứng dụng PeopleInsight' });
   await iosInstall.waitFor({ state: 'visible' });
   await iosInstall.click();
-  await iosPage.getByRole('status').getByText(/Safari/).waitFor({ state: 'visible' });
+  await iosPage.getByText('Safari',{exact:true}).waitFor({ state: 'visible' });
   const hasHorizontalOverflow = await iosPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   if (hasHorizontalOverflow) throw new Error('iOS install guidance overflows the 390px viewport');
   await iosContext.close();

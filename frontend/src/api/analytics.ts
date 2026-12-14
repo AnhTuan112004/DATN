@@ -77,6 +77,7 @@ export interface AttritionSummary {
 }
 
 export interface AttritionOverviewData {
+  riskHistory?: Array<{month: string; high: number | null; total: number | null}>;
   summary: AttritionSummary;
   topRiskEmployees: AnalyzedEmployee[];
   allEmployees: AnalyzedEmployee[];

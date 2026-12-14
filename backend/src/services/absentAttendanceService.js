@@ -1,6 +1,7 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ chốt vắng mặt (ABSENT) tự động cuối ngày, loại trừ ngày lễ, cuối tuần và nhân sự có đơn phép đã duyệt.
  */
+import { attendanceDay } from './attendanceClock.js';
 import mongoose from 'mongoose';
 import { Company, User, AttendanceLog, LeaveRequest, AuditLog } from '../models/index.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
@@ -35,8 +36,8 @@ export const checkCompanyAbsentForDate = async (companyId, targetDateInput = new
       throw error;
     }
 
-    const dateStr = targetDate.toISOString().slice(0, 10); // YYYY-MM-DD
-    const dayOfWeek = targetDate.getDay(); // 0 = Chủ Nhật, 6 = Thứ Bảy
+    const dateStr = attendanceDay(targetDate); // YYYY-MM-DD
+    const dayOfWeek = new Date(dateStr).getUTCDay(); // 0 = Chủ Nhật, 6 = Thứ Bảy
 
     // 1. Lấy thông tin cấu hình công ty (ngày nghỉ, ngày lễ)
     const company = await Company.findById(companyId).select('name settings.holidays settings.shifts');
@@ -98,10 +99,8 @@ export const checkCompanyAbsentForDate = async (companyId, targetDateInput = new
 
     // 5. Lấy danh sách đơn nghỉ phép hợp lệ được phê duyệt trong ngày (LeaveRequest)
     // Thời điểm bắt đầu và kết thúc ngày để so khớp khoảng ngày đơn từ
-    const startOfDay = new Date(targetDate);
-    startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date(targetDate);
-    endOfDay.setHours(23, 59, 59, 999);
+    const startOfDay = new Date(dateStr + 'T00:00:00.000Z');
+    const endOfDay = new Date(dateStr + 'T23:59:59.999Z');
 
     const approvedLeaves = await LeaveRequest.find({
       companyId,
@@ -215,7 +214,7 @@ export const checkCompanyAbsentForDate = async (companyId, targetDateInput = new
  */
 export const runAllCompaniesAbsentCheck = async (targetDateInput = new Date()) => {
   const targetDate = new Date(targetDateInput);
-  const dateStr = !isNaN(targetDate.getTime()) ? targetDate.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const dateStr = !isNaN(targetDate.getTime()) ? attendanceDay(targetDate) : attendanceDay();
 
   // Lấy toàn bộ các công ty đang hoạt động
   const companies = await Company.find({}).select('_id name');

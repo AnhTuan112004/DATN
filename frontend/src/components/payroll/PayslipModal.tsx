@@ -60,6 +60,15 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
   const otExempt = activePayroll.taxExemptOt ?? activePayroll.otPayTotal ?? (activePayroll as any).incomeBreakdown?.otPay?.exempt ?? 0;
   const otTaxable = (activePayroll.otPayTotal && activePayroll.taxExemptOt ? Math.max(0, activePayroll.otPayTotal - activePayroll.taxExemptOt) : 0) || (activePayroll as any).incomeBreakdown?.otPay?.taxable || 0;
   const nightPay = activePayroll.nightPayTotal ?? (activePayroll as any).incomeBreakdown?.nightWorkPay?.total ?? 0;
+  const baseShown = activePayroll.baseSalaryProrated ?? (activePayroll as any).incomeBreakdown?.proratedBaseSalary;
+  const overtimeAndNight = (activePayroll.otPayTotal ?? (otExempt + otTaxable)) + nightPay;
+  const rest = gross - baseShown - mealAllowance - overtimeAndNight;
+  const grossParts = [
+    { label: 'Lương theo công', amount: baseShown, color: 'bg-indigo-500' },
+    { label: 'Ăn ca', amount: mealAllowance, color: 'bg-cyan-500' },
+    { label: 'Tăng ca và ca đêm', amount: overtimeAndNight, color: 'bg-amber-500' },
+    { label: 'Thu nhập còn lại', amount: rest, color: 'bg-slate-400' },
+  ];
   const bonus = activePayroll.bonusTotal ?? (activePayroll as any).incomeBreakdown?.bonus ?? 0;
 
   // 3. Bảo hiểm bắt buộc (10.5%)
@@ -223,6 +232,27 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
               </div>
             </div>
 
+            {gross > 0 && net >= 0 && net <= gross && <section className="print:hidden space-y-2" aria-label="Cơ cấu thu nhập">
+              {grossParts.every(part => Number.isFinite(part.amount) && part.amount >= 0) && <>
+                <h3 className="text-sm font-semibold">Cơ cấu tổng thu nhập</h3>
+                <div className="flex h-3 overflow-hidden rounded-full" aria-hidden="true">
+                  {grossParts.map(part=><div key={part.label} className={part.color} style={{width: (100 * part.amount / gross) + '%'}} />)}
+                </div>
+                <ul className="grid gap-2 py-2 text-xs sm:grid-cols-2">
+                  {grossParts.filter(part=>part.amount>0).map(part=><li key={part.label} className="flex gap-2 items-center">
+                    <span className={'h-3 w-3 rounded-full shrink-0 ' + part.color} aria-hidden="true"/>
+                    {part.label} · {(part.amount / gross * 100).toLocaleString('vi-VN',{maximumFractionDigits:1})}%
+                  </li>)}
+                </ul>
+              </>}
+              <div className="flex flex-wrap justify-between gap-2 text-xs">
+                <span>Thực nhận {Math.round(net / gross * 100)}%</span>
+                <span>Khấu trừ {formatVND(gross - net)}</span>
+              </div>
+              <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-full bg-amber-400">
+                <div className="bg-teal-600" style={{width: (net / gross * 100) + '%'}} />
+              </div>
+            </section>}
             {/* Chi tiết Thu nhập Gross */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-black text-fg font-display">

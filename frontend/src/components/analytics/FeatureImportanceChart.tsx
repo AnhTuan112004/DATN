@@ -24,6 +24,7 @@ export const FeatureImportanceChart: React.FC<FeatureImportanceChartProps> = ({ 
   // Chuẩn bị dữ liệu hiển thị sắp xếp theo độ ảnh hưởng tuyệt đối giảm dần
   const chartData = [...data].sort((a, b) => b.absWeight - a.absWeight);
 
+  const maxWeight = Math.max(0.1, ...chartData.map(item => Math.abs(item.weight)));
   return (
     <div className="app-surface p-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -47,7 +48,20 @@ export const FeatureImportanceChart: React.FC<FeatureImportanceChartProps> = ({ 
         </div>
       </div>
 
-      <div className="h-72 w-full">
+      <ul className="space-y-4 sm:hidden">
+        {chartData.map(item => <li key={item.feature}>
+          <div className="flex items-start justify-between gap-2 text-sm">
+            <span>{item.label}</span>
+            <span className="shrink-0 tabular-nums font-semibold">{item.weight > 0 ? '+' : ''}{item.weight.toLocaleString('vi-VN')}</span>
+          </div>
+          <div className="relative mt-1.5 h-2 rounded-lg bg-surface-2" aria-hidden="true">
+            <div className="absolute inset-y-0 left-1/2 w-px bg-fg" />
+            <div className={'absolute inset-y-0 rounded-lg ' + (item.weight > 0 ? 'left-1/2 bg-rose-500' : 'right-1/2 bg-emerald-500')}
+              style={{ width: 50 * Math.abs(item.weight) / maxWeight + '%' }} />
+          </div>
+        </li>)}
+      </ul>
+      <div className="hidden sm:block h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
@@ -57,7 +71,7 @@ export const FeatureImportanceChart: React.FC<FeatureImportanceChartProps> = ({ 
             <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--border)" />
             <XAxis
               type="number"
-              domain={[-2.5, 2.5]}
+              domain={[-maxWeight, maxWeight]}
               tick={{ fontSize: 11, fill: 'var(--text-muted)' }}
               tickFormatter={(val) => val.toFixed(1)}
             />
@@ -114,7 +128,12 @@ export const FeatureImportanceChart: React.FC<FeatureImportanceChartProps> = ({ 
       <div className="mt-3 flex items-start gap-2 bg-[var(--surface-muted)] p-3 rounded-[var(--radius)] border border-[var(--border)] text-xs text-[var(--text-muted)]">
         <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
         <p>
-          <strong className="text-[var(--text)]">Tóm tắt xu hướng:</strong> Thâm niên và thu nhập là hai yếu tố then chốt giúp giữ chân nhân sự; ngược lại, làm thêm giờ nhiều và khoảng cách đi làm xa là những nguyên nhân phổ biến dẫn đến nguy cơ rời bỏ công ty.
+          <strong className="text-fg">Trọng số mô hình</strong>{' '}
+          {chartData.some(item => item.absWeight > 0)
+            ? chartData.filter(item => item.absWeight > 0).slice(0, 2).map(item =>
+              item.label + ' (' + (item.weight > 0 ? '+' : '') + item.weight.toLocaleString('vi-VN', { maximumSignificantDigits: 3 }) + ')'
+            ).join(' và ') + ' có độ lớn nổi bật. Dấu dương làm tăng điểm dự báo, dấu âm làm giảm điểm khi các yếu tố khác giữ nguyên.'
+            : 'Chưa có trọng số để diễn giải.'}
         </p>
       </div>
     </div>

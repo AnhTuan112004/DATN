@@ -377,6 +377,7 @@ export const AppLayout: React.FC = () => {
           {/* Công cụ bên phải Header */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Nút chuyển theme Sáng / Tối */}
+            <ChatWidget key={user?._id} />
             <ThemeToggle />
 
             {/* Chuông thông báo */}
@@ -385,6 +386,7 @@ export const AppLayout: React.FC = () => {
             {/* Menu người dùng */}
             <div className="relative">
               <button
+                aria-label="Menu tài khoản" aria-expanded={userDropdownOpen}
                 onClick={() => setUserDropdownOpen((open) => !open)}
                 className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-2 transition-colors border border-transparent hover:border-line cursor-pointer"
               >
@@ -457,7 +459,7 @@ export const AppLayout: React.FC = () => {
         </header>
 
         {/* Nội dung trang */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-32 bg-bg text-fg">
+        <main data-workspace className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 md:pb-24 bg-bg text-fg">
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>
@@ -465,7 +467,7 @@ export const AppLayout: React.FC = () => {
 
         {/* Điều hướng nhanh một tay theo vai trò; các route đầy đủ nằm trong bảng mở rộng. */}
         {user && (
-          <nav data-ui="mobile-bottom-navigation" aria-label="Điều hướng nhanh trên điện thoại" className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/95 px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1">
+          <nav data-ui="mobile-bottom-navigation" aria-label="Điều hướng nhanh trên điện thoại" className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1">
             {[
               { label: 'Trang chủ', path: '/', icon: LayoutDashboard },
               { label: 'Chấm công', path: '/attendance', icon: Clock },
@@ -579,8 +581,7 @@ export const AppLayout: React.FC = () => {
         onClose={() => setChangePasswordModalOpen(false)}
       />
 
-      {/* Trợ lý AI */}
-      <ChatWidget key={user?._id} />
+
     </div>
   );
 };

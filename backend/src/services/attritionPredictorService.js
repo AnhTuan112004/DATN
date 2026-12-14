@@ -330,10 +330,10 @@ export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = nu
     // Thống kê theo phòng ban
     const deptId = u.departmentId?._id ? u.departmentId._id.toString() : null;
     const deptName = u.departmentId?.name || 'Khác';
-    if (!deptStatsMap.has(deptName)) {
-      deptStatsMap.set(deptName, { departmentId: deptId, total: 0, high: 0, medium: 0, low: 0, sumScore: 0 });
+    if (!deptStatsMap.has(deptId)) {
+      deptStatsMap.set(deptId, { departmentName: deptName, departmentId: deptId, total: 0, high: 0, medium: 0, low: 0, sumScore: 0 });
     }
-    const dStat = deptStatsMap.get(deptName);
+    const dStat = deptStatsMap.get(deptId);
     dStat.total += 1;
     dStat.sumScore += prediction.riskScore;
     if (prediction.riskLevel === 'HIGH') dStat.high += 1;
@@ -363,9 +363,9 @@ export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = nu
   };
 
   // 5.7 Thống kê phòng ban
-  const departmentBreakdown = Array.from(deptStatsMap.entries()).map(([departmentName, s]) => ({
+  const departmentBreakdown = Array.from(deptStatsMap.values()).map((s) => ({
     departmentId: s.departmentId,
-    departmentName,
+    departmentName: s.departmentName,
     totalEmployees: s.total,
     highRiskCount: s.high,
     mediumRiskCount: s.medium,

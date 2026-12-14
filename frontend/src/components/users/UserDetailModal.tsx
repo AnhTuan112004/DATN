@@ -517,7 +517,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   <Building className="w-3.5 h-3.5 text-muted" />
                   <span>
                     Phòng ban: {user.departmentId?.name
-                      ? `${user.departmentId.name} (${user.departmentId.code})`
+                      ? user.departmentId.name + (user.departmentId.code ? ' (' + user.departmentId.code + ')' : '')
                       : (user.role === 'CEO' ? 'Ban Giám Đốc' : 'Chưa phân bổ')}
                   </span>
                 </span>
@@ -702,7 +702,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <span className="text-muted block mb-1 font-mono text-[11px]">Phòng ban trực thuộc:</span>
                     <span className="font-bold text-fg">
                       {user.departmentId?.name
-                        ? `${user.departmentId.name} (${user.departmentId.code})`
+                        ? user.departmentId.name + (user.departmentId.code ? ' (' + user.departmentId.code + ')' : '')
                         : (user.role === 'CEO' ? 'Ban Giám Đốc' : 'Chưa phân bổ')}
                     </span>
                   </div>
@@ -1447,7 +1447,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                       <div>
                         <span className="text-slate-400 block mb-0.5">Phòng ban hiện tại:</span>
                         <span className="text-slate-200 font-semibold">
-                          {user.departmentId?.name ? `${user.departmentId.name} (${user.departmentId.code})` : 'Chưa phân bổ'}
+                          {user.departmentId?.name ? user.departmentId.name + (user.departmentId.code ? ' (' + user.departmentId.code + ')' : '') : 'Chưa phân bổ'}
                         </span>
                       </div>
                       <div>

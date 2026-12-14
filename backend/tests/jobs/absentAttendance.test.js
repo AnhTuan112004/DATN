@@ -46,9 +46,11 @@ describe('Job: Chốt ABSENT Lúc 23:59 & Endpoint /api/jobs/run (Tuần 2)', ()
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
     app = createApp();
 
@@ -152,6 +154,10 @@ describe('Job: Chốt ABSENT Lúc 23:59 & Endpoint /api/jobs/run (Tuần 2)', ()
       await AuditLog.deleteMany({ companyId: companyA._id });
     });
     await Company.deleteMany({ _id: companyA._id });
+  });
+
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
   });
 
   test('1. Chốt ABSENT ngày làm việc thường: Nhân viên không đi làm bị đánh ABSENT, người có phép/check-in được bảo toàn', async () => {

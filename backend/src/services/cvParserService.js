@@ -7,7 +7,7 @@ import { createRequire } from 'module';
 import mammoth from 'mammoth';
 
 const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
+
 
 /**
  * Service bóc tách nội dung văn bản từ các tệp CV thật (.pdf, .docx, .txt)
@@ -25,8 +25,14 @@ export class CvParserService {
 
     try {
       if (ext === '.pdf') {
-        const pdfData = await pdfParse(buffer);
-        extractedText = pdfData.text || '';
+        const { PDFParse } = require('pdf-parse');
+        const parser = new PDFParse({ data: new Uint8Array(buffer) });
+        try {
+          const result = await parser.getText({ pageJoiner: '\n' });
+          extractedText = result.text || '';
+        } finally {
+          await parser.destroy();
+        }
       } else if (ext === '.docx' || ext === '.doc') {
         const result = await mammoth.extractRawText({ buffer });
         extractedText = result.value || '';
@@ -35,7 +41,7 @@ export class CvParserService {
         extractedText = buffer.toString('utf-8');
       }
     } catch (parseErr) {
-      if (strict) return { text: '' };
+      if (strict || ext === '.pdf') return { text: '' };
       if (!suppressErrors) console.warn(`[CvParserService] Lỗi khi giải mã file ${originalname}:`, parseErr.message);
       extractedText = buffer.toString('utf-8');
     }

@@ -1,6 +1,8 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ đối khớp 1:N khuôn mặt bằng 2 vector (V_start, V_end), kiểm tra biên an toàn 0.15 và khóa tạm sau 5 lần sai.
  */
+import { shiftTiming, ATTENDANCE_ZONE } from './attendanceClock.js';
+import { attendanceConflict, finishShift } from './attendanceTransition.js';
 import { Company, User, FaceTemplate, AttendanceLog, Department } from '../models/index.js';
 import { verifyAndConsumeNonce } from './kioskChallengeService.js';
 import { verifyLivenessContinuity, matchFace1ToN } from './faceMatchingService.js';
@@ -105,16 +107,7 @@ export const processKioskFaceCheckIn = async ({
     locations[0] ||
     null;
 
-  const todayStr = checkTime.toISOString().slice(0, 10); // YYYY-MM-DD
-  const hours = checkTime.getHours();
-  const minutes = checkTime.getMinutes();
-  const currentMinutes = hours * 60 + minutes;
-
-  const [shiftStartH, shiftStartM] = defaultShift.startTime.split(':').map(Number);
-  const shiftStartMinutes = shiftStartH * 60 + shiftStartM;
-  const graceMinutes = defaultShift.gracePeriodMinutes || 15;
-
-  const isLate = currentMinutes > shiftStartMinutes + graceMinutes;
+  const { todayStr, isLate, currentMinutes, shiftStartMinutes } = shiftTiming(checkTime, defaultShift);
 
   // 7. Ghi nhận hoặc cập nhật nhật ký điểm danh trong AttendanceLog
   let attendanceLog = await AttendanceLog.findOne({
@@ -136,6 +129,9 @@ export const processKioskFaceCheckIn = async ({
     actionType = !attendanceLog ? 'CHECK_IN' : 'CHECK_OUT';
   }
 
+  if (attendanceLog?.checkOutTime || (actionType === 'CHECK_IN' && attendanceLog?.checkInTime)) {
+    throw attendanceConflict(attendanceLog.checkOutTime ? 'Ca làm đã kết thúc.' : 'Bạn đã vào ca.');
+  }
   const kioskLocationData = activeLocation
     ? {
         latitude: activeLocation.latitude,
@@ -173,36 +169,13 @@ export const processKioskFaceCheckIn = async ({
       }
     }
   } else {
-    // actionType === 'CHECK_OUT'
-    if (!attendanceLog) {
-      // Trường hợp chưa có check-in buổi sáng nhưng ra về quẹt check-out
-      attendanceLog = await AttendanceLog.create({
-        companyId,
-        userId: user._id,
-        date: todayStr,
-        checkInTime: checkTime,
-        checkOutTime: checkTime,
-        method: ATTENDANCE_METHODS.FACE,
-        status: ATTENDANCE_STATUS.VALID,
-        deviceId,
-        location: kioskLocationData,
-        isLate: false,
-        lateMinutes: 0,
-        workDurationMinutes: 0,
-      });
-    } else {
-      const firstCheckIn = attendanceLog.checkInTime || checkTime;
-      workDurationMinutes = Math.max(0, Math.round((checkTime.getTime() - firstCheckIn.getTime()) / 60000));
-      attendanceLog.checkOutTime = checkTime;
-      attendanceLog.workDurationMinutes = workDurationMinutes;
-      if (kioskLocationData && !attendanceLog.location?.latitude) {
-        attendanceLog.location = kioskLocationData;
-      }
-      await attendanceLog.save();
-    }
+    attendanceLog = await finishShift(attendanceLog, checkTime,
+      kioskLocationData && !attendanceLog?.location?.latitude ? { location: kioskLocationData } : {});
+    workDurationMinutes = attendanceLog.workDurationMinutes;
   }
 
   const formattedTime = checkTime.toLocaleTimeString('vi-VN', {
+    timeZone: ATTENDANCE_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

@@ -1,6 +1,8 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ chấm công GPS Geofencing: tính khoảng cách Haversine so với văn phòng và kiểm tra ca/giờ đi muộn.
  */
+import { attendanceDay, shiftTiming, ATTENDANCE_ZONE } from './attendanceClock.js';
+import { attendanceConflict, finishShift } from './attendanceTransition.js';
 import { z } from 'zod';
 import { Company, User, AttendanceLog } from '../models/index.js';
 import { ATTENDANCE_METHODS, ATTENDANCE_STATUS } from '../config/constants.js';
@@ -19,6 +21,7 @@ export const gpsCheckInSchema = z.object({
     .number()
     .min(0, 'Sai số GPS không được âm'),
   deviceId: z.string().optional().default('mobile_web'),
+  expectedAction: z.enum(['CHECK_IN', 'CHECK_OUT']).optional(),
   note: z.string().optional(),
 }).strict();
 
@@ -146,16 +149,7 @@ export const processGpsCheckIn = async (companyId, userId, payload) => {
   };
 
   const checkTime = new Date();
-  const todayStr = checkTime.toISOString().slice(0, 10); // YYYY-MM-DD
-  const hours = checkTime.getHours();
-  const minutes = checkTime.getMinutes();
-  const currentMinutes = hours * 60 + minutes;
-
-  const [shiftStartH, shiftStartM] = defaultShift.startTime.split(':').map(Number);
-  const shiftStartMinutes = shiftStartH * 60 + shiftStartM;
-  const graceMinutes = defaultShift.gracePeriodMinutes || 15;
-
-  const isLate = currentMinutes > shiftStartMinutes + graceMinutes;
+  const { todayStr, isLate } = shiftTiming(checkTime, defaultShift);
 
   // 7. Cập nhật hoặc tạo mới bản ghi trong attendanceLogs
   let attendanceLog = await AttendanceLog.findOne({
@@ -164,6 +158,9 @@ export const processGpsCheckIn = async (companyId, userId, payload) => {
     date: todayStr,
   });
 
+  if (validated.expectedAction && validated.expectedAction !== (attendanceLog ? 'CHECK_OUT' : 'CHECK_IN')) {
+    throw attendanceConflict('Trạng thái ca đã thay đổi. Vui lòng tải lại.');
+  }
   let actionType = 'CHECK_IN';
   let workDurationMinutes = 0;
 
@@ -191,21 +188,14 @@ export const processGpsCheckIn = async (companyId, userId, payload) => {
   } else {
     // Đã có check-in trước đó -> CHECK_OUT
     actionType = 'CHECK_OUT';
-    const firstCheckIn = attendanceLog.checkInTime || checkTime;
-    workDurationMinutes = Math.max(0, Math.round((checkTime.getTime() - firstCheckIn.getTime()) / 60000));
-
-    attendanceLog.checkOutTime = checkTime;
-    attendanceLog.workDurationMinutes = workDurationMinutes;
-    attendanceLog.location = {
-      latitude,
-      longitude,
-      accuracy,
-      distanceMeters: minDistance,
-    };
-    await attendanceLog.save();
+    attendanceLog = await finishShift(attendanceLog, checkTime, {
+      location: { latitude, longitude, accuracy, distanceMeters: minDistance },
+    });
+    workDurationMinutes = attendanceLog.workDurationMinutes;
   }
 
   const formattedTime = checkTime.toLocaleTimeString('vi-VN', {
+    timeZone: ATTENDANCE_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -228,7 +218,7 @@ export const processGpsCheckIn = async (companyId, userId, payload) => {
         distanceMeters: minDistance,
         radiusMeters: matchedLocation.radiusMeters || 100,
       },
-      isLate,
+      isLate: attendanceLog.isLate,
       workDurationMinutes,
       method: ATTENDANCE_METHODS.GPS,
       attendanceLogId: attendanceLog._id,
@@ -240,7 +230,7 @@ export const processGpsCheckIn = async (companyId, userId, payload) => {
  * Lấy trạng thái chấm công hôm nay của nhân viên hiện tại
  */
 export const getTodayAttendance = async (companyId, userId) => {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = attendanceDay();
   const log = await AttendanceLog.findOne({
     companyId,
     userId,

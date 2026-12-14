@@ -58,7 +58,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
   // Set default dates to today
   useEffect(() => {
     if (isOpen) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       setStartDate(today);
       setEndDate(today);
       setTargetDate(today);
@@ -337,7 +337,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
                   <input
                     type="date"
                     value={targetDate}
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })}
                     onChange={(e) => setTargetDate(e.target.value)}
                     className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg font-bold focus:outline-none focus:border-accent shadow-sm cursor-pointer"
                     required

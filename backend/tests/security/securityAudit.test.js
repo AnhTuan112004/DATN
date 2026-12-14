@@ -38,9 +38,11 @@ describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Clos
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
     app = createApp();
 
@@ -178,6 +180,10 @@ describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Clos
     await tenantStore.run({ companyId: companyB._id.toString() }, async () => {
       await User.deleteMany({ companyId: companyB._id });
     });
+  });
+
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
   });
 
   // =========================================================================

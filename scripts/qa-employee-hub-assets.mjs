@@ -83,7 +83,7 @@ try {
     await page.route('https://res.cloudinary.com/qa/**', (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#635bff"/><circle cx="260" cy="52" r="22" fill="#a9a4ff"/></svg>' }));
 
     await page.goto(`${previewUrl}/employee-hub-cms`, { waitUntil: 'networkidle' });
-    await page.getByRole('heading', { name: 'Sự kiện & hướng dẫn nhân viên' }).waitFor({ state: 'visible', timeout: 15000 });
+    await page.getByRole('heading', { name: 'Sự kiện, Đào tạo & Hướng dẫn nhân viên' }).waitFor({ state: 'visible', timeout: 15000 });
     const file = page.locator('input[type="file"]').first();
     await file.setInputFiles({ name: 'townhall.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff, 0xdb]) });
     await page.waitForFunction(() => [...document.querySelectorAll('input')].some((input) => input.value === 'https://res.cloudinary.com/qa/event.webp'), undefined, { timeout: 10000 });

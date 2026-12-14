@@ -1,6 +1,8 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ sinh và xác thực mã QR động có chữ ký HMAC-SHA256 chống quét lặp lại (Replay Attack).
  */
+import { shiftTiming, ATTENDANCE_ZONE } from './attendanceClock.js';
+import { finishShift } from './attendanceTransition.js';
 import crypto from 'crypto';
 import { z } from 'zod';
 import { Company, User, AttendanceLog, AuditLog, Department } from '../models/index.js';
@@ -260,16 +262,7 @@ export const verifyAndProcessQrScan = async ({
     gracePeriodMinutes: 15,
   };
 
-  const todayStr = checkTime.toISOString().slice(0, 10); // YYYY-MM-DD
-  const hours = checkTime.getHours();
-  const minutes = checkTime.getMinutes();
-  const currentMinutes = hours * 60 + minutes;
-
-  const [shiftStartH, shiftStartM] = defaultShift.startTime.split(':').map(Number);
-  const shiftStartMinutes = shiftStartH * 60 + shiftStartM;
-  const graceMinutes = defaultShift.gracePeriodMinutes || 15;
-
-  const isLate = currentMinutes > shiftStartMinutes + graceMinutes;
+  const { todayStr, isLate } = shiftTiming(checkTime, defaultShift);
 
   // 8. Ghi nhận hoặc cập nhật nhật ký điểm danh trong AttendanceLog
   let attendanceLog = await AttendanceLog.findOne({
@@ -280,6 +273,7 @@ export const verifyAndProcessQrScan = async ({
 
   let actionType = 'CHECK_IN';
   let workDurationMinutes = 0;
+  const alreadyFinished = Boolean(attendanceLog?.checkOutTime);
 
   if (!attendanceLog) {
     // Lần đầu trong ngày -> CHECK_IN
@@ -299,13 +293,8 @@ export const verifyAndProcessQrScan = async ({
   } else {
     // Đã có check-in trước đó -> CHECK_OUT
     actionType = 'CHECK_OUT';
-    const firstCheckIn = attendanceLog.checkInTime || checkTime;
-    workDurationMinutes = Math.max(0, Math.round((checkTime.getTime() - firstCheckIn.getTime()) / 60000));
-
-    attendanceLog.checkOutTime = checkTime;
-    attendanceLog.workDurationMinutes = workDurationMinutes;
-    attendanceLog.method = ATTENDANCE_METHODS.QR;
-    await attendanceLog.save();
+    if (!alreadyFinished) attendanceLog = await finishShift(attendanceLog, checkTime, { method: ATTENDANCE_METHODS.QR });
+    workDurationMinutes = attendanceLog.workDurationMinutes;
   }
 
   // 9. Ghi AuditLog bảo mật vết kiểm toán
@@ -318,13 +307,15 @@ export const verifyAndProcessQrScan = async ({
       actionType,
       method: ATTENDANCE_METHODS.QR,
       deviceId,
-      isLate,
+      isLate: attendanceLog.isLate,
+      alreadyFinished,
       workDurationMinutes,
       nonce: tokenNonce,
     },
   });
 
-  const formattedTime = checkTime.toLocaleTimeString('vi-VN', {
+  const formattedTime = (attendanceLog.checkOutTime ?? checkTime).toLocaleTimeString('vi-VN', {
+    timeZone: ATTENDANCE_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -332,7 +323,7 @@ export const verifyAndProcessQrScan = async ({
 
     return {
       success: true,
-      message: `${actionType === 'CHECK_IN' ? 'Check-in' : 'Check-out'} mã QR thành công lúc ${formattedTime}!`,
+      message: alreadyFinished ? 'Ca đã kết thúc. Giữ nguyên giờ ra đã ghi nhận.' : `${actionType === 'CHECK_IN' ? 'Check-in' : 'Check-out'} mã QR thành công lúc ${formattedTime}!`,
       data: {
         actionType,
         user: {
@@ -344,7 +335,7 @@ export const verifyAndProcessQrScan = async ({
         },
         checkTime: formattedTime,
         date: todayStr,
-        isLate,
+        isLate: attendanceLog.isLate,
         workDurationMinutes,
         method: ATTENDANCE_METHODS.QR,
         status: ATTENDANCE_STATUS.VALID,

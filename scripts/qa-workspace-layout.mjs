@@ -134,7 +134,7 @@ try {
     await mobileSheet.waitFor({ state: 'visible' });
     if (role === 'EMPLOYEE' && await mobileSheet.getByRole('link', { name: 'Hồ sơ nhân sự' }).count()) throw new Error('Employee mobile sheet exposed employee management.');
     if (role === 'CEO' && await mobileSheet.getByRole('link', { name: 'Nhật ký Kiểm toán' }).count() !== 1) throw new Error('CEO mobile sheet hid the authorized audit route.');
-    if (role === 'HR_MANAGER' && await mobileSheet.getByRole('link', { name: 'Careers & Newsroom' }).count() !== 1) throw new Error('HR mobile sheet hid the authorized Careers CMS route.');
+    if (role === 'HR_MANAGER' && await mobileSheet.getByRole('link', { name: 'Nội dung Web & Tin tức' }).count() !== 1) throw new Error('HR mobile sheet hid the authorized Careers CMS route.');
     if (role === 'HR_MANAGER' && await mobileSheet.getByRole('link', { name: 'Nhật ký Kiểm toán' }).count()) throw new Error('HR mobile sheet exposed the CEO-only audit route.');
     if (role === 'MANAGER' && await mobileSheet.getByRole('link', { name: 'Hồ sơ nhân sự' }).count() !== 1) throw new Error('Manager mobile sheet hid the authorized employee route.');
     await page.keyboard.press('Escape');

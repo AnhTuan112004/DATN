@@ -87,6 +87,7 @@ export interface CancelLeavePayload {
 }
 
 export interface LeaveRequestFilterParams {
+  calendarMonth?: string;
   page?: number;
   limit?: number;
   status?: string;

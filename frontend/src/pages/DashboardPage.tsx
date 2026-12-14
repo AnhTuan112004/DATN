@@ -512,6 +512,13 @@ export const DashboardPage: React.FC = () => {
               : attritionSummary ? <>
                 <p className="mt-3 text-2xl font-semibold tabular-nums">{attritionSummary.summary.highRiskCount}<span className="ml-1 text-sm font-medium text-muted">nguy cơ cao</span></p>
                 <p className="mt-2 text-sm text-muted">{attritionSummary.summary.mediumRiskCount} mức trung bình · {attritionSummary.summary.totalEmployees} nhân sự được phân tích</p>
+                {attritionSummary.summary.totalEmployees > 0 && <div className="mt-3">
+                  <div className="flex h-2 overflow-hidden rounded-full bg-teal-500" aria-hidden="true">
+                    <span className="bg-rose-500" style={{width: attritionSummary.summary.highRiskPercentage + '%'}}/>
+                    <span className="bg-amber-400" style={{width: attritionSummary.summary.mediumRiskPercentage + '%'}}/>
+                  </div>
+                  <p className="mt-2 text-xs text-muted">{attritionSummary.summary.lowRiskCount} nguy cơ thấp</p>
+                </div>}
                 <p className="mt-2 text-xs leading-5 text-muted">{attritionSummary.disclaimer}</p>
               </> : <p className="mt-3 text-sm text-muted">{attritionSummaryError ? 'Chưa tải được dự báo. Mở trang phân tích để thử lại.' : 'Chưa có dữ liệu dự báo.'}</p>}
             <button type="button" onClick={() => navigate('/retention')} className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary">Xem phân tích <ArrowRight size={15} /></button>

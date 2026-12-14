@@ -317,6 +317,15 @@ describe('Phân hệ Quản lý Đơn từ (leaveRequests) & Phê duyệt 2 Cấ
     expect(userAfter.leaveBalance.annualUsed).toBe(2);
   });
 
+  it('Lịch theo tháng chỉ trả đơn nghỉ được duyệt trong phạm vi tài khoản', async () => {
+    const getMonth = month => request(app).get('/api/leave-requests').query({ calendarMonth: month }).set('Authorization', 'Bearer ' + employeeToken);
+    const res = await getMonth('2026-11').expect(200);
+    expect(res.body.items.map(row => row._id)).toContain(String(annualRequestId));
+    expect(res.body.items.every(row => row.status === 'HR_APPROVED' && row.userId._id === String(employeeUser._id))).toBe(true);
+    expect((await getMonth('2026-10')).body.items).toHaveLength(0);
+    await getMonth('2026-13').expect(400);
+  });
+
   it('11. POST /api/leave-requests/:id/cancel - Hủy đơn đã duyệt HR_APPROVED & Tự động hoàn trả phép năm', async () => {
     const res = await request(app)
       .post(`/api/leave-requests/${annualRequestId}/cancel`)
@@ -391,5 +400,20 @@ describe('Phân hệ Quản lý Đơn từ (leaveRequests) & Phê duyệt 2 Cấ
       .set('Authorization', `Bearer ${hrToken}`);
     expect(hrRes.status).toBe(200);
     expect(hrRes.body.pagination.total).toBeGreaterThanOrEqual(4);
+  });
+
+  it('Không nhóm người chưa phân phòng vào lịch của quản lý thiếu mã phòng', async () => {
+    const leave = await tenantStore.run({companyId: companyId.toString()}, () => LeaveRequest.create({
+      companyId, userId: hrUser._id, type: 'ANNUAL', status: 'HR_APPROVED',
+      startDate: new Date('2026-11-30'), endDate: new Date('2026-12-01'), durationDays: 2,
+      reason: 'Kiểm thử lịch giao tháng',
+    }));
+    const read = token => request(app).get('/api/leave-requests')
+      .query({scope:'team', calendarMonth:'2026-12'})
+      .set('Authorization', 'Bearer ' + token).expect(200);
+    const visible = await read(ceoToken);
+    expect(visible.body.items.map(row => row._id)).toContain(String(leave._id));
+    const team = await read(managerToken);
+    expect(team.body.items.map(row => row._id)).not.toContain(String(leave._id));
   });
 });

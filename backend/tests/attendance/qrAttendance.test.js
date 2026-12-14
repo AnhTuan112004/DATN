@@ -37,9 +37,11 @@ describe('Module Chấm Công QR Động Chu Kỳ 30s & Chống Replay Attack (T
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
     app = createApp();
 
@@ -130,6 +132,10 @@ describe('Module Chấm Công QR Động Chu Kỳ 30s & Chống Replay Attack (T
     await Company.deleteMany({ _id: { $in: [companyA._id, companyB._id] } });
   });
 
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
+  });
+
   beforeEach(() => {
     _clearQrNonceMapForTesting();
   });
@@ -182,7 +188,7 @@ describe('Module Chấm Công QR Động Chu Kỳ 30s & Chống Replay Attack (T
       const log = await AttendanceLog.findOne({
         companyId: companyA._id,
         userId: employeeUserA._id,
-        date: new Date().toISOString().slice(0, 10),
+        date: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }),
       });
       expect(log).not.toBeNull();
       expect(log.method).toBe('QR');
@@ -293,7 +299,7 @@ describe('Module Chấm Công QR Động Chu Kỳ 30s & Chống Replay Attack (T
       const log = await AttendanceLog.findOne({
         companyId: companyA._id,
         userId: employeeUserA._id,
-        date: new Date().toISOString().slice(0, 10),
+        date: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }),
       });
 
       expect(log.checkOutTime).not.toBeNull();

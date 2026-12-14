@@ -3,6 +3,7 @@
  */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { LeaveCalendar } from '../components/leave/LeaveCalendar';
 import { leaveApi } from '../api/leave';
 import { LeaveRequest, LeaveRequestFilterParams } from '../types/leave';
 import { LeaveStatusBadge } from '../components/leave/LeaveStatusBadge';
@@ -233,10 +234,12 @@ export const LeaveRequestsPage: React.FC = () => {
         </div>
       </div>
 
+      <LeaveCalendar key={scope} scope={scope === 'my' ? 'my' : isManager ? 'team' : 'all'} onDetail={handleOpenDetail} refresh={requests} />
       {/* 2. Main Filter & Data Section */}
       <div className="rounded-2xl bg-surface border border-line p-4 shadow-sm space-y-3.5">
         {/* Navigation Tabs */}
         <div className="flex items-center justify-between gap-3 border-b border-line pb-1">
+
           <UnderlineTabs tabs={tabItems} activeTab={scope} onChange={(s) => { setScope(s); setPage(1); }} />
 
           <button

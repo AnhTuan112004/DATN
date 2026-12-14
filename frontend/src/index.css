@@ -193,3 +193,19 @@ button, input, select, textarea { font: inherit; }
 .motion-preview:hover .motion-security, .motion-preview:focus-visible .motion-security { animation: motionSecurity 500ms var(--ease-ui) both; }
 
 [data-dashboard-density="compact"] [data-dashboard-widget] { padding: 1rem; }
+
+/* Keep small labels readable without increasing the width of a table's container. */
+[data-workspace] :is(.text-\[9px\], .text-\[10px\], .text-\[11px\]) {
+  font-size: .75rem;
+  line-height: 1.4;
+}
+@media (max-width: 767px) {
+  [data-workspace] { scroll-padding-block: 1rem 6rem; }
+  [data-workspace] :is(select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), textarea) {
+    max-width: 100%;
+    font-size: 1rem;
+  }
+  [data-workspace] button:not([role=tab]):not([role=switch]):not([aria-hidden=true]) {
+    min-height: 2.5rem;
+  }
+}

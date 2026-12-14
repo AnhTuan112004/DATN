@@ -809,17 +809,34 @@ export const updateCareerCampaignBanners = async (companyId, campaignBanners, cu
 /**
  * Lấy danh sách Nhật ký Kiểm toán của công ty (Chỉ dành cho Tổng Giám Đốc - CEO)
  */
-export const getCompanyAuditLogs = async (companyId, { page = 1, limit = 30, action = '' } = {}) => {
+export const getCompanyAuditLogs = async (companyId, { page = 1, limit = 30, action = '', from, to, employeeCode } = {}) => {
   const safeLimit = Math.min(Math.max(Number(limit) || 30, 1), 100);
   const safePage = Math.max(Number(page) || 1, 1);
   const filter = { companyId };
-  if (action && action.trim()) {
-    filter.action = action.trim();
+  if (typeof action === 'string' && action.trim()) filter.action = action.trim();
+  if (from || to) {
+    const range = {};
+    for (const [value, key] of [[from, '$gte'], [to, '$lt']]) {
+      if (!value) continue;
+      const date = new Date(value + 'T00:00:00+07:00');
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(date.getTime())) {
+        throw Object.assign(new Error('Ngày tra cứu không hợp lệ.'), { statusCode: 400 });
+      }
+      if (key === '$lt') date.setUTCDate(date.getUTCDate() + 1);
+      range[key] = date;
+    }
+    if (range.$gte >= range.$lt) throw Object.assign(new Error('Khoảng ngày không hợp lệ.'), { statusCode: 400 });
+    filter.timestamp = mongoose.trusted(range);
+  }
+  if (typeof employeeCode === 'string' && employeeCode.trim()) {
+    const actor = await User.findOne({ companyId, employeeCode: employeeCode.trim().toUpperCase() }).select('_id').lean();
+    if (!actor) return { items: [], pagination: { page: safePage, limit: safeLimit, total: 0, totalPages: 1 } };
+    filter.userId = actor._id;
   }
 
   const [items, total] = await Promise.all([
     AuditLog.find(filter)
-      .sort({ timestamp: -1 })
+      .sort({ timestamp: -1, _id: -1 })
       .skip((safePage - 1) * safeLimit)
       .limit(safeLimit)
       .populate('userId', 'fullName employeeCode role')

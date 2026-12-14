@@ -14,20 +14,34 @@ export const AuditLogsPage: React.FC = () => {
   const [total, setTotal] = useState(0);
   const [actionFilter, setActionFilter] = useState('');
 
+  const [filters, setFilters] = useState({ from: '', to: '', employeeCode: '' });
+  const [timeline, setTimeline] = useState(() => window.innerWidth < 768);
+  const [detail, setDetail] = useState<(typeof logs)[number] | null>(null);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const sequence = React.useRef(0);
+  const viewDetail = (log: (typeof logs)[number]) => {
+    setDetail(log);
+    dialog.current?.showModal();
+  };
   const fetchLogs = useCallback(async () => {
+    const request = ++sequence.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await companiesApi.getAuditLogs({ page, limit: 25, action: actionFilter || undefined });
+      const res = await companiesApi.getAuditLogs({ ...filters, page, limit: 25, action: actionFilter || undefined });
+      if (request !== sequence.current) return;
       setLogs(res.data?.items || []);
       setTotalPages(res.data?.pagination?.totalPages || 1);
       setTotal(res.data?.pagination?.total || 0);
     } catch (err: any) {
+      if (request !== sequence.current) return;
+      setLogs([]);
+      setTotal(0);
       setError(err.response?.data?.error || 'Không thể tải nhật ký kiểm toán');
     } finally {
-      setLoading(false);
+      if (request === sequence.current) setLoading(false);
     }
-  }, [page, actionFilter]);
+  }, [page, actionFilter, filters]);
 
   useEffect(() => {
     fetchLogs();
@@ -51,6 +65,7 @@ export const AuditLogsPage: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <select
+            aria-label="Lọc hành động"
             value={actionFilter}
             onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
             className="px-3 py-2 rounded-xl bg-surface border border-line text-xs font-medium text-fg focus:outline-none focus:border-primary"
@@ -76,6 +91,27 @@ export const AuditLogsPage: React.FC = () => {
         </div>
       </div>
 
+      <form className="flex flex-wrap items-end gap-3 text-sm" onSubmit={event => {
+        event.preventDefault();
+        const values = new FormData(event.currentTarget);
+        setFilters({ from: String(values.get('from')), to: String(values.get('to')), employeeCode: String(values.get('employeeCode')).trim() });
+        setPage(1);
+      }} onReset={()=>{setFilters({from:'',to:'',employeeCode:''});setPage(1);setActionFilter('');}}>
+        <label className="grid gap-1">Từ ngày<input name="from" type="date" className="min-h-11 rounded-xl bg-surface border border-line px-2"/></label>
+        <label className="grid gap-1">Đến ngày<input name="to" type="date" className="min-h-11 rounded-xl bg-surface border border-line px-2"/></label>
+        <label className="grid gap-1">Mã người thực hiện<input name="employeeCode" className="min-h-11 rounded-xl bg-surface border border-line px-3"/></label>
+        <button type="submit" className="min-h-11 rounded-xl bg-primary text-white px-4">Áp dụng</button>
+        <button type="reset" className="min-h-11 px-2 text-primary">Xóa lọc</button>
+        <button type="button" onClick={()=>setTimeline(!timeline)} className="min-h-11 rounded-xl bg-surface border border-line px-3">{timeline?'Xem bảng':'Dòng thời gian'}</button>
+      </form>
+      <dialog ref={dialog} aria-labelledby="audit-title" className="m-auto w-[min(92vw,38rem)] rounded-2xl bg-surface text-fg p-5 backdrop:bg-black/50" onClose={()=>setDetail(null)}>
+        <form method="dialog" className="flex items-center justify-between"><h2 id="audit-title" className="font-bold">Chi tiết kiểm toán</h2><button className="min-h-11 px-3 text-primary">Đóng</button></form>
+        {detail && <div className="space-y-2 break-words text-sm">
+          <p>{detail.userId?.fullName || 'Hệ thống'} · {detail.action}</p>
+          <p>{new Date(detail.timestamp).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})} · {detail.ipAddress || 'Chưa có IP'}</p>
+          <pre className="rounded-xl bg-surface-2 p-3 max-h-[52dvh] overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(detail.details ?? {}, null, 2)}</pre>
+        </div>}
+      </dialog>
       {error && (
         <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -84,7 +120,15 @@ export const AuditLogsPage: React.FC = () => {
       )}
 
       <div className="rounded-2xl bg-surface border border-line shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {timeline && !loading && logs.length > 0 ? (
+          <ol className="p-4 divide-y divide-line">{logs.map(log=><li key={log._id}>
+            <button type="button" className="grid text-left gap-1 w-full p-3 hover:bg-surface-2 rounded-lg" onClick={()=>viewDetail(log)}>
+              <time className="text-xs text-muted">{new Date(log.timestamp).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}</time>
+              <strong className="text-sm break-all text-primary">{log.action}</strong>
+              <span className="text-sm break-words">{log.userId?.fullName || 'Hệ thống'} · Xem chi tiết</span>
+            </button>
+          </li>)}</ol>
+        ) : <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-surface-2 text-muted font-semibold">
               <tr>
@@ -98,13 +142,13 @@ export const AuditLogsPage: React.FC = () => {
             <tbody className="divide-y divide-line">
               {loading ? (
                 <tr><td colSpan={5} className="py-10 text-center text-muted">Đang tải nhật ký...</td></tr>
-              ) : logs.length === 0 ? (
+              ) : error ? null : logs.length === 0 ? (
                 <tr><td colSpan={5} className="py-10 text-center text-muted">Chưa có bản ghi kiểm toán nào.</td></tr>
               ) : (
                 logs.map((log) => (
                   <tr key={log._id} className="hover:bg-surface-2/50 transition">
                     <td className="py-3 px-4 font-mono text-[11px] text-muted whitespace-nowrap">
-                      {log.timestamp ? new Date(log.timestamp).toLocaleString('vi-VN') : '—'}
+                      {log.timestamp ? new Date(log.timestamp).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) : '—'}
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-fg">{log.userId?.fullName || 'Hệ thống'}</div>
@@ -116,7 +160,7 @@ export const AuditLogsPage: React.FC = () => {
                       </span>
                     </td>
                     <td className="py-3 px-4 text-[11px] text-muted max-w-md truncate font-mono" title={JSON.stringify(log.details)}>
-                      {log.details ? JSON.stringify(log.details) : '—'}
+                      <button className="min-h-10 px-2 text-primary underline" type="button" onClick={()=>viewDetail(log)}>Xem chi tiết</button>
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px] text-muted">
                       {log.ipAddress || '—'}
@@ -126,7 +170,7 @@ export const AuditLogsPage: React.FC = () => {
               )}
             </tbody>
           </table>
-        </div>
+        </div>}
 
         <div className="px-4 py-3 border-t border-line flex items-center justify-between text-xs text-muted">
           <span>Trang {page} / {totalPages} · Tổng {total} bản ghi</span>

@@ -41,9 +41,11 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
     );
   };
 
+  let openedDatabase = false;
   beforeAll(async () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
+      openedDatabase = true;
     }
     app = createApp();
 
@@ -121,6 +123,10 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
       await AuditLog.deleteMany({ companyId: companyB._id });
       await Company.deleteOne({ _id: companyB._id });
     }
+  });
+
+  afterAll(async () => {
+    if (openedDatabase) await mongoose.connection.close();
   });
 
   it('1. Trả về trạng thái chưa đăng ký khi nhân viên chưa lấy mẫu khuôn mặt', async () => {
