@@ -172,7 +172,7 @@ export const RecruitmentCmsPage: React.FC = () => {
   return (
     <main className="mx-auto max-w-6xl space-y-6 pb-12">
       <header className="flex flex-col justify-between gap-4 rounded-3xl bg-[#11142A] p-6 text-white sm:flex-row sm:items-end sm:p-8">
-        <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#B9B5FF]">PeopleInsight Careers</p><h1 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">Recruitment CMS</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Quản lý nội dung trang Careers, tour concept đã được duyệt và newsroom. Nội dung chỉ xuất hiện công khai khi được xuất bản.</p></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#B9B5FF]">Cổng Tuyển dụng &amp; Tin tức</p><h1 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">Quản trị Trang Tuyển dụng &amp; Tin tức</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Quản lý nội dung trang tuyển dụng công khai, tham quan văn phòng và bản tin công ty. Nội dung chỉ xuất hiện công khai khi được xuất bản.</p></div>
         <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white disabled:opacity-60"><Save size={16} />{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button>
       </header>
 
