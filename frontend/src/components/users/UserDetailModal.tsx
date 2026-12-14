@@ -678,7 +678,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     className="px-3 py-1.5 bg-primary text-white border border-line rounded-xl text-xs font-black shadow-xs hover:translate-x-0.5 hover:translate-y-0.5 transition flex items-center gap-1.5 cursor-pointer uppercase tracking-wider"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>Đổi họ tên / SĐT</span>
+                    <span>Đổi SĐT</span>
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -701,7 +701,9 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   <div>
                     <span className="text-muted block mb-1 font-mono text-[11px]">Phòng ban trực thuộc:</span>
                     <span className="font-bold text-fg">
-                      {user.departmentId ? `${user.departmentId.name} (${user.departmentId.code})` : 'Chưa phân bổ'}
+                      {user.departmentId?.name
+                        ? `${user.departmentId.name} (${user.departmentId.code})`
+                        : (user.role === 'CEO' ? 'Ban Giám Đốc' : 'Chưa phân bổ')}
                     </span>
                   </div>
                   <div>

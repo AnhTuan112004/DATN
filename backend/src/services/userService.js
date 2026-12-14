@@ -272,6 +272,14 @@ export const updateUser = async (id, data, actor) => {
     throw error;
   }
 
+  // Bảo vệ họ tên pháp lý: chỉ CEO / HR Manager mới được phép thay đổi họ tên nhân sự
+  const isChangingName = data.fullName !== undefined && data.fullName.trim() !== oldUser.fullName;
+  if (isChangingName && actor && ![ROLES.CEO, ROLES.HR_MANAGER].includes(actor.role)) {
+    const error = new Error('Không thể tự thay đổi họ và tên pháp lý. Vui lòng liên hệ Phòng Nhân sự (HR).');
+    error.statusCode = 403;
+    throw error;
+  }
+
   // Bảo vệ thẩm quyền phân cấp Fail-Closed: Chỉ CEO mới có quyền trực tiếp điều chuyển phòng ban hoặc cán bộ quản lý
   const isChangingDept = data.departmentId !== undefined && (oldUser.departmentId?._id?.toString() || null) !== (data.departmentId ? data.departmentId.toString() : null);
   const isChangingMgr = data.managerId !== undefined && (oldUser.managerId?.toString() || null) !== (data.managerId ? data.managerId.toString() : null);

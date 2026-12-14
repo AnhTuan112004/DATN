@@ -61,12 +61,6 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    const trimmedName = fullName.trim();
-    if (trimmedName.length < 2) {
-      setErrorMsg('Họ và tên phải có tối thiểu 2 ký tự.');
-      return;
-    }
-
     if (!user?._id) {
       setErrorMsg('Không tìm thấy thông tin tài khoản người dùng.');
       return;
@@ -79,7 +73,6 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
     setLoading(true);
     try {
       const res = await usersApi.updateUser(user._id, {
-        fullName: trimmedName,
         phone: phone.trim() || null,
       });
 
@@ -88,10 +81,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           await usersApi.saveCelebrationPreferences({ dateOfBirth, showBirthdayInHub, showWorkAnniversaryInHub });
         } catch {
           await refreshUser();
-          setErrorMsg('Thông tin hồ sơ đã lưu, nhưng chưa lưu được tùy chọn ngày kỷ niệm. Hãy thử lưu lại.');
+          setErrorMsg('Số điện thoại đã lưu, nhưng chưa lưu được tùy chọn ngày kỷ niệm. Hãy thử lưu lại.');
           return;
         }
-        setSuccessMsg(res.message || 'Cập nhật họ tên thành công!');
+        setSuccessMsg('Cập nhật số điện thoại thành công!');
         await refreshUser();
         if (onProfileUpdated && res.data) {
           onProfileUpdated(res.data);
@@ -100,7 +93,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           onClose();
         }, 1200);
       } else {
-        setErrorMsg('Không thể cập nhật họ tên. Vui lòng thử lại.');
+        setErrorMsg('Không thể cập nhật số điện thoại. Vui lòng thử lại.');
       }
     } catch (err: any) {
       setErrorMsg(
@@ -129,8 +122,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <UserCheck className="w-4 h-4 text-current stroke-[2.5]" />
             </div>
             <div>
-              <h3 id="edit-profile-dialog-title" className="text-base font-black text-fg font-display">Cập Nhật Hồ Sơ Cá Nhân</h3>
-              <p className="text-[11px] text-muted font-medium">Thay đổi họ tên hiển thị và số điện thoại liên hệ</p>
+              <h3 id="edit-profile-dialog-title" className="text-base font-black text-fg font-display">Cập Nhật Số Điện Thoại</h3>
+              <p className="text-[11px] text-muted font-medium">Cập nhật số điện thoại liên hệ và tùy chọn ngày kỷ niệm</p>
             </div>
           </div>
           <button
@@ -174,20 +167,20 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             </div>
           </div>
 
-          {/* Họ và tên */}
+          {/* Họ và tên (chỉ đọc — không cho tự chỉnh sửa) */}
           <div>
             <label className="block text-xs font-bold text-fg mb-1.5 flex items-center gap-1.5">
               <UserIcon className="w-3.5 h-3.5 text-primary" />
-              Họ và tên hiển thị <span className="text-status-rose">*</span>
+              Họ và tên pháp lý
             </label>
             <input
               type="text"
-              required
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Nhập họ và tên đầy đủ (ví dụ: Nguyễn Văn A)"
-              className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs font-bold text-fg placeholder:text-muted/60 focus:outline-none focus:border-primary transition"
+              disabled
+              readOnly
+              className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-xs font-bold text-muted cursor-not-allowed"
             />
+            <p className="mt-1 text-[11px] text-muted">Họ và tên theo hợp đồng lao động không thể tự thay đổi; vui lòng liên hệ HR nếu cần điều chỉnh.</p>
           </div>
 
           <section className="space-y-3 rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="celebration-privacy-title">

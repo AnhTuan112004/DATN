@@ -39,7 +39,6 @@ import { Role } from '../../types/auth';
 import { UserDetailModal } from '../users/UserDetailModal';
 import { AvatarUploadModal } from '../users/AvatarUploadModal';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
-import { EditProfileModal } from '../auth/EditProfileModal';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { ChatWidget } from '../chat/ChatWidget';
 import { CommandPalette } from '../common/CommandPalette';
@@ -168,7 +167,6 @@ export const AppLayout: React.FC = () => {
   const [selfDetailModalOpen, setSelfDetailModalOpen] = useState(false);
   const [selfAvatarModalOpen, setSelfAvatarModalOpen] = useState(false);
   const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
-  const [editProfileModalOpen, setEditProfileModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const mobileMoreTriggerRef = useRef<HTMLButtonElement>(null);
@@ -421,16 +419,6 @@ export const AppLayout: React.FC = () => {
                     <button
                       onClick={() => {
                         setUserDropdownOpen(false);
-                        setEditProfileModalOpen(true);
-                      }}
-                      className="w-full px-3.5 py-2.5 flex items-center gap-2 text-left text-xs font-bold text-fg hover:bg-surface-2 transition-colors cursor-pointer"
-                    >
-                      <UserCheck className="w-4 h-4 text-status-emerald" strokeWidth={2} />
-                      Đổi họ tên &amp; SĐT
-                    </button>
-                    <button
-                      onClick={() => {
-                        setUserDropdownOpen(false);
                         setChangePasswordModalOpen(true);
                       }}
                       className="w-full px-3.5 py-2.5 flex items-center gap-2 text-left text-xs font-bold text-fg hover:bg-surface-2 transition-colors cursor-pointer"
@@ -576,16 +564,6 @@ export const AppLayout: React.FC = () => {
       <ChangePasswordModal
         isOpen={changePasswordModalOpen}
         onClose={() => setChangePasswordModalOpen(false)}
-      />
-
-      {/* Modal Đổi Họ Tên & SĐT */}
-      <EditProfileModal
-        isOpen={editProfileModalOpen}
-        onClose={() => setEditProfileModalOpen(false)}
-        user={user}
-        onProfileUpdated={async () => {
-          await refreshUser?.();
-        }}
       />
 
       {/* Trợ lý AI */}
