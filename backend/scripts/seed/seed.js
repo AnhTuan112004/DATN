@@ -64,8 +64,9 @@ export const seedDatabase = async () => {
           { locationId: 'loc_demo', name: 'Văn phòng Chi nhánh Cầu Giấy', latitude: 21.0362, longitude: 105.7829, radiusMeters: 100 },
         ],
         devices: [
-          { deviceId: 'kiosk_01', kioskSecretTokenHash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', description: 'Kiosk FaceID Sảnh chính Tầng 1' },
-          { deviceId: 'kiosk_demo', kioskSecretTokenHash: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8', description: 'Kiosk FaceID Chi nhánh Cầu Giấy' },
+          { deviceId: 'kiosk_defense', kioskSecretTokenHash: '03d983acf86b0b229381f301c0b3ced816b42da323f78303ec2b26aba3c300cd', description: 'Kiosk FaceID Mặc định (Cổng chính & Diễn tập)', isActive: true },
+          { deviceId: 'kiosk_01', kioskSecretTokenHash: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', description: 'Kiosk FaceID Sảnh chính Tầng 1', isActive: true },
+          { deviceId: 'kiosk_demo', kioskSecretTokenHash: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8', description: 'Kiosk FaceID Chi nhánh Cầu Giấy', isActive: true },
         ],
         minWageByRegion: [
           {
