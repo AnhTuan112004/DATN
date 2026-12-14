@@ -145,6 +145,78 @@ export const seedDatabase = async () => {
           { date: '2026-09-02', name: 'Ngày Quốc khánh Việt Nam' },
           { date: '2026-09-03', name: 'Nghỉ liền kề Ngày Quốc khánh' },
         ],
+        employeeHub: {
+          learningPaths: [
+            {
+              id: 'lp_onboarding_2026',
+              title: 'Hội nhập nhân viên mới',
+              description: 'Lộ trình bắt buộc trong 7 ngày đầu giúp nhân sự mới nắm rõ văn hóa doanh nghiệp, quy trình chấm công FaceID/GPS và quyền lợi năm 2026.',
+              category: 'Hội nhập',
+              order: 0,
+              published: true,
+              items: [
+                {
+                  id: 'ls_onb_culture',
+                  title: 'Tổng quan văn hóa, cơ cấu phòng ban & sản phẩm PeopleInsight AI',
+                  description: 'Tìm hiểu sứ mệnh, đội ngũ và không gian làm việc tại Công ty Cổ phần Công nghệ PeopleInsight.',
+                  url: 'https://datn-navy.vercel.app/careers',
+                  durationMinutes: 15,
+                  order: 0,
+                },
+                {
+                  id: 'ls_onb_attendance',
+                  title: 'Hướng dẫn chấm công GPS, Kiosk FaceID & gửi đơn từ 2 cấp',
+                  description: 'Quy định giờ làm việc ca hành chính (08:30 – 17:30), đăng ký mẫu khuôn mặt và quy trình duyệt nghỉ phép/OT/WFH.',
+                  url: 'https://datn-navy.vercel.app/newsroom',
+                  durationMinutes: 20,
+                  order: 1,
+                },
+                {
+                  id: 'ls_onb_payroll',
+                  title: 'Hiểu đúng phiếu lương, BHXH và biểu thuế TNCN 5 bậc 2026',
+                  description: 'Cách đọc bảng lương Net, các khoản miễn thuế OT/ăn ca và mức giảm trừ gia cảnh 15,5 triệu / 6,2 triệu đồng.',
+                  url: 'https://vbpl.vn/TW/Pages/vbpq-toanvan.aspx?ItemID=139252',
+                  durationMinutes: 25,
+                  order: 2,
+                },
+              ],
+            },
+            {
+              id: 'lp_security_policy_2026',
+              title: 'Chính sách & An toàn thông tin 2026',
+              description: 'Trang bị kiến thức bảo vệ dữ liệu cá nhân, an toàn tài khoản nội bộ và tuân thủ quy định lao động hiện hành.',
+              category: 'Chính sách & Bảo mật',
+              order: 1,
+              published: true,
+              items: [
+                {
+                  id: 'ls_sec_pdpl',
+                  title: 'Bảo vệ dữ liệu cá nhân & dữ liệu sinh trắc học theo Nghị định 13/2023/NĐ-CP',
+                  description: 'Nguyên tắc mã hóa AES-256-GCM cho mẫu khuôn mặt, quyền đồng ý và quyền rút dữ liệu sinh trắc học của nhân viên.',
+                  url: 'https://vbpl.vn/TW/Pages/vbpq-toanvan.aspx?ItemID=160255',
+                  durationMinutes: 20,
+                  order: 0,
+                },
+                {
+                  id: 'ls_sec_account',
+                  title: 'Bảo mật tài khoản, mật khẩu mạnh & phòng chống lừa đảo (Phishing)',
+                  description: 'Quy chuẩn đặt mật khẩu, quản lý phiên đăng nhập đa thiết bị và nhận diện email giả mạo nội bộ.',
+                  url: 'https://owasp.org/www-project-top-ten/',
+                  durationMinutes: 15,
+                  order: 1,
+                },
+                {
+                  id: 'ls_sec_ai_usage',
+                  title: 'Sử dụng Trợ lý HR AI an toàn & quy định không chia sẻ dữ liệu nhạy cảm',
+                  description: 'Cách tra cứu phép năm, công và phiếu lương an toàn qua Chatbot HR AI nội bộ theo đúng phân quyền vai trò.',
+                  url: 'https://datn-navy.vercel.app/careers',
+                  durationMinutes: 15,
+                  order: 2,
+                },
+              ],
+            },
+          ],
+        },
       },
     };
 
