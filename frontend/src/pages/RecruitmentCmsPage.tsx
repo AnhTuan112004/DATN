@@ -66,9 +66,13 @@ export const RecruitmentCmsPage: React.FC = () => {
   const save = async () => {
     setSaving(true); setError(''); setMessage('');
     try {
-      const nextArticles = selectedArticle
+      const nextArticles = (selectedArticle
         ? content.newsArticles.map((article) => (article._id || article.slug) === selectedArticleKey ? selectedArticle : article)
-        : content.newsArticles;
+        : content.newsArticles
+      ).map((article) => {
+        const { updatedBy: _ub, updatedAt: _ua, ...cleanArticle } = article as typeof article & { updatedBy?: unknown; updatedAt?: unknown };
+        return cleanArticle;
+      });
       const saved = await careerContentApi.save({ ...content, newsArticles: nextArticles });
       setContent({ ...emptyContent, ...saved });
       setSelectedArticle(null); setSelectedArticleKey('');

@@ -284,7 +284,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
                   <div className="flex items-center justify-between">
                     <p className="font-semibold text-slate-200">Cấp 2: Phòng Nhân Sự (HR Manager)</p>
                     <LeaveStatusBadge
-                      status={request.hrApproval?.decision || (request.status === 'MANAGER_APPROVED' ? 'PENDING' : 'PENDING')}
+                      status={request.hrApproval?.decision || (request.status === 'MANAGER_APPROVED' ? 'MANAGER_APPROVED' : 'PENDING')}
                     />
                   </div>
                   {request.hrApproval?.approverId && (
