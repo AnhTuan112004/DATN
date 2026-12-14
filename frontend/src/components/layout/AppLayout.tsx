@@ -25,7 +25,6 @@ import {
   PanelLeftOpen,
   ScanFace,
   Search,
-  Sparkles,
   ShieldCheck,
   SlidersHorizontal,
   TrendingDown,
@@ -98,7 +97,6 @@ const navGroups: NavGroup[] = [
     label: 'QUẢN TRỊ HỆ THỐNG',
     items: [
       { name: 'Cấu hình Tham số', path: '/settings', icon: SlidersHorizontal, roles: ['CEO', 'HR_MANAGER'] },
-      { name: 'Giao diện & tài nguyên', path: '/design-system', icon: Sparkles, roles: ['CEO', 'HR_MANAGER'] },
       { name: 'Kho Tri thức AI (RAG)', path: '/rag-knowledge', icon: BookOpen, roles: ['CEO', 'HR_MANAGER'] },
       { name: 'Nhật ký Kiểm toán', path: '/audit-logs', icon: ShieldCheck, roles: ['CEO'] },
     ],
