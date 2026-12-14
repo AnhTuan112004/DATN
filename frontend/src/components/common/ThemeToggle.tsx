@@ -2,7 +2,7 @@
  * [Giao diện dùng chung] Nút chuyển đổi giao diện sáng (Cloud White) và tối (Midnight AI).
  */
 import React, { useState, useRef, useEffect } from 'react';
-import { Palette, Check, Sun, Moon } from 'lucide-react';
+import { Palette, Check } from 'lucide-react';
 
 export interface ThemeOption {
   id: string;
@@ -51,17 +51,7 @@ export const ThemeToggle: React.FC = () => {
   const current = THEME_OPTIONS.find((x) => x.id === theme) || THEME_OPTIONS[0];
 
   return (
-    <div ref={boxRef} className="relative flex items-center gap-1.5">
-      <button
-        onClick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')}
-        type="button"
-        aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-        title={theme === 'dark' ? 'Chuyển nhanh: Cloud White' : 'Chuyển nhanh: Midnight AI'}
-        className="h-9 w-9 grid place-items-center rounded-xl border border-line bg-surface text-fg shadow-sm hover:bg-surface-2 transition cursor-pointer"
-      >
-        {theme === 'dark' ? <Sun size={16} strokeWidth={2.2} /> : <Moon size={16} strokeWidth={2.2} />}
-      </button>
-
+    <div ref={boxRef} className="relative flex items-center">
       <button
         onClick={() => setOpen((v) => !v)}
         type="button"
