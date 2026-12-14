@@ -29,7 +29,7 @@
       "purpose": "any"
     }
   ],
-  "start_url": "/",
+  "start_url": "/login",
   "scope": "/",
   "lang": "vi",
   "categories": ["business", "productivity"],

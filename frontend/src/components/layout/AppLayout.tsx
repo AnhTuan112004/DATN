@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { usePWAInstall } from '../../context/PWAInstallContext';
 import { Role } from '../../types/auth';
 import { UserDetailModal } from '../users/UserDetailModal';
 import { AvatarUploadModal } from '../users/AvatarUploadModal';
@@ -143,6 +144,7 @@ const pageTitleMap: Record<string, string> = {
 
 export const AppLayout: React.FC = () => {
   const { user, refreshUser, logout, hasRole } = useAuth();
+  const { isInstalled } = usePWAInstall();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -300,18 +302,20 @@ export const AppLayout: React.FC = () => {
           ))}
         </nav>
 
-        <div className="px-3 py-2 border-t border-line">
-          <NavLink
-            to="/landing"
-            title={sidebarCollapsed ? 'Cổng thông tin ngoài' : undefined}
-            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg transition-colors ${
-              sidebarCollapsed ? 'md:justify-center md:px-2' : ''
-            }`}
-          >
-            <Globe className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
-            {!sidebarCollapsed && <span>Cổng thông tin ngoài</span>}
-          </NavLink>
-        </div>
+        {!isInstalled && (
+          <div className="px-3 py-2 border-t border-line">
+            <NavLink
+              to="/careers"
+              title={sidebarCollapsed ? 'Cổng thông tin ngoài' : undefined}
+              className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg transition-colors ${
+                sidebarCollapsed ? 'md:justify-center md:px-2' : ''
+              }`}
+            >
+              <Globe className="w-4 h-4 text-emerald-600 shrink-0" strokeWidth={1.8} />
+              {!sidebarCollapsed && <span>Cổng thông tin ngoài</span>}
+            </NavLink>
+          </div>
+        )}
 
         <div className={`px-4 py-3 border-t border-line flex items-center ${sidebarCollapsed ? 'md:justify-center md:px-2' : 'justify-between gap-2'}`}>
           {!sidebarCollapsed && <span className="text-[11px] font-medium text-muted truncate">PeopleInsight AI</span>}

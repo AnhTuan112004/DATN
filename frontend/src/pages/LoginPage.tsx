@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { usePWAInstall } from '../context/PWAInstallContext';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { ForgotPasswordModal } from '../components/auth/ForgotPasswordModal';
 import { PeopleAIOrb } from '../components/common/PeopleAIOrb';
@@ -23,7 +24,8 @@ import {
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
+  const { isInstalled } = usePWAInstall();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,6 +36,12 @@ export const LoginPage: React.FC = () => {
   const [forgotEmail, setForgotEmail] = useState('');
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, from, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,8 +84,8 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 className="flex items-center gap-3 rounded-xl text-left cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                onClick={() => navigate('/landing')}
-                aria-label="PeopleInsight AI — quay lại trang giới thiệu"
+                onClick={() => { if (!isInstalled) navigate('/careers'); }}
+                aria-label={isInstalled ? 'PeopleInsight AI' : 'PeopleInsight AI — quay lại trang giới thiệu'}
               >
                 <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="44" height="44" loading="eager" decoding="async" className="h-11 w-11 shrink-0 object-contain" />
                 <div>
@@ -92,15 +100,17 @@ export const LoginPage: React.FC = () => {
               </button>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/landing')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-fg hover:bg-surface-2 transition py-2 px-3 rounded-xl border border-line shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
-                  title="Xem trang giới thiệu"
-                >
-                  <Globe className="w-3.5 h-3.5 text-fg dark:text-lime" />
-                  <span className="hidden sm:inline">Trang giới thiệu</span>
-                </button>
+                {!isInstalled && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/careers')}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-fg hover:bg-surface-2 transition py-2 px-3 rounded-xl border border-line shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
+                    title="Xem trang giới thiệu"
+                  >
+                    <Globe className="w-3.5 h-3.5 text-fg dark:text-lime" />
+                    <span className="hidden sm:inline">Trang giới thiệu</span>
+                  </button>
+                )}
                 <ThemeToggle />
               </div>
             </div>

@@ -15,7 +15,7 @@ import { AuditLogsPage } from './pages/AuditLogsPage';
 import { DesignSystemPage } from './pages/DesignSystemPage';
 import { NewsroomPage } from './pages/NewsroomPage';
 import { EmployeeHubCmsPage } from './pages/EmployeeHubCmsPage';
-import { PWAInstallProvider } from './context/PWAInstallContext';
+import { PWAInstallProvider, usePWAInstall } from './context/PWAInstallContext';
 
 // Code-split route-level pages with React.lazy
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
@@ -44,14 +44,27 @@ const RouteLoadingFallback: React.FC = () => (
 
 /**
  * Điều hướng thông minh tại trang chủ:
- * - Nếu chưa đăng nhập: Hiển thị Landing Page giới thiệu công ty & cổng tuyển dụng nộp CV.
- * - Nếu đã đăng nhập: Hiển thị AppLayout và Bảng điều khiển nội bộ.
+ * - Nếu mở từ ứng dụng đã cài (PWA standalone) và chưa đăng nhập: chuyển thẳng tới /login.
+ * - Nếu mở trên trình duyệt web thường và chưa đăng nhập: hiển thị Landing Page công khai.
+ * - Nếu đã đăng nhập: hiển thị AppLayout và Bảng điều khiển nội bộ.
  */
 const HomeOrLanding: React.FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
+  const { isInstalled } = usePWAInstall();
   if (isLoading) return <RouteLoadingFallback />;
-  if (!isAuthenticated) return <LandingPage />;
+  if (!isAuthenticated) return isInstalled ? <Navigate to="/login" replace /> : <LandingPage />;
   return <AppLayout />;
+};
+
+/**
+ * Chặn các trang web công khai bên ngoài khi người dùng đang mở trong ứng dụng đã cài (PWA):
+ * ứng dụng cài về chỉ gồm màn hình Đăng nhập và hệ thống nội bộ.
+ */
+const ExternalWebOnly: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const { isInstalled } = usePWAInstall();
+  const { isAuthenticated } = useAuth();
+  if (isInstalled) return <Navigate to={isAuthenticated ? '/' : '/login'} replace />;
+  return children;
 };
 
 export const App: React.FC = () => {
@@ -63,15 +76,15 @@ export const App: React.FC = () => {
           <SocketProvider>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
-              {/* 1. Public Routes: Bất kỳ ai cũng có thể xem & nộp CV */}
-              <Route path="/careers" element={<LandingPage />} />
-              <Route path="/careers/teams/:teamId" element={<CareerTeamPage />} />
-              <Route path="/careers/:slug" element={<CareerJobDetailPage />} />
-              <Route path="/about" element={<Navigate to="/careers" replace />} />
-              <Route path="/landing" element={<Navigate to="/careers" replace />} />
-              <Route path="/newsroom" element={<NewsroomPage />} />
-              <Route path="/newsroom/:slug" element={<NewsroomPage />} />
-              <Route path="/candidate-portal" element={<CandidatePortalPage />} />
+              {/* 1. Public Routes: Chỉ hiển thị trên trình duyệt web bên ngoài (ẩn trong ứng dụng PWA cài về) */}
+              <Route path="/careers" element={<ExternalWebOnly><LandingPage /></ExternalWebOnly>} />
+              <Route path="/careers/teams/:teamId" element={<ExternalWebOnly><CareerTeamPage /></ExternalWebOnly>} />
+              <Route path="/careers/:slug" element={<ExternalWebOnly><CareerJobDetailPage /></ExternalWebOnly>} />
+              <Route path="/about" element={<ExternalWebOnly><Navigate to="/careers" replace /></ExternalWebOnly>} />
+              <Route path="/landing" element={<ExternalWebOnly><Navigate to="/careers" replace /></ExternalWebOnly>} />
+              <Route path="/newsroom" element={<ExternalWebOnly><NewsroomPage /></ExternalWebOnly>} />
+              <Route path="/newsroom/:slug" element={<ExternalWebOnly><NewsroomPage /></ExternalWebOnly>} />
+              <Route path="/candidate-portal" element={<ExternalWebOnly><CandidatePortalPage /></ExternalWebOnly>} />
               <Route path="/login" element={<LoginPage />} />
 
               {/* Kiosk chấm công FaceID */}
