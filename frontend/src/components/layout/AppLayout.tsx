@@ -36,6 +36,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { usePWAInstall } from '../../context/PWAInstallContext';
 import { Role } from '../../types/auth';
+import { UserItem } from '../../types/user';
+import { usersApi } from '../../api/users';
 import { UserDetailModal } from '../users/UserDetailModal';
 import { AvatarUploadModal } from '../users/AvatarUploadModal';
 import { ChangePasswordModal } from '../auth/ChangePasswordModal';
@@ -165,7 +167,17 @@ export const AppLayout: React.FC = () => {
   };
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [selfDetailModalOpen, setSelfDetailModalOpen] = useState(false);
+  const [selfFullProfile, setSelfFullProfile] = useState<UserItem | null>(null);
   const [selfAvatarModalOpen, setSelfAvatarModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!selfDetailModalOpen || !user?._id) return;
+    let active = true;
+    usersApi.getUserById(user._id)
+      .then((res) => { if (active && res?.data) setSelfFullProfile(res.data); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [selfDetailModalOpen, user?._id]);
   const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -532,10 +544,11 @@ export const AppLayout: React.FC = () => {
       {/* Modal chi tiết & đổi avatar cá nhân */}
       {selfDetailModalOpen && user && (
         <UserDetailModal
-          user={user as any}
+          user={(selfFullProfile && selfFullProfile._id === user._id ? selfFullProfile : user) as any}
           isOpen
           onClose={() => setSelfDetailModalOpen(false)}
-          onUserUpdated={async () => {
+          onUserUpdated={async (updated) => {
+            if (updated) setSelfFullProfile(updated);
             await refreshUser?.();
           }}
           onOpenAvatarUpload={() => {
