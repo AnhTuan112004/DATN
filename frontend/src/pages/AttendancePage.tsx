@@ -785,7 +785,9 @@ export const AttendancePage: React.FC = () => {
                     <span className="text-primary">
                       {item.workDurationMinutes
                         ? `${Math.floor(item.workDurationMinutes / 60)}h ${item.workDurationMinutes % 60}p`
-                        : '—'}
+                        : item.method === 'MANUAL_ADJUSTMENT'
+                          ? 'Theo đơn'
+                          : '—'}
                     </span>
                   </div>
                 </div>
@@ -803,6 +805,10 @@ export const AttendancePage: React.FC = () => {
                       <>
                         <QrCode className="w-3 h-3 text-sky-400" /> Mã QR
                       </>
+                    ) : item.method === 'MANUAL_ADJUSTMENT' ? (
+                      <>
+                        <CheckCircle2 className="w-3 h-3 text-amber-500" /> Điều chỉnh / Đơn từ
+                      </>
                     ) : (
                       item.method
                     )}
@@ -810,7 +816,11 @@ export const AttendancePage: React.FC = () => {
                   <span className="text-muted font-mono text-[10px]">
                     {item.location?.distanceMeters !== undefined && item.location?.distanceMeters !== null
                       ? formatDistance(item.location.distanceMeters)
-                      : '—'}
+                      : item.method === 'FACE'
+                        ? 'Tại Kiosk'
+                        : item.method === 'MANUAL_ADJUSTMENT'
+                          ? 'Theo đơn'
+                          : '—'}
                   </span>
                 </div>
               </div>
@@ -848,15 +858,25 @@ export const AttendancePage: React.FC = () => {
                       {item.date}
                     </td>
                     <td className="py-3.5 px-3 font-mono text-fg">
-                      {item.checkInTime ? new Date(item.checkInTime).toLocaleTimeString('vi-VN') : '—'}
+                      {item.checkInTime
+                        ? new Date(item.checkInTime).toLocaleTimeString('vi-VN')
+                        : item.method === 'MANUAL_ADJUSTMENT'
+                          ? 'Theo đơn'
+                          : '—'}
                     </td>
                     <td className="py-3.5 px-3 font-mono text-fg">
-                      {item.checkOutTime ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN') : '—'}
+                      {item.checkOutTime
+                        ? new Date(item.checkOutTime).toLocaleTimeString('vi-VN')
+                        : item.method === 'MANUAL_ADJUSTMENT'
+                          ? 'Theo đơn'
+                          : '—'}
                     </td>
                     <td className="py-3.5 px-3 font-mono text-fg font-medium">
                       {item.workDurationMinutes
                         ? `${Math.floor(item.workDurationMinutes / 60)}h ${item.workDurationMinutes % 60}p`
-                        : '—'}
+                        : item.method === 'MANUAL_ADJUSTMENT'
+                          ? 'Cả ngày'
+                          : '—'}
                     </td>
                     <td className="py-3.5 px-3">
                       <span className="inline-flex items-center gap-1.5 font-medium text-fg">
@@ -871,6 +891,10 @@ export const AttendancePage: React.FC = () => {
                         ) : item.method === 'QR' ? (
                           <>
                             <QrCode className="w-3.5 h-3.5 text-sky-400" /> Mã QR
+                          </>
+                        ) : item.method === 'MANUAL_ADJUSTMENT' ? (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-amber-500" /> Điều chỉnh / Đơn từ
                           </>
                         ) : (
                           item.method
@@ -890,7 +914,11 @@ export const AttendancePage: React.FC = () => {
                     <td className="py-3.5 px-3 text-right text-muted font-mono">
                       {item.location?.distanceMeters !== undefined && item.location?.distanceMeters !== null
                         ? formatDistance(item.location.distanceMeters)
-                        : '—'}
+                        : item.method === 'FACE'
+                          ? 'Tại Kiosk'
+                          : item.method === 'MANUAL_ADJUSTMENT'
+                            ? 'Nội bộ'
+                            : '—'}
                     </td>
                   </tr>
                 ))
