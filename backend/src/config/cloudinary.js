@@ -3,6 +3,32 @@
  */
 import { v2 as cloudinary } from 'cloudinary';
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const CAREER_UPLOADS_DIR = path.resolve(__dirname, '../../uploads/career-assets');
+
+const MIME_TO_EXT = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+const saveCareerAssetLocally = async (buffer, mimeType, publicId) => {
+  const ext = MIME_TO_EXT[mimeType] || 'webp';
+  await fs.mkdir(CAREER_UPLOADS_DIR, { recursive: true });
+  const filename = `${publicId}.${ext}`;
+  await fs.writeFile(path.join(CAREER_UPLOADS_DIR, filename), buffer);
+  return {
+    url: `/uploads/career-assets/${filename}`,
+    publicId: `local/${filename}`,
+    bytes: buffer.length,
+    format: ext,
+  };
+};
 
 // Cấu hình Cloudinary SDK
 cloudinary.config({
@@ -92,13 +118,19 @@ export const uploadCompanyAssetToCloudinary = (buffer, mimeType, { companyId, as
     });
   }
 
-  if (!process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET || !process.env.CLOUDINARY_CLOUD_NAME) {
-    const error = new Error('Kho ảnh chưa được cấu hình. Hãy dùng URL HTTPS hoặc liên hệ quản trị viên.');
-    error.statusCode = 503;
-    return Promise.reject(error);
+  const publicId = randomUUID();
+  const isMockOrMissing =
+    !process.env.CLOUDINARY_API_KEY ||
+    process.env.CLOUDINARY_API_KEY.includes('mock') ||
+    !process.env.CLOUDINARY_API_SECRET ||
+    process.env.CLOUDINARY_API_SECRET.includes('mock') ||
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    process.env.CLOUDINARY_CLOUD_NAME.includes('mock');
+
+  if (isMockOrMissing) {
+    return saveCareerAssetLocally(buffer, mimeType, publicId);
   }
 
-  const publicId = randomUUID();
   const folder = `peopleinsight/companies/${companyId}/career-assets/${assetRole}`;
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream({
@@ -109,9 +141,8 @@ export const uploadCompanyAssetToCloudinary = (buffer, mimeType, { companyId, as
       transformation: [{ quality: 'auto' }, { fetch_format: 'auto' }],
     }, (uploadError, result) => {
       if (uploadError || !result?.secure_url) {
-        const error = new Error('Không tải được ảnh lên kho lưu trữ. Hãy thử lại hoặc dùng URL HTTPS.');
-        error.statusCode = 502;
-        return reject(error);
+        console.warn('[Cloudinary Warning] Tải ảnh Careers thất bại, tự động lưu cục bộ /uploads/career-assets:', uploadError?.message);
+        return saveCareerAssetLocally(buffer, mimeType, publicId).then(resolve).catch(reject);
       }
       resolve({ url: result.secure_url, publicId: result.public_id, bytes: result.bytes, format: result.format });
     });

@@ -19,7 +19,7 @@ export const uploadCareerAsset = async (req, res, next) => {
       companyId,
       assetRole: parsedRole.data,
     });
-    if (!/^https:\/\//i.test(upload.url || '') || upload.url.length > 1200) {
+    if (!/^(?:https:\/\/|\/uploads\/career-assets\/)/i.test(upload.url || '') || upload.url.length > 1200) {
       return res.status(502).json({ success: false, error: 'Kho ảnh không trả về URL an toàn. Ảnh chưa được lưu vào Careers CMS.' });
     }
 
