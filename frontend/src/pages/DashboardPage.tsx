@@ -407,7 +407,20 @@ export const DashboardPage: React.FC = () => {
         <section className="rounded-2xl border border-cyan-200/20 bg-gradient-to-br from-cyan-950/70 to-slate-900 p-5 sm:p-7" aria-labelledby="executive-briefing-title">
           <div className="flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><PeopleAIOrb size="sm" state={executiveBriefingLoading ? 'responding' : 'idle'} /><div><h2 id="executive-briefing-title" className="text-lg font-semibold">AI Executive Briefing</h2><p className="mt-1 text-sm text-slate-300">Tổng quan hoạt động công ty do PeopleAI tạo theo quyền CEO.</p></div></div><button type="button" disabled={executiveBriefingLoading} onClick={() => void createExecutiveBriefing()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-300 px-4 text-sm font-semibold text-slate-950 hover:bg-cyan-200 disabled:opacity-60"><Sparkles size={16} />{executiveBriefingLoading ? 'Đang tổng hợp…' : executiveBriefing ? 'Cập nhật briefing' : 'Tạo briefing'}</button></div>
           {executiveBriefingError && <p role="alert" className="mt-4 text-sm text-amber-200">{executiveBriefingError}</p>}
-          {executiveBriefing && <div className="mt-5 max-h-[45vh] overflow-y-auto rounded-xl bg-black/20 p-4 text-sm leading-6 text-slate-100 sm:p-5"><MarkdownRenderer content={executiveBriefing} /></div>}
+          {executiveBriefing && (
+            <div
+              style={{
+                '--fg': '#F8FAFC',
+                '--muted': '#CBD5E1',
+                '--surface': '#1E293B',
+                '--surface-2': '#0F172A',
+                '--line': 'rgba(255, 255, 255, 0.16)',
+              } as React.CSSProperties}
+              className="mt-5 max-h-[45vh] overflow-y-auto rounded-xl border border-white/10 bg-slate-950/60 p-4 text-sm leading-6 text-slate-100 sm:p-5 [&_p]:text-slate-100 [&_li]:text-slate-100 [&_strong]:text-white [&_h1]:text-white [&_h2]:text-white [&_h3]:text-cyan-200 [&_th]:text-slate-200 [&_td]:text-slate-100"
+            >
+              <MarkdownRenderer content={executiveBriefing} />
+            </div>
+          )}
           {!executiveBriefing && !executiveBriefingLoading && <p className="mt-5 text-sm text-slate-400">Briefing chỉ được tạo khi bạn yêu cầu. Danh sách tên phòng ban và người phụ trách sẽ được ẩn khi trình chiếu.</p>}
         </section>
       </div>
