@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import mongoose from 'mongoose';
 import { Company } from '../models/Company.js';
 import { User } from '../models/User.js';
 import { AuditLog } from '../models/AuditLog.js';
@@ -626,12 +627,11 @@ export const getEmployeeHubContent = async (companyId) => {
 };
 
 export const updateEmployeeLearningProgress = async (companyId, userId, { pathId, itemId, completed }) => {
-  const company = await Company.findOne({
-    _id: companyId,
-    settings: { $exists: true },
-    'settings.employeeHub.learningPaths': { $elemMatch: { id: pathId, published: true, 'items.id': itemId } },
-  }).select('_id').lean();
-  if (!company) {
+  const company = await Company.findById(companyId).select('settings.employeeHub.learningPaths').lean();
+  const hasLesson = (company?.settings?.employeeHub?.learningPaths || []).some(
+    (path) => path.id === pathId && path.published && (path.items || []).some((item) => item.id === itemId),
+  );
+  if (!hasLesson) {
     const error = new Error('Bài học không tồn tại hoặc chưa được xuất bản'); error.statusCode = 404; throw error;
   }
   const completionKey = `${pathId}:${itemId}`;
@@ -648,11 +648,8 @@ export const updateEmployeeLearningProgress = async (companyId, userId, { pathId
 export const voteEmployeeHubSurvey = async (companyId, surveyId, optionId, voterNonce) => {
   const now = new Date();
   const hash = surveyVoterHash(surveyId, voterNonce);
-  const company = await Company.findOne({
-    _id: companyId,
-    'settings.employeeHub.surveys': { $elemMatch: { id: surveyId, published: true } },
-  }).select('settings.employeeHub.surveys').lean();
-  const survey = company?.settings?.employeeHub?.surveys?.find((item) => item.id === surveyId);
+  const company = await Company.findById(companyId).select('settings.employeeHub.surveys').lean();
+  const survey = company?.settings?.employeeHub?.surveys?.find((item) => item.id === surveyId && item.published);
   if (!survey || (survey.closesAt && new Date(survey.closesAt) <= now) || !survey.options?.some((option) => option.id === optionId)) {
     const error = new Error('Khảo sát không còn mở hoặc lựa chọn không hợp lệ.'); error.statusCode = 409; throw error;
   }
@@ -664,10 +661,10 @@ export const voteEmployeeHubSurvey = async (companyId, surveyId, optionId, voter
   }
   const update = await Company.updateOne({
     _id: companyId,
-    'settings.employeeHub.surveys': { $elemMatch: {
+    'settings.employeeHub.surveys': mongoose.trusted({ $elemMatch: {
       id: surveyId, published: true, voterHashes: { $ne: hash }, 'options.id': optionId,
       $or: [{ closesAt: null }, { closesAt: { $gt: now } }],
-    } },
+    } }),
   }, {
     $inc: { 'settings.employeeHub.surveys.$[survey].options.$[option].votes': 1 },
     $push: { 'settings.employeeHub.surveys.$[survey].voterHashes': { $each: [hash], $slice: -10000 } },
