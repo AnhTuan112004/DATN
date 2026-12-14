@@ -577,10 +577,10 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-[100svh] bg-bg text-fg selection:bg-primary/20">
       <header className="sticky top-0 z-40 bg-surface">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <a href="#top" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={`${careerContent?.companyName || 'PeopleInsight AI'}, đầu trang`}>
-            {careerContent?.brand?.logoUrl ? <img src={careerContent.brand.logoUrl} alt="" className="h-9 max-w-36 object-contain" /> : <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="36" height="36" loading="eager" decoding="async" className="h-9 w-9 shrink-0 object-contain" />}
-            <span className="max-w-[170px] truncate font-display text-base font-bold tracking-tight sm:text-lg">PeopleInsight <span className="text-primary">AI</span></span>
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
+          <a href="#top" className="flex min-w-0 shrink items-center gap-2" aria-label={`${careerContent?.companyName || 'PeopleInsight AI'}, đầu trang`}>
+            {careerContent?.brand?.logoUrl ? <img src={careerContent.brand.logoUrl} alt="" className="h-8 max-w-32 object-contain sm:h-9" /> : <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="34" height="34" loading="eager" decoding="async" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />}
+            <span className="truncate font-display text-sm font-bold tracking-tight sm:text-lg">PeopleInsight <span className="text-primary">AI</span></span>
           </a>
           <nav className={`${menuOpen ? 'absolute inset-x-0 top-[71px] flex flex-col border-b border-line bg-surface p-4 shadow-lg' : 'hidden'} gap-4 text-sm font-medium text-muted xl:static xl:flex xl:flex-row xl:items-center xl:gap-5 xl:border-none xl:bg-transparent xl:p-0 xl:shadow-none`}>
             <a href="#story" onClick={() => setMenuOpen(false)} className="whitespace-nowrap hover:text-primary">Câu chuyện</a>
@@ -603,11 +603,11 @@ export const LandingPage: React.FC = () => {
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <PWAInstallAction />
-            <ThemeToggle />
-            <button type="button" onClick={() => navigate(isAuthenticated ? '/' : '/login')} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-semibold text-white transition hover:brightness-105 sm:gap-2 sm:px-4 sm:text-sm">
-              {isAuthenticated ? 'Vào ứng dụng' : 'Đăng nhập'} <ArrowUpRight size={15} />
+            <div className="hidden sm:flex"><ThemeToggle /></div>
+            <button type="button" onClick={() => navigate(isAuthenticated ? '/' : '/login')} className="inline-flex min-h-9 sm:min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-primary px-2.5 text-xs font-semibold text-white transition hover:brightness-105 sm:gap-2 sm:px-4 sm:text-sm">
+              {isAuthenticated ? 'Vào ứng dụng' : 'Đăng nhập'} <ArrowUpRight size={14} />
             </button>
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 place-items-center rounded-xl border border-line xl:hidden" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}>
+            <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl border border-line xl:hidden" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}>
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>

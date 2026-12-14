@@ -6,6 +6,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePWAInstall } from '../context/PWAInstallContext';
 import { ThemeToggle } from '../components/common/ThemeToggle';
+import { PWAInstallAction } from '../components/common/PWAInstallAction';
 import { ForgotPasswordModal } from '../components/auth/ForgotPasswordModal';
 import { PeopleAIOrb } from '../components/common/PeopleAIOrb';
 import { BrandWallpaper } from '../components/common/BrandWallpaper';
@@ -103,6 +104,7 @@ export const LoginPage: React.FC = () => {
               </button>
 
               <div className="flex items-center gap-2">
+                <PWAInstallAction />
                 {!isInstalled && (
                   <button
                     type="button"

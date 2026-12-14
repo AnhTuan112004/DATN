@@ -1,6 +1,6 @@
-const SHELL_CACHE = 'peopleinsight-shell-v1';
-const STATIC_CACHE = 'peopleinsight-static-v1';
-const APP_SHELL = ['/', '/manifest.json', '/icons/peopleinsight-app.svg', '/icons/peopleinsight-192.png', '/icons/peopleinsight-512.png', '/icons/peopleinsight-maskable-512.png'];
+const SHELL_CACHE = 'peopleinsight-shell-v2';
+const STATIC_CACHE = 'peopleinsight-static-v2';
+const APP_SHELL = ['/', '/login', '/manifest.json', '/icons/peopleinsight-app.svg', '/icons/peopleinsight-192.png', '/icons/peopleinsight-512.png', '/icons/peopleinsight-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
