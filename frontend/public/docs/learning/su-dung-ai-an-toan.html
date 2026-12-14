@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 03: Sử dụng Trợ lý HR AI an toàn &amp; bảo mật dữ liệu</title>
+  <style>
+    :root { --primary: #635BFF; --bg: #F6F8FC; --surface: #FFFFFF; --fg: #0F172A; --muted: #475569; --line: #E2E8F0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; }
+    .wrap { max-width: 820px; margin: 32px auto; padding: 0 20px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 14px; }
+    .back { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .badge { background: rgba(99, 91, 255, .1); color: var(--primary); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    article { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 36px; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); }
+    h1 { margin: 12px 0 8px; font-size: 28px; line-height: 1.25; }
+    .meta { color: var(--muted); font-size: 14px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    h2 { font-size: 19px; margin: 28px 0 10px; color: #1E293B; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    .callout { background: #F8FAFF; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 10px; margin: 20px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="/learning">← Quay lại Góc học tập</a>
+      <span class="badge">Chính sách &amp; Bảo mật · 15 phút</span>
+    </div>
+    <article>
+      <span class="badge">Lộ trình: Chính sách &amp; An toàn thông tin 2026 · Bài 03</span>
+      <h1>Sử dụng Trợ lý HR AI an toàn &amp; quy định bảo mật dữ liệu nội bộ</h1>
+      <p class="meta">Hướng dẫn khai thác Trợ lý PeopleInsight AI đúng mục đích</p>
+
+      <h2>1. Trợ lý HR AI hỗ trợ những câu hỏi nào?</h2>
+      <ul>
+        <li><strong>Tra cứu số dư phép năm &amp; phép ốm:</strong> Ví dụ <em>"Tôi còn bao nhiêu ngày phép năm?"</em></li>
+        <li><strong>Xem phiếu lương kỳ đã chốt:</strong> Ví dụ <em>"Cho tôi xem phiếu lương tháng 10/2026"</em></li>
+        <li><strong>Tổng hợp ngày công &amp; đi muộn:</strong> Ví dụ <em>"Tháng này tôi đi làm đủ công không?"</em></li>
+        <li><strong>Tra cứu nội quy &amp; chính sách (RAG):</strong> Ví dụ <em>"Quy định nghỉ phép cưới như thế nào?"</em></li>
+      </ul>
+
+      <h2>2. Cơ chế bảo mật Phương án A (Zero PII Leak)</h2>
+      <p>PeopleInsight AI chỉ dùng mô hình ngôn ngữ để nhận diện ý định câu hỏi. Toàn bộ dữ liệu nhạy cảm như lương, bảo hiểm, mã nhân viên được truy vấn trực tiếp tại máy chủ nội bộ và hiển thị bằng mẫu tĩnh — <strong>không bao giờ gửi ngược số liệu lương ra mô hình AI bên ngoài</strong>.</p>
+
+      <div class="callout">
+        <strong>Nguyên tắc an toàn:</strong> Không nhập mật khẩu, số CCCD hoặc thông tin mật của khách hàng vào khung chat AI hay các công cụ AI công cộng bên ngoài công ty.
+      </div>
+    </article>
+  </div>
+</body>
+</html>
