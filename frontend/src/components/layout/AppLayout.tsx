@@ -46,7 +46,6 @@ import { ChatWidget } from '../chat/ChatWidget';
 import { CommandPalette } from '../common/CommandPalette';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { ErrorBoundary } from '../common/ErrorBoundary';
-import { PWAInstallAction } from '../common/PWAInstallAction';
 
 interface NavItem {
   name: string;
@@ -369,7 +368,6 @@ export const AppLayout: React.FC = () => {
 
           {/* Công cụ bên phải Header */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <PWAInstallAction />
             {/* Nút chuyển theme Sáng / Tối */}
             <ThemeToggle />
 
