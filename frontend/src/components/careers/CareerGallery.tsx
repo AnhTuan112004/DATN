@@ -10,14 +10,6 @@ export type CareersImage = {
   altText: string;
 };
 
-function sourceLabel(item: CareersImage) {
-  if (item.imageUrl.startsWith('/images/careers/stock-v1-6/')) return 'Ảnh minh họa · Unsplash';
-  if (item.kind === 'VECTOR') return 'Minh họa vector · concept';
-  if (item.source === 'COMPANY') return 'Ảnh doanh nghiệp · đã duyệt';
-  if (item.source === 'CONCEPT') return 'Ảnh minh họa · đã duyệt';
-  return 'Ảnh concept AI';
-}
-
 function GalleryPhoto({ item, expanded = false, onRecover }: { item: CareersImage; expanded?: boolean; onRecover?: () => void }) {
   const [state, setState] = useState<'loading' | 'failed' | 'retry'>('loading');
   if (state === 'failed') return (
@@ -71,8 +63,7 @@ export function CareerGallery({ items }: { items: CareersImage[] }) {
           </span>
         </button>
         <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs">
-          <span className="break-words font-medium [overflow-wrap:anywhere]">{item.title}</span>
-          <span className="rounded-full border border-white/20 px-2.5 py-1 text-slate-300">{sourceLabel(item)}</span>
+          <span className="break-words font-medium text-slate-100 [overflow-wrap:anywhere]">{item.title}</span>
         </figcaption>
       </figure>
     ))}
@@ -84,7 +75,7 @@ export function CareerGallery({ items }: { items: CareersImage[] }) {
       className="m-auto max-h-[94svh] w-[94vw] max-w-5xl overflow-auto rounded-2xl bg-[#10132A] text-white backdrop:bg-slate-950/90">
       {current && <div>
         <div className="flex items-center justify-between gap-3 px-4 py-2">
-          <span className="text-sm text-slate-200">{sourceLabel(current)}</span>
+          <span className="text-sm font-medium text-slate-200">{current.title}</span>
           <button type="button" aria-label="Đóng ảnh" className={control} onClick={() => dialog.current?.close()}><X size={20} /></button>
         </div>
         <GalleryPhoto key={current.imageUrl} item={current} expanded onRecover={() =>

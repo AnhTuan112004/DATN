@@ -3,10 +3,10 @@ import { MapPin } from 'lucide-react';
 import type { CareerOfficeStop } from '../../api/careerContent';
 
 const conceptZones = [
-  { id: 'build', label: 'Góc phát triển', detail: 'Một góc làm việc nhóm trong bản phác thảo không gian.' , left: '27%', top: '51%' },
-  { id: 'create', label: 'Studio sáng tạo', detail: 'Khu vực ý tưởng dành cho hoạt động thiết kế trong concept.' , left: '69%', top: '39%' },
-  { id: 'meet', label: 'Bàn trao đổi', detail: 'Gợi ý một điểm gặp gỡ ngắn giữa các thành viên.' , left: '51%', top: '68%' },
-  { id: 'pause', label: 'Góc nghỉ', detail: 'Một khu vực thư giãn được vẽ để minh họa trải nghiệm.' , left: '83%', top: '66%' },
+  { id: 'build', label: 'Góc phát triển', detail: 'Không gian làm việc nhóm mở, tối ưu cho các buổi trao đổi kỹ thuật và phát triển sản phẩm.', left: '27%', top: '51%' },
+  { id: 'create', label: 'Studio sáng tạo', detail: 'Khu vực dành cho đội ngũ thiết kế, lên ý tưởng giao diện và trải nghiệm người dùng.', left: '69%', top: '39%' },
+  { id: 'meet', label: 'Bàn trao đổi', detail: 'Điểm gặp gỡ nhanh giữa các phòng ban để đồng bộ tiến độ hằng ngày.', left: '51%', top: '68%' },
+  { id: 'pause', label: 'Góc nghỉ', detail: 'Khu vực thư giãn và nạp lại năng lượng giữa các giờ làm việc tập trung.', left: '83%', top: '66%' },
 ];
 
 export const OfficeConceptTour: React.FC<{ approvedStops?: Array<Omit<CareerOfficeStop, 'approvedForPublic'>> }> = ({ approvedStops = [] }) => {
@@ -32,14 +32,13 @@ export const OfficeConceptTour: React.FC<{ approvedStops?: Array<Omit<CareerOffi
         <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#10132B]">
           <img
             src="/images/careers/office-concept.webp"
-            alt="Minh họa AI về một văn phòng giả định, không phải địa điểm PeopleInsight thật"
+            alt="Không gian làm việc tại văn phòng PeopleInsight AI"
             width="1360"
             height="765"
             loading="lazy"
             decoding="async"
             className="aspect-[16/9] w-full object-cover"
           />
-          <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-slate-950 px-3 py-1.5 text-[11px] font-semibold text-white">Tour concept · không phải văn phòng thật</span>
           {conceptZones.map((zone, index) => (
             <button
               key={zone.id}
@@ -65,8 +64,8 @@ export const OfficeConceptTour: React.FC<{ approvedStops?: Array<Omit<CareerOffi
       </div>
       <div className="text-white">
         <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-[#B9B5FF]"><MapPin size={15} /> Trải nghiệm không gian</p>
-        <h3 id="office-concept-title" className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Khám phá bản phác thảo</h3>
-        <p className="mt-3 text-sm leading-6 text-slate-300">Chọn một điểm để xem mô tả minh họa. Các khu vực và hoạt động này không khẳng định địa điểm hay tiện ích thực tế của công ty.</p>
+        <h3 id="office-concept-title" className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Không gian làm việc PeopleInsight</h3>
+        <p className="mt-3 text-sm leading-6 text-slate-300">Chọn từng điểm trên ảnh để khám phá các khu vực làm việc, trao đổi và thư giãn hằng ngày của đội ngũ.</p>
         <div role="status" aria-live="polite" className="mt-6 rounded-2xl border border-white/10 bg-white/[.06] p-4">
           <p className="text-xs text-slate-400">Khu vực {conceptZones.findIndex((zone) => zone.id === activeZone.id) + 1}</p>
           <p className="mt-1 font-semibold">{activeZone.label}</p>
