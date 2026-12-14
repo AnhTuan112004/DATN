@@ -24,6 +24,7 @@ import {
   LeaveRequest,
   Notification,
   AuditLog,
+  JobPosting,
 } from '../../src/models/index.js';
 import { runCompanyPayroll } from '../../src/services/payroll/payrollService.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
@@ -145,6 +146,40 @@ export const seedDatabase = async () => {
           { date: '2026-09-02', name: 'Ngày Quốc khánh Việt Nam' },
           { date: '2026-09-03', name: 'Nghỉ liền kề Ngày Quốc khánh' },
         ],
+        careerContent: {
+          newsArticles: [
+            {
+              title: 'PeopleInsight AI ra mắt bộ tính lương chuẩn pháp lý 2026 với biểu thuế 5 bậc mới',
+              slug: 'ra-mat-bo-tinh-luong-chuan-phap-ly-2026',
+              category: 'Sản phẩm',
+              excerpt: 'Tự động hóa 100% tính lương theo hai mốc chính sách năm 2026, áp dụng giảm trừ gia cảnh 15,5 triệu / 6,2 triệu đồng và khóa kỳ nguyên tử.',
+              body: 'Từ năm 2026, PeopleInsight AI chính thức vận hành công cụ tính lương tra cứu tham số động theo ngày hiệu lực, hỗ trợ đầy đủ 2 mốc trần BHXH/BHYT (46,8 triệu và 50,6 triệu đồng) cùng trần ăn ca miễn thuế mới.\n\nMỗi phiếu lương tách bạch rõ khối Thực nhận (Net) và khối Giải trình tính thuế TNCN giúp nhân viên dễ đối chiếu, đồng thời khóa kỳ lương nguyên tử để bảo vệ toàn vẹn dữ liệu.',
+              authorName: 'Ban Sản phẩm PeopleInsight',
+              status: 'PUBLISHED',
+              publishedAt: new Date('2026-10-05T09:00:00+07:00'),
+            },
+            {
+              title: 'Bảo vệ dữ liệu sinh trắc học chuẩn Nghị định 13/2023/NĐ-CP tại Kiosk FaceID',
+              slug: 'bao-ve-du-lieu-sinh-trac-hoc-kiosk-faceid',
+              category: 'Công nghệ',
+              excerpt: 'Kiến trúc xác thực 2 tầng kết hợp kiểm tra thực thể sống theo chuỗi thời gian và mã hóa vector AES-256-GCM, không lưu ảnh khuôn mặt thô.',
+              body: 'Hệ thống chấm công Kiosk FaceID của PeopleInsight AI được thiết kế đặt quyền riêng tư của nhân viên lên hàng đầu. Thay vì lưu ảnh khuôn mặt gốc, hệ thống chỉ lưu vector đặc trưng đã mã hóa AES-256-GCM.\n\nNhân viên có toàn quyền rút lại sự đồng ý sử dụng FaceID bất cứ lúc nào để xóa vĩnh viễn mẫu sinh trắc học và chuyển sang chấm công GPS.',
+              authorName: 'Khối Công nghệ & An toàn Thông tin',
+              status: 'PUBLISHED',
+              publishedAt: new Date('2026-10-12T10:30:00+07:00'),
+            },
+            {
+              title: 'Bên trong văn hóa làm việc minh bạch và linh hoạt tại PeopleInsight',
+              slug: 'van-hoa-lam-viec-minh-bach-linh-hoat',
+              category: 'Văn hóa',
+              excerpt: 'Cách 6 khối phòng ban phối hợp trên cùng một không gian số, rút ngắn thời gian xử lý đơn từ và tăng trải nghiệm gắn kết nhân viên.',
+              body: 'Tại Công ty Cổ phần Công nghệ PeopleInsight, sự minh bạch không chỉ là khẩu hiệu mà được hiện thực hóa ngay trong công cụ làm việc hằng ngày: từ Góc học tập hội nhập cho nhân sự mới đến Trợ lý HR AI giải đáp công – phép – lương theo đúng phân quyền.\n\nChúng tôi luôn chào đón những cộng sự yêu thích sản phẩm thực chất và tinh thần hợp tác cởi mở.',
+              authorName: 'Phòng Nhân sự (HR)',
+              status: 'PUBLISHED',
+              publishedAt: new Date('2026-10-20T14:00:00+07:00'),
+            },
+          ],
+        },
         employeeHub: {
           learningPaths: [
             {
@@ -708,6 +743,77 @@ export const seedDatabase = async () => {
         details: { description: 'Cập nhật chính sách thuế TNCN mới và trần bảo hiểm năm 2026.' },
       },
     ]);
+
+    const itDept = departmentMap.get('IT');
+    const hrDept = departmentMap.get('HR');
+    const salesDept = departmentMap.get('SALES');
+    const finDept = departmentMap.get('FIN');
+    const sampleJobs = [
+      {
+        companyId: company._id,
+        title: 'Kỹ sư Fullstack TypeScript & AI (Node.js / React)',
+        departmentId: itDept._id,
+        workDetails: {
+          mode: 'HYBRID',
+          location: 'Keangnam Landmark 72, Hà Nội',
+          growth: 'Tham gia thiết kế kiến trúc lõi, tối ưu hóa AI Agent & lộ trình lên Tech Lead trong 12–18 tháng.',
+        },
+        jobDescription: 'Phát triển các phân hệ cốt lõi của nền tảng PeopleInsight AI: quản trị nhân sự đa doanh nghiệp, chấm công FaceID thời gian thực và tích hợp trợ lý AI nội bộ.',
+        requirements: { skills: ['TypeScript', 'React', 'Node.js', 'MongoDB', 'REST API'], minYearsOfExp: 2, passingScore: 70 },
+        status: 'OPEN',
+        createdBy: hrMgr._id,
+      },
+      {
+        companyId: company._id,
+        title: 'Chuyên viên Nhân sự Tổng hợp & C&B (Payroll 2026)',
+        departmentId: hrDept._id,
+        workDetails: {
+          mode: 'ONSITE',
+          location: 'Keangnam Landmark 72, Hà Nội',
+          growth: 'Làm chủ quy trình vận hành lương thưởng chuẩn pháp lý 2026 và phát triển lên vị trí C&B Specialist / HRBP.',
+        },
+        jobDescription: 'Phụ trách vận hành kỳ công – phép, tính lương BHXH & Thuế TNCN 5 bậc mới, đồng thời đồng hành xây dựng chương trình hội nhập cho nhân sự mới.',
+        requirements: { skills: ['C&B', 'BHXH', 'Thuế TNCN', 'Excel', 'Luật Lao động'], minYearsOfExp: 1, passingScore: 70 },
+        status: 'OPEN',
+        createdBy: hrMgr._id,
+      },
+      {
+        companyId: company._id,
+        title: 'Chuyên viên Tư vấn Giải pháp Doanh nghiệp (B2B SaaS)',
+        departmentId: salesDept._id,
+        workDetails: {
+          mode: 'HYBRID',
+          location: 'Chi nhánh Cầu Giấy, Hà Nội',
+          growth: 'Thưởng doanh số minh bạch, được đào tạo bài bản về chuyển đổi số nhân sự và phát triển lên Account Executive.',
+        },
+        jobDescription: 'Tìm kiếm khách hàng doanh nghiệp vừa và lớn, trình bày demo trực tiếp hệ thống PeopleInsight AI và phối hợp với đội kỹ thuật triển khai giải pháp.',
+        requirements: { skills: ['B2B Sales', 'Tư vấn SaaS', 'Giao tiếp', 'Thuyết trình'], minYearsOfExp: 1, passingScore: 65 },
+        status: 'OPEN',
+        createdBy: hrMgr._id,
+      },
+      {
+        companyId: company._id,
+        title: 'Thực tập sinh Phân tích Dữ liệu & Machine Learning',
+        departmentId: finDept._id,
+        workDetails: {
+          mode: 'HYBRID',
+          location: 'Keangnam Landmark 72, Hà Nội',
+          growth: 'Có mentor 1-1 hướng dẫn trực tiếp trên bài toán dự báo thôi việc và tối ưu chi phí nhân sự; xét lên chính thức sau 3 tháng.',
+        },
+        jobDescription: 'Hỗ trợ chuẩn hóa tập dữ liệu nhân sự, đánh giá hiệu năng mô hình dự báo biến động nhân sự và xây dựng báo cáo trực quan cho Ban Giám đốc.',
+        requirements: { skills: ['Python', 'SQL', 'Machine Learning', 'Phân tích dữ liệu'], minYearsOfExp: 0, passingScore: 60 },
+        status: 'OPEN',
+        createdBy: hrMgr._id,
+      },
+    ];
+    for (const job of sampleJobs) {
+      const { companyId: _cid, ...jobFields } = job;
+      await JobPosting.findOneAndUpdate(
+        { companyId: company._id, title: job.title },
+        { $set: jobFields, $setOnInsert: { companyId: company._id } },
+        { upsert: true, new: true }
+      );
+    }
 
     console.log('\n=============================================================');
     console.log('🎉 [SEED HOÀN TẤT THÀNH CÔNG]');

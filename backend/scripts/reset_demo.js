@@ -16,6 +16,7 @@ import {
   Notification,
   AuditLog,
   FaceTemplate,
+  JobPosting,
 } from '../src/models/index.js';
 import { seedDatabase } from './seed/seed.js';
 
@@ -41,6 +42,7 @@ async function resetDemoSandbox() {
       User.deleteMany({}),
       Department.deleteMany({}),
       FaceTemplate.deleteMany({}),
+      JobPosting.deleteMany({}),
       Company.deleteMany({}),
     ]);
     console.log('✅ Đã dọn dẹp sạch sẽ 9 collections cốt lõi.');

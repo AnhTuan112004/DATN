@@ -466,22 +466,68 @@ export const LandingPage: React.FC = () => {
   };
 
   const chapters = [
-    { label: 'Khởi nguồn', title: 'Một bài toán thực tế', text: 'PeopleInsight AI gom các quy trình thường bị chia nhỏ giữa chấm công, đơn từ, lương và thông tin nội bộ.', background: '#635BFF', foreground: '#FFFFFF' },
-    { label: 'Khát vọng', title: 'Thông tin rõ ràng', text: 'Mỗi màn hình đặt dữ liệu và thao tác trong đúng phạm vi vai trò, để mọi người tập trung vào việc cần xử lý.', background: '#EEF2F7', foreground: '#0F172A' },
-    { label: 'Sáng tạo', title: 'AI hỗ trợ công việc', text: 'Công cụ AI giải thích và tổng hợp theo ngữ cảnh. Quyết định nhân sự và dữ liệu nhạy cảm vẫn theo quyền của người dùng.', background: '#0EA5E9', foreground: '#082F49' },
-    { label: 'Con người', title: 'Dành cho mọi vai trò', text: 'CEO, HR, quản lý và nhân viên có không gian làm việc riêng, từ điều hành đến tác vụ cá nhân hằng ngày.', background: '#0F172A', foreground: '#F8FAFC' },
-    { label: 'Tương lai', title: 'Cơ hội bắt đầu từ đây', text: 'Khám phá vị trí đang mở và đọc yêu cầu công việc trước khi gửi hồ sơ.', background: '#F6F8FC', foreground: '#0F172A' },
+    {
+      step: '01',
+      label: 'Khởi nguồn',
+      title: 'Một bài toán thực tế',
+      text: 'PeopleInsight AI gom các quy trình thường bị chia nhỏ giữa chấm công, đơn từ, lương và thông tin nội bộ vào cùng một không gian thống nhất.',
+      focus: 'Vận hành liền mạch',
+      highlights: [
+        'Chấm công FaceID 2 tầng & GPS Geofencing tại văn phòng',
+        'Luồng duyệt đơn từ 2 cấp tự động khấu trừ quỹ phép',
+        'Dữ liệu công – phép – lương đồng bộ theo thời gian thực',
+      ],
+    },
+    {
+      step: '02',
+      label: 'Khát vọng',
+      title: 'Thông tin rõ ràng, đúng thẩm quyền',
+      text: 'Mỗi màn hình đặt dữ liệu và thao tác trong đúng phạm vi vai trò, bảo vệ quyền riêng tư tuyệt đối để mọi người tập trung vào công việc.',
+      focus: 'Minh bạch & bảo mật',
+      highlights: [
+        'Cách ly dữ liệu doanh nghiệp (Multi-tenant Fail-Closed)',
+        'Mã hóa AES-256-GCM cho dữ liệu sinh trắc học theo NĐ 13',
+        'Phân quyền tách bạch giữa CEO, HR, Trưởng phòng và Nhân viên',
+      ],
+    },
+    {
+      step: '03',
+      label: 'Sáng tạo',
+      title: 'AI hỗ trợ đúng ngữ cảnh',
+      text: 'Trợ lý AI giải thích chính sách, tổng hợp công phép và dự báo rủi ro thôi việc. Số liệu lương thưởng nhạy cảm luôn được xử lý khép kín tại máy chủ nội bộ.',
+      focus: 'Trí tuệ nhân tạo có kiểm soát',
+      highlights: [
+        'Chatbot HR AI Phương án A — không gửi số liệu lương ra ngoài',
+        'Kho tri thức RAG tra cứu nội quy & chính sách tức thì',
+        'Mô hình Machine Learning dự báo rủi ro nghỉ việc minh bạch',
+      ],
+    },
+    {
+      step: '04',
+      label: 'Con người',
+      title: 'Thiết kế cho mọi vai trò',
+      text: 'Từ Ban Giám đốc theo dõi toàn cảnh đến nhân viên kiểm tra phiếu lương 2026 và học tập hội nhập — tất cả đều gọn gàng trên cả máy tính lẫn điện thoại.',
+      focus: 'Trải nghiệm nhân viên',
+      highlights: [
+        'Bảng lương chuẩn pháp lý 2026 với biểu thuế 5 bậc mới',
+        'Góc học tập & hội nhập giúp nhân sự mới nắm quy trình nhanh',
+        'Thông báo tức thì qua Socket.io khi đơn từ được phê duyệt',
+      ],
+    },
+    {
+      step: '05',
+      label: 'Tương lai',
+      title: 'Cơ hội bắt đầu từ đây',
+      text: 'Khám phá các vị trí đang mở theo từng phòng ban, đọc rõ yêu cầu công việc và gửi hồ sơ trực tiếp qua Application Studio.',
+      focus: 'Cùng nhau phát triển',
+      highlights: [
+        'Thông tin công việc, địa điểm & kỹ năng yêu cầu công khai rõ ràng',
+        'Gợi ý tự động từ CV (Smart Fill) giúp ứng tuyển trong 2 phút',
+        'Theo dõi tiến độ hồ sơ & lịch phỏng vấn trực tiếp trên Candidate Portal',
+      ],
+    },
   ];
-
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActiveChapter(Number((visible.target as HTMLElement).dataset.chapterIndex));
-    }, { threshold: [0.3, 0.55, 0.8], rootMargin: '-20% 0px -20% 0px' });
-    document.querySelectorAll<HTMLElement>('[data-chapter-index]').forEach((chapter) => observer.observe(chapter));
-    return () => observer.disconnect();
-  }, []);
+  const currentChapter = chapters[activeChapter] || chapters[0];
 
   useEffect(() => {
     const scene = heroSceneRef.current;
@@ -624,25 +670,98 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        <section id="story" className="scroll-mt-24">
-          <nav aria-label="Điều hướng câu chuyện" className="sticky top-[72px] z-30 overflow-x-auto bg-surface px-4 py-2 sm:px-6">
-            <div className="mx-auto flex min-w-max max-w-7xl gap-2 lg:min-w-0 lg:justify-between">
-              {chapters.map((chapter, index) => <button key={chapter.label} type="button" aria-current={activeChapter === index ? 'step' : undefined} onClick={() => { setActiveChapter(index); document.getElementById(`chapter-${index}`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${activeChapter === index ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2 hover:text-fg'}`}>{chapter.label}</button>)}
-              <a href="#jobs" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">Đến việc làm <ArrowRight size={15} className="ml-1" /></a>
-            </div>
-          </nav>
-          {chapters.map((chapter, index) => <article id={`chapter-${index}`} data-chapter-index={index} key={chapter.label} style={{ backgroundColor: chapter.background, color: chapter.foreground }} className="flex min-h-[82svh] scroll-mt-[128px] items-center px-6 py-20 sm:px-10 lg:min-h-[90svh] lg:px-[8vw]">
-            <div className="grid w-full grid-cols-12 items-end gap-6">
-              <div className="col-span-12 lg:col-span-7">
-                <p className="mb-6 text-lg font-semibold">{chapter.label}</p>
-                <h2 className="max-w-[14ch] font-display text-5xl font-semibold leading-[1.02] tracking-[-.035em] sm:text-6xl lg:text-[clamp(5rem,9vw,9rem)]">{chapter.title}</h2>
+        <section id="story" aria-labelledby="story-title" className="scroll-mt-24 bg-surface py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[.15em] text-primary">Câu chuyện PeopleInsight AI</p>
+                <h2 id="story-title" className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Hành trình xây dựng nền tảng nhân sự hiện đại</h2>
               </div>
-              <div className="col-span-12 flex flex-col items-start gap-7 lg:col-span-4 lg:col-start-9">
-                <p className="max-w-[38ch] text-lg leading-8">{chapter.text}</p>
-                {index === chapters.length - 1 && <a href="#jobs" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#635BFF] px-5 font-semibold text-white transition hover:brightness-110">Khám phá việc làm <ArrowRight size={17} /></a>}
-              </div>
+              <a href="#jobs" className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-xl border border-line px-4 text-sm font-semibold text-primary transition hover:bg-primary/5">
+                Đến việc làm <ArrowRight size={15} />
+              </a>
             </div>
-          </article>)}
+
+            <nav aria-label="Điều hướng câu chuyện" className="mt-8 flex flex-wrap gap-2">
+              {chapters.map((chapter, index) => (
+                <button
+                  key={chapter.label}
+                  type="button"
+                  aria-current={activeChapter === index ? 'step' : undefined}
+                  onClick={() => setActiveChapter(index)}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                    activeChapter === index
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'border border-line bg-bg text-muted hover:border-primary/40 hover:text-fg'
+                  }`}
+                >
+                  <span className={`text-xs font-mono ${activeChapter === index ? 'text-white/80' : 'text-primary'}`}>{chapter.step}</span>
+                  <span>{chapter.label}</span>
+                </button>
+              ))}
+            </nav>
+
+            <article className="mt-6 grid items-stretch gap-6 rounded-3xl border border-line bg-bg p-6 sm:p-10 lg:grid-cols-[1.15fr_.85fr]">
+              <div className="flex flex-col justify-between gap-6">
+                <div>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                    Chương {currentChapter.step} / 05 · {currentChapter.label}
+                  </span>
+                  <h3 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-fg sm:text-4xl">
+                    {currentChapter.title}
+                  </h3>
+                  <p className="mt-4 max-w-xl text-base leading-7 text-muted">
+                    {currentChapter.text}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveChapter((prev) => (prev === 0 ? chapters.length - 1 : prev - 1))}
+                      className="min-h-10 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-fg transition hover:border-primary/50"
+                    >
+                      ← Chương trước
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveChapter((prev) => (prev + 1) % chapters.length)}
+                      className="min-h-10 rounded-xl border border-line bg-surface px-3.5 text-sm font-semibold text-fg transition hover:border-primary/50"
+                    >
+                      Chương tiếp →
+                    </button>
+                  </div>
+                  <a href="#jobs" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:brightness-110">
+                    Khám phá việc làm <ArrowRight size={15} />
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-2xl bg-[#10132B] p-6 text-white sm:p-8">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[.16em] text-[#A9A4FF]">{currentChapter.focus}</p>
+                  <ul className="mt-5 space-y-3.5">
+                    {currentChapter.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-200">
+                        <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#A9A4FF]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-8">
+                  <div className="flex items-center justify-between text-xs text-slate-400">
+                    <span>Tiến trình câu chuyện</span>
+                    <span>{activeChapter + 1} / {chapters.length}</span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-[#A9A4FF] transition-all duration-300" style={{ width: `${((activeChapter + 1) / chapters.length) * 100}%` }} />
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
         </section>
 
         <section id="culture" aria-labelledby="culture-title" className="scroll-mt-24 bg-[#10132B] py-20 text-white sm:py-24">
@@ -880,8 +999,8 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface py-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="border-t border-line bg-surface pb-24 pt-10 sm:pb-12">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pr-48 lg:px-8 lg:pr-52">
           <span className="font-display font-semibold">PeopleInsight <span className="text-primary">AI</span></span>
           <span className="text-xs text-muted">Vị trí và thông tin tuyển dụng theo dữ liệu được công bố.</span>
           <a href="#top" className="inline-flex items-center gap-1 text-xs font-medium text-primary">Lên đầu trang <ArrowUpRight size={14} /></a>
