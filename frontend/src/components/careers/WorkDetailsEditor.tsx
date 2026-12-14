@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Biểu mẫu nhập hình thức làm việc (Onsite/Hybrid/Remote), địa điểm và lộ trình phát triển cho tin tuyển dụng.
+ */
 import { useState } from 'react';
 import { recruitmentApi, workModes, workModeLabel, type WorkDetails, type JobPosting } from '../../api/recruitment';
 

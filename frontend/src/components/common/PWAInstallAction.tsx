@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Nút "Cài ứng dụng" (PWA) và hướng dẫn cài đặt trên iOS/Android/Desktop.
+ */
 import React, { useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { usePWAInstall } from '../../context/PWAInstallContext';

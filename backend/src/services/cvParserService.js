@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Đọc tệp CV PDF/DOCX và trích xuất họ tên, email, số điện thoại, kỹ năng cho tính năng Smart Fill.
+ */
 import path from 'path';
 import fs from 'fs';
 import { createRequire } from 'module';

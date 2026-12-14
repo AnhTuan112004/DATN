@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Định tuyến API riêng cho Kiosk FaceID: lấy thông tin thiết bị, cấp challenge nonce 60s và xác thực 2 vector khuôn mặt.
+ */
 import express from 'express';
 import { z } from 'zod';
 import { authenticateKioskDevice } from '../middleware/kioskAuth.js';

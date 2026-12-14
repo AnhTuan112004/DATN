@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Hộp thoại cho phép người dùng tự đổi mật khẩu tài khoản hiện tại.
+ */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, Eye, EyeOff, X, CheckCircle2, KeyRound } from 'lucide-react';

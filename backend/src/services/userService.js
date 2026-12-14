@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Nghiệp vụ CRUD nhân sự, phân quyền xem lương, cập nhật hợp đồng/số dư phép và ghi nhật ký kiểm toán.
+ */
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';

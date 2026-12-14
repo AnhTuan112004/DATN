@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Hộp thoại gửi mã OTP qua email SMTP để đặt lại mật khẩu khi quên.
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, Mail, Eye, EyeOff, X, CheckCircle2, ArrowRight, ShieldCheck, KeyRound, RefreshCw } from 'lucide-react';

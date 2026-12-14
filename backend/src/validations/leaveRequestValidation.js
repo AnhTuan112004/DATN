@@ -1,3 +1,6 @@
+/**
+ * [Đơn từ 2 cấp] Lược đồ Zod .strict() kiểm tra ngày bắt đầu/kết thúc, loại đơn và lý do duyệt/từ chối đơn từ.
+ */
 import { z } from 'zod';
 import { LEAVE_REQUEST_TYPES, APPROVAL_STATUS } from '../config/constants.js';
 

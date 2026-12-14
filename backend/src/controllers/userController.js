@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Xử lý API danh sách/chi tiết nhân sự, cập nhật lương/vai trò qua Zod .strict() và bảo vệ projection ẩn dữ liệu nhạy cảm.
+ */
 import * as userService from '../services/userService.js';
 import { z } from 'zod';
 import {

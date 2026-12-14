@@ -1,3 +1,6 @@
+/**
+ * [ML Dự báo thôi việc] Biểu đồ tròn phân bổ tỷ trọng nhân sự theo 3 mức độ rủi ro nghỉ việc.
+ */
 import React from 'react';
 import {
   PieChart,

@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Khối trình chiếu giới thiệu sản phẩm PeopleInsight AI trên trang công khai.
+ */
 import { useState } from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import type { CareerProduct } from '../../api/careerContent';

@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trình soạn biểu ngữ chiến dịch tuyển dụng nổi bật trong trang quản trị Nội dung Web.
+ */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, FileImage, FileText, Plus, Save, Trash2 } from 'lucide-react';
 import { careerContentApi, type CareerCampaignBanner } from '../../api/careerContent';

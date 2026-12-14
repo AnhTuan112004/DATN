@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống Giao diện] Trang tra cứu hệ thống thiết kế (Design System V1.6): bảng màu, kiểu chữ, bộ minh họa và thành phần giao diện chuẩn.
+ */
 import React, { useMemo, useState } from 'react';
 import {
   Activity, BadgeCheck, Bell, BookOpenText, BriefcaseBusiness, Building2, CalendarClock, CalendarDays, ChartNoAxesCombined,

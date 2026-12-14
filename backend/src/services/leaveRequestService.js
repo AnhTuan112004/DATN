@@ -1,3 +1,6 @@
+/**
+ * [Đơn từ 2 cấp] Nghiệp vụ duyệt đơn 2 cấp và khấu trừ/hoàn quỹ phép nguyên tử (MongoDB Transaction / Atomic Precondition).
+ */
 import mongoose from 'mongoose';
 import { LeaveRequest } from '../models/LeaveRequest.js';
 import { User } from '../models/User.js';

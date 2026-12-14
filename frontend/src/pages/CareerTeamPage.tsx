@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trang giới thiệu chi tiết từng phòng ban trên cổng tuyển dụng công khai (/careers/teams/:teamId).
+ */
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';

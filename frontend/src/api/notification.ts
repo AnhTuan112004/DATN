@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API lấy danh sách thông báo và đánh dấu đã đọc.
+ */
 import { apiClient } from './client';
 import {
   NotificationItem,

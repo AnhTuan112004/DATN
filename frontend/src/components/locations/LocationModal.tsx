@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Hộp thoại thêm/sửa địa điểm văn phòng GPS (vĩ độ, kinh độ, bán kính hợp lệ).
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {

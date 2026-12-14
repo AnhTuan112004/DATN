@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API quản trị Kho Tri thức AI (RAG): tải lên và quản lý tài liệu nội quy.
+ */
 import { apiClient } from './client';
 
 export interface PolicyChunkItem {

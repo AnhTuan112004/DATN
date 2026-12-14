@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Hộp thoại xem trước mô hình 3D (.glb) trong trang Design System.
+ */
 import React, { PointerEvent, useEffect, useRef, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';

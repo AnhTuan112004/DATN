@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Thẻ tóm tắt hồ sơ và điểm sàng lọc AI của ứng viên trong trang Tuyển dụng AI.
+ */
 import { useState } from 'react';
 import { recruitmentApi, type Candidate, type JobPosting } from '../../api/recruitment';
 

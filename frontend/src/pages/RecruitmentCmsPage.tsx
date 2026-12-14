@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trang quản trị Nội dung Web & Tin tức (/recruitment-cms): chỉnh logo, ảnh văn hóa, phúc lợi, FAQ và xuất bản bài Newsroom.
+ */
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, FilePlus2, Globe2, Newspaper, Save, Trash2 } from 'lucide-react';
 import { careerContentApi } from '../api/careerContent';

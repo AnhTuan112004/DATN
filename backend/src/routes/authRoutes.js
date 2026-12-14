@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Định tuyến API đăng nhập, làm mới token (Rotation), đăng xuất, đổi mật khẩu và quên mật khẩu.
+ */
 import { Router } from 'express';
 import * as authController from '../controllers/authController.js';
 import { authenticate, optionalAuthenticate } from '../middleware/auth.js';

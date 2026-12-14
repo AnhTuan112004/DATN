@@ -1,3 +1,6 @@
+/**
+ * [Tải tệp & Bảo mật] Cấu hình Multer lưu tạm trong RAM để trích xuất thông tin CV (Smart Fill) không ghi xuống ổ đĩa.
+ */
 import multer from 'multer';
 import path from 'node:path';
 

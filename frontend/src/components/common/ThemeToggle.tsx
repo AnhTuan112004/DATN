@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Nút chuyển đổi giao diện sáng (Cloud White) và tối (Midnight AI).
+ */
 import React, { useState, useRef, useEffect } from 'react';
 import { Palette, Check, Sun, Moon } from 'lucide-react';
 

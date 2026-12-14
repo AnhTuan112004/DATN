@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Định tuyến API trò chuyện với Trợ lý HR AI (áp dụng giới hạn rate limit theo người dùng).
+ */
 import express from 'express';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';

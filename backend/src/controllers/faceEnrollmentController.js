@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Xử lý API HR lấy 3–5 mẫu khuôn mặt tại văn phòng và xóa vĩnh viễn mẫu sinh trắc học khi nhân viên rút đồng ý.
+ */
 import { getFaceStatus, enrollFace, revokeFaceConsent } from '../services/faceEnrollmentService.js';
 
 export const getFaceStatusHandler = async (req, res, next) => {

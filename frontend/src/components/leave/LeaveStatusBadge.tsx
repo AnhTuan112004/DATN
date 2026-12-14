@@ -1,3 +1,6 @@
+/**
+ * [Đơn từ 2 cấp] Nhãn màu hiển thị trạng thái duyệt đơn (Chờ Manager, Chờ HR, Đã duyệt, Từ chối).
+ */
 import React from 'react';
 import { ApprovalStatus } from '../../types/leave';
 import { Clock, ShieldCheck, CheckCircle2, XCircle, Ban } from 'lucide-react';

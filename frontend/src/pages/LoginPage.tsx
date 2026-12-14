@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Màn hình đăng nhập hệ thống hỗ trợ tài khoản demo 1-click cho Hội đồng chấm và khôi phục mật khẩu.
+ */
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

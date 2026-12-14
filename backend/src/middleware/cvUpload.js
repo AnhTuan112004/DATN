@@ -1,3 +1,6 @@
+/**
+ * [Tải tệp & Bảo mật] Cấu hình Multer nhận tệp CV ứng viên (PDF/DOC/DOCX tối đa 10MB) khi nộp hồ sơ công khai.
+ */
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';

@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API chấm công GPS/QR, lịch sử công và báo cáo chuyên cần.
+ */
 import { apiClient } from './client';
 import {
   GpsCheckInPayload,

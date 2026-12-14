@@ -1,3 +1,6 @@
+/**
+ * [Đào tạo & Hội nhập] Góc học tập nội bộ (/learning): hiển thị lộ trình đào tạo, mở bài giảng và lưu tiến độ hoàn thành của từng nhân viên.
+ */
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { companiesApi, type EmployeeHubData } from '../api/companies';

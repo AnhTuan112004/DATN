@@ -1,3 +1,6 @@
+/**
+ * [Vận hành tự động] Quét hợp đồng lao động sắp hết hạn (30/15/7 ngày) và gửi thông báo nhắc nhở tự động cho CEO & HR.
+ */
 import mongoose from 'mongoose';
 import { Company, User, Notification, AuditLog } from '../models/index.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';

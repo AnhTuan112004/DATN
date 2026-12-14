@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Hộp thoại tải lên và cắt ảnh đại diện cá nhân.
+ */
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Upload, Camera, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';

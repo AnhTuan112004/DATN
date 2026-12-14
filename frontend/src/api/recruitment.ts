@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API tuyển dụng AI (ATS), nộp CV công khai, Smart Fill và trợ lý PeopleAI Career.
+ */
 import { apiClient } from './client';
 
 export interface CandidateInterviewDetails {

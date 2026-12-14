@@ -1,3 +1,6 @@
+/**
+ * [Đơn từ 2 cấp] Quản lý đơn nghỉ phép, OT, WFH và giải trình công kèm quy trình duyệt 2 cấp (Trưởng phòng → HR).
+ */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { leaveApi } from '../api/leave';

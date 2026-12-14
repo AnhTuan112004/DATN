@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Xử lý API tải lên, liệt kê và xóa tài liệu nội quy trong Kho Tri thức AI (RAG).
+ */
 import { PolicyService } from '../services/policyService.js';
 import { CvParserService } from '../services/cvParserService.js';
 

@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Nghiệp vụ sinh và xác thực mã QR động có chữ ký HMAC-SHA256 chống quét lặp lại (Replay Attack).
+ */
 import crypto from 'crypto';
 import { z } from 'zod';
 import { Company, User, AttendanceLog, AuditLog, Department } from '../models/index.js';

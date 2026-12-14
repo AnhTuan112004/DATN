@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Lược đồ Zod .strict() chống Mass Assignment khi tạo/sửa hồ sơ nhân viên, đổi vai trò và cập nhật lương.
+ */
 import { z } from 'zod';
 import { ROLES } from '../config/constants.js';
 

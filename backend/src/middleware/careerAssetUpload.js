@@ -1,3 +1,6 @@
+/**
+ * [Tải tệp & Bảo mật] Cấu hình Multer tải ảnh doanh nghiệp cho Careers CMS có kiểm tra magic bytes chống giả mạo tệp.
+ */
 import multer from 'multer';
 
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;

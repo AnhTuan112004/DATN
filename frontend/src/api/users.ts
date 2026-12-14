@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API hồ sơ nhân sự, đổi vai trò, cấu hình lương và tải ảnh đại diện.
+ */
 import { apiClient } from './client';
 import {
   UsersResponse,

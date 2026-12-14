@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Xử lý API tải lên và quản lý hình ảnh doanh nghiệp đã duyệt cho Trang Tuyển dụng & Cổng nhân viên.
+ */
 import { z } from 'zod';
 import { AUDIT_ACTIONS } from '../config/constants.js';
 import { uploadCompanyAssetToCloudinary } from '../config/cloudinary.js';

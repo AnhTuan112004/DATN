@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Nghiệp vụ ATS tuyển dụng, đối chiếu kỹ năng CV, quản trị Careers/Newsroom CMS, Candidate Portal và trợ lý Career AI.
+ */
 import fs from 'fs';
 import path from 'path';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';

@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Danh sách ảnh văn hóa, đội ngũ và không gian làm việc hiển thị trên cổng công khai.
+ */
 const collection = [
   { group: 'team', id: 'wireframes', title: 'Nhóm thiết kế trao đổi trên bản phác thảo' },
   { group: 'team', id: 'engineering', title: 'Hai kỹ sư cùng rà soát sản phẩm' },

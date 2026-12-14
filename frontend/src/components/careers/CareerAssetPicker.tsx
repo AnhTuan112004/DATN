@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Bộ chọn/tải ảnh doanh nghiệp dùng trong các trang quản trị Nội dung Web & Cổng nhân viên.
+ */
 import { photoOptions } from './editorialPhotos';
 import React, { useRef, useState } from 'react';
 import { ImageUp, LoaderCircle } from 'lucide-react';

@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Tiếp nhận request đăng nhập, thiết lập/xóa httpOnly refresh cookie, xoay vòng token và quản lý tài khoản cá nhân.
+ */
 import {
   loginSchema,
   refreshTokenSchema,

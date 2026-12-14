@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Nghiệp vụ xây dựng cây phòng ban 2 cấp, kiểm tra trùng mã và ngăn xóa phòng ban còn nhân sự.
+ */
 import mongoose from 'mongoose';
 import { Department } from '../models/Department.js';
 import { User } from '../models/User.js';

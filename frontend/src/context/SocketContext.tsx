@@ -1,3 +1,6 @@
+/**
+ * [Thông báo & Real-time] Duy trì kết nối Socket.io theo phiên đăng nhập để nhận thông báo thời gian thực không cần tải lại trang.
+ */
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { getAccessToken } from '../api/client';

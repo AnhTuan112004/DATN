@@ -1,3 +1,6 @@
+/**
+ * [Thông báo & Kiểm toán] Xử lý API lấy danh sách thông báo, đánh dấu đã đọc và đồng bộ trạng thái thông báo.
+ */
 import * as notificationService from '../services/notificationService.js';
 import { z } from 'zod';
 

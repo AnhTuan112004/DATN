@@ -1,3 +1,6 @@
+/**
+ * [Bảng lương 2026] Điều phối chạy bảng lương toàn công ty, tạo snapshot tham số, khóa kỳ lương nguyên tử và xuất báo cáo Excel.
+ */
 import mongoose from 'mongoose';
 import { Company } from '../../models/Company.js';
 import { User } from '../../models/User.js';

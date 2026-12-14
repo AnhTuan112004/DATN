@@ -1,3 +1,6 @@
+/**
+ * [Tải tệp & Bảo mật] Cấu hình Multer tải tài liệu nội quy/chính sách (PDF/DOCX/TXT) lên Kho Tri thức AI (RAG).
+ */
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';

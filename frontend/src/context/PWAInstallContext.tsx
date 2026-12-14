@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Theo dõi trạng thái cài đặt PWA (standalone) và cung cấp nút cài đặt ứng dụng lên điện thoại/máy tính.
+ */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 type InstallChoice = { outcome: 'accepted' | 'dismissed'; platform: string };

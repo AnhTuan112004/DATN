@@ -1,3 +1,6 @@
+/**
+ * [Thông báo & Real-time] Chuông thông báo trên thanh đầu trang hiển thị số chưa đọc và danh sách thông báo tức thì.
+ */
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {

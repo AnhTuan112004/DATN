@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Mã hóa/giải mã AES-256-GCM vector khuôn mặt, lưu phiên bản model/chính sách đồng ý và xóa sạch mẫu sinh trắc học.
+ */
 import { z } from 'zod';
 import { FaceTemplate, User, AuditLog } from '../models/index.js';
 import { encryptDescriptors } from '../models/FaceTemplate.js';

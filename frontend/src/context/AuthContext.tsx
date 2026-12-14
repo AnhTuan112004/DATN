@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Quản lý trạng thái đăng nhập toàn cục, lưu thông tin người dùng hiện tại và kiểm tra phân quyền vai trò.
+ */
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, Role } from '../types/auth';
 import { authApi, setAccessToken, getAccessToken } from '../api/client';

@@ -1,3 +1,6 @@
+/**
+ * [Đơn từ 2 cấp] Nhãn màu phân loại đơn (Phép năm, Phép ốm, OT, WFH, Giải trình công).
+ */
 import React from 'react';
 import { LeaveRequestType } from '../../types/leave';
 import { Calendar, HeartPulse, Timer, Home, FileQuestion, FileText } from 'lucide-react';

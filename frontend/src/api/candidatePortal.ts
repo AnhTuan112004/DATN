@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API Cổng ứng viên (Candidate Portal): xác thực email, xem tiến độ và phản hồi lịch phỏng vấn.
+ */
 import axios from 'axios';
 
 export interface CandidatePortalApplication {

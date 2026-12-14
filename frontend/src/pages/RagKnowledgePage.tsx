@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Quản trị Kho Tri thức AI (RAG): tải lên tệp nội quy lao động PDF/DOCX để Trợ lý AI tra cứu chính xác.
+ */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   BookOpen,

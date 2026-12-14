@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Hiển thị sơ đồ cây phòng ban 2 cấp, trưởng phòng và danh sách thành viên từng bộ phận.
+ */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Building2,

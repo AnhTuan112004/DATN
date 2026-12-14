@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Xử lý API Chatbot HR AI: kiểm tra độ dài prompt, trích xuất userId/role từ JWT và trả về Markdown đã dựng sẵn.
+ */
 import { handleChatMessage } from '../ai/chat.service.js';
 import { analyzeDocument as analyzeDocService } from '../ai/document.service.js';
 

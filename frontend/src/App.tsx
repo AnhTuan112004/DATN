@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Bảng định tuyến toàn bộ ứng dụng: tách riêng web công khai (/careers, /newsroom) và ứng dụng nội bộ / PWA cài về.
+ */
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';

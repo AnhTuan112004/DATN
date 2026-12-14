@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Xử lý API chấm công GPS/QR, đăng ký FaceID, tổng hợp công tháng và chốt vắng mặt thủ công.
+ */
 import {
   processGpsCheckIn,
   getTodayAttendance,

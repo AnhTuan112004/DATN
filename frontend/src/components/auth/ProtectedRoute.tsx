@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Bảo vệ route nội bộ: kiểm tra đã đăng nhập và đúng vai trò RBAC trước khi hiển thị trang.
+ */
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';

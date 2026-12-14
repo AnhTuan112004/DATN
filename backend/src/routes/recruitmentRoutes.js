@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Định tuyến API tuyển dụng nội bộ (ATS, AI chấm CV, mời phỏng vấn) và cổng công khai (/careers, /newsroom, Candidate Portal).
+ */
 import express from 'express';
 import {
   getJobPostings,

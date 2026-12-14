@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trang chi tiết vị trí tuyển dụng (/careers/:slug) hiển thị mô tả công việc, kỹ năng yêu cầu và nút ứng tuyển nhanh.
+ */
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';

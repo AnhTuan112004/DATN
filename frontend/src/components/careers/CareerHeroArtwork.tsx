@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Đồ họa nền 3D quỹ đạo PeopleAI trên khối Hero trang công khai.
+ */
 import React from 'react';
 
 export const careerHeroArtworks: Array<{ id: string; name: string; colors: [string, string, string] }> = [

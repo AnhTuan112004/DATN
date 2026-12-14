@@ -1,3 +1,6 @@
+/**
+ * [Quản trị Doanh nghiệp] Xử lý API cấu hình thuế/bảo hiểm 2026, quản trị địa điểm GPS, Employee Hub CMS, Góc học tập và khảo sát nội bộ.
+ */
 import { z } from 'zod';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';

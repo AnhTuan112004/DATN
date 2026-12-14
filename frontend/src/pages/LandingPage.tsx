@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trang giới thiệu & Cổng tuyển dụng công khai (/careers): Hero, Câu chuyện 5 chương, Văn hóa, Đội nhóm, Việc làm & Application Studio.
+ */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {

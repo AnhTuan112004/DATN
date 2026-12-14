@@ -1,3 +1,6 @@
+/**
+ * [Quản trị Doanh nghiệp] Định tuyến API cấu hình tham số công ty 2026, địa điểm GPS, nội dung Careers CMS và Cổng nhân viên (Employee Hub).
+ */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';

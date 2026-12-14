@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Hộp thoại thêm mới nhân viên kèm phân phòng ban, vai trò và mức lương cơ bản.
+ */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, UserPlus, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';

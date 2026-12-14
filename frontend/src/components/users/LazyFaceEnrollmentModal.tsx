@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Vỏ tải lười (React.lazy) cho FaceEnrollmentModal giúp giảm dung lượng gói tải ban đầu.
+ */
 import React, { lazy, Suspense } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { UserItem } from '../../types/user';

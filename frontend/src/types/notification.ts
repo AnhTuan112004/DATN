@@ -1,3 +1,6 @@
+/**
+ * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Thông báo hệ thống real-time.
+ */
 export type NotificationType =
   | 'INTERVIEW_RESPONSE'
   | 'SYSTEM'

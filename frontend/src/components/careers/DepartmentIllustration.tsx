@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Hình minh họa mặc định cho từng khối phòng ban trên cổng tuyển dụng.
+ */
 import React from 'react';
 import { Boxes, ChartNoAxesCombined, Cpu, Headset, PenTool, UsersRound, WalletCards, Workflow } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';

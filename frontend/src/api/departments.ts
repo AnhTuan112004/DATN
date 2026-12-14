@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API cây phòng ban 2 cấp và quản lý thành viên phòng ban.
+ */
 import { apiClient } from './client';
 import { DepartmentItem } from '../types/user';
 

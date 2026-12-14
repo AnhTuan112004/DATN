@@ -1,3 +1,6 @@
+/**
+ * [ML Dự báo thôi việc] Bảng danh sách nhân sự kèm điểm rủi ro, phân loại mức độ và bộ lọc phòng ban.
+ */
 import React, { useState, useMemo } from 'react';
 import { Search, ChevronRight, Clock } from 'lucide-react';
 import { AnalyzedEmployee, RiskLevel } from '../../api/analytics';

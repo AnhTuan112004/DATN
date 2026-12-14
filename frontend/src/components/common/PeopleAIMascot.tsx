@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Biểu tượng linh vật trợ lý PeopleAI hiển thị trên widget và màn hình chào.
+ */
 import React from 'react';
 
 type MascotState = 'idle' | 'thinking' | 'responding' | 'success' | 'offline';

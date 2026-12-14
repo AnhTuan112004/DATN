@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Hàm gọi API trò chuyện với Trợ lý HR AI nội bộ.
+ */
 import { apiClient } from './client';
 
 export interface ChatApiResponseData {

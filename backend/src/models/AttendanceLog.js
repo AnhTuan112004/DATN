@@ -1,3 +1,6 @@
+/**
+ * [Cơ sở dữ liệu (11 Collections)] Collection 5/11 (attendanceLogs): nhật ký chấm công vào/ra ca (FACE/GPS/QR), thiết bị Kiosk, tọa độ và giờ làm thêm.
+ */
 import mongoose from 'mongoose';
 import { ATTENDANCE_METHODS, ATTENDANCE_STATUS } from '../config/constants.js';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';

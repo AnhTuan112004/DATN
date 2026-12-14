@@ -1,3 +1,6 @@
+/**
+ * [Thông báo & Kiểm toán] Định tuyến API danh sách thông báo, đánh dấu đã đọc và đếm số thông báo chưa đọc.
+ */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import * as notificationController from '../controllers/notificationController.js';

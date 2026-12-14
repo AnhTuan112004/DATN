@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Nghiệp vụ đối khớp 1:N khuôn mặt bằng 2 vector (V_start, V_end), kiểm tra biên an toàn 0.15 và khóa tạm sau 5 lần sai.
+ */
 import { Company, User, FaceTemplate, AttendanceLog, Department } from '../models/index.js';
 import { verifyAndConsumeNonce } from './kioskChallengeService.js';
 import { verifyLivenessContinuity, matchFace1ToN } from './faceMatchingService.js';

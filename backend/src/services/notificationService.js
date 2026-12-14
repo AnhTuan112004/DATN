@@ -1,3 +1,6 @@
+/**
+ * [Thông báo & Kiểm toán] Tạo, lưu trữ và phát thông báo real-time qua Socket.io khi có đơn từ, chấm công hoặc lịch phỏng vấn mới.
+ */
 import mongoose from 'mongoose';
 import { Notification } from '../models/Notification.js';
 import { User } from '../models/User.js';

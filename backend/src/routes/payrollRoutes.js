@@ -1,3 +1,6 @@
+/**
+ * [Bảng lương 2026] Định tuyến API tính lương hàng loạt, xem phiếu lương cá nhân, xuất Excel và khóa kỳ lương nguyên tử.
+ */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';

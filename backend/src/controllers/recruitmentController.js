@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Xử lý toàn bộ API tuyển dụng nội bộ, công khai (/careers, /newsroom), Smart Fill CV và trợ lý PeopleAI Career.
+ */
 import { RecruitmentService } from '../services/recruitmentService.js';
 import { z } from 'zod';
 import { config } from '../config/env.js';

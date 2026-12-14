@@ -1,3 +1,6 @@
+/**
+ * [Cơ sở dữ liệu (11 Collections)] Collection 4/11 (departments): cơ cấu cây phòng ban 2 cấp gắn với trưởng phòng (managerId).
+ */
 import mongoose from 'mongoose';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';
 

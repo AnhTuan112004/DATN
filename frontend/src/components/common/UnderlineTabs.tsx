@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Thanh tab gạch chân tái sử dụng cho các trang quản trị nhiều mục.
+ */
 import React from 'react';
 
 export interface TabItem<T extends string = string> {

@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Lược đồ Zod .strict() kiểm tra dữ liệu đầu vào cho đăng nhập, đổi mật khẩu và khôi phục mật khẩu.
+ */
 import { z } from 'zod';
 
 export const loginSchema = z.object({

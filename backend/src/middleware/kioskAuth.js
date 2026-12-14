@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Xác thực Kiosk Token băm SHA-256 qua Header cho máy chấm công sảnh và khởi tạo ngữ cảnh tenantStore.
+ */
 import crypto from 'crypto';
 import { Company } from '../models/Company.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';

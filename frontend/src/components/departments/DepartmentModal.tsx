@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Hộp thoại tạo mới và chỉnh sửa thông tin phòng ban, phòng ban cha và trưởng phòng.
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Building2, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';

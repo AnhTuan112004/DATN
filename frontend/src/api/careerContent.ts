@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API quản trị và hiển thị nội dung Website công khai (Careers CMS & Newsroom).
+ */
 import { apiClient } from './client';
 
 export interface CareerNewsArticle {

@@ -1,4 +1,7 @@
 /**
+ * [Tiện ích dùng chung] Bảng màu đại diện nhất quán cho từng khối phòng ban trên giao diện và biểu đồ.
+ */
+/**
  * Department Identity Colors
  * Colors strictly chosen from non-status palettes (sky, cyan, violet, stone, zinc)
  * to avoid colliding with status semantics (emerald = approved, amber = pending, rose = rejected/high-risk).

@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Điểm khởi chạy máy chủ Express + Socket.io, kết nối MongoDB và kích hoạt lịch trình Cron Job.
+ */
 import http from 'http';
 import { initSocketServer } from './socket.js';
 import { createApp } from './app.js';

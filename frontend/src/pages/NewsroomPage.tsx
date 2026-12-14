@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trang Tin tức & Bản tin doanh nghiệp công khai (/newsroom) kèm bộ lọc chuyên mục và trang đọc bài viết.
+ */
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Newspaper, RefreshCw } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';

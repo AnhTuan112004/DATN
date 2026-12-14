@@ -1,3 +1,6 @@
+/**
+ * [Bảng lương 2026] Xử lý API chạy tính lương 2026, xem chi tiết phiếu lương, xuất file Excel và khóa sổ kỳ lương.
+ */
 import * as payrollService from '../services/payroll/payrollService.js';
 
 /**

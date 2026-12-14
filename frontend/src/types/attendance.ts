@@ -1,3 +1,6 @@
+/**
+ * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Nhật ký chấm công, Phương thức (FACE/GPS/QR) và tổng hợp công.
+ */
 export interface GpsCheckInPayload {
   latitude: number;
   longitude: number;

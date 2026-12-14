@@ -1,3 +1,6 @@
+/**
+ * [ML Dự báo thôi việc] Biểu đồ trọng số 6 đặc trưng định lượng ảnh hưởng đến quyết định dự báo của mô hình ML.
+ */
 import React from 'react';
 import {
   BarChart,

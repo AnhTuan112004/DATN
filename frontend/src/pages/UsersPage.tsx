@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Quản lý danh sách 50+ nhân sự, tìm kiếm/lọc theo phòng ban, thêm nhân viên, đăng ký FaceID và xem hồ sơ chi tiết.
+ */
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {

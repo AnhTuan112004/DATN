@@ -1,3 +1,6 @@
+/**
+ * [Vận hành tự động] Lịch trình Cron Job nội bộ: (1) 08:00 nhắc hợp đồng sắp hết hạn, (2) 23:59 chốt vắng mặt ABSENT theo từng công ty.
+ */
 import cron from 'node-cron';
 import { runAllCompaniesContractReminders } from '../services/contractReminderService.js';
 import { runAllCompaniesAbsentCheck } from '../services/absentAttendanceService.js';

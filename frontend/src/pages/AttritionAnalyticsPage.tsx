@@ -1,3 +1,6 @@
+/**
+ * [ML Dự báo thôi việc] Trang phân tích & dự báo rủi ro nghỉ việc bằng mô hình Machine Learning (6 đặc trưng định lượng chuẩn IBM HR).
+ */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   TrendingDown,

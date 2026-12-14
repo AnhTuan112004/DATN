@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Thư viện ảnh văn hóa & không gian doanh nghiệp kèm hộp thoại xem ảnh phóng lớn (Lightbox).
+ */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react';
 

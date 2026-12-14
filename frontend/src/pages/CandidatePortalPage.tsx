@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Cổng ứng viên (/candidate-portal): tra cứu tiến độ hồ sơ, tải lịch phỏng vấn (.ics) và kiểm tra camera/micro.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, Download, FileText, LockKeyhole, LogOut, Plus, RefreshCw, Send, Trash2, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';

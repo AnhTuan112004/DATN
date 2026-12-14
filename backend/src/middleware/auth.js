@@ -1,3 +1,6 @@
+/**
+ * [Bảo mật & Multi-tenant] Xác thực JWT Access Token, kiểm tra phiên hợp lệ và khởi tạo ngữ cảnh tenantStore.run theo companyId.
+ */
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';

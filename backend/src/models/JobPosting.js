@@ -1,3 +1,6 @@
+/**
+ * [Cơ sở dữ liệu (11 Collections)] Collection 11/11 (jobPostings - P1): tin tuyển dụng công khai, danh sách ứng viên nhúng, điểm AI sàng lọc và lịch phỏng vấn.
+ */
 import mongoose from 'mongoose';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';
 

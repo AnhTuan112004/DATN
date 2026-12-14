@@ -1,3 +1,6 @@
+/**
+ * [Bảo mật & Multi-tenant] Plugin Mongoose cách ly đa doanh nghiệp (Fail-Closed) bằng AsyncLocalStorage: tự gán & khóa bất biến companyId cho cả đọc và ghi.
+ */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import mongoose from 'mongoose';
 

@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Trình phát hoạt ảnh Lottie nhẹ dùng trong trang Design System và trạng thái tương tác.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import type { AnimationItem } from 'lottie-web';
 import { Pause, Play } from 'lucide-react';

@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API đăng ký mẫu khuôn mặt, xóa dữ liệu sinh trắc học và chấm công Kiosk FaceID.
+ */
 import { apiClient } from './client';
 import { FaceStatusResponse, EnrollFacePayload, EnrollFaceResponse } from '../types/face';
 

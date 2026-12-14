@@ -1,3 +1,6 @@
+/**
+ * [Đơn từ 2 cấp] Hộp thoại tạo đơn nghỉ phép, OT, WFH hoặc giải trình quên chấm công.
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../context/AuthContext';

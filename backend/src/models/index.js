@@ -1,3 +1,6 @@
+/**
+ * [Cơ sở dữ liệu (11 Collections)] Điểm xuất tập trung toàn bộ 11 Mongoose models chuẩn v6.1 FINAL FREEZE.
+ */
 // 9 Collections P0 (Cốt lõi)
 export { Company } from './Company.js';
 export { User } from './User.js';

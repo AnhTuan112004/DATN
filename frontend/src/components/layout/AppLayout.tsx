@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Khung giao diện chính của hệ thống nội bộ gồm thanh menu bên trái (Sidebar), thanh trên cùng, thông báo và Trợ lý AI nổi.
+ */
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {

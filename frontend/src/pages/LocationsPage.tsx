@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Quản lý danh sách văn phòng & tọa độ GPS Geofencing hợp lệ (bán kính chấm công).
+ */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   MapPin,

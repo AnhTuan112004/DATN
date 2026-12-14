@@ -1,3 +1,6 @@
+/**
+ * [ML Dự báo thôi việc] Hộp thoại giải thích chi tiết các yếu tố gây rủi ro nghỉ việc của từng nhân viên và gợi ý giữ chân.
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {

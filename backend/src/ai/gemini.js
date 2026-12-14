@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Quản lý bể chứa luân phiên 5 Gemini API Keys (Round-Robin Pool) và cơ chế tự động fallback model khi gặp lỗi 429/5xx.
+ */
 import { GoogleGenAI } from '@google/genai';
 import { config } from '../config/env.js';
 

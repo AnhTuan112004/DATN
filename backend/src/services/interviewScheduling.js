@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Chuẩn hóa lịch hẹn phỏng vấn, sinh tệp lịch .ics và quản lý trạng thái xác nhận của ứng viên.
+ */
 const VIETNAM_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const DEFAULT_DURATION_MINUTES = 60;
 

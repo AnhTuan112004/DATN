@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Cấu hình ứng dụng Express: Helmet, CORS, Cookie Parser, Rate Limiter, định tuyến toàn bộ API và bộ xử lý lỗi toàn cục.
+ */
 import path from 'path';
 import express from 'express';
 import cors from 'cors';

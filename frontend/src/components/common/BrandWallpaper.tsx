@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Nền đồ họa thương hiệu cho màn hình đăng nhập và các khối điểm nhấn.
+ */
 import React from 'react';
 
 export type BrandWallpaperVariant = 'midnight' | 'cloud' | 'lavender' | 'ocean' | 'teal' | 'rose' | 'amber' | 'forest' | 'ice' | 'plum' | 'coral' | 'sky';

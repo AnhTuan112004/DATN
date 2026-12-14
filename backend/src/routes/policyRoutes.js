@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Định tuyến API quản trị Kho Tri thức AI (RAG): tải tài liệu nội quy, xem và xóa đoạn tri thức.
+ */
 import express from 'express';
 import multer from 'multer';
 import {

@@ -1,3 +1,6 @@
+/**
+ * [ML Dự báo thôi việc] Biểu đồ cột so sánh tỷ lệ rủi ro nghỉ việc trung bình giữa các phòng ban.
+ */
 import React from 'react';
 import {
   BarChart,

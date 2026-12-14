@@ -1,3 +1,6 @@
+/**
+ * [Quản trị Doanh nghiệp] Lược đồ Zod .strict() kiểm tra tham số thuế/bảo hiểm 2026, ca làm việc và địa điểm GPS.
+ */
 import { z } from 'zod';
 
 export const locationSchema = z.object({

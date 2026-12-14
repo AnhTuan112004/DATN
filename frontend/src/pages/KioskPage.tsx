@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Màn hình Kiosk điểm danh toàn màn hình tích hợp MediaPipe Liveness 2 tầng và đối khớp vector khuôn mặt.
+ */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as faceapi from '@vladmandic/face-api';

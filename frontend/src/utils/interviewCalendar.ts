@@ -1,3 +1,6 @@
+/**
+ * [Tiện ích dùng chung] Tiện ích tạo tệp lịch hẹn phỏng vấn chuẩn iCalendar (.ics) để ứng viên thêm vào Google/Outlook Calendar.
+ */
 export type InterviewCalendarDetails = {
   jobId: string;
   candidateId: string;

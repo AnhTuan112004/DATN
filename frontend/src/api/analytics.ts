@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API phân tích & dự báo rủi ro thôi việc (ML Retention).
+ */
 import { apiClient } from './client';
 
 export interface PrimaryRiskFactor {

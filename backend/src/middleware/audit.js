@@ -1,3 +1,6 @@
+/**
+ * [Thông báo & Kiểm toán] Middleware tự động ghi nhận nhật ký kiểm toán (AuditLog) cho các hành động quản trị nhạy cảm.
+ */
 import { AuditLog } from '../models/AuditLog.js';
 
 /**

@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Khởi tạo Axios instance, tự động đính kèm Access Token và xoay vòng Refresh Token khi gặp lỗi 401.
+ */
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { AuthResponse, RefreshResponse, User } from '../types/auth';
 

@@ -1,4 +1,7 @@
-﻿import React, { useEffect, useState } from 'react';
+/**
+ * [Đào tạo & Hội nhập] Trang quản trị Nội dung Cổng nhân viên (/employee-hub-cms): tạo sự kiện, tài liệu hội nhập, lộ trình học tập và khảo sát.
+ */
+import React, { useEffect, useState } from 'react';
 import { BookOpen, CalendarDays, Clock3, GraduationCap, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { companiesApi, EmployeeHubAdminData, EmployeeHubContent } from '../api/companies';
 import { CareerAssetPicker } from '../components/careers/CareerAssetPicker';

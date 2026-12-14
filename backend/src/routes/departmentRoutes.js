@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Định tuyến API cây phòng ban 2 cấp, thêm/sửa/xóa phòng ban và gán trưởng phòng.
+ */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';

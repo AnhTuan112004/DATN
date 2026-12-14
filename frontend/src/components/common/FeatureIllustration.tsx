@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Thành phần hiển thị minh họa vector cho các tính năng cốt lõi.
+ */
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 

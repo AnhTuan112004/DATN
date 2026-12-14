@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Biểu đồ chấm phân bổ nhân sự trực quan (dùng trên trang Dự báo thôi việc & Tổng quan).
+ */
 import React, { useState } from 'react';
 
 export type DotStatus = 'present' | 'late' | 'leave' | 'absent';

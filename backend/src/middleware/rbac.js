@@ -1,3 +1,6 @@
+/**
+ * [Bảo mật & Multi-tenant] Kiểm soát phân quyền theo vai trò (CEO, HR_MANAGER, MANAGER, EMPLOYEE) và hàm canAccess() chống lỗ hổng IDOR.
+ */
 import { ROLES, AUDIT_ACTIONS } from '../config/constants.js';
 import { AuditLog } from '../models/AuditLog.js';
 

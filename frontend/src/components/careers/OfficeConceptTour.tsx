@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Khối tham quan tương tác 4 khu vực không gian làm việc trên trang giới thiệu công ty.
+ */
 import React, { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import type { CareerOfficeStop } from '../../api/careerContent';

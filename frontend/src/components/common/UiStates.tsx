@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Các trạng thái giao diện chuẩn: đang tải (Skeleton/Spinner), danh sách trống và thông báo lỗi.
+ */
 import React from 'react';
 import { Inbox } from 'lucide-react';
 

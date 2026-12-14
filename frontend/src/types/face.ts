@@ -1,3 +1,6 @@
+/**
+ * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Trạng thái đăng ký sinh trắc học và phản hồi Kiosk FaceID.
+ */
 export interface FaceConsentInfo {
   hasConsent: boolean;
   consentTimestamp: string;

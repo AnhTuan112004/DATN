@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Hiển thị phản hồi Markdown từ Chatbot AI có lọc DOMPurify chống tấn công XSS.
+ */
 import React, { useMemo } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';

@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Công cụ kiểm tra camera và micro cho ứng viên trên Candidate Portal trước buổi phỏng vấn trực tuyến.
+ */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Mic, Square } from 'lucide-react';
 

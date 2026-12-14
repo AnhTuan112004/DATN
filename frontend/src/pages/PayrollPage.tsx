@@ -1,3 +1,6 @@
+/**
+ * [Bảng lương 2026] Quản trị bảng lương chuẩn pháp lý 2026 (5 bậc thuế mới), tính lương tự động, khóa kỳ, xuất Excel và xem phiếu lương cá nhân.
+ */
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';

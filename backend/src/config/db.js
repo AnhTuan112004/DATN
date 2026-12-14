@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Kết nối MongoDB Mongoose và bật mongoose.set("sanitizeFilter", true) chống tấn công NoSQL Injection.
+ */
 import mongoose from 'mongoose';
 import { config } from './env.js';
 

@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Xác thực cookie phiên riêng cho ứng viên truy cập Candidate Portal xem tiến độ hồ sơ & lịch phỏng vấn.
+ */
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';

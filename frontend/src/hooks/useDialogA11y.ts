@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Custom hook hỗ trợ truy cập bàn phím (bẫy Focus, phím Esc) cho các cửa sổ hộp thoại Modal.
+ */
 import { RefObject, useEffect, useRef } from 'react';
 
 const activeDialogStack: symbol[] = [];

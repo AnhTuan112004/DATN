@@ -1,3 +1,6 @@
+/**
+ * [Tải tệp & Bảo mật] Cấu hình Multer tải ảnh đại diện nhân viên an toàn (kiểm tra định dạng MIME & giới hạn dung lượng).
+ */
 import multer from 'multer';
 
 // Sử dụng memoryStorage để tránh lưu tệp thô tạm thời lên đĩa server (bảo mật & tối ưu I/O)

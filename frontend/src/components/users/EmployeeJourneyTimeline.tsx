@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Dòng thời gian hành trình công tác và hợp đồng của nhân viên.
+ */
 import React from 'react';
 import { BriefcaseBusiness, CalendarDays, CircleCheck } from 'lucide-react';
 import type { Contract } from '../../types/user';

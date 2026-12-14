@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trợ lý công khai PeopleAI Career giải đáp câu hỏi tuyển dụng (tách biệt hoàn toàn với dữ liệu nội bộ).
+ */
 import React, { useCallback, useState } from 'react';
 import { ArrowUpRight, Send, Sparkles, X } from 'lucide-react';
 import { careerContentApi, type PublicCareerAssistantResponse } from '../../api/careerContent';

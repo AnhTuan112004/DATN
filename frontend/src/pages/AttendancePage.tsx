@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Trang chấm công GPS Geofencing cho nhân viên và bảng theo dõi nhật ký vào/ra ca toàn công ty.
+ */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   MapPin,

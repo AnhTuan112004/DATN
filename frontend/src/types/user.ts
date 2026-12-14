@@ -1,3 +1,6 @@
+/**
+ * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Hồ sơ nhân sự, Hợp đồng, Quỹ phép, Cấu hình lương và Phòng ban.
+ */
 import { Role } from './auth';
 
 export type ContractType = 'PROBATION' | 'DEFINITE' | 'INDEFINITE';

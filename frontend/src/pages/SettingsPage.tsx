@@ -1,3 +1,6 @@
+/**
+ * [Quản trị Doanh nghiệp] Cấu hình tham số động của doanh nghiệp: ca làm việc, ngày lễ 2026, trần BHXH/ăn ca và biểu thuế TNCN 5 bậc.
+ */
 import React, { useState, useEffect } from 'react';
 import {
   SlidersHorizontal,

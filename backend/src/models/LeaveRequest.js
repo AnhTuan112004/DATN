@@ -1,3 +1,6 @@
+/**
+ * [Cơ sở dữ liệu (11 Collections)] Collection 6/11 (leaveRequests): đơn nghỉ phép, OT, WFH, giải trình công kèm lịch sử duyệt cố định 2 cấp (Manager → HR).
+ */
 import mongoose from 'mongoose';
 import { LEAVE_REQUEST_TYPES, APPROVAL_STATUS } from '../config/constants.js';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';

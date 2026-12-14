@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Ranh giới bắt lỗi React toàn cục ngăn trắng trang khi có ngoại lệ giao diện.
+ */
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertCircle, RefreshCw, Home } from 'lucide-react';
 

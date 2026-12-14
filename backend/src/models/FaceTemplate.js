@@ -1,3 +1,6 @@
+/**
+ * [Cơ sở dữ liệu (11 Collections)] Collection 3/11 (faceTemplates): lưu vector sinh trắc học đã mã hóa AES-256-GCM, tách riêng để xóa ngay khi rút đồng ý theo NĐ 13.
+ */
 import mongoose from 'mongoose';
 import crypto from 'crypto';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';

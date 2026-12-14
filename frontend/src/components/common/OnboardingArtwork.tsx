@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Bộ hình minh họa nghệ thuật cho Góc học tập và quy trình hội nhập.
+ */
 import React from 'react';
 import { BadgeCheck, Building2, Fingerprint, GraduationCap, HeartPulse, MapPin, MessageCircle, ScrollText, Sparkles, UserRoundCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';

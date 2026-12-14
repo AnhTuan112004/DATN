@@ -1,3 +1,6 @@
+/**
+ * [Chatbot HR AI & RAG] Trích xuất văn bản từ tài liệu PDF/DOCX/TXT và chia đoạn (chunking) phục vụ Kho Tri thức AI (RAG).
+ */
 import mammoth from 'mammoth';
 import * as XLSX from 'xlsx';
 import { getGeminiClient, getActiveModelName, executeWithKeyRotation } from './gemini.js';

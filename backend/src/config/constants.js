@@ -1,3 +1,6 @@
+/**
+ * [Hệ thống cốt lõi] Định nghĩa hằng số nghiệp vụ chuẩn v6.1: vai trò RBAC, trạng thái chấm công, trạng thái duyệt đơn 2 cấp và mã AuditLog.
+ */
 export const ROLES = {
   CEO: 'CEO',
   HR_MANAGER: 'HR_MANAGER',

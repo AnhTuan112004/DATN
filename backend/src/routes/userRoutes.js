@@ -1,3 +1,6 @@
+/**
+ * [Nhân sự & Phòng ban] Định tuyến API quản lý hồ sơ 50+ nhân sự, cấu hình lương, đổi vai trò, tải avatar và đăng ký FaceID.
+ */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { authorize, requireRoles, RESOURCES, ACTIONS } from '../middleware/rbac.js';

@@ -1,3 +1,6 @@
+/**
+ * [Giao diện dùng chung] Biểu tượng quả cầu AI động của trợ lý PeopleAI (trạng thái nghỉ / đang phản hồi).
+ */
 import React from 'react';
 
 export type PeopleAIOrbState = 'idle' | 'listening' | 'thinking' | 'responding' | 'success' | 'error' | 'offline' | 'connected';

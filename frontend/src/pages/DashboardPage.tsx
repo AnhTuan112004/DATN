@@ -1,3 +1,6 @@
+/**
+ * [Tổng quan & Điều hành] Bảng điều khiển chính (/) hiển thị KPI tổng quan theo vai trò, biểu đồ chuyên cần, đơn chờ duyệt và sự kiện nội bộ.
+ */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {

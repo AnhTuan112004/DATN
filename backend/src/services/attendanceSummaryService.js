@@ -1,3 +1,6 @@
+/**
+ * [Chấm công & FaceID Kiosk] Tổng hợp công thực tế, số lần đi muộn, giờ OT và biểu đồ chuyên cần theo ngày/tháng.
+ */
 import mongoose from 'mongoose';
 import { AttendanceLog, User } from '../models/index.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';

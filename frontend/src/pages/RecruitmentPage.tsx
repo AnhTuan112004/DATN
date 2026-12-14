@@ -1,3 +1,6 @@
+/**
+ * [Tuyển dụng & Cổng công khai] Trang Tuyển dụng AI (/recruitment): đăng tin tuyển dụng, sàng lọc CV bằng AI và lên lịch phỏng vấn ứng viên.
+ */
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';

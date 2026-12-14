@@ -1,3 +1,6 @@
+/**
+ * [Xác thực & Phiên] Hộp thoại cho phép nhân viên cập nhật thông tin liên hệ cá nhân.
+ */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { UserCheck, X, CheckCircle2, AlertCircle, Loader2, Phone, User as UserIcon } from 'lucide-react';

@@ -1,3 +1,6 @@
+/**
+ * [Quản trị Doanh nghiệp] Nghiệp vụ cập nhật cấu hình công ty 2026, địa điểm GPS, nội dung Cổng nhân viên, tiến độ học tập và khảo sát.
+ */
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Company } from '../models/Company.js';

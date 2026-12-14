@@ -1,3 +1,6 @@
+/**
+ * [Tầng gọi API] Các hàm gọi API tính lương 2026, xem phiếu lương, khóa kỳ và tải file Excel.
+ */
 import { apiClient } from './client';
 import { PayrollRecord } from '../types/payroll';
 

@@ -1,3 +1,6 @@
+/**
+ * [Đào tạo & Hội nhập] Danh sách lộ trình & bài học kèm bộ lọc tiến độ và nút đánh dấu "Hoàn thành" trong Góc học tập.
+ */
 import { useState } from 'react';
 import { ArrowUpRight, Check, Search } from 'lucide-react';
 import { companiesApi, type EmployeeHubData } from '../../api/companies';
