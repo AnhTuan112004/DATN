@@ -7,11 +7,28 @@ import autoprefixer from 'autoprefixer';
 export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-router-dom'],
+    // [nat] Pre-bundle toàn bộ thư viện dùng bởi các trang lazy-load ngay khi khởi động để Vite không tối ưu lại React giữa chừng gây lỗi null useState
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+      'react-router-dom',
+      'axios',
+      'lucide-react',
+      'recharts',
+      'socket.io-client',
+      'marked',
+      'dompurify',
+      'xlsx',
+    ],
   },
   resolve: {
     dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
     alias: {
+      react: path.resolve(__dirname, '../node_modules/react'),
+      'react-dom': path.resolve(__dirname, '../node_modules/react-dom'),
       '@vladmandic/face-api': path.resolve(__dirname, '../node_modules/@vladmandic/face-api/dist/face-api.esm-nobundle.js'),
       '@': path.resolve(__dirname, './src'),
     },
