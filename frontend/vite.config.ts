@@ -22,13 +22,15 @@ export default defineConfig({
       'marked',
       'dompurify',
       'xlsx',
+      'qrcode',
+      'lottie-web',
+      'three',
+      '@simplewebauthn/browser',
     ],
   },
   resolve: {
     dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
     alias: {
-      react: path.resolve(__dirname, '../node_modules/react'),
-      'react-dom': path.resolve(__dirname, '../node_modules/react-dom'),
       '@vladmandic/face-api': path.resolve(__dirname, '../node_modules/@vladmandic/face-api/dist/face-api.esm-nobundle.js'),
       '@': path.resolve(__dirname, './src'),
     },
