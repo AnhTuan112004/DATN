@@ -21,6 +21,7 @@ import {
 } from '../src/models/index.js';
 import { seedDatabase } from './seed/seed.js';
 
+// [nat] Hàm chính khôi phục toàn bộ CSDL demo về trạng thái sạch chuẩn trước khi thuyết trình/kiểm thử
 async function resetDemoSandbox() {
   console.log('\n=============================================================');
   console.log('🔄 BẮT ĐẦU RESET SANDBOX CƠ SỞ DỮ LIỆU DEMO (PEOPLEINSIGHT AI)');
@@ -28,11 +29,13 @@ async function resetDemoSandbox() {
   console.log(`[1/4] Đang kết nối tới MongoDB: ${config.mongodb.uri.split('@')[1] || config.mongodb.uri}...`);
 
   try {
+    // [nat] Chỉ kết nối mới nếu Mongoose chưa có phiên kết nối sẵn
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(config.mongodb.uri);
     }
     console.log('✅ Kết nối MongoDB thành công.');
 
+    // [nat] Xóa song song toàn bộ dữ liệu cũ trong các collection cốt lõi
     console.log('[2/4] Đang làm sạch dữ liệu cũ và các bản ghi phát sinh trong quá trình kiểm thử...');
     await Promise.all([
       AttendanceLog.deleteMany({}),
@@ -48,8 +51,8 @@ async function resetDemoSandbox() {
     ]);
     console.log('✅ Đã dọn dẹp sạch sẽ 9 collections cốt lõi.');
 
+    // [nat] Chạy lại bộ seed chuẩn (50 nhân viên, phòng ban, chấm công, bảng lương, tin tuyển dụng, đào tạo)
     console.log('[3/4] Đang nạp dữ liệu chuẩn 50 nhân viên & cấu hình phòng bảo vệ ĐATN...');
-    // Gọi hàm seedDatabase gốc
     await seedDatabase();
 
     console.log('[4/4] Hoàn tất khôi phục Sandbox Demo!');

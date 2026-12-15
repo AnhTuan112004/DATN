@@ -11,17 +11,21 @@ import { User } from '../src/models/User.js';
 import { Company } from '../src/models/Company.js';
 import { tenantStore } from '../src/plugins/tenantPlugin.js';
 
+// [nat] Hàm chính: kết nối DB, lấy công ty đầu tiên và tạo thông báo mẫu cho 3 vai trò (CEO, HR Manager, Nhân viên)
 async function main() {
+  // [nat] Đổi localhost sang 127.0.0.1 để tránh lỗi phân giải IPv6 trên Windows
   const uri = (process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/peopleinsight').replace('localhost', '127.0.0.1');
   await mongoose.connect(uri);
   console.log('Connected to MongoDB via 127.0.0.1');
 
+  // [nat] Lấy công ty mẫu đang có trong hệ thống
   const company = await Company.findOne({});
   if (!company) {
     console.log('No company found');
     process.exit(1);
   }
 
+  // [nat] Bọc toàn bộ thao tác ghi trong ngữ cảnh Multi-tenant của công ty
   await tenantStore.run({ companyId: company._id.toString() }, async () => {
     // 1. CEO (Nguyễn Văn An - EMP001 hoặc role CEO)
     const ceo = await User.findOne({ role: 'CEO' }) || await User.findOne({ employeeCode: 'EMP001' });

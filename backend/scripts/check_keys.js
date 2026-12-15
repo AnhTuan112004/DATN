@@ -5,23 +5,27 @@
 import { GoogleGenAI } from '@google/genai';
 import { config } from '../src/config/env.js';
 
+// [nat] Gom toàn bộ Gemini API keys từ cấu hình (pool, key chính, key dự phòng) và lọc bỏ giá trị rỗng
 const rawKeys = [
   ...config.gemini.apiKeys,
   config.gemini.primaryKey,
   config.gemini.fallbackKey,
 ].filter(Boolean);
 
+// [nat] Loại bỏ các key bị trùng lặp
 const uniqueKeys = Array.from(new Set(rawKeys));
 
 console.log(`\n🔍 Đang kiểm tra sức khỏe ${uniqueKeys.length} API Keys trong hệ thống...\n`);
 
+// [nat] Lần lượt gửi yêu cầu "ping" tới từng key để kiểm tra model chính (3.5-flash) và model dự phòng (3.1-flash-lite)
 const testKeys = async () => {
   for (let i = 0; i < uniqueKeys.length; i++) {
     const key = uniqueKeys[i];
+    // [nat] Ẩn phần giữa của khóa API khi in ra màn hình để đảm bảo an toàn
     const maskedKey = `${key.slice(0, 8)}...${key.slice(-4)}`;
     const ai = new GoogleGenAI({ apiKey: key });
 
-    // Thử nghiệm với gemini-3.5-flash
+    // [nat] Bước 1: Thử gọi model chính gemini-3.5-flash
     try {
       const res = await ai.models.generateContent({
         model: 'gemini-3.5-flash',
@@ -29,10 +33,11 @@ const testKeys = async () => {
       });
       console.log(`✅ Key #${i + 1} (${maskedKey}): SỐNG TỐT (gemini-3.5-flash phản hồi bình thường)`);
     } catch (err35) {
+      // [nat] Phân loại lỗi từ Google: 503 (quá tải tạm thời) hay 429 (hết hạn mức quota)
       const is503 = err35.message?.includes('503') || err35.message?.includes('high demand') || err35.message?.includes('UNAVAILABLE');
       const is429 = err35.message?.includes('429') || err35.message?.includes('RESOURCE_EXHAUSTED') || err35.message?.includes('quota');
 
-      // Thử fallback model gemini-3.1-flash-lite
+      // [nat] Bước 2: Thử gọi model dự phòng gemini-3.1-flash-lite nếu model chính lỗi
       try {
         await ai.models.generateContent({
           model: 'gemini-3.1-flash-lite',

@@ -6,10 +6,16 @@ import mongoose from 'mongoose';
 import { User, Department, AttendanceLog, LeaveRequest, Company } from '../../src/models/index.js';
 import { config } from '../../src/config/env.js';
 
+// [nat] Hàm kiểm chứng toàn bộ số lượng bản ghi và quy tắc bảo mật sau khi seed dữ liệu mẫu
 async function verify() {
+  // [nat] Kết nối MongoDB theo cấu hình môi trường
   await mongoose.connect(config.mongodb.uri);
+
+  // [nat] Tìm công ty mẫu PEOPLE_AI và đếm tổng số bản ghi theo từng collection
   const company = await Company.findOne({ code: 'PEOPLE_AI' });
   const usersCount = await User.countDocuments({ companyId: company._id });
+
+  // [nat] Thống kê phân bổ số lượng nhân sự theo từng vai trò (CEO, HR_MANAGER, MANAGER, EMPLOYEE)
   const roles = await User.aggregate([
     { $match: { companyId: company._id } },
     { $group: { _id: '$role', count: { $sum: 1 } } },
@@ -19,7 +25,7 @@ async function verify() {
   const logsCount = await AttendanceLog.countDocuments({ companyId: company._id });
   const leavesCount = await LeaveRequest.countDocuments({ companyId: company._id });
 
-  // Sample user security & embedding check
+  // [nat] Kiểm tra mẫu bảo mật (passwordHash phải bị ẩn mặc định) và dữ liệu thâm niên/hợp đồng nhúng trong users
   const sampleUser = await User.findOne({ employeeCode: 'EMP001' });
   const sampleSenior = await User.findOne({ employeeCode: 'EMP004' });
 
