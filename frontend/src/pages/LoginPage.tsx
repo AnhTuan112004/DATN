@@ -47,18 +47,6 @@ export const LoginPage: React.FC = () => {
   const [focus, setFocus] = useState<'idle' | 'email' | 'password'>('idle');
   const [factor, setFactor] = useState<string | null>(null);
   const [caps, setCaps] = useState(false);
-  const [server, setServer] = useState<boolean | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    const check = () => {
-      if (!document.hidden) fetch('/api/health', { cache: 'no-store', signal: controller.signal })
-        .then(response => setServer(response.ok)).catch(() => { if (!controller.signal.aborted) setServer(false); });
-    };
-    check();
-    const timer = window.setInterval(check, 45000);
-    window.addEventListener('online', check);
-    return () => { controller.abort(); clearInterval(timer); window.removeEventListener('online', check); };
-  }, []);
   const [online, setOnline] = useState(navigator.onLine);
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine);
@@ -276,11 +264,6 @@ export const LoginPage: React.FC = () => {
                 )}
               </button>
             </form>
-            {(!online || server === false) && (
-              <div className="mt-3 text-center text-xs text-rose-500 font-medium" role="status">
-                {!online ? 'Đang ngoại tuyến' : 'Chưa kết nối được máy chủ'}
-              </div>
-            )}
 
             {/* Khối Tài khoản thử nghiệm dạng gập gọn */}
             <div className="mt-4 pt-3 border-t border-line">
