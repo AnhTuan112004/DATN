@@ -166,7 +166,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
       const canView = hasRole(['CEO', 'HR_MANAGER']) || isSelf;
 
       if (!canView) {
-        setSalaryError('Bảo vệ IDOR: Quản lý (Manager) tuyệt đối không được phép xem cấu hình lương của nhân sự.');
+        setSalaryError('Giới hạn quyền truy cập: Quản lý phòng ban không có quyền xem cấu hình lương của nhân sự.');
         return;
       }
 
@@ -1555,7 +1555,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               <div className="p-4 rounded-2xl bg-surface border border-line flex items-start gap-3.5 shadow-xs text-fg">
                 <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-muted leading-relaxed font-medium">
-                  <strong className="text-fg font-bold">Quy chế Dữ liệu Sinh trắc học:</strong> Hệ thống tuân thủ nghiêm ngặt Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15. Chỉ lưu trữ vector toán học 128 chiều đã mã hóa <strong>AES-256-GCM</strong>, tuyệt đối không lưu ảnh chụp thô. Nhân viên có quyền rút lại đồng ý và xóa vĩnh viễn dữ liệu bất kỳ lúc nào.
+                  <strong className="text-fg font-bold">Quy chế Dữ liệu Sinh trắc học:</strong> Hệ thống tuân thủ nghiêm ngặt Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15. Chỉ lưu trữ dữ liệu đặc trưng khuôn mặt đã mã hóa bảo mật, tuyệt đối không lưu ảnh chụp gốc. Nhân viên có quyền rút lại đồng ý và xóa vĩnh viễn dữ liệu bất kỳ lúc nào.
                 </div>
               </div>
 
@@ -1699,7 +1699,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         Xác nhận rút lại đồng ý theo Khoản 2 Điều 14 Luật BVDLCN số 91/2025?
                       </h5>
                       <p className="text-xs text-rose-300/80 mt-1 leading-relaxed">
-                        Toàn bộ vector khuôn mặt của nhân viên sẽ bị <strong>xóa vĩnh viễn</strong> khỏi cơ sở dữ liệu ngay lập tức. Sau khi xóa, nhân viên không thể điểm danh bằng FaceID và phải chuyển sang hình thức chấm công khác.
+                        Toàn bộ dữ liệu đặc trưng khuôn mặt của nhân viên sẽ bị <strong>xóa vĩnh viễn</strong> ngay lập tức. Sau khi xóa, nhân viên không thể điểm danh bằng FaceID và phải chuyển sang hình thức chấm công khác.
                       </p>
                     </div>
                   </div>

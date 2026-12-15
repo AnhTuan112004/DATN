@@ -185,7 +185,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="Ví dụ: loc_hq, loc_demo..."
+                  placeholder="Ví dụ: vp_hanoi, vp_hcm..."
                   value={form.locationId}
                   onChange={(e) => setForm({ ...form, locationId: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted font-mono focus:outline-none focus:border-accent font-medium shadow-sm"
@@ -276,7 +276,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                 className="w-full accent-lime cursor-pointer"
               />
               <div className="flex justify-between text-[11px] text-muted font-medium mt-1">
-                <span>10m (Phòng họp/Hội đồng)</span>
+                <span>10m (Phòng họp)</span>
                 <span>100m (Mặc định)</span>
                 <span>1000m (Khu công nghiệp)</span>
               </div>

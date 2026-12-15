@@ -138,9 +138,9 @@ export const LeaveApprovalModal: React.FC<LeaveApprovalModalProps> = ({
           <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start gap-2.5 text-xs text-amber-300">
             <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Cảnh Báo An Toàn: Chống Tự Duyệt Đơn (Anti-Self-Approval)</p>
+              <p className="font-semibold">Quy chế phê duyệt: Không tự duyệt đơn cá nhân</p>
               <p className="mt-0.5 text-slate-400">
-                Bạn là người tạo đơn này. Theo quy chế quản trị nhân sự Fail-Closed, đơn của bạn cần được cấp trên hoặc Ban Giám Đốc xem xét phê duyệt.
+                Bạn là người tạo đơn này. Theo quy chế phê duyệt 2 cấp, đơn của bạn cần được cấp trên hoặc Ban Giám Đốc xem xét phê duyệt.
               </p>
             </div>
           </div>

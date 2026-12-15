@@ -537,8 +537,8 @@ export const LandingPage: React.FC = () => {
       text: "Mỗi màn hình đặt dữ liệu và thao tác trong đúng phạm vi vai trò, bảo vệ quyền riêng tư tuyệt đối để mọi người tập trung vào công việc.",
       focus: "Minh bạch & bảo mật",
       highlights: [
-        "Cách ly dữ liệu doanh nghiệp (Multi-tenant Fail-Closed)",
-        "Mã hóa AES-256-GCM cho dữ liệu sinh trắc học theo NĐ 13",
+        "Cách ly dữ liệu riêng biệt cho từng doanh nghiệp",
+        "Mã hóa bảo mật cao cho dữ liệu sinh trắc học theo Nghị định 13",
         "Phân quyền tách bạch giữa CEO, HR, Trưởng phòng và Nhân viên",
       ],
     },
@@ -548,9 +548,9 @@ export const LandingPage: React.FC = () => {
       text: "Trợ lý AI giải thích chính sách, tổng hợp công phép và dự báo rủi ro thôi việc. Số liệu lương thưởng nhạy cảm luôn được xử lý khép kín tại máy chủ nội bộ.",
       focus: "Trí tuệ nhân tạo có kiểm soát",
       highlights: [
-        "Chatbot HR AI Phương án A — không gửi số liệu lương ra ngoài",
-        "Kho tri thức RAG tra cứu nội quy & chính sách tức thì",
-        "Mô hình Machine Learning dự báo rủi ro nghỉ việc minh bạch",
+        "Trợ lý HR AI xử lý nội bộ — không gửi số liệu lương ra ngoài",
+        "Kho tri thức tra cứu nội quy & chính sách tức thì",
+        "Mô hình phân tích dự báo rủi ro nghỉ việc minh bạch",
       ],
     },
     {

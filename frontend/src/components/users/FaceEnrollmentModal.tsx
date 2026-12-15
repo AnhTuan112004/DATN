@@ -459,9 +459,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   <div className="p-3 rounded-xl bg-surface border border-line flex gap-2.5 shadow-sm">
                     <span className="font-black text-accent">1.</span>
                     <div>
-                      <strong className="text-fg font-bold">Bản chất dữ liệu thu thập:</strong> Hệ thống chỉ trích xuất và lưu trữ vector toán học 128 chiều biểu diễn đặc trưng khuôn mặt (`descriptors[]`).{' '}
+                      <strong className="text-fg font-bold">Bản chất dữ liệu thu thập:</strong> Hệ thống chỉ trích xuất và lưu trữ dữ liệu đặc trưng khuôn mặt đã mã hóa.{' '}
                       <span className="text-emerald-600 font-bold">
-                        Tuyệt đối KHÔNG lưu trữ hình ảnh khuôn mặt thô (raw photos) trên máy chủ.
+                        Tuyệt đối KHÔNG lưu trữ hình ảnh khuôn mặt gốc trên máy chủ.
                       </span>
                     </div>
                   </div>
@@ -476,7 +476,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   <div className="p-3 rounded-xl bg-surface border border-line flex gap-2.5 shadow-sm">
                     <span className="font-black text-accent">3.</span>
                     <div>
-                      <strong className="text-fg font-bold">Mã hóa at-rest đa tầng:</strong> Vector sinh trắc học được mã hóa đối xứng chuẩn <strong>AES-256-GCM</strong> tại tầng ứng dụng trước khi lưu vào MongoDB, cách ly toàn vẹn theo từng doanh nghiệp (Multi-tenant Fail-Closed).
+                      <strong className="text-fg font-bold">Mã hóa bảo mật đa tầng:</strong> Dữ liệu sinh trắc học được mã hóa an toàn trước khi lưu trữ và tách biệt hoàn toàn theo từng doanh nghiệp.
                     </div>
                   </div>
 
@@ -485,9 +485,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                     <div>
                       <strong className="text-fg font-bold">Quyền rút lại sự đồng ý:</strong> Theo Khoản 2 Điều 14 Luật BVDLCN, chủ thể dữ liệu có quyền rút lại đồng ý bất cứ lúc nào. Khi rút lại đồng ý, hệ thống sẽ{' '}
                       <span className="text-rose-600 font-bold">
-                        xóa vĩnh viễn vector trong CSDL ngay lập tức
+                        xóa vĩnh viễn dữ liệu khuôn mặt ngay lập tức
                       </span>{' '}
-                      và chuyển hình thức chấm công sang QR Code hoặc GPS Geofencing.
+                      và chuyển hình thức chấm công sang định vị GPS.
                     </div>
                   </div>
                 </div>
@@ -502,7 +502,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   className="mt-0.5 w-4 h-4 rounded border border-line text-fg focus:ring-lime cursor-pointer accent-lime"
                 />
                 <span className="text-xs text-fg leading-relaxed font-bold">
-                  Chủ thể dữ liệu và Cán bộ Nhân sự xác nhận đã đọc, hiểu rõ và tự nguyện đồng ý cho phép thu thập vector khuôn mặt phục vụ chấm công theo đúng các điều khoản quy định tại Luật BVDLCN số 91/2025/QH15.
+                  Chủ thể dữ liệu và Cán bộ Nhân sự xác nhận đã đọc, hiểu rõ và tự nguyện đồng ý cho phép thu thập dữ liệu đặc trưng khuôn mặt phục vụ chấm công theo đúng các điều khoản quy định tại Luật BVDLCN số 91/2025/QH15.
                 </span>
               </label>
 
