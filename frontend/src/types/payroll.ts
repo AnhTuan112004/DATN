@@ -1,5 +1,6 @@
 /**
  * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Bảng lương, Phiếu lương 2026 và các khoản khấu trừ thuế/BHXH.
+ * @author nat
  */
 export interface TaxBracketSnapshot {
   bracket: number;

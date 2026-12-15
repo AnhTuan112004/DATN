@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Lược đồ Zod .strict() kiểm tra dữ liệu đầu vào cho đăng nhập, đổi mật khẩu và khôi phục mật khẩu.
+ * @author nat
  */
 import { z } from 'zod';
 

@@ -1,6 +1,7 @@
 /**
  * ROUTES PHÂN TÍCH NHÂN SỰ & DỰ BÁO THÔI VIỆC (ANALYTICS ROUTES)
  * Phân quyền: Chỉ CEO và HR_MANAGER được phép xem thông tin dự báo
+ * @author nat
  */
 
 import { Router } from 'express';

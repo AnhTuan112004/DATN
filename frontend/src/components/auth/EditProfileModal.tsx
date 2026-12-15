@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Hộp thoại cho phép nhân viên cập nhật thông tin liên hệ cá nhân.
+ * @author nat
  */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';

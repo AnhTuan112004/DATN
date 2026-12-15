@@ -1,5 +1,6 @@
 /**
  * [Đơn từ 2 cấp] Hộp thoại dành cho Trưởng phòng / HR phê duyệt hoặc từ chối đơn kèm ghi chú.
+ * @author nat
  */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';

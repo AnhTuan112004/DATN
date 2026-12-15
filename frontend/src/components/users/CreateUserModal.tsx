@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Hộp thoại thêm mới nhân viên kèm phân phòng ban, vai trò và mức lương cơ bản.
+ * @author nat
  */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';

@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Cửa sổ Chatbot HR AI nổi ở góc dưới phải cho phép hỏi đáp phép năm, công, phiếu lương và nội quy.
+ * @author nat
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -92,6 +93,7 @@ export interface ChatSession {
   activeDocumentContext?: { fileName: string; content: string } | null;
 }
 
+// [nat] Component giao diện ChatWidget (trò chuyện AI tiện ích nổi)
 export const ChatWidget: React.FC = () => {
   const { user } = useAuth();
   const location = useLocation();

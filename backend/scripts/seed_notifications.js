@@ -1,3 +1,7 @@
+/**
+ * [Dữ liệu Mẫu] Script nạp nhanh các thông báo mẫu cho tài khoản nhân sự để kiểm thử giao diện thông báo real-time.
+ * @author nat
+ */
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 dotenv.config({ path: 'backend/.env' });

@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 7/11 (payrolls): bảng lương chốt theo kỳ, snapshot tham số 2026 và khóa kỳ nguyên tử (periodLockedAt).
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';

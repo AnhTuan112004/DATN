@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Hộp chat trợ lý tuyển dụng công khai PeopleAI Career giải đáp câu hỏi về vị trí và phúc lợi.
+ * @author nat
+ */
 import { VoiceControls } from './Practice';
 /**
  * [Tuyển dụng & Cổng công khai] Trợ lý công khai PeopleAI Career giải đáp câu hỏi tuyển dụng (tách biệt hoàn toàn với dữ liệu nội bộ).

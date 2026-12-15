@@ -1,5 +1,6 @@
 /**
  * [Đào tạo & Hội nhập] Trang quản trị Nội dung Cổng nhân viên (/employee-hub-cms): tạo sự kiện, tài liệu hội nhập, lộ trình học tập và khảo sát.
+ * @author nat
  */
 import React, { useEffect, useState } from 'react';
 import { BookOpen, CalendarDays, Clock3, GraduationCap, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
@@ -15,6 +16,7 @@ const localDateTime = (value: string) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
+// [nat] Component giao diện EmployeeHubCmsPage (nhân viên cổng nhân viên Cms trang giao diện)
 export const EmployeeHubCmsPage: React.FC = () => {
   const [content, setContent] = useState<EmployeeHubContent>(emptyContent);
   const [feedback, setFeedback] = useState<EmployeeHubAdminData['anonymousFeedback']>([]);

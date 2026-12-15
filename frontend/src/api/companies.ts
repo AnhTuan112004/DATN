@@ -1,5 +1,6 @@
 /**
  * [Tầng gọi API] Các hàm gọi API cấu hình công ty 2026, địa điểm GPS, Cổng nhân viên (Employee Hub) và tiến độ học tập.
+ * @author nat
  */
 import { apiClient } from './client';
 

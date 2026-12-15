@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Nghiệp vụ ATS tuyển dụng, đối chiếu kỹ năng CV, quản trị Careers/Newsroom CMS, Candidate Portal và trợ lý Career AI.
+ * @author nat
  */
 import fs from 'fs';
 import { notifyOpening } from './jobAlerts.js';

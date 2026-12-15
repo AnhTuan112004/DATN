@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Hộp thoại HR trực tiếp thu thập 3–5 mẫu khuôn mặt bằng camera và lưu vector mã hóa AES-256-GCM.
+ * @author nat
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';

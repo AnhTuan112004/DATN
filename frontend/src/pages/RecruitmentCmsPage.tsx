@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Trang quản trị Nội dung Web & Tin tức (/recruitment-cms): chỉnh logo, ảnh văn hóa, phúc lợi, FAQ và xuất bản bài Newsroom.
+ * @author nat
  */
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, FilePlus2, Globe2, Newspaper, Save, Trash2 } from 'lucide-react';
@@ -39,6 +40,7 @@ const newArticle = (): CareerNewsArticle => ({
   coverImageUrl: '', authorName: '', status: 'DRAFT', publishedAt: null,
 });
 
+// [nat] Component giao diện RecruitmentCmsPage (Recruitment Cms trang giao diện)
 export const RecruitmentCmsPage: React.FC = () => {
   const [content, setContent] = useState<CareerContent>(emptyContent);
   const [selectedArticle, setSelectedArticle] = useState<CareerNewsArticle | null>(null);

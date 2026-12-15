@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Khối điều hướng nhanh sang Cổng tra cứu hồ sơ ứng viên (Candidate Portal).
+ * @author nat
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, Mail, Link2, CalendarCheck, FilePenLine, ListChecks, ShieldCheck, KeyRound, BriefcaseBusiness, FileSearch, MessagesSquare, Handshake, FileText } from 'lucide-react';
@@ -14,6 +18,7 @@ const benefits = [
   [CalendarCheck, "Xác nhận hoặc đề nghị đổi lịch phỏng vấn"],
 ] as const;
 
+// [nat] Component giao diện PortalEntry (cổng thông tin Entry)
 export function PortalEntry({ loading, initialError, initialMessage }: {loading:boolean; initialError:string; initialMessage:string}) {
   const [method, switchTo] = useState<'otp' | 'link'>('otp');
   const [email, setEmail] = useState('');

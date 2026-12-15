@@ -1,6 +1,7 @@
 /**
  * Dịch vụ gửi Email thông báo tự động cho hệ thống PeopleInsight AI
  * Tích hợp Nodemailer gửi Email thật qua giao thức SMTP (Gmail App Password / SendGrid / Custom SMTP)
+ * @author nat
  */
 import nodemailer from 'nodemailer';
 

@@ -1,5 +1,6 @@
 /**
  * [Quản trị Doanh nghiệp] Cấu hình tham số động của doanh nghiệp: ca làm việc, ngày lễ 2026, trần BHXH/ăn ca và biểu thuế TNCN 5 bậc.
+ * @author nat
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -18,6 +19,7 @@ import { useAuth } from '../context/AuthContext';
 
 type ParamCategory = 'ALL' | 'TAX' | 'INSURANCE' | 'ATTENDANCE_OT';
 
+// [nat] Component giao diện SettingsPage (cấu hình hệ thống trang giao diện)
 export const SettingsPage: React.FC = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);

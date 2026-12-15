@@ -1,5 +1,6 @@
 /**
  * [Tiện ích dùng chung] Bảng màu đại diện nhất quán cho từng khối phòng ban trên giao diện và biểu đồ.
+ * @author nat
  */
 /**
  * Department Identity Colors
@@ -64,6 +65,7 @@ const DEPARTMENT_THEMES: Record<string, DepartmentColorTheme> = {
   },
 };
 
+// [nat] Lấy dữ liệu phòng ban theme (getDepartmentTheme)
 export function getDepartmentTheme(codeOrName?: string | null): DepartmentColorTheme {
   if (!codeOrName) return DEPARTMENT_THEMES.DEFAULT;
   const upper = codeOrName.toUpperCase();

@@ -1,5 +1,6 @@
 /**
  * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Vai trò (Role), Người dùng đăng nhập và phản hồi xác thực.
+ * @author nat
  */
 export type Role = 'CEO' | 'HR_MANAGER' | 'MANAGER' | 'EMPLOYEE';
 

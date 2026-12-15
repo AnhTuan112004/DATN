@@ -1,6 +1,11 @@
+/**
+ * [Web Tuyển dụng] Khung xem ảnh không gian văn phòng góc rộng (Panorama) tương tác trên trang tuyển dụng.
+ * @author nat
+ */
 import { useEffect, useRef, useState } from 'react';
 import { WebGLRenderer, SphereGeometry, MeshBasicMaterial, Mesh, Scene, PerspectiveCamera, TextureLoader, SRGBColorSpace } from 'three';
 
+// [nat] Component giao diện Panorama (Panorama)
 export default function Panorama({ url }: { url: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState(false);

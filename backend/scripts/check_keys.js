@@ -1,3 +1,7 @@
+/**
+ * [Script Kiểm tra] Công cụ dòng lệnh kiểm tra trạng thái hoạt động và hạn mức của toàn bộ Gemini API keys trong bể chứa.
+ * @author nat
+ */
 import { GoogleGenAI } from '@google/genai';
 import { config } from '../src/config/env.js';
 

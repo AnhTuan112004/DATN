@@ -3,6 +3,7 @@
  * Không hard-code bất kỳ con số cụ thể nào vào hàm tính toán.
  * - Bảo hiểm (BHXH/BHYT/BHTN): Tra cứu theo tháng phát sinh tiền lương (periodDate).
  * - Thuế & Trần ăn ca: Tra cứu theo ngày thực tế chi trả thu nhập (paymentDate).
+ * @author nat
  */
 export const resolvePolicy = (companySettings = {}, period = '2026-01', payDate = null) => {
   // Ngày đầu tháng của kỳ công (dùng để tra mức trần Bảo hiểm và Lương tối thiểu vùng)

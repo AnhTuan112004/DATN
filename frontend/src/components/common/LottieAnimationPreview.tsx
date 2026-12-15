@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Trình phát hoạt ảnh Lottie nhẹ dùng trong trang Design System và trạng thái tương tác.
+ * @author nat
  */
 import React, { useEffect, useRef, useState } from 'react';
 import type { AnimationItem } from 'lottie-web';
@@ -11,6 +12,7 @@ interface LottieAnimationPreviewProps {
   path: string;
 }
 
+// [nat] Component giao diện LottieAnimationPreview (Lottie Animation Preview)
 export const LottieAnimationPreview: React.FC<LottieAnimationPreviewProps> = ({ id, title, path }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<AnimationItem | null>(null);

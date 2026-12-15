@@ -13,6 +13,7 @@
  * 5. LeaveRequests: Đơn nghỉ phép đủ trạng thái (PENDING, MANAGER_APPROVED, HR_APPROVED, REJECTED)
  *    chuẩn luồng duyệt 2 cấp.
  * 6. Notifications & AuditLogs: Nhật ký kiểm toán và thông báo mẫu.
+ * @author nat
  */
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
@@ -39,6 +40,7 @@ import {
 import { config } from '../../src/config/env.js';
 import { departmentsData, employeesData } from './data/employeesData.js';
 
+// [nat] Xử lý seed database (seedDatabase)
 export const seedDatabase = async () => {
   try {
     console.log('[Seed] Đang kết nối tới MongoDB Atlas/Local...');

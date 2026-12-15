@@ -1,3 +1,7 @@
+/**
+ * [Dữ liệu Mẫu] Tập dữ liệu nhân viên mẫu (phòng ban, chức vụ, hợp đồng, lương) phục vụ khởi tạo hệ thống và demo.
+ * @author nat
+ */
 import { ROLES } from '../../../src/config/constants.js';
 
 export const departmentsData = [

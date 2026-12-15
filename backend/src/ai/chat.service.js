@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Luồng Chatbot HR AI Phương án A: nhận functionCall từ Gemini, truy vấn DB nội bộ, ghi AuditLog và render Markdown tĩnh (Zero PII Leak).
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { z } from 'zod';

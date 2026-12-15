@@ -1,5 +1,6 @@
 /**
  * [Quản trị Doanh nghiệp] Định tuyến API cấu hình tham số công ty 2026, địa điểm GPS, nội dung Careers CMS và Cổng nhân viên (Employee Hub).
+ * @author nat
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
@@ -39,25 +40,37 @@ router.use(authenticate);
 
 // Xem & Cập nhật thông tin doanh nghiệp (Tên công ty thật)
 router.get('/profile', getCompanyProfile);
+// [nat] API PATCH /profile
 router.patch('/profile', requireRoles(ROLES.CEO), updateCompanyProfile);
 
 // Cấu hình Tham số hệ thống (Thuế, Bảo hiểm, OT, Ca làm việc - CEO & HR Manager)
 router.get('/settings', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCompanySettings);
+// [nat] API PATCH /settings
 router.patch('/settings', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateCompanySettings);
 
 // Careers CMS & Newsroom (nội dung chỉ công khai sau khi được HR/CEO xuất bản)
 router.get('/career-content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCareerContent);
+// [nat] API PUT /career-content
 router.put('/career-content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateCareerContent);
+// [nat] API GET /career-content/campaign-banners
 router.get('/career-content/campaign-banners', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCareerCampaignBanners);
+// [nat] API PUT /career-content/campaign-banners
 router.put('/career-content/campaign-banners', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateCareerCampaignBanners);
+// [nat] API POST /assets
 router.post('/assets', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), careerAssetUpload, uploadCareerAsset);
 // Backwards-compatible path for existing Careers CMS clients.
 router.post('/career-content/assets', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), careerAssetUpload, uploadCareerAsset);
+// [nat] API GET /employee-hub
 router.get('/employee-hub', getEmployeeHub);
+// [nat] API PATCH /employee-hub/learning-progress
 router.patch('/employee-hub/learning-progress', updateEmployeeLearningProgress);
+// [nat] API POST /employee-hub/feedback
 router.post('/employee-hub/feedback', anonymousFeedbackLimiter, submitAnonymousEmployeeFeedback);
+// [nat] API POST /employee-hub/surveys/:surveyId/vote
 router.post('/employee-hub/surveys/:surveyId/vote', voteEmployeeHubSurvey);
+// [nat] API GET /employee-hub/content
 router.get('/employee-hub/content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getEmployeeHubContent);
+// [nat] API PUT /employee-hub/content
 router.put('/employee-hub/content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateEmployeeHubContent);
 
 // Nhật ký kiểm toán hệ thống (Chỉ Tổng Giám Đốc - CEO)
@@ -68,8 +81,11 @@ router.get('/locations', getLocations);
 
 // Quản trị địa điểm GPS (Chỉ CEO & HR Manager)
 router.post('/locations', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), addLocation);
+// [nat] API PATCH /locations/:locationId
 router.patch('/locations/:locationId', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateLocation);
+// [nat] API PATCH /locations/:locationId/set-active
 router.patch('/locations/:locationId/set-active', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), setActiveLocation);
+// [nat] API DELETE /locations/:locationId
 router.delete('/locations/:locationId', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), deleteLocation);
 
 // Nạp nhanh địa điểm «Phòng Bảo vệ ĐATN»

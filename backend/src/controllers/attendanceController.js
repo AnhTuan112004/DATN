@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Xử lý API chấm công GPS/QR, đăng ký FaceID, tổng hợp công tháng và chốt vắng mặt thủ công.
+ * @author nat
  */
 import {
   processGpsCheckIn,
@@ -13,6 +14,7 @@ import {
 } from '../services/qrAttendanceService.js';
 import { getCompanyTodayAttendanceSummary } from '../services/attendanceSummaryService.js';
 
+// [nat] Xử lý gps check in handler (gpsCheckInHandler)
 export const gpsCheckInHandler = async (req, res, next) => {
   try {
     const companyId = req.user.companyId;
@@ -32,6 +34,7 @@ export const gpsCheckInHandler = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu today chấm công handler (getTodayAttendanceHandler)
 export const getTodayAttendanceHandler = async (req, res, next) => {
   try {
     const companyId = req.user.companyId;
@@ -47,6 +50,7 @@ export const getTodayAttendanceHandler = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu công ty today chấm công tóm tắt handler (getCompanyTodayAttendanceSummaryHandler)
 export const getCompanyTodayAttendanceSummaryHandler = async (req, res, next) => {
   try {
     const data = await getCompanyTodayAttendanceSummary(req.user.companyId);
@@ -56,6 +60,7 @@ export const getCompanyTodayAttendanceSummaryHandler = async (req, res, next) =>
   }
 };
 
+// [nat] Lấy dữ liệu my chấm công history handler (getMyAttendanceHistoryHandler)
 export const getMyAttendanceHistoryHandler = async (req, res, next) => {
   try {
     const companyId = req.user.companyId;

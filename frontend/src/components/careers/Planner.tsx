@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Công cụ lập lộ trình ứng tuyển và ước tính thời gian phản hồi cho ứng viên.
+ * @author nat
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { JobPosting } from '../../pages/LandingPage';
@@ -9,9 +13,11 @@ function recent(): string[] {
     return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
   } catch { return []; }
 }
+// [nat] Xử lý remember vai trò quyền hạn (rememberRole)
 export function rememberRole(id: string) {
   try { sessionStorage.setItem('pi-recent', JSON.stringify([id,...recent().filter(item => item !== id)].slice(0,6))); } catch { /* private browsing */ }
 }
+// [nat] Component giao diện Planner (Planner)
 export function Planner({jobs, saved, compare}: {jobs: JobPosting[]; saved: string[]; compare:(ids:string[])=>void}) {
   const [id, choose] = useState('');
   const [known, setKnown] = useState<string[]>([]);

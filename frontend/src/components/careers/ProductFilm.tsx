@@ -1,10 +1,12 @@
 /**
  * [Tuyển dụng & Cổng công khai] Khối trình chiếu giới thiệu sản phẩm PeopleInsight AI trên trang công khai.
+ * @author nat
  */
 import { useState } from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import type { CareerProduct } from '../../api/careerContent';
 
+// [nat] Component giao diện ProductFilm (Product Film)
 export function ProductFilm() {
   return <section aria-labelledby="product-film-title" className="mt-8 grid overflow-hidden rounded-3xl bg-[#101435] text-white lg:grid-cols-[1.6fr_1fr]">
     <div className="flex items-center bg-black">
@@ -30,6 +32,7 @@ export function ProductFilm() {
   </section>;
 }
 
+// [nat] Component giao diện ProductDetails (Product Details)
 export function ProductDetails({ product }: { product: Pick<CareerProduct, 'title' | 'teamName' | 'technologies' | 'videoUrl'> }) {
   const [opened, setOpened] = useState(false);
   const [failed, setFailed] = useState(false);

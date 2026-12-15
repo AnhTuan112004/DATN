@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Hiển thị phản hồi Markdown từ Chatbot AI có lọc DOMPurify chống tấn công XSS.
+ * @author nat
  */
 import React, { useMemo } from 'react';
 import { marked } from 'marked';
@@ -9,6 +10,7 @@ interface MarkdownRendererProps {
   content: string;
 }
 
+// [nat] Component giao diện MarkdownRenderer (Markdown Renderer)
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
   const sanitizedHtml = useMemo(() => {
     try {

@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Định tuyến API chấm công GPS/QR, lịch sử công cá nhân/toàn công ty và tổng hợp chấm công.
+ * @author nat
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';

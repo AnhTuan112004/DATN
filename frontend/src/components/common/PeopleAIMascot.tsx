@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Biểu tượng linh vật trợ lý PeopleAI hiển thị trên widget và màn hình chào.
+ * @author nat
  */
 import React from 'react';
 

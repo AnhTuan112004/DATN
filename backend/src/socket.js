@@ -1,5 +1,6 @@
 /**
  * [Thông báo & Real-time] Khởi tạo Socket.io xác thực JWT, cách ly phòng theo mã công ty (Multi-tenant) và đẩy thông báo tức thì.
+ * @author nat
  */
 import { Server as SocketIOServer } from 'socket.io';
 import jwt from 'jsonwebtoken';

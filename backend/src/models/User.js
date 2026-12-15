@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 2/11 (users): hồ sơ nhân sự, hợp đồng nhúng contracts[], quỹ phép leaveBalance, cấu hình lương và phiên refreshTokens[].
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { ROLES } from '../config/constants.js';

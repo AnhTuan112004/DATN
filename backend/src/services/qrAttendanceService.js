@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ sinh và xác thực mã QR động có chữ ký HMAC-SHA256 chống quét lặp lại (Replay Attack).
+ * @author nat
  */
 import { shiftTiming, ATTENDANCE_ZONE } from './attendanceClock.js';
 import { finishShift } from './attendanceTransition.js';

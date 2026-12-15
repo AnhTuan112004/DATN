@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Danh sách ảnh văn hóa, đội ngũ và không gian làm việc hiển thị trên cổng công khai.
+ * @author nat
  */
 const collection = [
   { group: 'team', id: 'wireframes', title: 'Nhóm thiết kế trao đổi trên bản phác thảo' },
@@ -27,6 +28,7 @@ const collection = [
   { group: 'culture', id: 'retrospective', title: 'Nhìn lại chặng đường dự án' },
 ];
 
+// [nat] Xử lý editorial photos (editorialPhotos)
 export function editorialPhotos(group: 'team' | 'office' | 'culture') {
   return collection.filter(item => item.group === group).map(({ title, id }) => ({
     id, title, imageUrl: '/images/art-v1-6/' + group + '-concepts/' + id + '.webp',
@@ -34,5 +36,6 @@ export function editorialPhotos(group: 'team' | 'office' | 'culture') {
   }));
 }
 
+// [nat] Xử lý photo options (photoOptions)
 export const photoOptions = (group: Parameters<typeof editorialPhotos>[0]) =>
   editorialPhotos(group).map(item => ({ title: item.title + ' · concept AI', url: item.imageUrl }));

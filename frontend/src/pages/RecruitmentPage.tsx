@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Trang Tuyển dụng AI (/recruitment): đăng tin tuyển dụng, sàng lọc CV bằng AI và lên lịch phỏng vấn ứng viên.
+ * @author nat
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -100,6 +101,7 @@ const downloadCandidateCv = async (jobId: string, candidateId: string) => {
   }
 };
 
+// [nat] Component giao diện RecruitmentPage (Recruitment trang giao diện)
 export const RecruitmentPage: React.FC = () => {
   const location = useLocation();
   const [loadNotice, setLoadNotice] = useState('');

@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Nạp và chuẩn hóa toàn bộ biến môi trường (.env): MongoDB, JWT, 5 Gemini API Keys, AES-256-GCM và Cloudinary.
+ * @author nat
  */
 import dotenv from 'dotenv';
 dotenv.config();

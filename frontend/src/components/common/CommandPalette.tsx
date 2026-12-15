@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Hộp tìm kiếm nhanh toàn hệ thống (phím tắt Ctrl+K) giúp mở nhanh trang hoặc tra cứu nhân viên.
+ * @author nat
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';

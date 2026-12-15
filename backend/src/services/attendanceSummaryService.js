@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Tổng hợp công thực tế, số lần đi muộn, giờ OT và biểu đồ chuyên cần theo ngày/tháng.
+ * @author nat
  */
 import { attendanceDay } from './attendanceClock.js';
 import mongoose from 'mongoose';
@@ -14,6 +15,7 @@ const runWithTenant = (companyId, fn) => {
   return tenantStore.run({ companyId: targetTenant }, fn);
 };
 
+// [nat] Lấy dữ liệu công ty today chấm công tóm tắt (getCompanyTodayAttendanceSummary)
 export const getCompanyTodayAttendanceSummary = async (companyId) => runWithTenant(companyId, async () => {
   const date = attendanceDay();
   const [activeEmployees, aggregates] = await Promise.all([

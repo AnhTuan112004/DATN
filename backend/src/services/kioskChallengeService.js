@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Quản lý Challenge Nonce dùng 1 lần (TTL 60s trong RAM) cho máy Kiosk FaceID để chống phát lại video/ảnh.
+ * @author nat
  */
 import crypto from 'crypto';
 

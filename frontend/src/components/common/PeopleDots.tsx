@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Biểu đồ chấm phân bổ nhân sự trực quan (dùng trên trang Dự báo thôi việc & Tổng quan).
+ * @author nat
  */
 import React, { useState } from 'react';
 

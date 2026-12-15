@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Bảo mật] Nghiệp vụ đăng nhập, xoay vòng Refresh Token an toàn (Grace Window), thu hồi phiên và đặt lại mật khẩu qua OTP.
+ * @author nat
+ */
 import { acceptFactor } from './factor.js';
 /**
  * [Xác thực & Phiên] Nghiệp vụ đăng nhập bcrypt, cấp JWT và Refresh Token Rotation có Grace Window 10–30s chống đăng xuất oan.
@@ -73,6 +77,7 @@ export const login = async ({ email, password, factorCode, deviceId = 'web', use
   return issueSession(user, { deviceId, userAgent, ip });
 };
 
+// [nat] Xử lý issue phiên đăng nhập (issueSession)
 export async function issueSession(user, { deviceId, userAgent, ip }) {
   if (!user?.isActive) throw Object.assign(new Error('Tài khoản không khả dụng'), { statusCode: 403 });
   return await tenantStore.run({ companyId: user.companyId }, async () => {
@@ -416,6 +421,7 @@ export const forgotPassword = async ({ email, ip = null, userAgent = null }) => 
   return response;
 };
 
+// [nat] Đặt lại mật khẩu (resetPassword)
 export const resetPassword = async ({ email, otp, newPassword, ip = null, userAgent = null }) => {
   const normalizedEmail = (email || '').trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail, isActive: true })

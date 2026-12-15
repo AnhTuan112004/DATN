@@ -1,5 +1,6 @@
 /**
  * [ML Dự báo thôi việc] Trang phân tích & dự báo rủi ro nghỉ việc bằng mô hình Machine Learning (6 đặc trưng định lượng chuẩn IBM HR).
+ * @author nat
  */
 import { RiskOverview } from '../components/analytics/RiskOverview';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -26,6 +27,7 @@ import { UnderlineTabs, TabItem } from '../components/common/UnderlineTabs';
 import { PeopleDots, PeopleDotItem } from '../components/common/PeopleDots';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
+// [nat] Component giao diện AttritionAnalyticsPage (Attrition Analytics trang giao diện)
 export const AttritionAnalyticsPage: React.FC = () => {
   const [data, setData] = useState<AttritionOverviewData | null>(null);
   const [cachedBreakdown, setCachedBreakdown] = useState<DepartmentBreakdown[]>([]);

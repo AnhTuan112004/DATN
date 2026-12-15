@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Biểu tượng quả cầu AI động của trợ lý PeopleAI (trạng thái nghỉ / đang phản hồi).
+ * @author nat
  */
 import React from 'react';
 

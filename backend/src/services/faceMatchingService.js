@@ -1,6 +1,7 @@
 /**
  * Thuật toán so khớp vector sinh trắc học 1:N & Kiểm soát FAR tại Server
  * Tuân thủ nghiêm ngặt Hiến pháp v6.1 FINAL FREEZE và kết quả Spike Tuần 0
+ * @author nat
  */
 
 // Các ngưỡng chuẩn từ thực nghiệm Spike Tuần 0 (trials.csv)

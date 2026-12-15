@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Quản lý bể chứa luân phiên 5 Gemini API Keys (Round-Robin Pool) và cơ chế tự động fallback model khi gặp lỗi 429/5xx.
+ * @author nat
  */
 import { GoogleGenAI } from '@google/genai';
 import { config } from '../config/env.js';
@@ -103,6 +104,7 @@ export const executeWithKeyRotation = async (fn) => {
   throw lastError;
 };
 
+// [nat] Lấy dữ liệu active mô hình AI name (getActiveModelName)
 export const getActiveModelName = (useFallbackModel = false) => {
   if (useFallbackModel) {
     return config.gemini?.fallbackModel || 'gemini-3.1-flash-lite';

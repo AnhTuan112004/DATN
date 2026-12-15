@@ -1,5 +1,6 @@
 /**
  * [Tải tệp & Bảo mật] Cấu hình Multer tải ảnh doanh nghiệp cho Careers CMS có kiểm tra magic bytes chống giả mạo tệp.
+ * @author nat
  */
 import multer from 'multer';
 
@@ -24,6 +25,7 @@ const parser = multer({
   },
 }).single('file');
 
+// [nat] Xử lý trang tuyển dụng tài nguyên upload (careerAssetUpload)
 export const careerAssetUpload = (req, res, next) => {
   parser(req, res, (error) => {
     if (error instanceof multer.MulterError) {

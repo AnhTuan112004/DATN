@@ -1,6 +1,11 @@
+/**
+ * [Web Tuyển dụng] Bộ công cụ hỗ trợ ứng viên chuẩn bị phỏng vấn, so sánh kỹ năng và theo dõi quy trình ứng tuyển.
+ * @author nat
+ */
 import { useState } from 'react';
 import { candidatePortalApi, type CvDraft, type CandidatePortalApplication as Application } from '../../api/candidatePortal';
 
+// [nat] Component giao diện ApplicantTools (Applicant công cụ AI)
 export function ApplicantTools({item, update}: {item:Application; update:(value:Application)=>void}) {
   const [action,select] = useState('');
   const [busy,setBusy] = useState(false);

@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ chấm công GPS Geofencing: tính khoảng cách Haversine so với văn phòng và kiểm tra ca/giờ đi muộn.
+ * @author nat
  */
 import { attendanceDay, shiftTiming, ATTENDANCE_ZONE } from './attendanceClock.js';
 import { attendanceConflict, finishShift } from './attendanceTransition.js';

@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Bộ chọn/tải ảnh doanh nghiệp dùng trong các trang quản trị Nội dung Web & Cổng nhân viên.
+ * @author nat
  */
 import { photoOptions } from './editorialPhotos';
 import React, { useRef, useState } from 'react';
@@ -53,6 +54,7 @@ const conceptAssets: Partial<Record<CareerAssetRole, Array<{ title: string; url:
   ],
 };
 
+// [nat] Component giao diện CareerAssetPicker (trang tuyển dụng tài nguyên Picker)
 export const CareerAssetPicker: React.FC<CareerAssetPickerProps> = ({ value, assetRole, label, onChange, onChooseConcept, showConceptLibrary = false }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);

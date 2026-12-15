@@ -1,9 +1,11 @@
 /**
  * [Tuyển dụng & Cổng công khai] Công cụ kiểm tra camera và micro cho ứng viên trên Candidate Portal trước buổi phỏng vấn trực tuyến.
+ * @author nat
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Mic, Square } from 'lucide-react';
 
+// [nat] Component giao diện InterviewDeviceCheck (Interview thiết bị Check)
 export const InterviewDeviceCheck: React.FC = () => {
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState('');

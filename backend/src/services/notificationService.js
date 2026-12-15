@@ -1,5 +1,6 @@
 /**
  * [Thông báo & Kiểm toán] Tạo, lưu trữ và phát thông báo real-time qua Socket.io khi có đơn từ, chấm công hoặc lịch phỏng vấn mới.
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { Notification } from '../models/Notification.js';
@@ -83,6 +84,7 @@ export const notifyInterviewResponse = async ({ companyId, jobId, candidateId, s
   })));
 };
 
+// [nat] Lấy dữ liệu thông báo (getNotifications)
 export const getNotifications = async ({ companyId, userId, query = {} }) => {
   return runWithTenant(companyId, async () => {
     await releaseDueReminders({ companyId, userId });
@@ -172,6 +174,7 @@ const releaseDueReminders = async ({ companyId, userId }) => {
   emitToUser(companyId, userId, 'unread_count_update', { count: unreadCount });
 };
 
+// [nat] Thiết lập thông báo important (setNotificationImportant)
 export const setNotificationImportant = async ({ companyId, userId, notificationId, isImportant }) => {
   return runWithTenant(companyId, async () => {
     const notification = await Notification.findOneAndUpdate(
@@ -189,6 +192,7 @@ export const setNotificationImportant = async ({ companyId, userId, notification
   });
 };
 
+// [nat] Xử lý snooze thông báo (snoozeNotification)
 export const snoozeNotification = async ({ companyId, userId, notificationId, remindAt }) => {
   return runWithTenant(companyId, async () => {
     const notification = await Notification.findOneAndUpdate(

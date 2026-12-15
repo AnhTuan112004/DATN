@@ -1,5 +1,6 @@
 /**
  * [Tầng gọi API] Các hàm gọi API lấy danh sách thông báo và đánh dấu đã đọc.
+ * @author nat
  */
 import { apiClient } from './client';
 import {
@@ -34,6 +35,7 @@ export const markNotificationAsReadApi = async (
   return response.data;
 };
 
+// [nat] Thiết lập thông báo important api (setNotificationImportantApi)
 export const setNotificationImportantApi = async (id: string, isImportant: boolean) => {
   const response = await apiClient.patch<{ success: boolean; data: NotificationItem }>(
     `/notifications/${id}/important`, { isImportant }
@@ -41,6 +43,7 @@ export const setNotificationImportantApi = async (id: string, isImportant: boole
   return response.data;
 };
 
+// [nat] Xử lý snooze thông báo api (snoozeNotificationApi)
 export const snoozeNotificationApi = async (id: string, remindAt: string) => {
   const response = await apiClient.patch<{ success: boolean; data: NotificationItem; unreadCount: number }>(
     `/notifications/${id}/snooze`, { remindAt }

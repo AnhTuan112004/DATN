@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 3/11 (faceTemplates): lưu vector sinh trắc học đã mã hóa AES-256-GCM, tách riêng để xóa ngay khi rút đồng ý theo NĐ 13.
+ * @author nat
  */
 import mongoose from 'mongoose';
 import crypto from 'crypto';
@@ -27,6 +28,7 @@ export const encryptDescriptors = (descriptors, keyString = config.security.biom
   return `${iv.toString('hex')}:${authTag}:${encrypted}`;
 };
 
+// [nat] Giải mã descriptors (decryptDescriptors)
 export const decryptDescriptors = (encryptedPayload, keyString = config.security.biometricEncryptionKey) => {
   if (!encryptedPayload) return [];
   const [ivHex, authTagHex, encryptedData] = encryptedPayload.split(':');

@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Khối tham quan tương tác 4 khu vực không gian làm việc trên trang giới thiệu công ty.
+ * @author nat
  */
 import React, { useState } from 'react';
 import { MapPin } from 'lucide-react';
@@ -13,6 +14,7 @@ const conceptZones = [
   { id: 'pause', label: "Góc nghỉ", detail: "Khu vực thư giãn và nạp lại năng lượng giữa các giờ làm việc tập trung.", left: '83%', top: '66%' },
 ];
 
+// [nat] Component giao diện OfficeConceptTour (Office Concept Tour)
 export const OfficeConceptTour: React.FC<{ approvedStops?: Array<Omit<CareerOfficeStop, 'approvedForPublic'>> }> = ({ approvedStops = [] }) => {
   const [activeZone, setActiveZone] = useState(conceptZones[0]);
   const [panorama, setPanorama] = useState('');

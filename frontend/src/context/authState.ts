@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Phiên] Kiểu dữ liệu và trạng thái khởi tạo cho ngữ cảnh xác thực người dùng (AuthContext).
+ * @author nat
+ */
 import { createContext } from 'react';
 import type { User, Role } from '../types/auth';
 

@@ -1,5 +1,6 @@
 /**
  * [Bảng lương 2026] Quản trị bảng lương chuẩn pháp lý 2026 (5 bậc thuế mới), tính lương tự động, khóa kỳ, xuất Excel và xem phiếu lương cá nhân.
+ * @author nat
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
@@ -33,6 +34,7 @@ const formatPeriodVN = (periodStr: string) => {
   return periodStr;
 };
 
+// [nat] Component giao diện PayrollPage (bảng lương trang giao diện)
 export const PayrollPage: React.FC = () => {
   const { hasRole } = useAuth();
   const isManagerOrAdmin = hasRole(['CEO', 'HR_MANAGER']);

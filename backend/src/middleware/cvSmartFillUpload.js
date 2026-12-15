@@ -1,5 +1,6 @@
 /**
  * [Tải tệp & Bảo mật] Cấu hình Multer lưu tạm trong RAM để trích xuất thông tin CV (Smart Fill) không ghi xuống ổ đĩa.
+ * @author nat
  */
 import multer from 'multer';
 import path from 'node:path';
@@ -25,6 +26,7 @@ const isValidSignature = (file) => {
   return false;
 };
 
+// [nat] Xử lý cv smart fill upload (cvSmartFillUpload)
 export const cvSmartFillUpload = (req, res, next) => {
   parser(req, res, (error) => {
     if (error instanceof multer.MulterError) {

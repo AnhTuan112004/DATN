@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Màn hình đăng nhập hệ thống hỗ trợ tài khoản demo 1-click cho Hội đồng chấm và khôi phục mật khẩu.
+ * @author nat
  */
 import { BrandLogo } from '../components/common/BrandLogo';
 import React, { useEffect, useState } from 'react';
@@ -20,6 +21,7 @@ import {
   CircleAlert,
 } from 'lucide-react';
 
+// [nat] Component giao diện LoginPage (Login trang giao diện)
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();

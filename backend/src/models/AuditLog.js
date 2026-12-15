@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 9/11 (auditLogs): nhật ký kiểm toán mọi thao tác nhạy cảm (đăng nhập, xem lương, duyệt đơn, gọi AI, thay đổi cấu hình).
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { AUDIT_ACTIONS } from '../config/constants.js';

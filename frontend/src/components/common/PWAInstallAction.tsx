@@ -1,10 +1,12 @@
 /**
  * [Giao diện dùng chung] Nút "Cài ứng dụng" (PWA) và hướng dẫn cài đặt trên iOS/Android/Desktop.
+ * @author nat
  */
 import React, { useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { usePWAInstall } from '../../context/PWAInstallContext';
 
+// [nat] Component giao diện PWAInstallAction (PWAInstall Action)
 export const PWAInstallAction: React.FC = () => {
   const { canInstall, isIOS, isInstalled, install } = usePWAInstall();
   const [showInstructions, setShowInstructions] = useState(false);

@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Bảo mật] Giao diện cài đặt bảo mật cá nhân: đổi mật khẩu, bật/tắt 2FA và quản lý thiết bị tin cậy.
+ * @author nat
+ */
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { apiClient } from '../../api/client';
@@ -13,6 +17,7 @@ const browser = (ua = '') => ua?.match(/(?:Edg|Firefox|Chrome|Safari)\/[0-9]+/g)
   ua?.match(/(?:Firefox|Chrome|Safari)\/[0-9]+/)?.[0] || 'Trình duyệt';
 const input = 'w-full rounded-xl border border-line bg-bg p-3';
 
+// [nat] Component giao diện AccountSecurity (Account Security)
 export function AccountSecurity({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [info, setInfo] = useState<Overview>();

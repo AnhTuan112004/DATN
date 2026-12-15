@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Bảo mật] Middleware kiểm tra JWT Access Token, nạp thông tin người dùng và khởi tạo ngữ cảnh Multi-tenant (AsyncLocalStorage).
+ * @author nat
+ */
 import { User } from '../models/User.js';
 /**
  * [Bảo mật & Multi-tenant] Xác thực JWT Access Token, kiểm tra phiên hợp lệ và khởi tạo ngữ cảnh tenantStore.run theo companyId.

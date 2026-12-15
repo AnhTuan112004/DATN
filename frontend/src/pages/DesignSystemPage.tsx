@@ -1,5 +1,6 @@
 /**
  * [Hệ thống Giao diện] Trang tra cứu hệ thống thiết kế (Design System V1.6): bảng màu, kiểu chữ, bộ minh họa và thành phần giao diện chuẩn.
+ * @author nat
  */
 import React, { useMemo, useState } from 'react';
 import {
@@ -311,6 +312,7 @@ const designReferences = [
 
 const referenceWebp = (src: string) => src.replace(/\.(png|jpe?g)$/i, '.webp');
 
+// [nat] Component giao diện DesignSystemPage (Design System trang giao diện)
 export const DesignSystemPage: React.FC = () => {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme || 'light');
   const [assetGroup, setAssetGroup] = useState('Tất cả');

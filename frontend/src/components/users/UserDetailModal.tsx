@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Hộp thoại xem & chỉnh sửa chi tiết hồ sơ nhân sự, hợp đồng, quỹ phép và cấu hình lương (theo quyền).
+ * @author nat
  */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';

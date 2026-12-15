@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Hộp thoại tải lên và cắt ảnh đại diện cá nhân.
+ * @author nat
  */
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';

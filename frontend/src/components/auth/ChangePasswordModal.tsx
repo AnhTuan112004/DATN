@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Hộp thoại cho phép người dùng tự đổi mật khẩu tài khoản hiện tại.
+ * @author nat
  */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,6 +14,7 @@ interface ChangePasswordModalProps {
   onClose: () => void;
 }
 
+// [nat] Component giao diện ChangePasswordModal (Change mật khẩu hộp thoại)
 export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen, onClose }) => {
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const { logout } = useAuth();

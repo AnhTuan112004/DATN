@@ -1,3 +1,7 @@
+/**
+ * [Script Kiểm tra] Công cụ dòng lệnh kiểm tra dữ liệu vector khuôn mặt (FaceTemplate) đã mã hóa trong cơ sở dữ liệu.
+ * @author nat
+ */
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';

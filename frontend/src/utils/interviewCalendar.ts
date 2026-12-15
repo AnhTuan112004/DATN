@@ -1,5 +1,6 @@
 /**
  * [Tiện ích dùng chung] Tiện ích tạo tệp lịch hẹn phỏng vấn chuẩn iCalendar (.ics) để ứng viên thêm vào Google/Outlook Calendar.
+ * @author nat
  */
 export type InterviewCalendarDetails = {
   jobId: string;
@@ -93,6 +94,7 @@ export const buildInterviewCalendar = (details: InterviewCalendarDetails, now = 
   ].map(foldIcsLine).join('\r\n');
 };
 
+// [nat] Tải tệp xuống interview calendar (downloadInterviewCalendar)
 export const downloadInterviewCalendar = (details: InterviewCalendarDetails) => {
   const content = buildInterviewCalendar(details);
   if (!content) return false;

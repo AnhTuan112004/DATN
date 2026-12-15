@@ -1,9 +1,11 @@
 /**
  * [Tuyển dụng & Cổng công khai] Biểu mẫu nhập hình thức làm việc (Onsite/Hybrid/Remote), địa điểm và lộ trình phát triển cho tin tuyển dụng.
+ * @author nat
  */
 import { useState } from 'react';
 import { recruitmentApi, workModes, workModeLabel, type WorkDetails, type JobPosting } from '../../api/recruitment';
 
+// [nat] Component giao diện WorkDetailsFields (Work Details Fields)
 export function WorkDetailsFields({ value, onChange }: { value: WorkDetails; onChange: (next: WorkDetails) => void }) {
   return <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
     <legend className="mb-2 font-semibold">Thông tin công khai trên Careers</legend>
@@ -22,6 +24,7 @@ export function WorkDetailsFields({ value, onChange }: { value: WorkDetails; onC
   </fieldset>;
 }
 
+// [nat] Component giao diện WorkDetailsEditor (Work Details Editor)
 export function WorkDetailsEditor({ job, onSaved }: {
   job: JobPosting;
   onSaved: (result: Pick<JobPosting, '_id' | 'workDetails'>) => void;

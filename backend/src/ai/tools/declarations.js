@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Khai báo Function Calling Tools cho Gemini có lọc theo vai trò (RBAC Pre-filtering) và ép chế độ ANY chống bịa đặt số liệu.
+ * @author nat
  */
 import { Type } from '@google/genai';
 

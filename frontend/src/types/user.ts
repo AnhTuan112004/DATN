@@ -1,5 +1,6 @@
 /**
  * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Hồ sơ nhân sự, Hợp đồng, Quỹ phép, Cấu hình lương và Phòng ban.
+ * @author nat
  */
 import { Role } from './auth';
 

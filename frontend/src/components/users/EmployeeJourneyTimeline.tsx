@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Dòng thời gian hành trình công tác và hợp đồng của nhân viên.
+ * @author nat
  */
 import React from 'react';
 import { BriefcaseBusiness, CalendarDays, CircleCheck } from 'lucide-react';
@@ -27,6 +28,7 @@ const contractStatusLabel: Record<Contract['status'], string> = {
   TERMINATED: 'Đã chấm dứt',
 };
 
+// [nat] Component giao diện EmployeeJourneyTimeline (nhân viên Journey Timeline)
 export const EmployeeJourneyTimeline: React.FC<{ hireDate?: string | null; contracts?: Contract[] }> = ({ hireDate, contracts = [] }) => {
   const events: JourneyEvent[] = [];
   if (hireDate && Number.isFinite(new Date(hireDate).getTime())) {

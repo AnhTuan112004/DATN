@@ -1,5 +1,6 @@
 /**
  * [Quản trị Doanh nghiệp] Nghiệp vụ cập nhật cấu hình công ty 2026, địa điểm GPS, nội dung Cổng nhân viên, tiến độ học tập và khảo sát.
+ * @author nat
  */
 import { createHash, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
@@ -455,6 +456,7 @@ export const updateCompanySettings = async (companyId, payload, currentUser) => 
   return getCompanySettings(companyId);
 };
 
+// [nat] Lấy dữ liệu trang tuyển dụng content (getCareerContent)
 export const getCareerContent = async (companyId) => {
   const company = await Company.findById(companyId)
     .select('settings.careerContent')
@@ -474,6 +476,7 @@ export const getCareerContent = async (companyId) => {
 
 const surveyVoterHash = (surveyId, nonce) => createHash('sha256').update(`${surveyId}:${nonce}`).digest('hex');
 
+// [nat] Lấy dữ liệu nhân viên cổng nhân viên (getEmployeeHub)
 export const getEmployeeHub = async (companyId, voterNonce = '', userId = null) => {
   const company = await Company.findById(companyId)
     .select('name settings.holidays settings.careerContent.newsArticles settings.employeeHub')
@@ -564,6 +567,7 @@ export const getEmployeeHub = async (companyId, voterNonce = '', userId = null) 
   return { companyName: company.name || '', newsArticles, holidays, events, onboardingGuides, learningPaths, celebrations: celebrations.slice(0, 8), surveys };
 };
 
+// [nat] Cập nhật nhân viên cổng nhân viên content (updateEmployeeHubContent)
 export const updateEmployeeHubContent = async (companyId, content, currentUser) => {
   const company = await Company.findById(companyId).select('_id settings.employeeHub.surveys');
   if (!company) {
@@ -605,6 +609,7 @@ export const updateEmployeeHubContent = async (companyId, content, currentUser) 
   return getEmployeeHub(companyId);
 };
 
+// [nat] Lấy dữ liệu nhân viên cổng nhân viên content (getEmployeeHubContent)
 export const getEmployeeHubContent = async (companyId) => {
   const company = await Company.findById(companyId).select('settings.employeeHub.events settings.employeeHub.onboardingGuides settings.employeeHub.learningPaths settings.employeeHub.anonymousFeedback settings.employeeHub.surveys').lean();
   if (!company) {
@@ -629,6 +634,7 @@ export const getEmployeeHubContent = async (companyId) => {
   };
 };
 
+// [nat] Cập nhật nhân viên đào tạo tiến độ (updateEmployeeLearningProgress)
 export const updateEmployeeLearningProgress = async (companyId, userId, { pathId, itemId, completed }) => {
   const company = await Company.findById(companyId).select('settings.employeeHub.learningPaths').lean();
   const hasLesson = (company?.settings?.employeeHub?.learningPaths || []).some(
@@ -648,6 +654,7 @@ export const updateEmployeeLearningProgress = async (companyId, userId, { pathId
   return { pathId, itemId, completed };
 };
 
+// [nat] Xử lý vote nhân viên cổng nhân viên khảo sát nội bộ (voteEmployeeHubSurvey)
 export const voteEmployeeHubSurvey = async (companyId, surveyId, optionId, voterNonce) => {
   const now = new Date();
   const hash = surveyVoterHash(surveyId, voterNonce);
@@ -688,6 +695,7 @@ export const voteEmployeeHubSurvey = async (companyId, surveyId, optionId, voter
   return getEmployeeHub(companyId, voterNonce);
 };
 
+// [nat] Gửi anonymous nhân viên góp ý ẩn danh (submitAnonymousEmployeeFeedback)
 export const submitAnonymousEmployeeFeedback = async (companyId, { category, message }) => {
   const now = new Date();
   const feedback = {
@@ -703,6 +711,7 @@ export const submitAnonymousEmployeeFeedback = async (companyId, { category, mes
   return { success: true };
 };
 
+// [nat] Cập nhật trang tuyển dụng content (updateCareerContent)
 export const updateCareerContent = async (companyId, payload, currentUser) => {
   const company = await Company.findById(companyId).select('_id settings.careerContent.campaignBanners settings.careerContent.benefits settings.careerContent.faqs settings.careerContent.departmentHighlights settings.careerContent.products');
   if (!company) {
@@ -776,6 +785,7 @@ export const updateCareerContent = async (companyId, payload, currentUser) => {
   return getCareerContent(companyId);
 };
 
+// [nat] Lấy dữ liệu trang tuyển dụng campaign banners (getCareerCampaignBanners)
 export const getCareerCampaignBanners = async (companyId) => {
   const company = await Company.findById(companyId).select('settings.careerContent.campaignBanners').lean();
   if (!company) {
@@ -784,6 +794,7 @@ export const getCareerCampaignBanners = async (companyId) => {
   return company.settings?.careerContent?.campaignBanners || [];
 };
 
+// [nat] Cập nhật trang tuyển dụng campaign banners (updateCareerCampaignBanners)
 export const updateCareerCampaignBanners = async (companyId, campaignBanners, currentUser) => {
   const company = await Company.findById(companyId).select('settings.careerContent.campaignBanners').lean();
   if (!company) {

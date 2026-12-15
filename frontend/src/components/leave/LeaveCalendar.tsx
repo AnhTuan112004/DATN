@@ -1,9 +1,14 @@
+/**
+ * [Đơn từ & Nghỉ phép] Lịch trực quan hiển thị ngày nghỉ phép, công tác và làm việc từ xa của đội nhóm theo tháng.
+ * @author nat
+ */
 import { useEffect, useState } from 'react';
 import { leaveApi } from '../../api/leave';
 import type { LeaveRequest } from '../../types/leave';
 
 type Props = { scope: string; refresh: LeaveRequest[]; onDetail: (row: LeaveRequest) => void };
 
+// [nat] Component giao diện LeaveCalendar (đơn nghỉ phép Calendar)
 export function LeaveCalendar({scope, refresh, onDetail}: Props) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Ho_Chi_Minh'}).slice(0,7));

@@ -1,6 +1,11 @@
+/**
+ * [Giao diện Chung] Nền hiệu ứng ánh sáng mượt (Orb Surface) tạo điểm nhấn thị giác cho các khối anh hùng (Hero).
+ * @author nat
+ */
 import { useEffect, useRef } from 'react';
 import { WebGLRenderer, SphereGeometry, MeshPhysicalMaterial, Mesh, Scene, PerspectiveCamera, DirectionalLight, HemisphereLight } from 'three';
 
+// [nat] Component giao diện OrbSurface (Orb Surface)
 export default function OrbSurface() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {

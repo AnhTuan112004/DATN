@@ -1,5 +1,6 @@
 /**
  * [Đơn từ 2 cấp] Hộp thoại xem chi tiết nội dung và lịch sử duyệt 2 cấp của một đơn từ.
+ * @author nat
  */
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';

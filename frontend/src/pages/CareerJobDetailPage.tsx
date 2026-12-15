@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Trang chi tiết tin tuyển dụng kèm mô tả công việc, yêu cầu, phúc lợi và biểu mẫu nộp CV trực tuyến.
+ * @author nat
+ */
 import { Practice } from '../components/careers/Practice';
 import { JobContext } from '../components/careers/Experience';
 /**
@@ -38,6 +42,7 @@ const HIRING_STEPS = [
   { step: '06', title: "Gia nhập", desc: "Hội nhập cùng tài liệu Employee Hub." },
 ];
 
+// [nat] Component giao diện CareerJobDetailPage (trang tuyển dụng tin tuyển dụng Detail trang giao diện)
 export const CareerJobDetailPage: React.FC = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();

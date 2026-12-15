@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Trang giới thiệu chi tiết từng phòng ban trên cổng tuyển dụng công khai (/careers/teams/:teamId).
+ * @author nat
  */
 import { useEffect, useState } from 'react';
 import axios from 'axios';
@@ -16,6 +17,7 @@ type Opening = {
   requirements?: { skills?: string[] };
 };
 
+// [nat] Component giao diện CareerTeamPage (trang tuyển dụng Team trang giao diện)
 export default function CareerTeamPage() {
   const { teamId } = useParams();
   const [result, setResult] = useState<{ content: PublicCareerContent; jobs: Opening[] }>();

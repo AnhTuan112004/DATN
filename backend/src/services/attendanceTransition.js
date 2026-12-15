@@ -1,5 +1,10 @@
+/**
+ * [Chấm công] Quản lý chuyển đổi trạng thái bản ghi chấm công và kiểm tra quy tắc khóa kỳ lương.
+ * @author nat
+ */
 import { AttendanceLog } from '../models/index.js';
 
+// [nat] Xử lý chấm công conflict (attendanceConflict)
 export function attendanceConflict(message) {
   return Object.assign(new Error(message), { statusCode: 409, code: 'ATTENDANCE_CONFLICT' });
 }

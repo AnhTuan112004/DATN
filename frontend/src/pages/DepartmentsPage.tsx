@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Hiển thị sơ đồ cây phòng ban 2 cấp, trưởng phòng và danh sách thành viên từng bộ phận.
+ * @author nat
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -33,6 +34,7 @@ import { UserDetailModal } from '../components/users/UserDetailModal';
 import { UnderlineTabs } from '../components/common/UnderlineTabs';
 import { getDepartmentTheme } from '../utils/departmentColors';
 
+// [nat] Component giao diện DepartmentsPage (phòng ban trang giao diện)
 export const DepartmentsPage: React.FC = () => {
   const { user, hasRole } = useAuth();
   const isCeoOrHr = hasRole(['CEO', 'HR_MANAGER']);

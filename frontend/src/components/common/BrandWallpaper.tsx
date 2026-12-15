@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Nền đồ họa thương hiệu cho màn hình đăng nhập và các khối điểm nhấn.
+ * @author nat
  */
 import React from 'react';
 

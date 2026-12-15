@@ -2,6 +2,7 @@
  * SPIKE ②: KIỂM THỬ GEMINI FUNCTION CALLING (TUẦN 0 - 14/10/2026)
  * SDK: @google/genai
  * Cơ chế: Luân chuyển 2 API Keys + Retry khi gặp 503 High Demand + Delay giữa các request
+ * @author nat
  */
 
 import dotenv from 'dotenv';

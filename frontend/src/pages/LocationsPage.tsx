@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Quản lý danh sách văn phòng & tọa độ GPS Geofencing hợp lệ (bán kính chấm công).
+ * @author nat
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -20,6 +21,7 @@ import { companiesApi, LocationItem } from '../api/companies';
 import { LocationModal } from '../components/locations/LocationModal';
 import { calculateHaversineDistanceMeters, formatDistance } from '../utils/formatters';
 
+// [nat] Component giao diện LocationsPage (địa điểm GPS trang giao diện)
 export const LocationsPage: React.FC = () => {
   const { hasRole } = useAuth();
   const isCeoOrHr = hasRole(['CEO', 'HR_MANAGER']);

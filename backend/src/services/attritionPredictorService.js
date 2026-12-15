@@ -6,6 +6,7 @@
  * Đặc trưng: Đúng 6 đặc trưng định lượng đo lường được
  * Tuân thủ Điều 8 BLLĐ: Tuyệt đối không dùng Age, Gender, MaritalStatus
  * Hiệu năng: 0-latency (< 0.005 ms/inference), lưu trữ JSON coefficients
+ * @author nat
  */
 
 import mongoose from 'mongoose';

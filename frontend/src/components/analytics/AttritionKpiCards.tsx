@@ -1,5 +1,6 @@
 /**
  * [ML Dự báo thôi việc] 4 thẻ chỉ số tổng quan rủi ro biến động nhân sự (Nguy cơ cao, Trung bình, Ổn định, Điểm TB).
+ * @author nat
  */
 import React from 'react';
 import { Users, AlertTriangle, AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -9,6 +10,7 @@ interface AttritionKpiCardsProps {
   summary: AttritionSummary;
 }
 
+// [nat] Component giao diện AttritionKpiCards (Attrition Kpi Cards)
 export const AttritionKpiCards: React.FC<AttritionKpiCardsProps> = ({ summary }) => {
   const isHighRiskAlert = summary.highRiskCount > 0;
 

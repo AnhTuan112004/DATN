@@ -1,9 +1,14 @@
+/**
+ * [Web Tuyển dụng] Khối trình bày hành trình phát triển và trải nghiệm nhân sự tại doanh nghiệp.
+ * @author nat
+ */
 import { rememberRole } from './Planner';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buildJobSlug } from '../../api/careerContent';
 import type { JobPosting } from '../../pages/LandingPage';
 
+// [nat] Hook quản lý trang tuyển dụng scroll (useCareerScroll)
 export function useCareerScroll() {
   useEffect(() => {
     const header = document.querySelector<HTMLElement>('.career-header');
@@ -27,6 +32,7 @@ export function useCareerScroll() {
   }, []);
 }
 
+// [nat] Component giao diện SalaryExplorer (lương Explorer)
 export function SalaryExplorer({ jobs }: { jobs: JobPosting[] }) {
   const [level, set] = useState('all');
   const published = jobs.filter(job => job.salaryRange?.min != null && job.salaryRange.max != null);
@@ -57,6 +63,7 @@ export function SalaryExplorer({ jobs }: { jobs: JobPosting[] }) {
   </details>;
 }
 
+// [nat] Component giao diện JobContext (tin tuyển dụng Context)
 export function JobContext({ job, company }: { job: JobPosting; company: string }) {
   useEffect(() => {
     rememberRole(job._id);

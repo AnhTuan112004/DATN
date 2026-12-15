@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Hình minh họa mặc định cho từng khối phòng ban trên cổng tuyển dụng.
+ * @author nat
  */
 import React from 'react';
 import { Boxes, ChartNoAxesCombined, Cpu, Headset, PenTool, UsersRound, WalletCards, Workflow } from 'lucide-react';
@@ -16,6 +17,7 @@ export const departmentWorlds: Array<{ id: string; label: string; keywords: stri
   { id: 'customer', label: 'Khách hàng & Hỗ trợ', keywords: ['customer', 'support', 'service', 'khách hàng', 'hỗ trợ', 'dịch vụ'], icon: Headset, color: '#A5B4FC', glow: '#373F85' },
 ];
 
+// [nat] Lấy dữ liệu phòng ban world (getDepartmentWorld)
 export const getDepartmentWorld = (department: string) => {
   const normalized = department.toLocaleLowerCase('vi');
   return departmentWorlds.find((world) => world.keywords.some((keyword) => normalized.includes(keyword)))

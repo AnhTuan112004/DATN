@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Bảo mật] Định nghĩa các tuyến API đăng nhập, làm mới token, đăng xuất, quên mật khẩu OTP và thiết bị tin cậy.
+ * @author nat
+ */
 import security from './securityRoutes.js';
 /**
  * [Xác thực & Phiên] Định tuyến API đăng nhập, làm mới token (Rotation), đăng xuất, đổi mật khẩu và quên mật khẩu.
@@ -15,10 +19,12 @@ router.use('/device', deviceAuth);
 
 // Endpoint công khai có giới hạn chống Brute-force (tối đa 5 lần / 15 phút)
 router.post('/login', authLimiter, authController.login);
+// [nat] API POST /refresh
 router.post('/refresh', authController.refresh);
 
 // Quên mật khẩu & Đặt lại mật khẩu
 router.post('/forgot-password', authLimiter, authController.forgotPassword);
+// [nat] API POST /reset-password
 router.post('/reset-password', authLimiter, authController.resetPassword);
 
 // Endpoint đăng xuất (hỗ trợ cả có token và đã hết hạn access token)

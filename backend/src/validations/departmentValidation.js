@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Lược đồ Zod .strict() kiểm tra mã, tên và trưởng phòng khi tạo/cập nhật phòng ban.
+ * @author nat
  */
 import { z } from 'zod';
 

@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Quản lý danh sách 50+ nhân sự, tìm kiếm/lọc theo phòng ban, thêm nhân viên, đăng ký FaceID và xem hồ sơ chi tiết.
+ * @author nat
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
@@ -32,6 +33,7 @@ const roleLabels: Record<string, string> = {
   EMPLOYEE: 'Nhân viên',
 };
 
+// [nat] Component giao diện UsersPage (danh sách nhân sự trang giao diện)
 export const UsersPage: React.FC = () => {
   const { user, refreshUser, hasRole } = useAuth();
   const isCeoOrHr = hasRole(['CEO', 'HR_MANAGER']);

@@ -1,9 +1,11 @@
 /**
  * [Tuyển dụng & Cổng công khai] Thẻ tóm tắt hồ sơ và điểm sàng lọc AI của ứng viên trong trang Tuyển dụng AI.
+ * @author nat
  */
 import { useState } from 'react';
 import { recruitmentApi, type Candidate, type JobPosting } from '../../api/recruitment';
 
+// [nat] Component giao diện CandidateBrief (ứng viên Brief)
 export function CandidateBrief({ candidate, job }: { candidate: Candidate; job: JobPosting }) {
   const [highlights, setHighlights] = useState<string[]>([]);
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');

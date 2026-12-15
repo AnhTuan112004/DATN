@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Thư viện ảnh văn hóa & không gian doanh nghiệp kèm hộp thoại xem ảnh phóng lớn (Lightbox).
+ * @author nat
  */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react';
@@ -31,6 +32,7 @@ function GalleryPhoto({ item, expanded = false, onRecover }: { item: CareersImag
     className={expanded ? 'max-h-[65svh] w-full object-contain' : 'aspect-[16/10] w-full object-cover'} />;
 }
 
+// [nat] Component giao diện CareerGallery (trang tuyển dụng Gallery)
 export function CareerGallery({ items }: { items: CareersImage[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);

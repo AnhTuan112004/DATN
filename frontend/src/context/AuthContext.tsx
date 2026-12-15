@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Quản lý trạng thái đăng nhập toàn cục, lưu thông tin người dùng hiện tại và kiểm tra phân quyền vai trò.
+ * @author nat
  */
 import React, { useContext, useState, useEffect, useCallback } from 'react';
 import { User, Role } from '../types/auth';
@@ -7,6 +8,7 @@ import { authApi, setAccessToken, getAccessToken } from '../api/client';
 
 import { AuthContext, type AuthContextType } from './authState';
 
+// [nat] Component giao diện AuthProvider (Auth Provider)
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [accessTokenState, setAccessTokenState] = useState<string | null>(null);
@@ -104,6 +106,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
+// [nat] Hook quản lý auth (useAuth)
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {

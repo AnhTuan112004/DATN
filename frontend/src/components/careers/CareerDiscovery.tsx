@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Khối khám phá cơ hội nghề nghiệp theo đội ngũ, kỹ năng và địa điểm làm việc.
+ * @author nat
+ */
 import axios from 'axios';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -6,6 +10,7 @@ import { buildJobSlug } from '../../api/careerContent';
 
 type Job = { _id: string; title: string; departmentId?: { name: string }; requirements?: { skills?: string[]; experienceYears?: number; minYearsOfExp?: number }; workDetails?: { location?: string } };
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd');
+// [nat] Xử lý matches search (matchesSearch)
 export function matchesSearch(job: Job, query: string) {
   const text = fold([job.title, job.departmentId?.name, job.workDetails?.location, ...(job.requirements?.skills || [])].join(' '));
   const words = fold(query).replace(/[?!,]/g, ' ');
@@ -20,6 +25,7 @@ export function matchesSearch(job: Job, query: string) {
     : text.includes(word));
 }
 
+// [nat] Component giao diện QuickSearch (Quick Search)
 export function QuickSearch({ jobs, onSearch }: { jobs: Job[]; onSearch: (value: string, ids?:string[]) => void }) {
   const [semantic,enableAI]=useState(false);
   const [ranking,rank]=useState(false);
@@ -74,6 +80,7 @@ function failure(error: unknown) {
     ? error.response.data.error : 'Chưa thực hiện được. Vui lòng thử lại sau.';
 }
 
+// [nat] Component giao diện CareerMatch (trang tuyển dụng Match)
 export function CareerMatch() {
   const [coach, setCoach] = useState<{contact: boolean; evidence: boolean; projects: boolean}>();
   const [busy, setBusy] = useState(false);
@@ -121,6 +128,7 @@ export function CareerMatch() {
   </details>;
 }
 
+// [nat] Component giao diện JobAlert (tin tuyển dụng cảnh báo)
 export function JobAlert() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');

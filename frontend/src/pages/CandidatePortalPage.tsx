@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Trang Cổng ứng viên cho phép tra cứu tiến độ xử lý hồ sơ và lịch phỏng vấn bằng mã tra cứu.
+ * @author nat
+ */
 import { PortalEntry } from '../components/careers/PortalEntry';
 /**
  * [Tuyển dụng & Cổng công khai] Cổng ứng viên (/candidate-portal): tra cứu tiến độ hồ sơ, tải lịch phỏng vấn (.ics) và kiểm tra camera/micro.
@@ -26,6 +30,7 @@ type Experience = CandidatePortalApplication['experience'][number];
 type Project = CandidatePortalApplication['projects'][number];
 type ProfileDraft = { fullName: string; phone: string; summary: string; skills: string; portfolioUrl: string; portfolioLinks: CandidatePortalApplication['portfolioLinks']; experience: Experience[]; projects: Project[] };
 
+// [nat] Component giao diện CandidatePortalPage (ứng viên cổng thông tin trang giao diện)
 export const CandidatePortalPage: React.FC = () => {
   const [applications, setApplications] = useState<CandidatePortalApplication[]>([]);
   const [message, setMessage] = useState('');

@@ -1,3 +1,7 @@
+/**
+ * [Bố cục Hệ thống] Khung giao diện chính của khu vực nội bộ gồm thanh điều hướng trái (Sidebar), thanh trên cùng, thông báo và hộp thoại tài khoản.
+ * @author nat
+ */
 import { AccountSecurity } from '../auth/AccountSecurity';
 import { PasskeySettings } from '../auth/DeviceLogin';
 /**
@@ -146,6 +150,7 @@ const pageTitleMap: Record<string, string> = {
   '/design-system': 'Giao diện & tài nguyên',
 };
 
+// [nat] Component giao diện AppLayout (App bố cục trang)
 export const AppLayout: React.FC = () => {
   const swipe = useRef<{x:number; y:number} | null>(null);
   const [compact, setCompact] = useState(() => localStorage.getItem('pi-compact') === '1');

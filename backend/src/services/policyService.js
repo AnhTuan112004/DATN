@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Quản lý đoạn tri thức nội quy (PolicyChunk) và tìm kiếm văn bản phù hợp cho Kho Tri thức RAG.
+ * @author nat
  */
 import { PolicyChunk } from '../models/PolicyChunk.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';

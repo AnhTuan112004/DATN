@@ -1,3 +1,7 @@
+/**
+ * [Dữ liệu Mẫu] Script đối chiếu xác nhận dữ liệu mẫu đã được nạp đầy đủ và đúng chuẩn 11 collections.
+ * @author nat
+ */
 import mongoose from 'mongoose';
 import { User, Department, AttendanceLog, LeaveRequest, Company } from '../../src/models/index.js';
 import { config } from '../../src/config/env.js';

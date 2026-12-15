@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Màn hình Kiosk điểm danh toàn màn hình tích hợp MediaPipe Liveness 2 tầng và đối khớp vector khuôn mặt.
+ * @author nat
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -33,6 +34,7 @@ import { useAuth } from '../context/AuthContext';
 import { BrandWallpaper } from '../components/common/BrandWallpaper';
 import { attendanceApi } from '../api/attendance';
 
+// [nat] Component giao diện KioskPage (máy chấm công Kiosk trang giao diện)
 export const KioskPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();

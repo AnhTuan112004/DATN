@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Khối luyện tập câu hỏi phỏng vấn mẫu theo từng nhóm vị trí công việc.
+ * @author nat
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Volume2 } from 'lucide-react';
 
@@ -18,6 +22,7 @@ type VoiceWindow = Window & {
   };
 };
 
+// [nat] Component giao diện VoiceControls (Voice Controls)
 export function VoiceControls({ read, write, onListen }: { onListen?: (active: boolean) => void; read: string; write: (text: string) => void }) {
   const [status, setStatus] = useState('');
   const [listening, listen] = useState(false);
@@ -61,6 +66,7 @@ export function VoiceControls({ read, write, onListen }: { onListen?: (active: b
   </div>;
 }
 
+// [nat] Component giao diện Practice (Practice)
 export function Practice({ title, skills }: { title: string; skills: string[] }) {
   const [step, setStep] = useState(0);
   const [answer, setAnswer] = useState('');

@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Hộp thoại gửi mã OTP qua email SMTP để đặt lại mật khẩu khi quên.
+ * @author nat
  */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';

@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Định tuyến API tuyển dụng nội bộ (ATS, AI chấm CV, mời phỏng vấn) và cổng công khai (/careers, /newsroom, Candidate Portal).
+ * @author nat
  */
 import express from 'express';
 import mongoose from 'mongoose';
@@ -45,30 +46,45 @@ const router = express.Router();
 // 1. PUBLIC ROUTES (Ứng viên bên ngoài nộp CV)
 // ==========================================
 router.get('/public/locations', getPublicLocations);
+// [nat] API GET /public/content
 router.get('/public/content', getPublicCareerContent);
+// [nat] API POST /public/career-assistant
 router.post('/public/career-assistant', candidatePortalRequestLimiter, askPublicCareerAssistant);
 const alertLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, max: 5, keyGenerator: req => req.ip,
   message: 'Bạn đã đăng ký nhiều lần. Vui lòng thử lại sau 15 phút.',
 });
 const manageAlertLimiter = createRateLimiter({ windowMs: 60000, max: 15, keyGenerator: req => req.ip });
+// [nat] API POST /public/alerts
 router.post('/public/alerts', alertLimiter, requestAlert);
+// [nat] API POST /public/alerts/manage
 router.post('/public/alerts/manage', manageAlertLimiter, manageAlert);
+// [nat] API POST /public/career-match
 router.post('/public/career-match', candidateCvSmartFillLimiter, cvSmartFillUpload, careerMatch);
 import { searchRoles } from '../services/jobSearch.js';
+// [nat] API POST /public/search
 router.post('/public/search', createRateLimiter({windowMs:60000,max:10,keyGenerator:req=>req.ip}),searchRoles);
+// [nat] API GET /public/jobs
 router.get('/public/jobs', getPublicJobPostings);
+// [nat] API GET /public/jobs/:id
 router.get('/public/jobs/:id', getPublicJobById);
+// [nat] API POST /public/jobs/:id/smart-fill
 router.post('/public/jobs/:id/smart-fill', candidateCvSmartFillLimiter, cvSmartFillUpload, smartFillCandidateCv);
+// [nat] API POST /public/jobs/:id/apply
 router.post('/public/jobs/:id/apply', cvUpload.single('cvFile'), applyJobPublic);
+// [nat] API POST /public/portal/request-access
 router.post('/public/portal/request-access', candidatePortalRequestLimiter, requestCandidatePortalAccess);
 const verifyCode = createRateLimiter({ windowMs: 5 * 60000, max: 5,
   keyGenerator: req => req.body.challenge, message: 'Vui lòng yêu cầu mã mới.' });
+// [nat] API POST /public/portal/session
 router.post('/public/portal/session', (req,res,next) => req.body?.code !== undefined &&
   typeof req.body.challenge === 'string' && /^[a-f0-9]{48}$/.test(req.body.challenge)
   ? verifyCode(req,res,next) : next(), exchangeCandidatePortalToken);
+// [nat] API POST /public/portal/logout
 router.post('/public/portal/logout', logoutCandidatePortal);
+// [nat] API GET /public/portal/applications
 router.get('/public/portal/applications', candidatePortalAuth, getCandidatePortalApplications);
+// [nat] API GET /public/portal/applications/:jobId/:candidateId/cv
 router.get('/public/portal/applications/:jobId/:candidateId/cv', candidatePortalAuth, downloadCandidateCv);
 const draftsPath = '/public/portal/applications/:jobId/:candidateId/drafts';
 const drafts = async (req, res, next) => {
@@ -83,6 +99,7 @@ router.get(draftsPath, candidatePortalAuth, drafts);
 router.post(draftsPath, candidatePortalAuth, drafts);
 router.delete(draftsPath+'/:draftId', candidatePortalAuth, drafts);
 
+// [nat] API PATCH /public/portal/applications/:jobId/:candidateId/decision
 router.patch('/public/portal/applications/:jobId/:candidateId/decision', candidatePortalAuth, async (req, res, next) => {
   try {
     const { RecruitmentService } = await import('../services/recruitmentService.js');
@@ -90,13 +107,16 @@ router.patch('/public/portal/applications/:jobId/:candidateId/decision', candida
     res.json({ success: true, data });
   } catch (error) { next(error); }
 });
+// [nat] API PATCH /public/portal/applications/:jobId/:candidateId/profile
 router.patch('/public/portal/applications/:jobId/:candidateId/profile', candidatePortalAuth, updateCandidatePortalProfile);
+// [nat] API PATCH /public/portal/applications/:jobId/:candidateId/interview-response
 router.patch('/public/portal/applications/:jobId/:candidateId/interview-response', candidatePortalAuth, respondToCandidateInterview);
 
 // ==========================================
 // 2. PROTECTED ROUTES (Yêu cầu đăng nhập nội bộ)
 // ==========================================
 router.use(authenticate);
+// [nat] API GET /presentation
 router.get('/presentation', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), async (req,res,next)=>{
   try {
     const {JobPosting, User, AttendanceLog, Payroll, LeaveRequest}=await import('../models/index.js');
@@ -126,12 +146,16 @@ router.get('/presentation', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), async (re
 
 // Lấy danh sách tin tuyển dụng nội bộ
 router.get('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getJobPostings);
+// [nat] API GET /jobs/:id/interview-suggestions
 router.get('/jobs/:id/interview-suggestions', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getInterviewSuggestions);
+// [nat] API GET /jobs/:jobId/candidates/:candidateId/cv-highlights
 router.get('/jobs/:jobId/candidates/:candidateId/cv-highlights', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCandidateCvHighlights);
+// [nat] API GET /jobs/:jobId/candidates/:candidateId/cv
 router.get('/jobs/:jobId/candidates/:candidateId/cv', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), downloadCandidateCv);
 
 // Tạo tin tuyển dụng (CEO, HR_MANAGER)
 router.post('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createJobPosting);
+// [nat] API PATCH /jobs/:id/work-details
 router.patch('/jobs/:id/work-details', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateWorkDetails);
 
 // Nộp hồ sơ ứng tuyển nội bộ

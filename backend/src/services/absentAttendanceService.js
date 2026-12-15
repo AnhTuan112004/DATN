@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Nghiệp vụ chốt vắng mặt (ABSENT) tự động cuối ngày, loại trừ ngày lễ, cuối tuần và nhân sự có đơn phép đã duyệt.
+ * @author nat
  */
 import { attendanceDay } from './attendanceClock.js';
 import mongoose from 'mongoose';

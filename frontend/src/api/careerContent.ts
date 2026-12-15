@@ -1,5 +1,6 @@
 /**
  * [Tầng gọi API] Các hàm gọi API quản trị và hiển thị nội dung Website công khai (Careers CMS & Newsroom).
+ * @author nat
  */
 import { apiClient } from './client';
 
@@ -135,6 +136,7 @@ export interface PublicCareerContent {
   newsArticles: CareerNewsArticle[];
 }
 
+// [nat] Xây dựng tin tuyển dụng slug (buildJobSlug)
 export const buildJobSlug = (job: { _id: string; title: string }) => {
   const base = String(job.title || 'vi-tri')
     .normalize('NFD')

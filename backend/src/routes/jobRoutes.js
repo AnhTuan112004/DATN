@@ -1,5 +1,6 @@
 /**
  * [Vận hành tự động] Định tuyến Webhook Cron Job bên ngoài (bảo vệ bằng CRON_JOB_API_KEY) để chạy chốt ABSENT và nhắc hợp đồng.
+ * @author nat
  */
 import express from 'express';
 import {
@@ -121,6 +122,7 @@ const handleJobExecution = async (req, res, next) => {
  * POST & GET /api/jobs/run
  */
 router.post('/run', authenticateJobCaller, handleJobExecution);
+// [nat] API GET /run
 router.get('/run', authenticateJobCaller, handleJobExecution);
 
 /**

@@ -1,8 +1,13 @@
+/**
+ * [Giao diện Chung] Đồ họa biểu tượng trợ lý AI xoay nhẹ cho widget trò chuyện và màn hình chào.
+ * @author nat
+ */
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import './PeopleAIPlanet.css';
 
 const OrbSurface = lazy(() => import('./OrbSurface'));
 
+// [nat] Component giao diện PeopleAIPlanet (People AIPlanet)
 export function PeopleAIPlanet({ variant, state = 'idle' }: { variant: 'career' | 'login' | 'chat'; state?: 'listening' | 'greeting' | 'idle' | 'thinking' | 'responding' | 'email' | 'password' | 'success' | 'error' | 'offline' }) {
   const planet = useRef<HTMLDivElement>(null);
 

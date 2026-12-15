@@ -1,3 +1,7 @@
+/**
+ * [Khởi tạo Ứng dụng] Cấu hình Express, bảo mật Helmet/CORS/RateLimit, kết nối 14 nhóm API route, phục vụ file upload và bộ xử lý lỗi toàn cục.
+ * @author nat
+ */
 import { RecruitmentService } from './services/recruitmentService.js';
 /**
  * [Hệ thống cốt lõi] Cấu hình ứng dụng Express: Helmet, CORS, Cookie Parser, Rate Limiter, định tuyến toàn bộ API và bộ xử lý lỗi toàn cục.
@@ -25,6 +29,7 @@ import policyRoutes from './routes/policyRoutes.js';
 
 import { generalLimiter } from './middleware/rateLimiter.js';
 
+// [nat] Tạo mới app (createApp)
 export const createApp = () => {
   const app = express();
 

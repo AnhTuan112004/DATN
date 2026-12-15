@@ -1,5 +1,6 @@
 /**
  * [Thông báo & Real-time] Chuông thông báo trên thanh đầu trang hiển thị số chưa đọc và danh sách thông báo tức thì.
+ * @author nat
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,6 +25,7 @@ import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationItem, NotificationType } from '../../types/notification';
 
+// [nat] Component giao diện NotificationBell (thông báo Bell)
 export const NotificationBell: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();

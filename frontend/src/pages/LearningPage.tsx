@@ -1,5 +1,6 @@
 /**
  * [Đào tạo & Hội nhập] Góc học tập nội bộ (/learning): hiển thị lộ trình đào tạo, mở bài giảng và lưu tiến độ hoàn thành của từng nhân viên.
+ * @author nat
  */
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { LearningList } from '../components/common/LearningList';
 import { OnboardingArtwork } from '../components/common/OnboardingArtwork';
 
+// [nat] Component giao diện LearningPage (đào tạo trang giao diện)
 export default function LearningPage() {
   const {user}=useAuth();
   const goalKey='pi-learning-goal-'+user?._id;

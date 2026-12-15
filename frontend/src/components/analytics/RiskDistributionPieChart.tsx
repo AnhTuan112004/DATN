@@ -1,5 +1,6 @@
 /**
  * [ML Dự báo thôi việc] Biểu đồ tròn phân bổ tỷ trọng nhân sự theo 3 mức độ rủi ro nghỉ việc.
+ * @author nat
  */
 import React from 'react';
 import {
@@ -16,6 +17,7 @@ interface RiskDistributionPieChartProps {
   summary: AttritionSummary;
 }
 
+// [nat] Component giao diện RiskDistributionPieChart (rủi ro nghỉ việc Distribution Pie biểu đồ)
 export const RiskDistributionPieChart: React.FC<RiskDistributionPieChartProps> = ({ summary }) => {
   const pieData = [
     {

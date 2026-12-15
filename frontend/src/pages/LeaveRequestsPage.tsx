@@ -1,5 +1,6 @@
 /**
  * [Đơn từ 2 cấp] Quản lý đơn nghỉ phép, OT, WFH và giải trình công kèm quy trình duyệt 2 cấp (Trưởng phòng → HR).
+ * @author nat
  */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {useLocation,useNavigate} from 'react-router-dom';
@@ -29,6 +30,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
+// [nat] Component giao diện LeaveRequestsPage (đơn nghỉ phép đơn từ trang giao diện)
 export const LeaveRequestsPage: React.FC = () => {
   const { user } = useAuth();
 

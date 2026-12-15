@@ -1,3 +1,7 @@
+/**
+ * [Tuyển dụng AI] Quản lý đăng ký nhận thông báo việc làm mới của ứng viên theo ngành nghề và khu vực.
+ * @author nat
+ */
 import { createHash, randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { z } from 'zod';
@@ -14,6 +18,7 @@ const subscription = z.object({
   keyword: z.string().trim().min(2).max(80).regex(/^[^\r\n]+$/),
 });
 
+// [nat] Xử lý yêu cầu cảnh báo (requestAlert)
 export async function requestAlert(req, res, next) {
   try {
     const input = subscription.safeParse(req.body);
@@ -37,6 +42,7 @@ export async function requestAlert(req, res, next) {
   } catch (error) { next(error); }
 }
 
+// [nat] Xử lý manage cảnh báo (manageAlert)
 export async function manageAlert(req, res, next) {
   try {
     const { action, token } = req.body || {};
@@ -63,6 +69,7 @@ export async function manageAlert(req, res, next) {
   } catch (error) { next(error); }
 }
 
+// [nat] Gửi thông báo opening (notifyOpening)
 export async function notifyOpening(job) {
   if (job.status !== 'OPEN') return;
   const company = await Company.findById(job.companyId).select('+jobAlerts').lean();

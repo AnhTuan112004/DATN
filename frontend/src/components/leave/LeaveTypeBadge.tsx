@@ -1,5 +1,6 @@
 /**
  * [Đơn từ 2 cấp] Nhãn màu phân loại đơn (Phép năm, Phép ốm, OT, WFH, Giải trình công).
+ * @author nat
  */
 import React from 'react';
 import { LeaveRequestType } from '../../types/leave';
@@ -9,6 +10,7 @@ interface LeaveTypeBadgeProps {
   type: LeaveRequestType;
 }
 
+// [nat] Component giao diện LeaveTypeBadge (đơn nghỉ phép Type nhãn trạng thái)
 export const LeaveTypeBadge: React.FC<LeaveTypeBadgeProps> = ({ type }) => {
   switch (type) {
     case 'ANNUAL':

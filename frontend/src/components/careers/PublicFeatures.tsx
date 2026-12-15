@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Trình bày các tính năng nổi bật của nền tảng PeopleInsight AI dành cho khách truy cập bên ngoài.
+ * @author nat
+ */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { buildJobSlug, type PublicCareerContent } from '../../api/careerContent';
@@ -6,6 +10,7 @@ import type { JobPosting } from '../../pages/LandingPage';
 export const scenes = ['team-concepts/art01-welcome-teammate', 'team-concepts/engineering', 'culture-concepts/workshop', 'team-concepts/studio', 'culture-concepts/mentoring']
   .map(asset => '/images/art-v1-6/' + asset + '.webp');
 
+// [nat] Component giao diện Campaign (Campaign)
 export function Campaign({ content }: { content: PublicCareerContent | null }) {
   const [index, set] = useState(0);
   const fallback = '/images/master-design-v1-6/team-wide-02.webp';
@@ -31,6 +36,7 @@ export function Campaign({ content }: { content: PublicCareerContent | null }) {
   </>;
 }
 
+// [nat] Component giao diện JobDrawer (tin tuyển dụng Drawer)
 export function JobDrawer({ job, close, apply }: { job: JobPosting; close: () => void; apply: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [qr, setQr] = useState('');

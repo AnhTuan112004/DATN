@@ -1,9 +1,11 @@
 /**
  * [Chatbot HR AI & RAG] Xử lý API tải lên, liệt kê và xóa tài liệu nội quy trong Kho Tri thức AI (RAG).
+ * @author nat
  */
 import { PolicyService } from '../services/policyService.js';
 import { CvParserService } from '../services/cvParserService.js';
 
+// [nat] Tìm kiếm chính sách nội quy (searchPolicies)
 export const searchPolicies = async (req, res, next) => {
   try {
     const { q, category } = req.query;
@@ -18,6 +20,7 @@ export const searchPolicies = async (req, res, next) => {
   }
 };
 
+// [nat] Tạo mới chính sách nội quy (createPolicy)
 export const createPolicy = async (req, res, next) => {
   try {
     const policy = await PolicyService.createPolicy(req.body);
@@ -54,6 +57,7 @@ export const uploadPolicyFile = async (req, res, next) => {
   }
 };
 
+// [nat] Cập nhật chính sách nội quy (updatePolicy)
 export const updatePolicy = async (req, res, next) => {
   try {
     const updated = await PolicyService.updatePolicy(req.params.id, req.body);
@@ -63,6 +67,7 @@ export const updatePolicy = async (req, res, next) => {
   }
 };
 
+// [nat] Xóa chính sách nội quy (deletePolicy)
 export const deletePolicy = async (req, res, next) => {
   try {
     const result = await PolicyService.deletePolicy(req.params.id);

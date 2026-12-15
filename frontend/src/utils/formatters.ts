@@ -1,5 +1,6 @@
 /**
  * [Tiện ích dùng chung] Các hàm định dạng tiền tệ VNĐ, ngày giờ Việt Nam và số thập phân.
+ * @author nat
  */
 /**
  * Centralized formatting and geographic calculation utilities.

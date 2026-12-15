@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Trải nghiệm văn hóa doanh nghiệp, môi trường làm việc và giá trị cốt lõi trên trang Careers.
+ * @author nat
+ */
 import { useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 
@@ -8,6 +12,7 @@ const moments = [
   ['16:30', 'Cùng nhìn lại', 'Cả nhóm mở bản thử trên điện thoại. Tôi ghi lại những góp ý còn vướng để sáng mai cùng sửa.', 'retrospective'],
 ];
 
+// [nat] Component giao diện Workday (Workday)
 export function Workday() {
   const [index, choose] = useState(0);
   const [team, changeTeam] = useState(0);
@@ -35,6 +40,7 @@ export function Workday() {
   </section>;
 }
 
+// [nat] Component giao diện OfficeMap (Office Map)
 export function OfficeMap({ locations }: { locations: {name: string}[] }) {
   const [index, select] = useState(0);
   const place = locations[index]?.name || locations[0]?.name;
@@ -60,6 +66,7 @@ const steps = [
   ['Phỏng vấn', 'Theo lịch hai bên thống nhất', 'Nếu được mời, bạn có thể xác nhận hoặc đề xuất đổi lịch trong hồ sơ ứng tuyển.'],
   ['Nhận phản hồi', 'Khoảng 3–7 ngày sau phỏng vấn', 'Theo dõi email và trạng thái hồ sơ để nhận kết quả hoặc lời mời tiếp theo.'],
 ];
+// [nat] Component giao diện HiringJourney (Hiring Journey)
 export function HiringJourney() {
   const timeline=steps;
   return <section className="career-reveal bg-[#171A39] py-16 text-white">

@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Bảo mật] Tuyến API xác thực không mật khẩu bằng Passkey/WebAuthn và phê duyệt đăng nhập thiết bị.
+ * @author nat
+ */
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { randomBytes, randomInt } from 'node:crypto';
@@ -45,6 +49,7 @@ router.use((req, res, next) => {
   next();
 });
 
+// [nat] API POST /register
 router.post('/register', authenticate, guard, route(async (req, res) => {
   const user = await User.findById(req.user.id).select('+passwordHash +passkeys');
   if (!user?.isActive || typeof req.body.password !== 'string' || !await bcrypt.compare(req.body.password, user.passwordHash)) return deny(res);
@@ -61,6 +66,7 @@ router.post('/register', authenticate, guard, route(async (req, res) => {
   res.json({ id, options });
 }));
 
+// [nat] API POST /register/verify
 router.post('/register/verify', authenticate, limited, route(async (req, res) => {
   const item = get(req.body.id, 'register');
   if (!item || item.uid !== req.user.id) return deny(res);
@@ -73,11 +79,13 @@ router.post('/register/verify', authenticate, limited, route(async (req, res) =>
   return change.modifiedCount ? res.json({ success: true }) : deny(res);
 }));
 
+// [nat] API POST /passkey
 router.post('/passkey', limited, route(async (req, res) => {
   const options = await generateAuthenticationOptions({ rpID, userVerification: 'required' });
   res.json({ id: begin({ kind: 'passkey', challenge: options.challenge }), options });
 }));
 
+// [nat] API POST /passkey/verify
 router.post('/passkey/verify', limited, route(async (req, res) => {
   const item = get(req.body.id, 'passkey');
   const credential = req.body.response?.id;
@@ -98,6 +106,7 @@ router.post('/passkey/verify', limited, route(async (req, res) => {
   });
 }));
 
+// [nat] API POST /qr
 router.post('/qr', limited, route(async (req, res) => {
   const email = req.body.email;
   if (typeof email !== 'string' || !email.includes('@') || email.length > 254) return res.status(400).json({ error: 'Nhập email trước khi tạo QR.' });
@@ -107,6 +116,7 @@ router.post('/qr', limited, route(async (req, res) => {
   res.json({ id, secret, code, url: origin + '/approve-login#' + id });
 }));
 
+// [nat] API POST /qr/approve
 router.post('/qr/approve', authenticate, guard, route(async (req, res) => {
   const item = get(req.body.id, 'qr');
   if (!item || item.uid || req.body.code !== item.code) return deny(res);
@@ -117,6 +127,7 @@ router.post('/qr/approve', authenticate, guard, route(async (req, res) => {
   res.json({ success: true });
 }));
 
+// [nat] API POST /qr/poll
 router.post('/qr/poll', route(async (req, res) => {
   const item = get(req.body.id, 'qr');
   if (!item || item.secret !== req.body.secret) return deny(res);

@@ -1,10 +1,12 @@
 /**
  * [Tuyển dụng & Cổng công khai] Xác thực cookie phiên riêng cho ứng viên truy cập Candidate Portal xem tiến độ hồ sơ & lịch phỏng vấn.
+ * @author nat
  */
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 
+// [nat] Xử lý ứng viên cổng thông tin auth (candidatePortalAuth)
 export const candidatePortalAuth = (req, res, next) => {
   try {
     const token = req.cookies?.candidatePortalToken;

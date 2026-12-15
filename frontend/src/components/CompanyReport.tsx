@@ -1,7 +1,12 @@
+/**
+ * [Báo cáo Doanh nghiệp] Thành phần hiển thị báo cáo tổng hợp tình hình nhân sự, chấm công và quỹ lương theo kỳ.
+ * @author nat
+ */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
 
+// [nat] Component giao diện CompanyReport (công ty báo cáo)
 export function CompanyReport() {
   const [live,setLive]=useState<{jobs:number;active:number;attendance:number;waiting:number;locked:number;today:string}>();
   const [busy,setBusy]=useState(true);

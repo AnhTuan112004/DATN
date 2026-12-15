@@ -1,12 +1,14 @@
 /**
  * CONTROLLER PHÂN TÍCH NHÂN SỰ & DỰ BÁO NGUY CƠ THÔI VIỆC (ANALYTICS CONTROLLER)
  * Phân quyền: Chỉ CEO và HR_MANAGER được truy cập
+ * @author nat
  */
 
 import mongoose from 'mongoose';
 import { getCompanyAttritionAnalysis, calculateAttritionRisk } from '../services/attritionPredictorService.js';
 import { User, AttendanceLog, AuditLog } from '../models/index.js';
 
+// [nat] Lấy dữ liệu attrition rủi ro nghỉ việc overview (getAttritionRiskOverview)
 export const getAttritionRiskOverview = async (req, res, next) => {
   try {
     const { companyId, userId, role } = req.user;
@@ -77,6 +79,7 @@ export const getAttritionRiskOverview = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu nhân viên attrition rủi ro nghỉ việc (getEmployeeAttritionRisk)
 export const getEmployeeAttritionRisk = async (req, res, next) => {
   try {
     const { companyId, userId: actorId, role } = req.user;

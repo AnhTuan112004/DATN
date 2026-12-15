@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Trang thông báo từ chối truy cập (403) khi người dùng mở phân hệ vượt quá thẩm quyền vai trò.
+ * @author nat
  */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';

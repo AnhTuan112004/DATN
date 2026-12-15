@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 1/11 (companies): cấu hình toàn công ty — ca làm, GPS, Kiosk, thuế/BH 2026, Careers CMS và Employee Hub.
+ * @author nat
  */
 import mongoose from 'mongoose';
 

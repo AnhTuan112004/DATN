@@ -1,5 +1,6 @@
 /**
  * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Đơn từ, Loại đơn và Trạng thái luồng duyệt 2 cấp.
+ * @author nat
  */
 export type LeaveRequestType = 'ANNUAL' | 'SICK' | 'OT' | 'WFH' | 'FORGOT_CHECKIN' | 'CUSTOM';
 

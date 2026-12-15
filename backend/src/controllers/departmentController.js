@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Xử lý API truy vấn cây phòng ban, thành viên phòng ban và CRUD phòng ban.
+ * @author nat
  */
 import * as departmentService from '../services/departmentService.js';
 import { createDepartmentSchema, updateDepartmentSchema } from '../validations/departmentValidation.js';

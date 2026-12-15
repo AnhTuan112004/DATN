@@ -1,5 +1,6 @@
 /**
  * [ML Dự báo thôi việc] Biểu đồ trọng số 6 đặc trưng định lượng ảnh hưởng đến quyết định dự báo của mô hình ML.
+ * @author nat
  */
 import React from 'react';
 import {
@@ -20,6 +21,7 @@ interface FeatureImportanceChartProps {
   data: FeatureImportanceItem[];
 }
 
+// [nat] Component giao diện FeatureImportanceChart (Feature Importance biểu đồ)
 export const FeatureImportanceChart: React.FC<FeatureImportanceChartProps> = ({ data }) => {
   // Chuẩn bị dữ liệu hiển thị sắp xếp theo độ ảnh hưởng tuyệt đối giảm dần
   const chartData = [...data].sort((a, b) => b.absWeight - a.absWeight);

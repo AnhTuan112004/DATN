@@ -1,5 +1,6 @@
 /**
  * [Tầng gọi API] Các hàm gọi API phân tích & dự báo rủi ro thôi việc (ML Retention).
+ * @author nat
  */
 import { apiClient } from './client';
 
@@ -128,6 +129,7 @@ export const getAttritionOverview = async (departmentId?: string): Promise<Attri
   return response.data.data;
 };
 
+// [nat] Lấy dữ liệu attrition overview tóm tắt (getAttritionOverviewSummary)
 export const getAttritionOverviewSummary = async (): Promise<{ summary: AttritionSummary; disclaimer: string }> => {
   const response = await apiClient.get<{ success: boolean; data: { summary: AttritionSummary; disclaimer: string } }>(
     '/analytics/attrition-risk',

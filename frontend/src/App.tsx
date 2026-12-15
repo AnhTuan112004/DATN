@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Bảng định tuyến toàn bộ ứng dụng: tách riêng web công khai (/careers, /newsroom) và ứng dụng nội bộ / PWA cài về.
+ * @author nat
  */
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
@@ -70,6 +71,7 @@ const ExternalWebOnly: React.FC<{ children: React.ReactElement }> = ({ children 
   return children;
 };
 
+// [nat] Component giao diện App (App)
 export const App: React.FC = () => {
   return (
     <PWAInstallProvider>

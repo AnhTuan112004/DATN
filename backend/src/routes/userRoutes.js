@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Định tuyến API quản lý hồ sơ 50+ nhân sự, cấu hình lương, đổi vai trò, tải avatar và đăng ký FaceID.
+ * @author nat
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
@@ -39,9 +40,13 @@ router.use(authenticate);
 
 // Danh sách nhân sự (Projection an toàn tuyệt đối, phân trang, lọc)
 router.get('/', getUsers);
+// [nat] API GET /me/workspace-preferences
 router.get('/me/workspace-preferences', getMyWorkspacePreferences);
+// [nat] API PUT /me/workspace-preferences
 router.put('/me/workspace-preferences', updateMyWorkspacePreferences);
+// [nat] API GET /me/celebration-preferences
 router.get('/me/celebration-preferences', getMyCelebrationPreferences);
+// [nat] API PUT /me/celebration-preferences
 router.put('/me/celebration-preferences', updateMyCelebrationPreferences);
 
 // Chi tiết nhân sự theo ID

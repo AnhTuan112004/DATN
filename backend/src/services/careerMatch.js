@@ -1,3 +1,7 @@
+/**
+ * [Tuyển dụng AI] Thuật toán đánh giá mức độ phù hợp giữa hồ sơ ứng viên và yêu cầu tin tuyển dụng.
+ * @author nat
+ */
 import { CvParserService } from './cvParserService.js';
 import { RecruitmentService } from './recruitmentService.js';
 
@@ -49,6 +53,7 @@ export function compareSkills(text, jobs) {
   }).sort((a, b) => (b.coverage ?? -1) - (a.coverage ?? -1));
 }
 
+// [nat] Xử lý trang tuyển dụng match (careerMatch)
 export async function careerMatch(req, res, next) {
   try {
     const parsed = await CvParserService.parseCvBuffer(req.file.buffer, req.file.originalname, { suppressErrors: true, strict: true });

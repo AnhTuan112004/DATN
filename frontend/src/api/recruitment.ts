@@ -1,5 +1,6 @@
 /**
  * [Tầng gọi API] Các hàm gọi API tuyển dụng AI (ATS), nộp CV công khai, Smart Fill và trợ lý PeopleAI Career.
+ * @author nat
  */
 import { apiClient } from './client';
 
@@ -54,6 +55,7 @@ export interface WorkDetails {
   location?: string;
   growth?: string;
 }
+// [nat] Xử lý work mode label (workModeLabel)
 export const workModeLabel = (mode: WorkDetails['mode']) => {
   return mode ? workModes[mode] : 'Chưa công bố';
 };

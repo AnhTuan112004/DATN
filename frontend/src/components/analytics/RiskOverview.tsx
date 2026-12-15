@@ -1,5 +1,10 @@
+/**
+ * [Dự báo thôi việc ML] Biểu đồ và thẻ tổng quan mức độ rủi ro nghỉ việc của toàn công ty theo phòng ban.
+ * @author nat
+ */
 import type { AttritionOverviewData } from '../../api/analytics';
 
+// [nat] Component giao diện RiskOverview (rủi ro nghỉ việc Overview)
 export function RiskOverview({ data }: {data: AttritionOverviewData}) {
   const history = data.riskHistory ?? [];
   return <div className="grid min-w-0 gap-5 xl:grid-cols-2">

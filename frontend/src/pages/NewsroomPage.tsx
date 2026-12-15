@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Trang Tin tức & Bản tin doanh nghiệp công khai (/newsroom) kèm bộ lọc chuyên mục và trang đọc bài viết.
+ * @author nat
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Newspaper, RefreshCw } from 'lucide-react';
@@ -7,6 +8,7 @@ import { Link, useParams } from 'react-router-dom';
 import { careerContentApi } from '../api/careerContent';
 import type { CareerNewsArticle } from '../api/careerContent';
 
+// [nat] Component giao diện NewsroomPage (bản tin doanh nghiệp trang giao diện)
 export const NewsroomPage: React.FC = () => {
   const { slug } = useParams();
   const [articles, setArticles] = useState<CareerNewsArticle[]>([]);

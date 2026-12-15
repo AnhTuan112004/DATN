@@ -2,6 +2,7 @@
  * Phương án A (Template Rendering):
  * Backend tự render số liệu thực tế vào template Markdown tĩnh.
  * Tuyệt đối không gửi functionResponse chứa thông tin tài chính/lương/cá nhân ngược lại cho LLM.
+ * @author nat
  */
 
 const formatVND = (num) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num || 0);

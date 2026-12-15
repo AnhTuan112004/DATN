@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Các trạng thái giao diện chuẩn: đang tải (Skeleton/Spinner), danh sách trống và thông báo lỗi.
+ * @author nat
  */
 import React from 'react';
 import { Inbox } from 'lucide-react';
@@ -31,6 +32,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   </div>
 );
 
+// [nat] Component giao diện SkeletonBlock (Skeleton Block)
 export const SkeletonBlock: React.FC<{ className?: string }> = ({ className = 'h-24 w-full' }) => (
   <div className={`animate-pulse rounded-2xl bg-surface-2/80 border border-line/60 ${className}`} />
 );

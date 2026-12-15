@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Thanh tab gạch chân tái sử dụng cho các trang quản trị nhiều mục.
+ * @author nat
  */
 import React from 'react';
 

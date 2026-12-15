@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Cấu hình SDK Cloudinary để lưu trữ ảnh đại diện và tài sản truyền thông doanh nghiệp.
+ * @author nat
  */
 import { v2 as cloudinary } from 'cloudinary';
 import { randomUUID } from 'node:crypto';

@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Chuẩn hóa lịch hẹn phỏng vấn, sinh tệp lịch .ics và quản lý trạng thái xác nhận của ứng viên.
+ * @author nat
  */
 const VIETNAM_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const DEFAULT_DURATION_MINUTES = 60;
@@ -14,6 +15,7 @@ export const getVietnamDateKey = (date = new Date()) => {
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
 
+// [nat] Phân tích interview start minutes (parseInterviewStartMinutes)
 export const parseInterviewStartMinutes = (dateValue, timeValue) => {
   const date = String(dateValue || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;

@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Đồ họa nền 3D quỹ đạo PeopleAI trên khối Hero trang công khai.
+ * @author nat
  */
 import React from 'react';
 

@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Điểm khởi chạy ứng dụng React 18 và nạp stylesheet toàn cục.
+ * @author nat
  */
 import React from 'react';
 import ReactDOM from 'react-dom/client';

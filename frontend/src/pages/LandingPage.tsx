@@ -1,3 +1,7 @@
+/**
+ * [Web Tuyển dụng] Trang chủ công khai giới thiệu doanh nghiệp, câu chuyện thương hiệu, văn phòng, tin tuyển dụng và nút cài ứng dụng PWA.
+ * @author nat
+ */
 import { SalaryExplorer, useCareerScroll } from '../components/careers/Experience';
 /**
  * [Tuyển dụng & Cổng công khai] Trang giới thiệu & Cổng tuyển dụng công khai (/careers): Hero, Câu chuyện 5 chương, Văn hóa, Đội nhóm, Việc làm & Application Studio.
@@ -127,6 +131,7 @@ function classifyJob(job: JobPosting): Exclude<Category, 'ALL'> {
   return 'OTHER';
 }
 
+// [nat] Component giao diện LandingPage (Landing trang giao diện)
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

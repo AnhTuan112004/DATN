@@ -1,5 +1,6 @@
 /**
  * [Giao diện dùng chung] Nút chuyển đổi giao diện sáng (Cloud White) và tối (Midnight AI).
+ * @author nat
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { Palette, Check } from 'lucide-react';
@@ -21,6 +22,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
   { id: 'emerald', label: 'Emerald Office', desc: 'Xanh ngọc cân bằng', swatch: '#F2FBF7', accent: '#10B981' },
 ];
 
+// [nat] Component giao diện ThemeToggle (Theme Toggle)
 export const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<string>(() => {
     if (typeof document !== 'undefined') {

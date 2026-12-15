@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Quản trị Kho Tri thức AI (RAG): tải lên tệp nội quy lao động PDF/DOCX để Trợ lý AI tra cứu chính xác.
+ * @author nat
  */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -24,6 +25,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   INTERNAL_POLICY: 'Nội quy chung',
 };
 
+// [nat] Component giao diện RagKnowledgePage (Rag Knowledge trang giao diện)
 export const RagKnowledgePage: React.FC = () => {
   const [items, setItems] = useState<PolicyChunkItem[]>([]);
   const [loading, setLoading] = useState(true);

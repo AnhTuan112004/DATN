@@ -2,6 +2,7 @@
  * SCRIPT RESET SANDBOX DEMO 1-CLICK (PEOPLEINSIGHT AI)
  * Khôi phục toàn bộ CSDL về trạng thái chuẩn chỉ trong 3 giây phục vụ diễn tập & bảo vệ ĐATN.
  * Lệnh chạy: npm run demo:reset
+ * @author nat
  */
 
 import mongoose from 'mongoose';

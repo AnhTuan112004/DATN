@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Xử lý API danh sách/chi tiết nhân sự, cập nhật lương/vai trò qua Zod .strict() và bảo vệ projection ẩn dữ liệu nhạy cảm.
+ * @author nat
  */
 import * as userService from '../services/userService.js';
 import { z } from 'zod';
@@ -58,6 +59,7 @@ export const getUsers = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu my workspace preferences (getMyWorkspacePreferences)
 export const getMyWorkspacePreferences = async (req, res, next) => {
   try {
     const data = await userService.getWorkspacePreferences(req.user.userId || req.user.id, req.user.companyId);
@@ -65,6 +67,7 @@ export const getMyWorkspacePreferences = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// [nat] Cập nhật my workspace preferences (updateMyWorkspacePreferences)
 export const updateMyWorkspacePreferences = async (req, res, next) => {
   try {
     const preferences = workspacePreferencesSchema.parse(req.body);
@@ -76,6 +79,7 @@ export const updateMyWorkspacePreferences = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu my celebration preferences (getMyCelebrationPreferences)
 export const getMyCelebrationPreferences = async (req, res, next) => {
   try {
     const data = await userService.getCelebrationPreferences(req.user.userId || req.user.id, req.user.companyId);
@@ -83,6 +87,7 @@ export const getMyCelebrationPreferences = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// [nat] Cập nhật my celebration preferences (updateMyCelebrationPreferences)
 export const updateMyCelebrationPreferences = async (req, res, next) => {
   try {
     const preferences = celebrationPreferencesSchema.parse(req.body);

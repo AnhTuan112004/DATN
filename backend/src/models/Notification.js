@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 8/11 (notifications): lưu trữ thông báo hệ thống và trạng thái đã đọc/chưa đọc của từng nhân viên.
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';

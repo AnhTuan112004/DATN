@@ -1,5 +1,6 @@
 /**
  * [Tầng gọi API] Hàm gọi API trò chuyện với Trợ lý HR AI nội bộ.
+ * @author nat
  */
 import { apiClient } from './client';
 
@@ -28,6 +29,7 @@ export interface ChatMessage {
   };
 }
 
+// [nat] Gửi trò chuyện AI tin nhắn (sendChatMessage)
 export const sendChatMessage = async (
   message: string,
   history?: Array<{ sender: string; text: string }>,
@@ -40,6 +42,7 @@ export const sendChatMessage = async (
   return response.data.data;
 };
 
+// [nat] Xử lý analyze document api (analyzeDocumentApi)
 export const analyzeDocumentApi = async (
   data: FormData | { content: string; fileName?: string; question?: string }
 ): Promise<any> => {

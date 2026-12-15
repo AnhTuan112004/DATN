@@ -1,3 +1,7 @@
+/**
+ * [Giao diện Chung] Biểu trưng (Logo) thương hiệu PeopleInsight AI dùng thống nhất trên header, sidebar và màn hình đăng nhập.
+ * @author nat
+ */
 export function BrandLogo({ className }: { className: string }) {
   return (
     <span role="img" aria-label="PeopleInsight AI" className={`block min-w-0 max-w-full ${className}`}>

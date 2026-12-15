@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Theo dõi trạng thái cài đặt PWA (standalone) và cung cấp nút cài đặt ứng dụng lên điện thoại/máy tính.
+ * @author nat
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -15,6 +16,7 @@ interface PWAInstallContextValue {
 
 const PWAInstallContext = createContext<PWAInstallContextValue | null>(null);
 
+// [nat] Component giao diện PWAInstallProvider (PWAInstall Provider)
 export const PWAInstallProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [deferredPrompt, setDeferredPrompt] = useState<DeferredInstallPrompt | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -54,6 +56,7 @@ export const PWAInstallProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   return <PWAInstallContext.Provider value={value}>{children}</PWAInstallContext.Provider>;
 };
 
+// [nat] Hook quản lý pwainstall (usePWAInstall)
 export const usePWAInstall = () => {
   const context = useContext(PWAInstallContext);
   if (!context) throw new Error('usePWAInstall must be used within PWAInstallProvider');

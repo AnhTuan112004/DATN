@@ -1,5 +1,6 @@
 /**
  * [Thông báo & Kiểm toán] Định tuyến API danh sách thông báo, đánh dấu đã đọc và đếm số thông báo chưa đọc.
+ * @author nat
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
@@ -22,7 +23,9 @@ router.patch('/read-all', notificationController.markAllAsRead);
 // Đánh dấu 1 thông báo cụ thể là đã đọc
 router.patch('/:id/read', notificationController.markAsRead);
 
+// [nat] API PATCH /:id/important
 router.patch('/:id/important', notificationController.setImportant);
+// [nat] API PATCH /:id/snooze
 router.patch('/:id/snooze', notificationController.snooze);
 
 // Xóa 1 thông báo

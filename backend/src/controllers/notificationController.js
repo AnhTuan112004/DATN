@@ -1,5 +1,6 @@
 /**
  * [Thông báo & Kiểm toán] Xử lý API lấy danh sách thông báo, đánh dấu đã đọc và đồng bộ trạng thái thông báo.
+ * @author nat
  */
 import * as notificationService from '../services/notificationService.js';
 import { z } from 'zod';
@@ -69,6 +70,7 @@ export const markAsRead = async (req, res, next) => {
   }
 };
 
+// [nat] Thiết lập important (setImportant)
 export const setImportant = async (req, res, next) => {
   try {
     const { companyId, userId } = req.user;
@@ -78,6 +80,7 @@ export const setImportant = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+// [nat] Xử lý snooze (snooze)
 export const snooze = async (req, res, next) => {
   try {
     const { companyId, userId } = req.user;

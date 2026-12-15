@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Định tuyến API quản trị Kho Tri thức AI (RAG): tải tài liệu nội quy, xem và xóa đoạn tri thức.
+ * @author nat
  */
 import express from 'express';
 import multer from 'multer';
@@ -28,8 +29,11 @@ router.get('/search', searchPolicies);
 
 // Thêm, nạp file, sửa và xóa điều khoản nội quy trong kho tri thức RAG (Chỉ CEO và HR Manager)
 router.post('/', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createPolicy);
+// [nat] API POST /upload
 router.post('/upload', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), uploadMemory.single('file'), uploadPolicyFile);
+// [nat] API PATCH /:id
 router.patch('/:id', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updatePolicy);
+// [nat] API DELETE /:id
 router.delete('/:id', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), deletePolicy);
 
 export default router;

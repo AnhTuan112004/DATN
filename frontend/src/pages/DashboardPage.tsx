@@ -1,3 +1,7 @@
+/**
+ * [Bảng điều khiển] Trang tổng quan nội bộ hiển thị chỉ số nhân sự, chấm công nhanh, tóm tắt AI Executive Briefing và sự kiện công ty.
+ * @author nat
+ */
 import { CompanyReport } from '../components/CompanyReport';
 /**
  * [Tổng quan & Điều hành] Bảng điều khiển chính (/) hiển thị KPI tổng quan theo vai trò, biểu đồ chuyên cần, đơn chờ duyệt và sự kiện nội bộ.
@@ -100,6 +104,7 @@ const redactExecutiveRoster = (markdown: string) => {
   return lines.join('\n');
 };
 
+// [nat] Component giao diện DashboardPage (bảng điều khiển trang giao diện)
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();

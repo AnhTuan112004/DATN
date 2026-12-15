@@ -1,5 +1,6 @@
 /**
  * [ML Dự báo thôi việc] Biểu đồ cột so sánh tỷ lệ rủi ro nghỉ việc trung bình giữa các phòng ban.
+ * @author nat
  */
 import React from 'react';
 import {
@@ -18,6 +19,7 @@ interface DepartmentRiskChartProps {
   data: DepartmentBreakdown[];
 }
 
+// [nat] Component giao diện DepartmentRiskChart (phòng ban rủi ro nghỉ việc biểu đồ)
 export const DepartmentRiskChart: React.FC<DepartmentRiskChartProps> = ({ data }) => {
   return (
     <div className="app-surface p-5">

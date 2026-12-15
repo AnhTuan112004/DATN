@@ -1,5 +1,6 @@
 /**
  * [Đào tạo & Hội nhập] Danh sách lộ trình & bài học kèm bộ lọc tiến độ và nút đánh dấu "Hoàn thành" trong Góc học tập.
+ * @author nat
  */
 import { useState } from 'react';
 import { ArrowUpRight, Check, Search } from 'lucide-react';
@@ -14,6 +15,7 @@ type Props = {
 
 const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
+// [nat] Component giao diện LearningList (đào tạo List)
 export function LearningList({ paths, compact = false, onChange }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('');

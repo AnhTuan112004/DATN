@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Trình soạn biểu ngữ chiến dịch tuyển dụng nổi bật trong trang quản trị Nội dung Web.
+ * @author nat
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, FileImage, FileText, Plus, Save, Trash2 } from 'lucide-react';
@@ -38,6 +39,7 @@ const wrapText = (value: string, maxCharacters: number) => {
   return lines;
 };
 
+// [nat] Component giao diện CampaignBannerComposer (Campaign Banner Composer)
 export const CampaignBannerComposer: React.FC = () => {
   const [templateId, setTemplateId] = useState<(typeof templates)[number][0]>('hiring');
   const [campaignName, setCampaignName] = useState('');

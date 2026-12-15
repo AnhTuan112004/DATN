@@ -1,5 +1,6 @@
 /**
  * [Thông báo & Real-time] Duy trì kết nối Socket.io theo phiên đăng nhập để nhận thông báo thời gian thực không cần tải lại trang.
+ * @author nat
  */
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
@@ -31,6 +32,7 @@ interface SocketContextType {
 
 const SocketContext = createContext<SocketContextType | null>(null);
 
+// [nat] Component giao diện SocketProvider (Socket Provider)
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [socket, setSocket] = useState<Socket | null>(null);
@@ -201,6 +203,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 };
 
+// [nat] Hook quản lý socket (useSocket)
 export const useSocket = () => {
   const context = useContext(SocketContext);
   if (!context) {

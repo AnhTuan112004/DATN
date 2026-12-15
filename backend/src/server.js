@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Điểm khởi chạy máy chủ Express + Socket.io, kết nối MongoDB và kích hoạt lịch trình Cron Job.
+ * @author nat
  */
 import http from 'http';
 import { once } from 'node:events';

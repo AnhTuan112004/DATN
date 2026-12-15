@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Nghiệp vụ CRUD nhân sự, phân quyền xem lương, cập nhật hợp đồng/số dư phép và ghi nhật ký kiểm toán.
+ * @author nat
  */
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
@@ -19,12 +20,14 @@ const DEFAULT_WORKSPACE_PREFERENCES = {
   favoriteShortcuts: [],
 };
 
+// [nat] Lấy dữ liệu workspace preferences (getWorkspacePreferences)
 export const getWorkspacePreferences = async (userId, companyId) => {
   const user = await User.findOne({ _id: userId, companyId }).select('+workspacePreferences').lean();
   if (!user) { const error = new Error('Không tìm thấy tài khoản'); error.statusCode = 404; throw error; }
   return { ...DEFAULT_WORKSPACE_PREFERENCES, ...(user.workspacePreferences || {}) };
 };
 
+// [nat] Cập nhật workspace preferences (updateWorkspacePreferences)
 export const updateWorkspacePreferences = async (userId, companyId, preferences) => {
   const user = await User.findOneAndUpdate(
     { _id: userId, companyId },
@@ -35,6 +38,7 @@ export const updateWorkspacePreferences = async (userId, companyId, preferences)
   return { ...DEFAULT_WORKSPACE_PREFERENCES, ...(user.workspacePreferences || {}) };
 };
 
+// [nat] Lấy dữ liệu celebration preferences (getCelebrationPreferences)
 export const getCelebrationPreferences = async (userId, companyId) => {
   const user = await User.findOne({ _id: userId, companyId }).select('+dateOfBirth +profilePrivacy').lean();
   if (!user) { const error = new Error('Không tìm thấy tài khoản'); error.statusCode = 404; throw error; }
@@ -45,6 +49,7 @@ export const getCelebrationPreferences = async (userId, companyId) => {
   };
 };
 
+// [nat] Cập nhật celebration preferences (updateCelebrationPreferences)
 export const updateCelebrationPreferences = async (userId, companyId, preferences) => {
   const user = await User.findOneAndUpdate(
     { _id: userId, companyId },

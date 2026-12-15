@@ -1,5 +1,6 @@
 /**
  * [Xác thực & Phiên] Tiếp nhận request đăng nhập, thiết lập/xóa httpOnly refresh cookie, xoay vòng token và quản lý tài khoản cá nhân.
+ * @author nat
  */
 import {
   loginSchema,
@@ -13,6 +14,7 @@ import { config } from '../config/env.js';
 
 export const REFRESH_COOKIE_NAME = 'refreshToken';
 
+// [nat] Lấy dữ liệu cookie options (getCookieOptions)
 export const getCookieOptions = () => ({
   httpOnly: true,
   secure: config.env === 'production',

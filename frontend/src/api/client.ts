@@ -1,15 +1,18 @@
 /**
  * [Tầng gọi API] Khởi tạo Axios instance, tự động đính kèm Access Token và xoay vòng Refresh Token khi gặp lỗi 401.
+ * @author nat
  */
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { AuthResponse, RefreshResponse, User } from '../types/auth';
 
 let inMemoryToken: string | null = null;
 
+// [nat] Thiết lập quyền truy cập token xác thực (setAccessToken)
 export const setAccessToken = (token: string | null) => {
   inMemoryToken = token;
 };
 
+// [nat] Lấy dữ liệu quyền truy cập token xác thực (getAccessToken)
 export const getAccessToken = (): string | null => {
   return inMemoryToken;
 };

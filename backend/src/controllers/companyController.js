@@ -1,5 +1,6 @@
 /**
  * [Quản trị Doanh nghiệp] Xử lý API cấu hình thuế/bảo hiểm 2026, quản trị địa điểm GPS, Employee Hub CMS, Góc học tập và khảo sát nội bộ.
+ * @author nat
  */
 import { z } from 'zod';
 import crypto from 'node:crypto';
@@ -452,6 +453,7 @@ export const updateCompanySettings = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu trang tuyển dụng content (getCareerContent)
 export const getCareerContent = async (req, res, next) => {
   try {
     const data = await companyService.getCareerContent(req.user.companyId);
@@ -461,6 +463,7 @@ export const getCareerContent = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu nhân viên cổng nhân viên (getEmployeeHub)
 export const getEmployeeHub = async (req, res, next) => {
   try {
     const voterNonce = getSurveyVoterNonce(req, res);
@@ -477,6 +480,7 @@ const employeeLearningProgressSchema = z.object({
   completed: z.boolean(),
 }).strict();
 
+// [nat] Cập nhật nhân viên đào tạo tiến độ (updateEmployeeLearningProgress)
 export const updateEmployeeLearningProgress = async (req, res, next) => {
   try {
     const payload = employeeLearningProgressSchema.parse(req.body);
@@ -491,6 +495,7 @@ export const updateEmployeeLearningProgress = async (req, res, next) => {
 };
 
 const employeeHubVoteSchema = z.object({ optionId: z.string().trim().min(1).max(60) }).strict();
+// [nat] Xử lý vote nhân viên cổng nhân viên khảo sát nội bộ (voteEmployeeHubSurvey)
 export const voteEmployeeHubSurvey = async (req, res, next) => {
   try {
     const { optionId } = employeeHubVoteSchema.parse(req.body);
@@ -503,6 +508,7 @@ export const voteEmployeeHubSurvey = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu nhân viên cổng nhân viên content (getEmployeeHubContent)
 export const getEmployeeHubContent = async (req, res, next) => {
   try {
     const data = await companyService.getEmployeeHubContent(req.user.companyId);
@@ -510,6 +516,7 @@ export const getEmployeeHubContent = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// [nat] Cập nhật nhân viên cổng nhân viên content (updateEmployeeHubContent)
 export const updateEmployeeHubContent = async (req, res, next) => {
   try {
     const content = employeeHubContentSchema.parse(req.body);
@@ -521,6 +528,7 @@ export const updateEmployeeHubContent = async (req, res, next) => {
   }
 };
 
+// [nat] Gửi anonymous nhân viên góp ý ẩn danh (submitAnonymousEmployeeFeedback)
 export const submitAnonymousEmployeeFeedback = async (req, res, next) => {
   try {
     const payload = anonymousFeedbackSchema.parse(req.body);
@@ -532,6 +540,7 @@ export const submitAnonymousEmployeeFeedback = async (req, res, next) => {
   }
 };
 
+// [nat] Cập nhật trang tuyển dụng content (updateCareerContent)
 export const updateCareerContent = async (req, res, next) => {
   try {
     const payload = careerContentSchema.parse(req.body);
@@ -559,6 +568,7 @@ const campaignBannersSchema = z.object({
   });
 });
 
+// [nat] Lấy dữ liệu trang tuyển dụng campaign banners (getCareerCampaignBanners)
 export const getCareerCampaignBanners = async (req, res, next) => {
   try {
     const data = await companyService.getCareerCampaignBanners(req.user.companyId);
@@ -566,6 +576,7 @@ export const getCareerCampaignBanners = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// [nat] Cập nhật trang tuyển dụng campaign banners (updateCareerCampaignBanners)
 export const updateCareerCampaignBanners = async (req, res, next) => {
   try {
     const { campaignBanners } = campaignBannersSchema.parse(req.body);

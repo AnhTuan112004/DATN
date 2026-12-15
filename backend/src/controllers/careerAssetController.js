@@ -1,5 +1,6 @@
 /**
  * [Tuyển dụng & Cổng công khai] Xử lý API tải lên và quản lý hình ảnh doanh nghiệp đã duyệt cho Trang Tuyển dụng & Cổng nhân viên.
+ * @author nat
  */
 import { z } from 'zod';
 import { AUDIT_ACTIONS } from '../config/constants.js';
@@ -8,6 +9,7 @@ import { AuditLog } from '../models/AuditLog.js';
 
 const assetRoleSchema = z.enum(['team', 'office', 'culture', 'product', 'department', 'benefits', 'recruitment', 'banner', 'event', 'onboarding']);
 
+// [nat] Tải tệp lên trang tuyển dụng tài nguyên (uploadCareerAsset)
 export const uploadCareerAsset = async (req, res, next) => {
   try {
     if (!req.file?.buffer) return res.status(400).json({ success: false, error: 'Vui lòng chọn một ảnh để tải lên.' });

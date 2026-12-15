@@ -1,5 +1,6 @@
 /**
  * [Nhân sự & Phòng ban] Hộp thoại tạo mới và chỉnh sửa thông tin phòng ban, phòng ban cha và trưởng phòng.
+ * @author nat
  */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';

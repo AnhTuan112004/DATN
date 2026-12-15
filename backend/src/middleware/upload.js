@@ -1,5 +1,6 @@
 /**
  * [Tải tệp & Bảo mật] Cấu hình Multer tải ảnh đại diện nhân viên an toàn (kiểm tra định dạng MIME & giới hạn dung lượng).
+ * @author nat
  */
 import multer from 'multer';
 

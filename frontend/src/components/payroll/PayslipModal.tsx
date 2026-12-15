@@ -1,5 +1,6 @@
 /**
  * [Bảng lương 2026] Hộp thoại hiển thị phiếu lương tách bạch 2 khối: Thực nhận (Net) và Giải trình tính thuế TNCN 5 bậc 2026.
+ * @author nat
  */
 import React from 'react';
 import { createPortal } from 'react-dom';

@@ -1,5 +1,6 @@
 /**
  * [Chấm công & FaceID Kiosk] Trang chấm công GPS Geofencing cho nhân viên và bảng theo dõi nhật ký vào/ra ca toàn công ty.
+ * @author nat
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -33,6 +34,7 @@ import {
 } from '../types/attendance';
 import { calculateHaversineDistanceMeters, formatDistance } from '../utils/formatters';
 
+// [nat] Component giao diện AttendancePage (chấm công trang giao diện)
 export const AttendancePage: React.FC = () => {
   const { user, hasRole } = useAuth();
   const canManageLocations = hasRole(['CEO', 'HR_MANAGER']);

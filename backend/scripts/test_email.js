@@ -1,3 +1,7 @@
+/**
+ * [Script Kiểm tra] Công cụ kiểm thử gửi email thật qua SMTP (Gmail) để xác minh cấu hình gửi thư.
+ * @author nat
+ */
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -1,3 +1,7 @@
+/**
+ * [Xác thực & Bảo mật] Tuyến API quản lý bảo mật tài khoản: xác thực 2 bước (2FA), thiết bị nhận thông báo đẩy và phiên đăng nhập.
+ * @author nat
+ */
 import webpush from 'web-push';
 import mongoose from 'mongoose';
 import { Router } from 'express';

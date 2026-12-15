@@ -1,5 +1,6 @@
 /**
  * [Bảng lương 2026] Tổng hợp ngày công chuẩn, giờ làm thêm ngày/đêm/cuối tuần/lễ và ngày nghỉ phép có lương từ dữ liệu chấm công.
+ * @author nat
  */
 import mongoose from 'mongoose';
 import { AttendanceLog } from '../../models/AttendanceLog.js';

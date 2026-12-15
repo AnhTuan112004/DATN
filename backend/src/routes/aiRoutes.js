@@ -1,5 +1,6 @@
 /**
  * [Chatbot HR AI & RAG] Định tuyến API trò chuyện với Trợ lý HR AI (áp dụng giới hạn rate limit theo người dùng).
+ * @author nat
  */
 import express from 'express';
 import multer from 'multer';

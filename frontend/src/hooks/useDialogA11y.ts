@@ -1,5 +1,6 @@
 /**
  * [Hệ thống cốt lõi] Custom hook hỗ trợ truy cập bàn phím (bẫy Focus, phím Esc) cho các cửa sổ hộp thoại Modal.
+ * @author nat
  */
 import { RefObject, useEffect, useRef } from 'react';
 

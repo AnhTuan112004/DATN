@@ -1,6 +1,7 @@
 /**
  * In-memory Sliding Window Rate Limiter
  * Bảo vệ API khỏi Brute-force, DoS và lạm dụng tài nguyên theo chuẩn v6.1 FINAL FREEZE
+ * @author nat
  */
 
 export const createRateLimiter = ({

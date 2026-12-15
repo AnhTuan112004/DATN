@@ -1,10 +1,12 @@
 /**
  * [Thông báo & Kiểm toán] Nhật ký kiểm toán bảo mật (chỉ CEO) ghi vết mọi thao tác đăng nhập, xem lương, duyệt đơn và gọi AI.
+ * @author nat
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { ShieldCheck, RefreshCw, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import { companiesApi } from '../api/companies';
 
+// [nat] Component giao diện AuditLogsPage (nhật ký kiểm toán nhật ký trang giao diện)
 export const AuditLogsPage: React.FC = () => {
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,6 @@
 /**
  * [Cơ sở dữ liệu (11 Collections)] Collection 10/11 (policyChunks - P1): các đoạn văn bản nội quy lao động phục vụ tìm kiếm ngữ cảnh RAG.
+ * @author nat
  */
 import mongoose from 'mongoose';
 

@@ -1,3 +1,7 @@
+/**
+ * [Tuyển dụng AI] Controller xử lý API tuyển dụng công khai & nội bộ: tin tuyển dụng, nộp CV, chấm điểm AI, CMS nội dung Web & Cổng ứng viên.
+ * @author nat
+ */
 import { randomBytes as portalRandomBytes } from 'node:crypto';
 /**
  * [Tuyển dụng & Cổng công khai] Xử lý toàn bộ API tuyển dụng nội bộ, công khai (/careers, /newsroom), Smart Fill CV và trợ lý PeopleAI Career.
@@ -12,6 +16,7 @@ const workDetailsSchema = z.object({
   growth: z.string().trim().max(600),
 }).strict();
 
+// [nat] Cập nhật work details (updateWorkDetails)
 export const updateWorkDetails = async (req, res, next) => {
   try {
     const id = z.string().regex(/^[a-f0-9]{24}$/i).parse(req.params.id);
@@ -79,6 +84,7 @@ export const getPublicJobPostings = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu public tin tuyển dụng by id (getPublicJobById)
 export const getPublicJobById = async (req, res, next) => {
   try {
     const job = await RecruitmentService.getPublicJobById(req.params.id);
@@ -92,6 +98,7 @@ const careerAssistantSchema = z.object({
   question: z.string().trim().min(1, 'Vui lòng nhập câu hỏi').max(400, 'Câu hỏi tối đa 400 ký tự'),
 }).strict();
 
+// [nat] Xử lý ask public trang tuyển dụng assistant (askPublicCareerAssistant)
 export const askPublicCareerAssistant = async (req, res, next) => {
   try {
     const { question } = careerAssistantSchema.parse(req.body);
@@ -105,6 +112,7 @@ export const askPublicCareerAssistant = async (req, res, next) => {
   }
 };
 
+// [nat] Xử lý smart fill ứng viên cv (smartFillCandidateCv)
 export const smartFillCandidateCv = async (req, res, next) => {
   try {
     const data = await RecruitmentService.smartFillCandidateCv(req.params.id, req.file.buffer, req.file.originalname);
@@ -112,6 +120,7 @@ export const smartFillCandidateCv = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// [nat] Lấy dữ liệu public trang tuyển dụng content (getPublicCareerContent)
 export const getPublicCareerContent = async (req, res, next) => {
   try {
     const content = await RecruitmentService.getPublicCareerContent();
@@ -121,6 +130,7 @@ export const getPublicCareerContent = async (req, res, next) => {
   }
 };
 
+// [nat] Xử lý yêu cầu ứng viên cổng thông tin quyền truy cập (requestCandidatePortalAccess)
 export const requestCandidatePortalAccess = async (req, res, next) => {
   try {
     const { email, method } = portalAccessSchema.parse(req.body);
@@ -137,6 +147,7 @@ export const requestCandidatePortalAccess = async (req, res, next) => {
   }
 };
 
+// [nat] Xử lý exchange ứng viên cổng thông tin token xác thực (exchangeCandidatePortalToken)
 export const exchangeCandidatePortalToken = async (req, res, next) => {
   try {
     const otp = req.body?.code !== undefined;
@@ -158,6 +169,7 @@ export const exchangeCandidatePortalToken = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu ứng viên cổng thông tin applications (getCandidatePortalApplications)
 export const getCandidatePortalApplications = async (req, res, next) => {
   try {
     const data = await RecruitmentService.getCandidatePortalApplications(req.candidate);
@@ -165,6 +177,7 @@ export const getCandidatePortalApplications = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+// [nat] Cập nhật ứng viên cổng thông tin hồ sơ cá nhân (updateCandidatePortalProfile)
 export const updateCandidatePortalProfile = async (req, res, next) => {
   try {
     const payload = portalProfileSchema.parse(req.body);
@@ -176,6 +189,7 @@ export const updateCandidatePortalProfile = async (req, res, next) => {
   }
 };
 
+// [nat] Xử lý respond to ứng viên interview (respondToCandidateInterview)
 export const respondToCandidateInterview = async (req, res, next) => {
   try {
     const payload = candidateResponseSchema.parse(req.body);
@@ -187,6 +201,7 @@ export const respondToCandidateInterview = async (req, res, next) => {
   }
 };
 
+// [nat] Đăng xuất ứng viên cổng thông tin (logoutCandidatePortal)
 export const logoutCandidatePortal = (req, res) => {
   res.clearCookie('candidatePortalToken', {
     httpOnly: true, secure: config.env === 'production', sameSite: 'strict', path: '/api/recruitment/public/portal',
@@ -194,6 +209,7 @@ export const logoutCandidatePortal = (req, res) => {
   res.status(200).json({ success: true });
 };
 
+// [nat] Lấy dữ liệu ứng viên cv highlights (getCandidateCvHighlights)
 export const getCandidateCvHighlights = async (req, res, next) => {
   try {
     const objectId = z.string().regex(/^[a-f0-9]{24}$/i);
@@ -207,6 +223,7 @@ export const getCandidateCvHighlights = async (req, res, next) => {
   }
 };
 
+// [nat] Tải tệp xuống ứng viên cv (downloadCandidateCv)
 export const downloadCandidateCv = async (req, res, next) => {
   try {
     const resource = await RecruitmentService.getCandidateCvResource(
@@ -254,6 +271,7 @@ export const getJobPostings = async (req, res, next) => {
   }
 };
 
+// [nat] Lấy dữ liệu interview suggestions (getInterviewSuggestions)
 export const getInterviewSuggestions = async (req, res, next) => {
   try {
     const data = await RecruitmentService.getInterviewSuggestions(req.params.id, req.query.excludeCandidateId || '');

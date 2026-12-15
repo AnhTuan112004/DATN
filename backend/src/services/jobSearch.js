@@ -1,6 +1,11 @@
+/**
+ * [Tuyển dụng AI] Tìm kiếm, lọc và xếp hạng danh sách tin tuyển dụng công khai theo từ khóa, phòng ban và địa điểm.
+ * @author nat
+ */
 import { RecruitmentService } from './recruitmentService.js';
 import { executeWithKeyRotation, getActiveModelName } from '../ai/gemini.js';
 
+// [nat] Xếp hạng tin tuyển dụng (rankJobs)
 export async function rankJobs(query, jobs, invoke = executeWithKeyRotation) {
   const roles = jobs.slice(0,80).map((job,index)=>({
     index, title:job.title, department:job.departmentId?.name, location:job.workDetails?.location,
@@ -19,6 +24,7 @@ export async function rankJobs(query, jobs, invoke = executeWithKeyRotation) {
   return [...new Set(indices)].filter(n=>Number.isInteger(n)&&n>=0&&n<roles.length).map(n=>String(jobs[n]._id));
 }
 
+// [nat] Tìm kiếm roles (searchRoles)
 export async function searchRoles(req,res,next) {
   const input=req.body?.query;
   if(typeof input!=='string'||input.trim().length<3||input.length>300) return res.sendStatus(400);

@@ -1,6 +1,11 @@
+/**
+ * [Xác thực & Bảo mật] Thành phần đăng nhập nhanh bằng Passkey / sinh trắc học thiết bị tại màn hình Login.
+ * @author nat
+ */
 import { useState } from 'react';
 import { apiClient } from '../../api/client';
 
+// [nat] Component giao diện PasskeySettings (khóa Passkey cấu hình hệ thống)
 export function PasskeySettings({ close }: { close: () => void }) {
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);

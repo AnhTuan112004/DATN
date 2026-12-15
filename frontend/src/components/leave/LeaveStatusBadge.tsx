@@ -1,5 +1,6 @@
 /**
  * [Đơn từ 2 cấp] Nhãn màu hiển thị trạng thái duyệt đơn (Chờ Manager, Chờ HR, Đã duyệt, Từ chối).
+ * @author nat
  */
 import React from 'react';
 import { ApprovalStatus } from '../../types/leave';
