@@ -7,7 +7,8 @@ import autoprefixer from 'autoprefixer';
 export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
-    // [nat] Pre-bundle toàn bộ thư viện dùng bởi các trang lazy-load ngay khi khởi động để Vite không tối ưu lại React giữa chừng gây lỗi null useState
+    // [nat] Quét trước toàn bộ trang (kể cả trang React.lazy) và pre-bundle thư viện ngay khi khởi động để Vite không tối ưu lại React giữa chừng gây lỗi null useState
+    entries: ['index.html', 'src/main.tsx', 'src/App.tsx', 'src/pages/**/*.tsx'],
     include: [
       'react',
       'react-dom',

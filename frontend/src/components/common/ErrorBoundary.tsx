@@ -15,30 +15,29 @@ interface State {
   error: Error | null;
 }
 
-// Only retry a failed initial render when Vite served conflicting module revisions.
-function retryMixedReactRuntime(error: Error) {
-  if (performance.now() > 20000 || !error.message?.includes("null (reading 'useContext')")) return;
-  if (!error.stack?.includes('/node_modules/.vite/deps/')) return;
-  const revisions = new Map<string, string>();
-  for (const resource of performance.getEntriesByType('resource')) {
-    if (!resource.name.startsWith(location.origin + '/node_modules/.vite/deps/')) continue;
-    const url = new URL(resource.name);
-    const revision = url.searchParams.get('v');
-    if (!revision) continue;
-    const previous = revisions.get(url.pathname);
-    revisions.set(url.pathname, revision);
-    if (!previous || previous === revision) continue;
-    try {
-      const key = 'pi-vite-runtime-retry';
-      if (Date.now() - Number(sessionStorage.getItem(key)) < 60000) return;
-      sessionStorage.setItem(key, String(Date.now()));
-    } catch {
-      // Without session storage we cannot prevent a reload loop.
-      return;
-    }
-    window.location.reload();
-    return;
+// [nat] Tự động tải lại trang đúng 1 lần khi Vite dev nạp lệch phiên bản React giữa các chunk lazy hoặc khi bản deploy mới đổi mã chunk
+const MIXED_REACT_HOOK_RE = /null \(reading 'use(?:State|Effect|Context|Ref|Memo|Callback|Reducer|LayoutEffect)'\)/;
+const STALE_CHUNK_RE = /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .* failed/i;
+
+function retryMixedReactRuntime(error: Error): boolean {
+  const msg = error.message || '';
+  const isMixedHook = MIXED_REACT_HOOK_RE.test(msg);
+  const isStaleChunk = STALE_CHUNK_RE.test(msg);
+
+  if (!isMixedHook && !isStaleChunk) return false;
+  if (isMixedHook && !import.meta.env.DEV) return false;
+
+  try {
+    const key = `pi-vite-runtime-retry:${window.location.pathname}`;
+    const lastRetry = Number(sessionStorage.getItem(key) || '0');
+    if (Date.now() - lastRetry < 15000) return false;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return false;
   }
+
+  window.location.reload();
+  return true;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -53,7 +52,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('[ErrorBoundary caught error]:', error, errorInfo);
-    if (import.meta.env.DEV) retryMixedReactRuntime(error);
+    retryMixedReactRuntime(error);
   }
 
   private handleReset = () => {
