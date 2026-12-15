@@ -17,6 +17,11 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  ChevronDown,
+  Crown,
+  Users,
+  Code2,
+  UserRound,
   Globe,
   CircleAlert,
 } from 'lucide-react';
@@ -28,7 +33,7 @@ export const LoginPage: React.FC = () => {
   const { login, isAuthenticated } = useAuth();
   const { isInstalled } = usePWAInstall();
 
-  const demo = React.useRef<HTMLDialogElement>(null);
+  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   const [email, setEmail] = useState(() => localStorage.getItem('pi-remember') || '');
@@ -106,6 +111,14 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+
+  // [nat] Điền nhanh email và mật khẩu tài khoản thử nghiệm theo vai trò
+  const handleQuickDemo = (demoEmail: string) => {
+    setEmail(demoEmail);
+    setPassword(import.meta.env.VITE_DEMO_PASSWORD || 'Admin@123456');
+    setFactor(null);
+    setErrorMsg(null);
+  };
 
   return (
     <div onPointerMove={e => { if (e.pointerType === "mouse") e.currentTarget.style.setProperty("--look", (e.clientX / innerWidth - .5) * 25 + "deg"); }} data-period={hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"} className="pi-login min-h-screen bg-bg text-white flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-primary selection:text-white">
@@ -248,11 +261,11 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting || isAuthenticated || !online}
-                className="w-full py-3.5 px-4 rounded-xl bg-primary text-white border border-line font-black text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 mt-3 cursor-pointer font-display"
+                className="w-full py-3.5 px-6 rounded-full bg-[#4B46E5] hover:bg-[#4338CA] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 mt-4 cursor-pointer font-display"
               >
                 {!online ? 'Mất kết nối' : isAuthenticated ? 'Đăng nhập thành công ✓' : isSubmitting ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-ink border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     <span>Đang xác thực…</span>
                   </>
                 ) : (
@@ -263,21 +276,96 @@ export const LoginPage: React.FC = () => {
                 )}
               </button>
             </form>
-            <div className="mt-4 text-center text-xs text-muted" role="status">{!online ? 'Ngoại tuyến' : server === false ? 'Chưa kết nối được máy chủ' : server ? 'Đã kết nối máy chủ' : ''}</div>
-          </div>
+            {(!online || server === false) && (
+              <div className="mt-3 text-center text-xs text-rose-500 font-medium" role="status">
+                {!online ? 'Đang ngoại tuyến' : 'Chưa kết nối được máy chủ'}
+              </div>
+            )}
 
-          {import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true' && <>
-            <button className="text-sm font-semibold text-primary" onClick={() => demo.current?.showModal()}>Trải nghiệm theo vai trò</button>
-            <dialog ref={demo} className="m-auto w-[min(90vw,440px)] rounded-2xl bg-surface p-6 text-fg backdrop:bg-black/40" aria-label="Tài khoản demo">
-              <button className="mb-3 text-sm" onClick={() => demo.current?.close()}>Đóng</button>
-              {['ceo', 'hr', 'mgr.it', 'huy.do'].map((id, i) => <button key={id} className="block w-full rounded-xl p-3 text-left hover:bg-bg" onClick={() => {
-                setEmail(id + '@peopleinsight.vn');
-                setPassword(import.meta.env.VITE_DEMO_PASSWORD || '');
-                setErrorMsg(null);
-                demo.current?.close();
-              }}>{['CEO', 'HR', 'Quản lý CNTT', 'Nhân viên'][i]}</button>)}
-            </dialog>
-          </>}
+            {/* Khối Tài khoản thử nghiệm dạng gập gọn */}
+            <div className="mt-6 pt-4 border-t border-line">
+              <button
+                type="button"
+                onClick={() => setShowDemoAccounts((prev) => !prev)}
+                aria-expanded={showDemoAccounts}
+                className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-muted hover:text-fg transition cursor-pointer py-1"
+              >
+                <span>Tài khoản thử nghiệm</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${showDemoAccounts ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {showDemoAccounts && (
+                <div className="mt-3 space-y-2.5 animate-fadeIn">
+                  <div className="flex items-center justify-between text-[11px] text-muted px-0.5">
+                    <span>Chọn nhanh để điền thông tin đăng nhập</span>
+                    <span className="font-mono bg-surface-2 px-2 py-0.5 rounded border border-line">
+                      Pass: Admin@123456
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemo('ceo@peopleinsight.vn')}
+                      className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-primary text-left transition flex items-center gap-2.5 group cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-fg border border-line flex items-center justify-center shrink-0">
+                        <Crown aria-hidden="true" className="h-4 w-4" />
+                      </div>
+                      <div className="truncate">
+                        <div className="font-bold text-fg group-hover:text-primary truncate">Ban Giám Đốc (CEO)</div>
+                        <div className="text-[10px] text-muted font-mono truncate">ceo@peopleinsight.vn</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemo('hr.huong@peopleinsight.vn')}
+                      className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-primary text-left transition flex items-center gap-2.5 group cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-[#4B46E5] text-white border border-line flex items-center justify-center shrink-0">
+                        <Users aria-hidden="true" className="h-4 w-4" />
+                      </div>
+                      <div className="truncate">
+                        <div className="font-bold text-fg group-hover:text-primary truncate">Trưởng phòng HR</div>
+                        <div className="text-[10px] text-muted font-mono truncate">hr.huong@peopleinsight.vn</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemo('mgr.it@peopleinsight.vn')}
+                      className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-primary text-left transition flex items-center gap-2.5 group cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-fg border border-line flex items-center justify-center shrink-0">
+                        <Code2 aria-hidden="true" className="h-4 w-4" />
+                      </div>
+                      <div className="truncate">
+                        <div className="font-bold text-fg group-hover:text-primary truncate">Trưởng phòng IT</div>
+                        <div className="text-[10px] text-muted font-mono truncate">mgr.it@peopleinsight.vn</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemo('huy.do@peopleinsight.vn')}
+                      className="p-2.5 rounded-xl bg-surface-2 hover:bg-surface border border-line hover:border-primary text-left transition flex items-center gap-2.5 group cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-fg border border-line flex items-center justify-center shrink-0">
+                        <UserRound aria-hidden="true" className="h-4 w-4" />
+                      </div>
+                      <div className="truncate">
+                        <div className="font-bold text-fg group-hover:text-primary truncate">Nhân viên (Employee)</div>
+                        <div className="text-[10px] text-muted font-mono truncate">huy.do@peopleinsight.vn</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* =========================================================================
