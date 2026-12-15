@@ -127,10 +127,10 @@ export const LoginPage: React.FC = () => {
         {/* =========================================================================
             CỘT TRÁI: FORM ĐĂNG NHẬP GIẤY & MỰC (7 CỘT)
             ========================================================================= */}
-        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6 bg-surface">
+        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-4 bg-surface">
           <div>
             {/* Header: Logo, Nút xem trang ngoài & Nút đổi Theme */}
-            <div className="flex items-center justify-between gap-2 mb-8 pb-4 border-b border-line">
+            <div className="flex items-center justify-between gap-2 mb-5 pb-3 border-b border-line">
               <button
                 type="button"
                 className="flex items-center gap-3 rounded-xl text-left cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -160,7 +160,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {/* Tiêu đề Đăng nhập */}
-            <div className="mb-6 space-y-1">
+            <div className="mb-4 space-y-1">
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-fg font-display">
                 {greeting}!
               </h1>
@@ -283,7 +283,7 @@ export const LoginPage: React.FC = () => {
             )}
 
             {/* Khối Tài khoản thử nghiệm dạng gập gọn */}
-            <div className="mt-6 pt-4 border-t border-line">
+            <div className="mt-4 pt-3 border-t border-line">
               <button
                 type="button"
                 onClick={() => setShowDemoAccounts((prev) => !prev)}

@@ -98,13 +98,14 @@ export const authLimiter = createRateLimiter({
 
 /**
  * 2. General API Rate Limiter (Toàn hệ thống):
- * Tối đa 300 requests / 1 phút per IP (đủ cho nhiều người dùng cùng Wi-Fi văn phòng / hội đồng chấm)
+ * Tối đa 300 requests / 1 phút per IP ở production (1000 ở local dev để không chặn khi HMR/test nhiều tab)
  */
 export const generalLimiter = createRateLimiter({
   windowMs: 60 * 1000,
-  max: 300,
+  max: process.env.NODE_ENV === 'production' ? 300 : 1000,
   message: 'Hệ thống đang nhận quá nhiều yêu cầu. Vui lòng thử lại sau 1 phút.',
   skip: (req) =>
+    req.path === '/health' ||
     (process.env.NODE_ENV === 'test' && !req.headers['x-enable-rate-limit-test']) ||
     req.headers['x-load-test'] === 'k6-load-test-2026',
 });
