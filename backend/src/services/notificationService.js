@@ -71,7 +71,7 @@ export const createAndSendNotification = async ({
  */
 export const notifyInterviewResponse = async ({ companyId, jobId, candidateId, status }) => {
   const recipients = await runWithTenant(companyId, () => User.find({
-    companyId, isActive: true, role: { $in: [ROLES.HR_MANAGER, ROLES.CEO] },
+    companyId, isActive: true, role: mongoose.trusted({ $in: [ROLES.HR_MANAGER, ROLES.CEO] }),
   }).select('_id role').lean().exec());
   const hr = recipients.filter(user => user.role === ROLES.HR_MANAGER);
   const decision = { ACCEPT: 'Ứng viên nhận lời mời', DECLINE: 'Ứng viên từ chối lời mời', DELETE_REQUEST: 'Ứng viên yêu cầu xóa dữ liệu' }[status];

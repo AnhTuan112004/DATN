@@ -72,7 +72,7 @@ export const updateCelebrationPreferences = async (userId, companyId, preference
  * Sinh mã nhân viên tự động NVxxxx
  */
 export const generateNextEmployeeCode = async () => {
-  const lastUser = await User.findOne({ employeeCode: { $regex: /^NV\d+$/ } })
+  const lastUser = await User.findOne({ employeeCode: mongoose.trusted({ $regex: /^NV\d+$/ }) })
     .sort({ employeeCode: -1 })
     .select('employeeCode');
 

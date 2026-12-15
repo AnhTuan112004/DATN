@@ -2,6 +2,7 @@
  * [Xác thực & Bảo mật] Middleware kiểm tra JWT Access Token, nạp thông tin người dùng và khởi tạo ngữ cảnh Multi-tenant (AsyncLocalStorage).
  * @author nat
  */
+import mongoose from 'mongoose';
 import { User } from '../models/User.js';
 /**
  * [Bảo mật & Multi-tenant] Xác thực JWT Access Token, kiểm tra phiên hợp lệ và khởi tạo ngữ cảnh tenantStore.run theo companyId.
@@ -50,8 +51,15 @@ export const authenticate = (req, res, next) => {
     return tenantStore.run({ companyId: decoded.companyId }, async () => {
       try {
         if (decoded.sessionId && !await User.exists({
-          _id: decoded.userId, isActive: true,
-          refreshTokens: { $elemMatch: { family: decoded.sessionId, rotatedAt: null, expiresAt: { $gt: new Date() } } },
+          _id: decoded.userId,
+          isActive: true,
+          refreshTokens: mongoose.trusted({
+            $elemMatch: {
+              family: decoded.sessionId,
+              rotatedAt: null,
+              expiresAt: { $gt: new Date() },
+            },
+          }),
         })) return res.status(401).json({ success: false, error: 'Phiên đã kết thúc.' });
         next();
       } catch (error) { next(error); }

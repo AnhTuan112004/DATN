@@ -903,7 +903,7 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
       try {
         allLeaves = await LeaveRequest.find({
           companyId: user.companyId,
-          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          createdAt: mongoose.trusted({ $gte: startOfMonth, $lte: endOfMonth }),
         }).lean();
       } catch {
         allLeaves = [];
