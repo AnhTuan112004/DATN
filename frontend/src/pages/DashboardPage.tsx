@@ -1,3 +1,4 @@
+import { CompanyReport } from '../components/CompanyReport';
 /**
  * [Tổng quan & Điều hành] Bảng điều khiển chính (/) hiển thị KPI tổng quan theo vai trò, biểu đồ chuyên cần, đơn chờ duyệt và sự kiện nội bộ.
  */
@@ -119,6 +120,7 @@ export const DashboardPage: React.FC = () => {
   const [executiveBriefing, setExecutiveBriefing] = useState('');
   const [executiveBriefingLoading, setExecutiveBriefingLoading] = useState(false);
   const [executiveBriefingError, setExecutiveBriefingError] = useState('');
+  const [showReport, setShowReport] = useState(false);
   const [showWidgetSettings, setShowWidgetSettings] = useState(false);
   const [workspacePreferencesLoadedFor, setWorkspacePreferencesLoadedFor] = useState('');
   const [workspaceSaveStatus, setWorkspaceSaveStatus] = useState<'LOADING' | 'SAVING' | 'SYNCED' | 'LOCAL'>('LOADING');
@@ -462,13 +464,14 @@ export const DashboardPage: React.FC = () => {
           <div className="relative flex flex-wrap gap-2">
             {isCEO && <button type="button" onClick={startExecutivePresentation} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><Presentation size={17} /> Trình chiếu</button>}
             <button type="button" aria-expanded={showWidgetSettings} onClick={() => setShowWidgetSettings((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><SlidersHorizontal size={16} /> Cá nhân hóa</button>
-                {canViewCompany && <button type="button" className="min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15" onClick={()=>navigate('/project#demonstration')}>Báo cáo tổng hợp</button>}
+                {canViewCompany && <button type="button" className="min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15" aria-expanded={showReport} aria-controls="company-report" onClick={() => setShowReport(open => !open)}>Báo cáo tổng hợp</button>}
             <button type="button" onClick={() => navigate('/leave-requests')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><FileText size={17} /> {canManage ? 'Mở đơn từ' : 'Tạo đơn từ'}</button>
             <button type="button" onClick={() => navigate('/attendance')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-110"><Clock3 size={17} /> Chấm công</button>
           </div>
         </div>
       </header>
 
+      {canViewCompany && showReport && <CompanyReport />}
       {showWidgetSettings && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="widget-settings-title">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="widget-settings-title" className="text-lg font-semibold">Thư viện tiện ích</h2><p className="mt-1 text-sm text-muted">Bật khối, sắp xếp bằng nút lên/xuống và ghim lối tắt. Tùy chọn đồng bộ theo tài khoản.</p><p role="status" aria-live="polite" className="mt-2 text-xs text-muted">{workspaceSaveStatus === 'LOADING' ? 'Đang tải tùy chọn…' : workspaceSaveStatus === 'SAVING' ? 'Đang lưu tùy chọn…' : workspaceSaveStatus === 'SYNCED' ? 'Tùy chọn đã đồng bộ với tài khoản.' : 'Chưa đồng bộ được; tùy chọn hiện được lưu trên thiết bị này.'}</p></div><button type="button" onClick={() => { setVisibleWidgets(DEFAULT_VISIBLE_WIDGETS); setWidgetOrder(DEFAULT_WIDGET_ORDER); setDensity('COMFORTABLE'); setFavoriteShortcuts([]); }} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary/5">Đặt lại mặc định</button></div>
         <div className="mt-5 grid gap-5 lg:grid-cols-2">

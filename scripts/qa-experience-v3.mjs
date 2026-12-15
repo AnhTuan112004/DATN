@@ -21,9 +21,8 @@ try {
     }
   }
   await page.locator('#login-email').fill('qa@example.invalid');
-  await page.getByRole('button', { name: 'QR', exact: true }).click();
-  await page.locator('img[alt^="QR"]').evaluate(img => img.decode());
-  await page.getByRole('button', { name: 'Hủy' }).click();
+  assert.equal(await page.getByRole('button',{name:/QR|Passkey|^(EN|VI)$/i}).count(),0);
+  await page.getByRole('button',{name:'Đăng nhập',exact:true}).waitFor();
   await page.goto('http://localhost:5173/login#reset=' + 'a'.repeat(64) + '&email=qa%40example.invalid');
   await page.reload();
   await page.getByRole('dialog').waitFor();
@@ -36,8 +35,7 @@ try {
   await page.keyboard.press('ArrowRight');
   await story.locator('img').evaluate(img => img.decode());
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
-  await page.getByText('Find work', { exact: false }).first().waitFor();
+  assert.equal(await page.getByRole('button',{name:/^(EN|VI)$/}).count(),0);
   assert.deepEqual(errors, []);
-  console.log('UI checks passed: login layout, focus, QR, recovery link, fullscreen story and English header.');
+  console.log('UI checks passed: login layout, focus, password-only entry, recovery link, fullscreen story and Vietnamese header.');
 } finally { await browser.close(); }

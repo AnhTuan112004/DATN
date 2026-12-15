@@ -103,18 +103,6 @@ export const executeWithKeyRotation = async (fn) => {
   throw lastError;
 };
 
-/**
- * Lấy trạng thái hiện tại của Key Pool (Dùng cho giám sát)
- */
-export const getKeyPoolStatus = () => {
-  const now = Date.now();
-  return {
-    totalKeys: keyPool.length,
-    activeKeys: keyPool.filter((k) => k.cooldownUntil <= now).length,
-    coolingKeys: keyPool.filter((k) => k.cooldownUntil > now).length,
-  };
-};
-
 export const getActiveModelName = (useFallbackModel = false) => {
   if (useFallbackModel) {
     return config.gemini?.fallbackModel || 'gemini-3.1-flash-lite';

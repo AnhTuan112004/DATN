@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Company } from '../models/Company.js';
 import { config } from '../config/env.js';
@@ -23,7 +24,7 @@ export async function requestAlert(req, res, next) {
     const hash = digest(token);
     const now = new Date();
     await Company.updateOne({ _id: company._id }, { $pull: { jobAlerts: { expires: { $lte: now } } } });
-    const result = await Company.updateOne({ _id: company._id, 'jobAlerts.1999': { $exists: false } },
+    const result = await Company.updateOne({ _id: company._id, 'jobAlerts.1999': mongoose.trusted({ $exists: false }) },
       { $push: { jobAlerts: { ...input.data, hash, expires: new Date(Date.now() + 900000) } } });
     if (!result.modifiedCount) return res.status(503).json({ error: 'Tạm hết chỗ đăng ký.' });
     const delivered = await EmailService.sendCareerAlert(input.data.email, 'Xác nhận thông báo việc làm',

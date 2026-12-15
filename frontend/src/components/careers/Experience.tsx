@@ -27,7 +27,7 @@ export function useCareerScroll() {
   }, []);
 }
 
-export function SalaryExplorer({ jobs, english }: { jobs: JobPosting[]; english: boolean }) {
+export function SalaryExplorer({ jobs }: { jobs: JobPosting[] }) {
   const [level, set] = useState('all');
   const published = jobs.filter(job => job.salaryRange?.min != null && job.salaryRange.max != null);
   const visible = published.filter(job => {
@@ -36,28 +36,28 @@ export function SalaryExplorer({ jobs, english }: { jobs: JobPosting[]; english:
   });
   if (!published.length) return null;
   return <details className="mt-3 rounded-2xl bg-surface px-5 py-4">
-    <summary className="cursor-pointer font-semibold">{english ? 'Compare published pay ranges' : 'So sánh khoảng lương công bố'}</summary>
-    <select aria-label={english ? 'Experience' : 'Kinh nghiệm'} className="app-input my-4" value={level} onChange={e => set(e.target.value)}>
-      <option value="all">{english ? 'All levels' : 'Tất cả cấp độ'}</option>
-      <option value="junior">{english ? 'Under 3 years' : 'Dưới 3 năm'}</option>
-      <option value="senior">{english ? '3 years or more' : 'Từ 3 năm'}</option>
+    <summary className="cursor-pointer font-semibold">So sánh khoảng lương công bố</summary>
+    <select aria-label="Kinh nghiệm" className="app-input my-4" value={level} onChange={e => set(e.target.value)}>
+      <option value="all">Tất cả cấp độ</option>
+      <option value="junior">Dưới 3 năm</option>
+      <option value="senior">Từ 3 năm</option>
     </select>
     {visible.map(job => {
       const range = job.salaryRange!;
       const currency = range.currency || 'VND';
       const ceiling = Math.max(1, ...visible.filter(j => (j.salaryRange?.currency || 'VND') === currency).map(j => j.salaryRange!.max!));
-      const formatted = (n: number) => n.toLocaleString(english ? 'en-US' : 'vi-VN');
+      const formatted = (n: number) => n.toLocaleString('vi-VN');
       return <div key={job._id} className="mb-5 text-sm"><div className="flex flex-wrap justify-between gap-2">
         <Link className="font-semibold text-primary" to={'/careers/' + buildJobSlug(job)}>{job.title}</Link>
         <span>{formatted(range.min!)} – {formatted(range.max!)} {currency}</span></div>
         <div className="mt-2 h-2 rounded-full bg-surface-2"><div className="h-2 rounded-full bg-primary" style={{ marginLeft: range.min! / ceiling * 100 + '%', width: Math.max(.5, (range.max! - range.min!) / ceiling * 100) + '%' }} /></div>
       </div>;
     })}
-    {!visible.length && <p>{english ? 'No disclosed salary for this level.' : 'Chưa có mức lương công bố cho cấp độ này.'}</p>}
+    {!visible.length && <p>Chưa có mức lương công bố cho cấp độ này.</p>}
   </details>;
 }
 
-export function JobContext({ job, company, english }: { job: JobPosting; company: string; english: boolean }) {
+export function JobContext({ job, company }: { job: JobPosting; company: string }) {
   useEffect(() => {
     rememberRole(job._id);
     if (location.hash === '#practice') {
@@ -98,7 +98,7 @@ export function JobContext({ job, company, english }: { job: JobPosting; company
     return () => { abort.abort(); script.remove(); canonical.remove(); description.remove(); document.title = title; };
   }, [job, company]);
   return roles.length ? <section className="mt-8">
-    <h2 className="text-xl font-semibold">{english ? 'Related positions' : 'Vị trí cùng nhóm hoặc kỹ năng'}</h2>
+    <h2 className="text-xl font-semibold">Vị trí cùng nhóm hoặc kỹ năng</h2>
     <div className="mt-4 grid gap-4 md:grid-cols-3">{roles.map(role =>
       <Link className="rounded-xl bg-surface p-5 text-primary" key={role._id} to={'/careers/' + buildJobSlug(role)}>{role.title} ↗</Link>)}</div>
   </section> : null;

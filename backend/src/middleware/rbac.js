@@ -24,13 +24,6 @@ export const ACTIONS = {
   LOCK: 'LOCK',
 };
 
-const ROLE_HIERARCHY = {
-  [ROLES.CEO]: 4,
-  [ROLES.HR_MANAGER]: 3,
-  [ROLES.MANAGER]: 2,
-  [ROLES.EMPLOYEE]: 1,
-};
-
 /**
  * Hàm phân quyền tập trung canAccess(user, resource, action, context)
  * Tuân thủ tuyệt đối quy tắc Hiến pháp v6.1 FINAL FREEZE
@@ -259,29 +252,6 @@ export const requireRoles = (...allowedRoles) => {
       return res.status(403).json({
         success: false,
         error: `Forbidden: Yêu cầu một trong các quyền [${allowedRoles.join(', ')}]`,
-      });
-    }
-
-    next();
-  };
-};
-
-/**
- * Middleware kiểm tra cấp bậc tối thiểu
- */
-export const requireMinRole = (minRole) => {
-  return (req, res, next) => {
-    if (!req.user || !req.user.role) {
-      return res.status(401).json({ success: false, error: 'Unauthorized' });
-    }
-
-    const userLevel = ROLE_HIERARCHY[req.user.role] || 0;
-    const requiredLevel = ROLE_HIERARCHY[minRole] || 99;
-
-    if (userLevel < requiredLevel) {
-      return res.status(403).json({
-        success: false,
-        error: `Forbidden: Yêu cầu tối thiểu cấp độ ${minRole}`,
       });
     }
 

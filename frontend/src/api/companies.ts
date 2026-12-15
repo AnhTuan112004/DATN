@@ -12,17 +12,6 @@ export interface LocationItem {
   isPrimary?: boolean;
 }
 
-export type GpsLocation = LocationItem;
-
-export interface CompanyProfile {
-  _id: string;
-  name: string;
-  code: string;
-  settings?: {
-    locations?: LocationItem[];
-  };
-}
-
 export interface EmployeeHubData {
   companyName: string;
   newsArticles: Array<{ id: string; title: string; slug: string; category: string; excerpt: string; publishedAt?: string | null }>;
@@ -140,19 +129,6 @@ export const companiesApi = {
     return res.data;
   },
 
-  getProfile: async (): Promise<{ success: boolean; data: CompanyProfile }> => {
-    const res = await apiClient.get<{ success: boolean; data: CompanyProfile }>('/companies/profile');
-    return res.data;
-  },
-
-  updateProfile: async (data: { name?: string; code?: string }): Promise<{ success: boolean; data: CompanyProfile; message: string }> => {
-    const res = await apiClient.patch<{ success: boolean; data: CompanyProfile; message: string }>(
-      '/companies/profile',
-      data
-    );
-    return res.data;
-  },
-
   // Lấy toàn bộ tham số cấu hình công ty (Thuế, Bảo hiểm, OT, Ca làm việc)
   getSettings: async (): Promise<{ success: boolean; data: { name: string; code: string; settings: any } }> => {
     const res = await apiClient.get('/companies/settings');
@@ -171,5 +147,3 @@ export const companiesApi = {
     return res.data;
   },
 };
-
-export const companyApi = companiesApi;

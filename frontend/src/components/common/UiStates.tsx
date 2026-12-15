@@ -34,18 +34,3 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 export const SkeletonBlock: React.FC<{ className?: string }> = ({ className = 'h-24 w-full' }) => (
   <div className={`animate-pulse rounded-2xl bg-surface-2/80 border border-line/60 ${className}`} />
 );
-
-export const SkeletonCardGrid: React.FC<{ count?: number; cols?: string }> = ({
-  count = 4,
-  cols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
-}) => (
-  <div className={`grid ${cols} gap-4`}>
-    {Array.from({ length: count }).map((_, i) => (
-      <div key={i} className="app-surface p-5 space-y-3 animate-pulse">
-        <div className="h-3.5 w-24 rounded-full bg-surface-2" />
-        <div className="h-7 w-32 rounded-lg bg-surface-2" />
-        <div className="h-3 w-40 rounded-full bg-surface-2" />
-      </div>
-    ))}
-  </div>
-);

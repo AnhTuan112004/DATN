@@ -375,59 +375,6 @@ Ban Giám Đốc & Phòng Nhân Sự ${companyName}
   }
 
   /**
-   * 5. Gửi thông báo báo cáo chấm công hàng ngày / Cảnh báo đi muộn
-   */
-  static async sendAttendanceNotificationEmail({
-    employeeEmail,
-    employeeName,
-    date,
-    checkInTime,
-    status = 'PRESENT',
-    method = 'FACE',
-    companyName = 'Tập Đoàn Công Nghệ PeopleInsight Việt Nam',
-  }) {
-    const isLate = status === 'LATE';
-    const subject = `[${companyName}] ${isLate ? '⚠️ CẢNH BÁO ĐI MUỘN' : '✅ XÁC NHẬN CHẤM CÔNG'} NGÀY ${date}`;
-
-    const textContent = `
-Xin chào ${employeeName},
-
-Hệ thống chấm công AI ghi nhận lượt điểm danh của bạn:
-- Ngày: ${date}
-- Giờ vào: ${checkInTime}
-- Trạng thái: ${isLate ? 'ĐI MUỘN' : 'ĐÚNG GIỜ'}
-- Phương thức: ${method === 'FACE' ? 'Nhận diện khuôn mặt FaceID' : 'Định vị GPS Geofencing'}
-
-Trân trọng,
-Bộ phận Chấm công & Tiền lương ${companyName}
-`;
-
-    const htmlContent = `
-<!DOCTYPE html>
-<html>
-<body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; padding: 24px;">
-  <div style="max-width: 500px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden;">
-    <div style="background: ${isLate ? '#ea580c' : '#0f766e'}; color: #ffffff; padding: 20px 24px;">
-      <h3 style="margin:0;">${companyName} — Nhật Ký Chấm Công</h3>
-    </div>
-    <div style="padding: 24px; font-size: 14px; color: #334155; line-height: 1.6;">
-      <p>Xin chào <strong>${employeeName}</strong>,</p>
-      <div style="background: ${isLate ? '#fff7ed' : '#f0fdf4'}; border: 1px solid ${isLate ? '#ffedd5' : '#dcfce7'}; border-radius: 8px; padding: 14px; margin: 12px 0;">
-        <p style="margin: 4px 0;">📅 <strong>Ngày:</strong> ${date}</p>
-        <p style="margin: 4px 0;">⏰ <strong>Giờ ghi nhận:</strong> <strong>${checkInTime}</strong></p>
-        <p style="margin: 4px 0;">📌 <strong>Trạng thái:</strong> <span style="font-weight: bold; color: ${isLate ? '#c2410c' : '#15803d'};">${isLate ? 'ĐI MUỘN' : 'ĐÚNG GIỜ (HỢP LỆ)'}</span></p>
-      </div>
-      <p style="font-size: 12px; color: #64748b; margin-top: 16px;">Email tự động gửi từ hệ thống PeopleInsight AI.</p>
-    </div>
-  </div>
-</body>
-</html>
-`;
-
-    return sendMailHelper({ to: employeeEmail, subject, text: textContent, html: htmlContent, companyName });
-  }
-
-  /**
    * 6. Gửi email thông báo kết quả phê duyệt đơn từ (Cấp 2 - HR Manager / CEO)
    */
   static async sendLeaveApprovalEmail({

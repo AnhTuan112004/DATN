@@ -25,18 +25,6 @@ export const leaveApi = {
   },
 
   /**
-   * Lấy chi tiết đơn từ theo ID
-   */
-  getLeaveRequestById: async (
-    id: string
-  ): Promise<{ success: boolean; data: LeaveRequest }> => {
-    const res = await apiClient.get<{ success: boolean; data: LeaveRequest }>(
-      `/leave-requests/${id}`
-    );
-    return res.data;
-  },
-
-  /**
    * Nộp đơn từ mới (ANNUAL, SICK, OT, WFH, FORGOT_CHECKIN)
    */
   createLeaveRequest: async (

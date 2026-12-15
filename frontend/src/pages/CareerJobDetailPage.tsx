@@ -1,7 +1,4 @@
-import {publicEnglish} from '../api/publicEnglish';
-import { copyText } from '../components/common/usePublicLanguage';
 import { Practice } from '../components/careers/Practice';
-import { usePublicLanguage } from '../components/common/usePublicLanguage';
 import { JobContext } from '../components/careers/Experience';
 /**
  * [Tuyển dụng & Cổng công khai] Trang chi tiết vị trí tuyển dụng (/careers/:slug) hiển thị mô tả công việc, kỹ năng yêu cầu và nút ứng tuyển nhanh.
@@ -33,16 +30,15 @@ interface PublicJobDetail {
 }
 
 const HIRING_STEPS = [
-  { step: '01', title: 'Gửi hồ sơ', desc: copyText("Điền thông tin và tải CV PDF/DOCX.","Enter your details and upload a CV") },
-  { step: '02', title: copyText("HR rà soát","HR review"), desc: copyText("Đối chiếu tiêu chí công việc thủ công.","Review job criteria") },
-  { step: '03', title: copyText("Trao đổi HR","HR conversation"), desc: copyText("Giới thiệu vai trò và giải đáp thắc mắc.","Discuss the position and expectations") },
-  { step: '04', title: copyText("Chuyên môn","Technical interview"), desc: copyText("Phỏng vấn cùng đội nhóm phụ trách.","Meet the team") },
-  { step: '05', title: copyText("Thư mời","Offer"), desc: copyText("Thống nhất đãi ngộ và ngày nhận việc.","Agree on pay and start date") },
-  { step: '06', title: copyText("Gia nhập","Join the team"), desc: copyText("Hội nhập cùng tài liệu Employee Hub.","Onboarding and resources") },
+  { step: '01', title: 'Gửi hồ sơ', desc: "Điền thông tin và tải CV PDF/DOCX." },
+  { step: '02', title: "HR rà soát", desc: "Đối chiếu tiêu chí công việc thủ công." },
+  { step: '03', title: "Trao đổi HR", desc: "Giới thiệu vai trò và giải đáp thắc mắc." },
+  { step: '04', title: "Chuyên môn", desc: "Phỏng vấn cùng đội nhóm phụ trách." },
+  { step: '05', title: "Thư mời", desc: "Thống nhất đãi ngộ và ngày nhận việc." },
+  { step: '06', title: "Gia nhập", desc: "Hội nhập cùng tài liệu Employee Hub." },
 ];
 
 export const CareerJobDetailPage: React.FC = () => {
-  const { t, english } = usePublicLanguage();
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const [job, setJob] = useState<PublicJobDetail | null>(null);
@@ -55,10 +51,10 @@ export const CareerJobDetailPage: React.FC = () => {
     setStatus('loading');
     Promise.all([
       axios.get(`/api/recruitment/public/jobs/${encodeURIComponent(slug)}`),
-      careerContentApi.getPublic().then(publicEnglish).catch(() => null),
+      careerContentApi.getPublic().catch(() => null),
     ]).then(([jobRes, contentRes]) => {
       if (cancelled) return;
-      const loadedJob = publicEnglish(jobRes.data?.data);
+      const loadedJob = jobRes.data?.data;
       if (!loadedJob) { setStatus('not_found'); return; }
       setJob(loadedJob);
       if (contentRes) setCareerContent(contentRes);
@@ -87,12 +83,12 @@ export const CareerJobDetailPage: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-line bg-surface">
         <div className="mx-auto flex h-[72px] max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/careers" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-fg hover:text-primary">
-            <ArrowLeft size={16} /> {t("Quay lại danh sách việc làm", "Back to jobs")}
+            <ArrowLeft size={16} /> Quay lại danh sách việc làm
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Link to="/candidate-portal" className="hidden min-h-10 items-center rounded-xl border border-line px-3 text-xs font-semibold text-fg hover:border-primary/40 sm:inline-flex">
-              {t("Hồ sơ ứng tuyển", "Applications")}
+              Hồ sơ ứng tuyển
             </Link>
           </div>
         </div>
@@ -108,17 +104,17 @@ export const CareerJobDetailPage: React.FC = () => {
 
         {status === 'not_found' && (
           <div className="rounded-3xl border border-line bg-surface p-8 text-center">
-            <h1 className="font-display text-2xl font-semibold">{t("Vị trí tuyển dụng không tồn tại hoặc đã đóng", "Position no longer available")}</h1>
-            <p className="mt-3 text-sm text-muted">{t("Tin tuyển dụng này có thể đã hết hạn nhận hồ sơ. Bạn có thể xem các vị trí khác đang mở.", "This position may have closed. Browse other openings below.")}</p>
+            <h1 className="font-display text-2xl font-semibold">Vị trí tuyển dụng không tồn tại hoặc đã đóng</h1>
+            <p className="mt-3 text-sm text-muted">Tin tuyển dụng này có thể đã hết hạn nhận hồ sơ. Bạn có thể xem các vị trí khác đang mở.</p>
             <Link to="/careers#jobs" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white">
-              {t("Xem tất cả vị trí đang mở", "See all jobs")} <ArrowRight size={16} />
+              Xem tất cả vị trí đang mở <ArrowRight size={16} />
             </Link>
           </div>
         )}
 
         {status === 'error' && (
           <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
-            {t("Không tải được thông tin vị trí tuyển dụng. Vui lòng thử lại sau hoặc quay lại trang Careers.", "Could not load this role. Please try again.")}
+            Không tải được thông tin vị trí tuyển dụng. Vui lòng thử lại sau hoặc quay lại trang Careers.
           </div>
         )}
 
@@ -142,14 +138,14 @@ export const CareerJobDetailPage: React.FC = () => {
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-fg hover:border-primary/40"
                   >
                     {copied ? <Check size={16} className="text-emerald-600" /> : <Share2 size={16} />}
-                    <span>{copied ? copyText("Đã sao chép liên kết","Link copied") : copyText("Chia sẻ","Share")}</span>
+                    <span>{copied ? "Đã sao chép liên kết" : "Chia sẻ"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate(`/careers?apply=${job._id}#jobs`)}
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white hover:brightness-105"
                   >
-                    {t("Ứng tuyển ngay", "Apply now")} <ArrowRight size={16} />
+                    Ứng tuyển ngay <ArrowRight size={16} />
                   </button>
                 </div>
               </div>
@@ -165,16 +161,16 @@ export const CareerJobDetailPage: React.FC = () => {
 
             <div className="grid gap-6 lg:grid-cols-[1.35fr_.65fr]">
               <section className="space-y-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
-                <h2 className="font-display text-xl font-semibold">{t("Mô tả công việc & yêu cầu", "Job description and requirements")}</h2>
+                <h2 className="font-display text-xl font-semibold">{"Mô tả công việc & yêu cầu"}</h2>
                 <p className="whitespace-pre-line text-sm leading-7 text-muted">{job.jobDescription}</p>
-                {job.workDetails?.growth && <section className="mt-6"><h2 className="text-lg font-semibold">{t("Cơ hội phát triển", "Career growth")}</h2><p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted [overflow-wrap:anywhere]">{job.workDetails.growth}</p></section>}
+                {job.workDetails?.growth && <section className="mt-6"><h2 className="text-lg font-semibold">Cơ hội phát triển</h2><p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted [overflow-wrap:anywhere]">{job.workDetails.growth}</p></section>}
                 {(job.requirements?.education || job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && (
                   <dl className="grid gap-4 rounded-2xl bg-surface-2/70 p-4 text-sm sm:grid-cols-2">
                     {job.requirements?.education && (
-                      <div><dt className="text-xs text-muted">{t("Học vấn", "Education")}</dt><dd className="mt-1 font-medium">{job.requirements.education}</dd></div>
+                      <div><dt className="text-xs text-muted">Học vấn</dt><dd className="mt-1 font-medium">{job.requirements.education}</dd></div>
                     )}
                     {(job.requirements?.experienceYears != null || job.requirements?.minYearsOfExp != null) && (
-                      <div><dt className="text-xs text-muted">{t("Kinh nghiệm", "Experience")}</dt><dd className="mt-1 font-medium">{job.requirements.experienceYears ?? job.requirements.minYearsOfExp} {t("năm", "years")}</dd></div>
+                      <div><dt className="text-xs text-muted">Kinh nghiệm</dt><dd className="mt-1 font-medium">{job.requirements.experienceYears ?? job.requirements.minYearsOfExp} năm</dd></div>
                     )}
                   </dl>
                 )}
@@ -182,7 +178,7 @@ export const CareerJobDetailPage: React.FC = () => {
 
               <aside className="space-y-5">
                 <section className="rounded-3xl border border-line bg-surface p-6">
-                  <h2 className="text-base font-semibold">{t("Hành trình ứng tuyển minh bạch", "Hiring process")}</h2>
+                  <h2 className="text-base font-semibold">Hành trình ứng tuyển minh bạch</h2>
                   <ol className="mt-4 space-y-3">
                     {HIRING_STEPS.map((item) => (
                       <li key={item.step} className="flex items-start gap-3">
@@ -196,13 +192,13 @@ export const CareerJobDetailPage: React.FC = () => {
                   </ol>
                   <p className="mt-4 flex items-start gap-2 rounded-xl bg-bg p-3 text-xs leading-5 text-muted">
                     <ShieldCheck size={15} className="mt-0.5 shrink-0 text-primary" />
-                    <span>{t("Điểm so khớp từ khóa chỉ hỗ trợ rà soát, không tự động loại ứng viên.", "Keyword matches are for reference. Applications are reviewed by people.")}</span>
+                    <span>Điểm so khớp từ khóa chỉ hỗ trợ rà soát, không tự động loại ứng viên.</span>
                   </p>
                 </section>
               </aside>
             </div>
-            <Practice key={job._id} title={job.title} skills={job.requirements?.skills || []} english={english} />
-            <JobContext job={job} english={english} company={careerContent?.companyName || 'PeopleInsight AI'} />
+            <Practice key={job._id} title={job.title} skills={job.requirements?.skills || []} />
+            <JobContext job={job} company={careerContent?.companyName || 'PeopleInsight AI'} />
           </div>
         )}
       </main>
@@ -214,12 +210,12 @@ export const CareerJobDetailPage: React.FC = () => {
             onClick={() => navigate(`/careers?apply=${job._id}#jobs`)}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white"
           >
-            {t("Ứng tuyển ·", "Apply ·")} {job.title} <ArrowRight size={16} />
+            Ứng tuyển · {job.title} <ArrowRight size={16} />
           </button>
         </div>
       )}
 
-      <CareerAssistantWidget jobTitle={job?.title} english={english} />
+      <CareerAssistantWidget jobTitle={job?.title} />
     </div>
   );
 };

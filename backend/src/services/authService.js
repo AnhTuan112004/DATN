@@ -3,6 +3,7 @@ import { acceptFactor } from './factor.js';
  * [Xác thực & Phiên] Nghiệp vụ đăng nhập bcrypt, cấp JWT và Refresh Token Rotation có Grace Window 10–30s chống đăng xuất oan.
  */
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
@@ -243,7 +244,7 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
       userAgent, ip, createdAt: new Date(), expiresAt: newExpiresAt, rotatedAt: null,
     }).toObject();
     const rotated = await User.updateOne(
-      { _id: user._id, isActive: true, refreshTokens: { $elemMatch: { token: refreshToken, rotatedAt: null } } },
+      { _id: user._id, isActive: true, refreshTokens: mongoose.trusted({ $elemMatch: { token: refreshToken, rotatedAt: null } }) },
       [{ $set: { refreshTokens: { $slice: [
         { $concatArrays: [
           { $map: { input: '$refreshTokens', as: 'row', in: {
@@ -258,7 +259,7 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
     );
     if (!rotated.modifiedCount) {
       const active = await User.exists({ _id: user._id, isActive: true,
-        refreshTokens: { $elemMatch: { family: tokenDoc.family, rotatedAt: null, expiresAt: { $gt: new Date() } } },
+        refreshTokens: mongoose.trusted({ $elemMatch: { family: tokenDoc.family, rotatedAt: null, expiresAt: { $gt: new Date() } } }),
       });
       if (!active) throw Object.assign(new Error('Phiên đã kết thúc'), { statusCode: 401 });
       return { accessToken: newAccessToken, refreshToken, isGraceWindow: true };
@@ -452,7 +453,7 @@ export const resetPassword = async ({ email, otp, newPassword, ip = null, userAg
   // Hash mật khẩu mới và xóa mã OTP, thu hồi toàn bộ refreshTokens cũ
   const newPasswordHash = await bcrypt.hash(newPassword, 10);
   const changed = await User.updateOne(
-    { _id: user._id, 'passwordReset.otpHash': user.passwordReset.otpHash, 'passwordReset.expiresAt': { $gt: new Date() } },
+    { _id: user._id, 'passwordReset.otpHash': user.passwordReset.otpHash, 'passwordReset.expiresAt': mongoose.trusted({ $gt: new Date() }) },
     {
       $set: {
         passwordHash: newPasswordHash,

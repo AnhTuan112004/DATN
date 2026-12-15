@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { randomBytes, randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
@@ -67,7 +68,7 @@ router.post('/register/verify', authenticate, limited, route(async (req, res) =>
   const result = await verifyRegistrationResponse({ ...verify, response: req.body.response, expectedChallenge: item.challenge }).catch(() => null);
   if (!result?.verified || !result.registrationInfo) return deny(res);
   const { id, publicKey, counter } = result.registrationInfo.credential;
-  const change = await User.updateOne({ _id: item.uid, isActive: true, passwordHash: item.passwordHash, 'passkeys.credential': { $ne: id }, 'passkeys.9': { $exists: false } },
+  const change = await User.updateOne({ _id: item.uid, isActive: true, passwordHash: item.passwordHash, 'passkeys.credential': mongoose.trusted({ $ne: id }), 'passkeys.9': mongoose.trusted({ $exists: false }) },
     { $push: { passkeys: { credential: id, key: Buffer.from(publicKey).toString('base64'), counter } } });
   return change.modifiedCount ? res.json({ success: true }) : deny(res);
 }));
@@ -91,7 +92,7 @@ router.post('/passkey/verify', limited, route(async (req, res) => {
   }).catch(() => null);
   if (!result?.verified) return deny(res);
   return tenantStore.run({ companyId: user.companyId }, async () => {
-    const change = await User.updateOne({ _id: user._id, isActive: true, passkeys: { $elemMatch: { credential, counter: key.counter } } },
+    const change = await User.updateOne({ _id: user._id, isActive: true, passkeys: mongoose.trusted({ $elemMatch: { credential, counter: key.counter } }) },
       { $set: { 'passkeys.$.counter': result.authenticationInfo.newCounter } });
     return change.matchedCount ? finish(req, res, user, 'passkey') : deny(res);
   });

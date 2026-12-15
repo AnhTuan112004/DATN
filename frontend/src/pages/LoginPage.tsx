@@ -1,9 +1,6 @@
-import { copyText } from '../components/common/usePublicLanguage';
 /**
  * [Xác thực & Phiên] Màn hình đăng nhập hệ thống hỗ trợ tài khoản demo 1-click cho Hội đồng chấm và khôi phục mật khẩu.
  */
-import { usePublicLanguage } from '../components/common/usePublicLanguage';
-import { DeviceLogin } from '../components/auth/DeviceLogin';
 import { BrandLogo } from '../components/common/BrandLogo';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -29,10 +26,9 @@ export const LoginPage: React.FC = () => {
   const { login, isAuthenticated } = useAuth();
   const { isInstalled } = usePWAInstall();
 
-  const { t, toggleLanguage } = usePublicLanguage();
   const demo = React.useRef<HTMLDialogElement>(null);
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? t('Chào buổi sáng', 'Good morning') : hour < 18 ? t('Chào buổi chiều', 'Good afternoon') : t('Chào buổi tối', 'Good evening');
+  const greeting = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   const [email, setEmail] = useState(() => localStorage.getItem('pi-remember') || '');
   const [recentAccounts,setRecentAccounts]=useState<string[]>(()=>{
     try {
@@ -73,7 +69,6 @@ export const LoginPage: React.FC = () => {
   useEffect(() => {
     if (resetLink.has('reset')) history.replaceState(history.state, '', window.location.pathname);
   }, [resetLink]);
-  const enterWorkspace = React.useCallback(() => window.location.replace('/'), []);
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
 
@@ -87,7 +82,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setErrorMsg(copyText("Vui lòng nhập đầy đủ Email và Mật khẩu.","Enter your email and password."));
+      setErrorMsg("Vui lòng nhập đầy đủ Email và Mật khẩu.");
       return;
     }
 
@@ -103,7 +98,7 @@ export const LoginPage: React.FC = () => {
     } catch (err: unknown) {
       const error = err as { response?: { status?: number; data?: { error?: string } } };
       if (error.response?.status === 428) setFactor('');
-      setErrorMsg(error.response?.data?.error || copyText("Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.","Sign-in failed. Check your credentials."));
+      setErrorMsg(error.response?.data?.error || "Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.");
     } finally {
       setIsSubmitting(false);
     }
@@ -125,11 +120,11 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 className="flex items-center gap-3 rounded-xl text-left cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 onClick={() => { if (!isInstalled) navigate('/careers'); }}
-                aria-label={isInstalled ? 'PeopleInsight AI' : copyText("PeopleInsight AI — quay lại trang giới thiệu","PeopleInsight AI — Back to careers")}
+                aria-label={isInstalled ? 'PeopleInsight AI' : "PeopleInsight AI — quay lại trang giới thiệu"}
               >
                 <div className="min-w-0">
                   <BrandLogo className="w-44 sm:w-52" />
-                  <div className="hidden sm:block mt-1 text-[10px] text-muted font-medium tracking-wide">{t('Nền tảng Quản trị Nhân sự','HR management platform')}</div>
+                  <div className="hidden sm:block mt-1 text-[10px] text-muted font-medium tracking-wide">Nền tảng Quản trị Nhân sự</div>
                 </div>
               </button>
 
@@ -139,13 +134,13 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     onClick={() => navigate('/careers')}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-fg hover:bg-surface-2 transition py-2 px-3 rounded-xl border border-line shadow-xs cursor-pointer active:translate-x-0.5 active:translate-y-0.5"
-                    title={copyText("Xem trang giới thiệu","View careers")}
+                    title="Xem trang giới thiệu"
                   >
                     <Globe className="w-3.5 h-3.5 text-fg dark:text-lime" />
-                    <span className="hidden sm:inline">{t('Trang giới thiệu','Careers')}</span>
+                    <span className="hidden sm:inline">Trang giới thiệu</span>
                   </button>
                 )}
-                <button type="button" className="p-1 text-xs font-semibold text-fg" onClick={toggleLanguage}>{t('EN', 'VI')}</button><ThemeToggle />
+                <ThemeToggle />
               </div>
             </div>
 
@@ -155,7 +150,7 @@ export const LoginPage: React.FC = () => {
                 {greeting}!
               </h1>
               <p className="text-xs text-muted">
-                {t('Đăng nhập để tiếp tục công việc của bạn.', 'Sign in to your workspace.')}
+                Đăng nhập để tiếp tục công việc của bạn.
               </p>
             </div>
 
@@ -172,7 +167,7 @@ export const LoginPage: React.FC = () => {
               <div>
                 <datalist id="pi-accounts">{recentAccounts.map(account=><option key={account} value={account}/>)}</datalist>
                 <label htmlFor="login-email" className="block text-sm font-medium text-fg mb-1.5">
-                  {t('Email doanh nghiệp', 'Work email')}
+                  Email doanh nghiệp
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -195,7 +190,7 @@ export const LoginPage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="login-password" className="block text-sm font-medium text-fg">
-                    {t('Mật khẩu', 'Password')}
+                    Mật khẩu
                   </label>
                   <button
                     type="button"
@@ -205,7 +200,7 @@ export const LoginPage: React.FC = () => {
                     }}
                     className="text-xs text-muted hover:text-accent font-bold hover:underline cursor-pointer transition"
                   >
-                    {t('Quên mật khẩu?', 'Forgot password?')}
+                    Quên mật khẩu?
                   </button>
                 </div>
                 <div className="relative">
@@ -225,7 +220,7 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-fg transition p-1"
-                    aria-label={showPassword ? copyText("Ẩn mật khẩu","Hide password") : copyText("Hiện mật khẩu","Show password")}
+                    aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                     aria-pressed={showPassword}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -233,11 +228,11 @@ export const LoginPage: React.FC = () => {
                 </div>
               </div>
 
-              {factor !== null && <label className="block text-sm text-fg">{t("Authenticator hoặc mã dự phòng","Authenticator or recovery code")}
+              {factor !== null && <label className="block text-sm text-fg">Authenticator hoặc mã dự phòng
                 <input className="app-input mt-2 w-full" required autoFocus autoComplete="one-time-code" pattern="[0-9]{6}|[a-f0-9]{20}" maxLength={20}
                   value={factor} onChange={e => setFactor(e.target.value.trim().toLowerCase())} />
               </label>}
-              {caps && focus === 'password' && <p className="text-sm font-semibold text-primary" role="status">{t('Caps Lock đang bật', 'Caps Lock is on')}</p>}
+              {caps && focus === 'password' && <p className="text-sm font-semibold text-primary" role="status">Caps Lock đang bật</p>}
               <label className="flex min-h-10 items-center gap-2 text-sm text-fg">
                 <input type="checkbox" checked={remember} onChange={event => {
                   setRemember(event.target.checked);
@@ -246,40 +241,39 @@ export const LoginPage: React.FC = () => {
                     localStorage.removeItem('pi-accounts');
                     setRecentAccounts([]);
                   }
-                }} />{t('Ghi nhớ email trên thiết bị này', 'Remember email on this device')}
+                }} />Ghi nhớ email trên thiết bị này
               </label>
               <button
                 type="submit"
                 disabled={isSubmitting || isAuthenticated || !online}
                 className="w-full py-3.5 px-4 rounded-xl bg-primary text-white border border-line font-black text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 mt-3 cursor-pointer font-display"
               >
-                {!online ? t('Mất kết nối', 'Offline') : isAuthenticated ? t('Đăng nhập thành công ✓', 'Signed in ✓') : isSubmitting ? (
+                {!online ? 'Mất kết nối' : isAuthenticated ? 'Đăng nhập thành công ✓' : isSubmitting ? (
                   <>
                     <div className="w-4 h-4 border-2 border-ink border-t-transparent rounded-full animate-spin" />
-                    <span>{t('Đang xác thực…', 'Signing in…')}</span>
+                    <span>Đang xác thực…</span>
                   </>
                 ) : (
                   <>
-                    <span>{t('Đăng nhập', 'Sign in')}</span>
+                    <span>Đăng nhập</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
             </form>
-            <div className="mt-4 text-center text-xs text-muted" role="status">{!online ? t('Ngoại tuyến', 'Offline') : server === false ? t('Chưa kết nối được máy chủ', 'Server unavailable') : server ? t('Đã kết nối máy chủ', 'Server connected') : ''}</div>
-            <DeviceLogin key={email} email={email} onSuccess={enterWorkspace} />
+            <div className="mt-4 text-center text-xs text-muted" role="status">{!online ? 'Ngoại tuyến' : server === false ? 'Chưa kết nối được máy chủ' : server ? 'Đã kết nối máy chủ' : ''}</div>
           </div>
 
           {import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true' && <>
-            <button className="text-sm font-semibold text-primary" onClick={() => demo.current?.showModal()}>{t('Trải nghiệm theo vai trò', 'Try a demo account')}</button>
-            <dialog ref={demo} className="m-auto w-[min(90vw,440px)] rounded-2xl bg-surface p-6 text-fg backdrop:bg-black/40" aria-label={copyText("Tài khoản demo","Demo accounts")}>
-              <button className="mb-3 text-sm" onClick={() => demo.current?.close()}>{copyText("Đóng","Close")}</button>
+            <button className="text-sm font-semibold text-primary" onClick={() => demo.current?.showModal()}>Trải nghiệm theo vai trò</button>
+            <dialog ref={demo} className="m-auto w-[min(90vw,440px)] rounded-2xl bg-surface p-6 text-fg backdrop:bg-black/40" aria-label="Tài khoản demo">
+              <button className="mb-3 text-sm" onClick={() => demo.current?.close()}>Đóng</button>
               {['ceo', 'hr', 'mgr.it', 'huy.do'].map((id, i) => <button key={id} className="block w-full rounded-xl p-3 text-left hover:bg-bg" onClick={() => {
                 setEmail(id + '@peopleinsight.vn');
                 setPassword(import.meta.env.VITE_DEMO_PASSWORD || '');
                 setErrorMsg(null);
                 demo.current?.close();
-              }}>{['CEO', 'HR', 'IT Manager', 'Employee'][i]}</button>)}
+              }}>{['CEO', 'HR', 'Quản lý CNTT', 'Nhân viên'][i]}</button>)}
             </dialog>
           </>}
         </div>
@@ -291,10 +285,10 @@ export const LoginPage: React.FC = () => {
           <BrandWallpaper variant="midnight" className="absolute inset-0 opacity-15" />
           <div className="relative z-10 space-y-1.5">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">
-              {t('Thấu hiểu con người', 'Understand people')}
+              Thấu hiểu con người
             </h2>
             <p className="text-xl sm:text-2xl font-bold tracking-tight font-display text-[#818CF8]">
-              {t('Quản trị thông minh', 'Manage smarter')}
+              Quản trị thông minh
             </p>
           </div>
 
@@ -303,7 +297,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div className="relative z-10 text-center text-xs sm:text-sm font-medium text-slate-300 tracking-wide">
-            {t('Nhân sự  •  Kết nối  •  Trí tuệ AI','People  •  Connection  •  AI')}
+            Nhân sự  •  Kết nối  •  Trí tuệ AI
           </div>
         </div>
       </div>

@@ -49,5 +49,7 @@ experiments/**/*.webm
 # Antigravity agent system logs (DO NOT ignore .agents/workflows or .agents/skills)
 .agents/logs/
 
-# Local Playwright / visual QA screenshot dumps
+# Local Playwright / visual QA screenshot dumps & TS build cache
 .taste-skill/
+output/
+*.tsbuildinfo

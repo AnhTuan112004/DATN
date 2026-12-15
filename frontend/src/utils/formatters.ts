@@ -38,26 +38,6 @@ export const formatDate = (date?: string | Date | null): string => {
 };
 
 /**
- * Format date & time in Vietnamese format (HH:mm DD/MM/YYYY).
- */
-export const formatDateTime = (date?: string | Date | null): string => {
-  if (!date) return '—';
-  try {
-    const d = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  } catch {
-    return '—';
-  }
-};
-
-/**
  * Haversine formula to compute great-circle distance between two GPS coordinates in meters.
  */
 export const calculateHaversineDistanceMeters = (
@@ -89,4 +69,3 @@ export const formatDistance = (meters?: number | null): string => {
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toFixed(1)} km`;
 };
-

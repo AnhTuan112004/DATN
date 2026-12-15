@@ -66,7 +66,7 @@ export const createApp = () => {
   app.get(['/sitemap.xml', '/api/sitemap.xml'], async (_req, res, next) => {
     try {
       const jobs = await RecruitmentService.getPublicJobPostings();
-      const paths = ['/careers', '/project', '/newsroom', ...jobs.map(job => {
+      const paths = ['/careers', '/newsroom', ...jobs.map(job => {
         const slug = job.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd')
           .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
         return '/careers/' + (slug || 'vi-tri') + '-' + job._id;

@@ -1,4 +1,3 @@
-import { copyText } from '../common/usePublicLanguage';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, Mail, Link2, CalendarCheck, FilePenLine, ListChecks, ShieldCheck, KeyRound, BriefcaseBusiness, FileSearch, MessagesSquare, Handshake, FileText } from 'lucide-react';
@@ -7,12 +6,12 @@ import { PeopleAIPlanet } from '../common/PeopleAIPlanet';
 import './PortalEntry.css';
 
 const stages = [
-  [FileText,copyText("Nộp hồ sơ","Apply")], [FileSearch,copyText("Xét duyệt","Review")], [MessagesSquare,copyText("Phỏng vấn","Interview")], [Handshake,copyText("Nhận phản hồi","Feedback")]
+  [FileText,"Nộp hồ sơ"], [FileSearch,"Xét duyệt"], [MessagesSquare,"Phỏng vấn"], [Handshake,"Nhận phản hồi"]
 ] as const;
 const benefits = [
-  [ListChecks, copyText("Theo dõi tiến độ từng vị trí","Track progress for each role")],
-  [FilePenLine, copyText("Cập nhật hồ sơ và soạn CV","Edit your profile and write your CV")],
-  [CalendarCheck, copyText("Xác nhận hoặc đề nghị đổi lịch phỏng vấn","Confirm or reschedule interviews")],
+  [ListChecks, "Theo dõi tiến độ từng vị trí"],
+  [FilePenLine, "Cập nhật hồ sơ và soạn CV"],
+  [CalendarCheck, "Xác nhận hoặc đề nghị đổi lịch phỏng vấn"],
 ] as const;
 
 export function PortalEntry({ loading, initialError, initialMessage }: {loading:boolean; initialError:string; initialMessage:string}) {
@@ -45,12 +44,12 @@ export function PortalEntry({ loading, initialError, initialMessage }: {loading:
       const result = await candidatePortalApi.requestAccess(email.trim(), method);
       if (otp && !result.challenge) throw new Error();
       setChallenge(result.challenge || '');
-      setCode(''); setSent(true); notify(copyText(result.message,'If your email matches an application, check your inbox and spam folder.'));
+      setCode(''); setSent(true); notify(result.message);
     } catch (err) {
       const status = (err as {response?:{status:number}}).response?.status;
-      setError(status === 429 ? (verify ? copyText("Bạn đã thử quá nhiều lần. Hãy yêu cầu mã mới.","Too many attempts. Request another code.") : copyText("Vui lòng chờ 15 phút trước khi gửi lại.","Wait 15 minutes before trying again."))
-        : verify && status === 401 ? copyText("Mã không đúng, đã dùng hoặc hết hạn. Hãy kiểm tra email mới nhất.","Incorrect, used or expired code. Check the latest email.")
-        : copyText("Không thể kết nối. Vui lòng thử lại.","Connection failed. Try again."));
+      setError(status === 429 ? (verify ? "Bạn đã thử quá nhiều lần. Hãy yêu cầu mã mới." : "Vui lòng chờ 15 phút trước khi gửi lại.")
+        : verify && status === 401 ? "Mã không đúng, đã dùng hoặc hết hạn. Hãy kiểm tra email mới nhất."
+        : "Không thể kết nối. Vui lòng thử lại.");
     } finally { setBusy(false); }
   }
 
@@ -61,11 +60,8 @@ export function PortalEntry({ loading, initialError, initialMessage }: {loading:
           <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" className="mr-1 size-7"/>PeopleInsight <span className="text-primary">Careers</span>
         </Link>
         <div className="flex items-center gap-3">
-        <button type="button" aria-label={copyText('Chuyển sang tiếng Anh','Switch to Vietnamese')} className="min-h-11 text-sm font-semibold" onClick={()=>{
-          localStorage.setItem('pi-language',copyText('en','vi')); location.reload();
-        }}>{copyText('EN','VI')}</button>
         <Link to="/careers#jobs" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-primary">
-          <BriefcaseBusiness size={17} className="hidden sm:block"/>{copyText("Tìm việc","Find jobs")} <ArrowUpRight size={16}/>
+          <BriefcaseBusiness size={17} className="hidden sm:block"/>Tìm việc <ArrowUpRight size={16}/>
         </Link></div>
       </div>
     </header>
@@ -73,56 +69,56 @@ export function PortalEntry({ loading, initialError, initialMessage }: {loading:
       if (e.pointerType==='mouse') e.currentTarget.style.setProperty('--look', (e.clientX/innerWidth-.5)*34+'deg');
     }}>
       <div className="portal-intro">
-        <h1 className="font-display font-semibold">{copyText("Không gian","Candidate")} <em>{copyText("ứng viên","workspace")}</em></h1>
-        <p className="mt-4 max-w-lg leading-7 text-muted">{copyText("Theo dõi hồ sơ, chuẩn bị cho buổi phỏng vấn và nhận phản hồi từ nhóm tuyển dụng.","Track applications, prepare for interviews and hear back from the hiring team.")}</p>
+        <h1 className="font-display font-semibold">Không gian <em>ứng viên</em></h1>
+        <p className="mt-4 max-w-lg leading-7 text-muted">Theo dõi hồ sơ, chuẩn bị cho buổi phỏng vấn và nhận phản hồi từ nhóm tuyển dụng.</p>
       </div>
       <div className="portal-story">
         <div className="portal-photo">
-          <img src="/images/master-design-v1-6/team-wide-02.webp" alt={copyText("Các đồng nghiệp cùng trao đổi tại bàn làm việc","Colleagues talking at their desks")} fetchPriority="high"/>
+          <img src="/images/master-design-v1-6/team-wide-02.webp" alt="Các đồng nghiệp cùng trao đổi tại bàn làm việc" fetchPriority="high"/>
           <div className="portal-orb"><PeopleAIPlanet variant="login" state={busy ? 'thinking' : problem ? 'error' : sent ? 'success' : focus ? 'email' : 'idle'}/></div>
         </div>
-        <ol className="portal-journey" aria-label={copyText("Hành trình ứng tuyển","Application journey")}>
+        <ol className="portal-journey" aria-label="Hành trình ứng tuyển">
           {stages.map(([Icon,label])=><li key={label}><span><Icon size={19} strokeWidth={1.8}/></span>{label}</li>)}
         </ol>
       </div>
       <section className="portal-signin rounded-[1.65rem] border border-line bg-surface" aria-labelledby="portal-title">
-        <h2 id="portal-title" className="font-display text-2xl font-semibold tracking-tight">{copyText("Đăng nhập","Sign in")}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{copyText("Dùng email bạn đã ghi trong hồ sơ ứng tuyển.","Use the email address from your application.")}</p>
-        {loading ? <p role="status" className="my-8">{copyText("Đang kiểm tra phiên đăng nhập…","Checking your session…")}</p> :
+        <h2 id="portal-title" className="font-display text-2xl font-semibold tracking-tight">Đăng nhập</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Dùng email bạn đã ghi trong hồ sơ ứng tuyển.</p>
+        {loading ? <p role="status" className="my-8">Đang kiểm tra phiên đăng nhập…</p> :
         <form className="mt-6" onSubmit={event=>{event.preventDefault();void submit();}}>
           <fieldset disabled={busy} className="min-w-0">
-            <legend className="sr-only">{copyText("Chọn cách đăng nhập","Choose how to sign in")}</legend>
+            <legend className="sr-only">Chọn cách đăng nhập</legend>
             <div className="portal-method grid grid-cols-2 gap-1 rounded-xl bg-bg p-1">
               {(['otp','link'] as const).map(value=><button type="button" key={value} aria-pressed={value===method}
                 onClick={()=>{if(method!==value){reset();switchTo(value)}}}>
-                {value==='otp'?<><KeyRound size={16}/>{copyText("Mã OTP","Email code")}</>:<><Link2 size={17}/>{copyText("Liên kết","Email link")}</>}
+                {value==='otp'?<><KeyRound size={16}/>{"Mã OTP"}</>:<><Link2 size={17}/>{"Liên kết"}</>}
               </button>)}
             </div>
-            <label className="mb-2 mt-5 flex items-center justify-between text-sm font-semibold" htmlFor="candidate-email">{copyText("Email ứng tuyển","Application email")}
-              {sent && <button type="button" className="text-primary underline" onClick={reset}>{copyText("Thay đổi","Change")}</button>}
+            <label className="mb-2 mt-5 flex items-center justify-between text-sm font-semibold" htmlFor="candidate-email">Email ứng tuyển
+              {sent && <button type="button" className="text-primary underline" onClick={reset}>Thay đổi</button>}
             </label>
             <div className="relative">
               <Mail size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"/>
               <input id="candidate-email" type="email" required maxLength={254} autoComplete="email" readOnly={sent}
                 className="portal-input" placeholder="ban@example.com" value={email} onChange={e=>setEmail(e.target.value)} onFocus={()=>setFocus(true)} onBlur={()=>setFocus(false)}/>
             </div>
-            {challenge && <label className="mt-4 block text-sm font-semibold">{copyText("Mã OTP gồm 6 chữ số","Six-digit code")}
+            {challenge && <label className="mt-4 block text-sm font-semibold">Mã OTP gồm 6 chữ số
               <input required autoFocus autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" inputMode="numeric" value={code}
                 onChange={e=>setCode(e.target.value.replace(/\D/g,''))} className="portal-input mt-2 text-center font-mono tracking-[.45em]"/>
             </label>}
             {problem && <p role="alert" className="mt-3 text-sm font-medium text-status-rose">{problem}</p>}
             {(notice ?? initialMessage) && <p role="status" className="mt-3 text-sm leading-6">{notice ?? initialMessage}</p>}
             <button type="submit" className="portal-submit mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-[var(--on-primary)] disabled:opacity-60">
-              {busy?copyText("Đang xử lý…","Working…"):challenge?copyText("Xác nhận đăng nhập","Sign in"):otp?copyText("Gửi mã OTP","Send code"):sent?copyText("Gửi lại liên kết","Resend link"):copyText("Gửi liên kết","Send link")} <ArrowRight size={18}/>
+              {busy?"Đang xử lý…":challenge?"Xác nhận đăng nhập":otp?"Gửi mã OTP":sent?"Gửi lại liên kết":"Gửi liên kết"} <ArrowRight size={18}/>
             </button>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs leading-5 text-muted">
-              <ShieldCheck size={15}/>{otp?copyText("Mã dùng một lần trong 5 phút","Single-use code valid for 5 minutes"):copyText("Liên kết dùng một lần trong 15 phút","Single-use link valid for 15 minutes")}
-              {challenge && <button type="button" className="min-h-8 font-semibold text-primary underline" onClick={()=>void submit(true)}>{copyText("Gửi lại mã","Resend code")}</button>}
+              <ShieldCheck size={15}/>{otp?"Mã dùng một lần trong 5 phút":"Liên kết dùng một lần trong 15 phút"}
+              {challenge && <button type="button" className="min-h-8 font-semibold text-primary underline" onClick={()=>void submit(true)}>Gửi lại mã</button>}
             </div>
           </fieldset>
         </form>}
         <div className="mt-6 border-t border-line pt-5">
-          <h3 className="text-sm font-semibold">{copyText("Sau khi đăng nhập, bạn có thể","Once signed in, you can")}</h3>
+          <h3 className="text-sm font-semibold">Sau khi đăng nhập, bạn có thể</h3>
           <ul className="mt-3 space-y-3 text-sm text-muted">{benefits.map(([Icon,label])=>
             <li className="flex items-start gap-3" key={label}><Icon className="mt-0.5 shrink-0 text-primary" size={17}/>{label}</li>)}</ul>
         </div>

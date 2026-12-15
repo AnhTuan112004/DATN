@@ -9,10 +9,10 @@
 - Tại trang chủ nội bộ, kéo các widget hoặc dùng nút điều chỉnh trong phần cá nhân hóa. Menu tài khoản có tuỳ chọn bố cục gọn trên máy tính. Ở màn hình nhỏ, vuốt ngang giữa trang chủ, chấm công và đơn từ khi không có biểu mẫu đang mở.
 - Ctrl+K nhận các mẫu lệnh như “Tạo đơn xin nghỉ phép ngày mai”, “Tìm ứng viên có kỹ năng React”, “Mở lịch phỏng vấn” và “Xem bảng lương”. Chọn kết quả để mở phân hệ hoặc chuyển câu hỏi sang PeopleAI dưới dạng bản nháp. Kiểm tra và gửi trong màn hình tương ứng. Chức năng tìm kỹ năng lọc theo vị trí đang chọn.
 - /learning theo dõi bài học đã hoàn thành. Mục tiêu lưu theo tài khoản trong trình duyệt. Đây là dữ liệu học tập, không phải kết quả đánh giá nhân sự.
-- Tại /project#demonstration, CEO và HR_MANAGER đã đăng nhập có thể chọn “Hiển thị số liệu thật” để xem số liệu tổng hợp của đơn vị, tải Excel hoặc in thành PDF. Phần mô phỏng công khai dùng dữ liệu minh họa trong bộ nhớ. Chọn lần lượt Tuyển dụng, Nhân viên, Quản lý và Ban giám đốc để thực hiện từng bước. Nhấn tên collection để xem các nhóm nghiệp vụ liên quan. Dữ liệu thật và vai trò hiện tại không bị thay đổi.
+- CEO và HR_MANAGER mở “Báo cáo tổng hợp” ngay trên bảng điều khiển để xem số liệu của đơn vị, tải Excel hoặc in thành PDF.
 
 - Lịch tuyển dụng có chế độ xem tuần. Lịch nghỉ đánh dấu những ngày có nhiều nhân viên nghỉ để người quản lý kiểm tra.
-- Chọn EN trên trang công khai để xem nội dung tiếng Anh. Tin mới chưa có bản dịch giữ nguyên ngôn ngữ gốc.
+- Giao diện dùng tiếng Việt. Trang đăng nhập nội bộ sử dụng email và mật khẩu, kèm bước xác thực bổ sung nếu đã bật.
 
 ## Xác thực và PWA
 
@@ -29,7 +29,7 @@ Web dev ở cổng 5173 cần có ít nhất hai vị trí, gồm tin công ngh�
 npm --prefix backend test -- --runInBand --silent --testTimeout=60000 tests/auth tests/security tests/recruitment tests/payroll/calc.test.js tests/company/careerContent.test.js
 npm --prefix frontend run build
 node scripts/qa-v5.mjs
-node scripts/qa-english.mjs
+node scripts/qa-vietnamese.mjs
 node scripts/qa-portal-entry.mjs
 node scripts/qa-face-bundle.mjs
 node scripts/qa-recruitment-interview-accessibility.mjs

@@ -1,4 +1,5 @@
 import { createHash, createCipheriv, createDecipheriv, createHmac, randomBytes } from 'node:crypto';
+import mongoose from 'mongoose';
 import { TOTP } from 'otpauth';
 import { User } from '../models/User.js';
 
@@ -40,7 +41,7 @@ export async function acceptFactor(user, code) {
   }
   const step = validStep(decrypt(user.factor.cipher, user._id), code);
   if (step == null) return false;
-  const result = await User.updateOne({ _id: user._id, 'factor.cipher': user.factor.cipher, 'factor.step': { $lt: step } },
+  const result = await User.updateOne({ _id: user._id, 'factor.cipher': user.factor.cipher, 'factor.step': mongoose.trusted({ $lt: step }) },
     { $set: { 'factor.step': step } });
   return result.modifiedCount === 1;
 }

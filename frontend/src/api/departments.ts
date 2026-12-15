@@ -31,11 +31,6 @@ export const departmentsApi = {
     return res.data;
   },
 
-  getDepartmentById: async (id: string): Promise<{ success: boolean; data: DepartmentItem }> => {
-    const res = await apiClient.get<{ success: boolean; data: DepartmentItem }>(`/departments/${id}`);
-    return res.data;
-  },
-
   createDepartment: async (
     data: CreateDepartmentInput
   ): Promise<{ success: boolean; message: string; data: DepartmentItem }> => {

@@ -1,5 +1,3 @@
-import { copyText } from '../common/usePublicLanguage';
-import { usePublicLanguage } from '../common/usePublicLanguage';
 /**
  * [Xác thực & Phiên] Hộp thoại gửi mã OTP qua email SMTP để đặt lại mật khẩu khi quên.
  */
@@ -23,7 +21,6 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const { t } = usePublicLanguage();
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const [step, setStep] = useState<1 | 2>(1); // 1: Nhập email gửi OTP, 2: Nhập OTP & Mật khẩu mới
   const [email, setEmail] = useState(initialEmail);
@@ -59,7 +56,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) {
-      setErrorMsg(copyText("Vui lòng nhập email doanh nghiệp.","Enter your work email."));
+      setErrorMsg("Vui lòng nhập email doanh nghiệp.");
       return;
     }
 
@@ -69,11 +66,11 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     try {
       const res = await authApi.forgotPassword(email.trim());
       if (res?.success) {
-        setSuccessMsg(res.message || copyText("Mã OTP đã được tạo.","A one-time code was created."));
+        setSuccessMsg(res.message || "Mã OTP đã được tạo.");
         setStep(2);
       }
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.error || err.response?.data?.message || copyText("Có lỗi khi gửi yêu cầu.","Could not send request."));
+      setErrorMsg(err.response?.data?.error || err.response?.data?.message || "Có lỗi khi gửi yêu cầu.");
     } finally {
       setLoading(false);
     }
@@ -85,17 +82,17 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     setErrorMsg(null);
 
     if (!resetToken && otp.trim().length !== 6) {
-      setErrorMsg(copyText("Mã OTP phải có đúng 6 chữ số.","Enter a six-digit code."));
+      setErrorMsg("Mã OTP phải có đúng 6 chữ số.");
       return;
     }
 
     if (newPassword.length < 6) {
-      setErrorMsg(copyText("Mật khẩu mới phải có tối thiểu 6 ký tự.","The new password must be at least six characters long."));
+      setErrorMsg("Mật khẩu mới phải có tối thiểu 6 ký tự.");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setErrorMsg(copyText("Mật khẩu mới và xác nhận mật khẩu không khớp.","Passwords do not match."));
+      setErrorMsg("Mật khẩu mới và xác nhận mật khẩu không khớp.");
       return;
     }
 
@@ -103,14 +100,14 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     try {
       const res = await authApi.resetPassword(email.trim(), resetToken || otp.trim(), newPassword);
       if (res?.success) {
-        setSuccessMsg(res.message || copyText("Đặt lại mật khẩu thành công!","Password reset successfully."));
+        setSuccessMsg(res.message || "Đặt lại mật khẩu thành công!");
         setTimeout(() => {
           onSuccess(email.trim());
           onClose();
         }, 1500);
       }
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.error || err.response?.data?.message || copyText("Đặt lại mật khẩu thất bại.","Password reset failed."));
+      setErrorMsg(err.response?.data?.error || err.response?.data?.message || "Đặt lại mật khẩu thất bại.");
     } finally {
       setLoading(false);
     }
@@ -133,17 +130,17 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             </div>
             <div>
               <h3 id="forgot-password-dialog-title" className="text-base font-black text-fg font-display">
-                {step === 1 ? copyText("Quên Mật Khẩu","Forgot password") : copyText("Đặt Lại Mật Khẩu Mới","Reset password")}
+                {step === 1 ? "Quên Mật Khẩu" : "Đặt Lại Mật Khẩu Mới"}
               </h3>
               <p className="text-[11px] text-muted font-medium">
-                {step === 1 ? copyText("Xác thực tài khoản qua mã OTP","Verify your account by email code") : resetToken ? copyText("Nhập mật khẩu mới","New password") : copyText("Nhập mã OTP 6 số và mật khẩu mới","Enter your six-digit code and new password.")}
+                {step === 1 ? "Xác thực tài khoản qua mã OTP" : resetToken ? "Nhập mật khẩu mới" : "Nhập mã OTP 6 số và mật khẩu mới"}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={copyText("Đóng cửa sổ khôi phục mật khẩu","Close password recovery")}
+            aria-label="Đóng cửa sổ khôi phục mật khẩu"
             className="p-1.5 rounded-xl border border-line hover:bg-surface text-fg cursor-pointer transition shadow-xs"
           >
             <X className="w-4 h-4" />
@@ -170,7 +167,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             <form onSubmit={handleRequestOtp} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-fg uppercase tracking-wider font-mono">
-                  {t("Email doanh nghiệp", "Work email")} <span className="text-rose-500">*</span>
+                  Email doanh nghiệp <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -184,7 +181,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                   />
                 </div>
                 <p className="text-[11px] text-muted">
-                  {t("Hệ thống sẽ cấp mã OTP xác thực có thời hạn 15 phút đến tài khoản này.", "If this account exists, check your email for the link or code.")}
+                  Hệ thống sẽ cấp mã OTP xác thực có thời hạn 15 phút đến tài khoản này.
                 </p>
               </div>
 
@@ -194,14 +191,14 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                   onClick={onClose}
                   className="px-4 py-2 rounded-xl border border-line hover:bg-surface-2 text-fg font-bold text-xs cursor-pointer shadow-xs transition"
                 >
-                  {t("Hủy", "Cancel")}
+                  Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
                   className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-white font-black text-xs border border-line shadow-sm transition cursor-pointer disabled:opacity-50 uppercase tracking-wider font-display"
                 >
-                  {loading ? copyText("Đang tạo mã…","Creating code…") : copyText("Gửi mã OTP","Send code")}
+                  {loading ? "Đang tạo mã…" : "Gửi mã OTP"}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -212,7 +209,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
               {!resetToken && <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-fg uppercase tracking-wider font-mono">
-                    {t("Mã xác thực OTP (6 chữ số)", "Six-digit code")} <span className="text-rose-500">*</span>
+                    Mã xác thực OTP (6 chữ số) <span className="text-rose-500">*</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <button
@@ -220,10 +217,10 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                       disabled={loading}
                       onClick={handleRequestOtp}
                       className="text-[11px] text-muted hover:text-accent font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                      title={copyText("Gửi lại mã OTP mới về email","Email another code")}
+                      title="Gửi lại mã OTP mới về email"
                     >
                       <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
-                      {t("Gửi lại mã", "Resend")}
+                      Gửi lại mã
                     </button>
                     <span className="text-muted/40">•</span>
                     <button
@@ -231,7 +228,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                       onClick={() => resetToken ? onClose() : setStep(1)}
                       className="text-[11px] text-muted hover:text-accent font-bold cursor-pointer"
                     >
-                      {t("Đổi email", "Change email")}
+                      Đổi email
                     </button>
                   </div>
                 </div>
@@ -248,7 +245,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-fg uppercase tracking-wider font-mono">
-                  {t("Mật khẩu mới", "New password")} <span className="text-rose-500">*</span>
+                  Mật khẩu mới <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -257,7 +254,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder={copyText("Tối thiểu 6 ký tự","At least six characters")}
+                    placeholder="Tối thiểu 6 ký tự"
                     className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-accent shadow-xs font-mono"
                   />
                   <button
@@ -272,7 +269,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-fg uppercase tracking-wider font-mono">
-                  {t("Xác nhận mật khẩu mới", "Confirm password")} <span className="text-rose-500">*</span>
+                  Xác nhận mật khẩu mới <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -281,7 +278,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder={copyText("Nhập lại mật khẩu mới","Confirm new password")}
+                    placeholder="Nhập lại mật khẩu mới"
                     className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-line bg-surface-2 text-sm text-fg placeholder:text-muted focus:outline-none focus:border-accent shadow-xs font-mono"
                   />
                   <button
@@ -300,14 +297,14 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                   onClick={() => resetToken ? onClose() : setStep(1)}
                   className="px-4 py-2 rounded-xl border border-line hover:bg-surface-2 text-fg font-bold text-xs cursor-pointer shadow-xs transition"
                 >
-                  {t("Quay lại", "Back")}
+                  Quay lại
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
                   className="px-5 py-2 rounded-xl bg-primary text-white font-black text-xs border border-line shadow-sm transition cursor-pointer disabled:opacity-50 uppercase tracking-wider font-display"
                 >
-                  {loading ? copyText("Đang cập nhật…","Updating…") : copyText("Xác nhận đặt lại","Reset password")}
+                  {loading ? "Đang cập nhật…" : "Xác nhận đặt lại"}
                 </button>
               </div>
             </form>

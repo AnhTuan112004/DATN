@@ -53,7 +53,7 @@ try {
     if(role!=='EMPLOYEE')pages.push('users');
     if(['CEO','HR_MANAGER'].includes(role))pages.push('locations','retention','recruitment','recruitment-cms','employee-hub-cms','settings','rag-knowledge','design-system','kiosk');
     if(role==='CEO')pages.push('audit-logs');
-    for(const path of pages){
+    for(const path of process.env.QA_DASHBOARD_ONLY === '1' ? [''] : pages){
       if(path==='kiosk'){
         await page.goto('/kiosk');
         await page.getByText('Cài đặt cam để nhập mã Kiosk').waitFor();
@@ -71,6 +71,19 @@ try {
       if(new URL(page.url()).pathname!=='/'+path||body.length<50||body.includes('Không thể hiển thị nội dung trang này')){
         issues.push([role,path,page.url(),body.slice(0,120)]);
         continue;
+      }
+      if(path===''){
+        const report=page.getByRole('button',{name:'Báo cáo tổng hợp',exact:true});
+        if(['CEO','HR_MANAGER'].includes(role)){
+          await report.click();
+          const panel=page.locator('#company-report');
+          await panel.getByRole('button',{name:'Xuất Excel'}).waitFor();
+          assert.equal(await panel.locator('dd').count(),5);
+          assert.equal(new URL(page.url()).pathname,'/');
+          await report.click();
+          await panel.waitFor({state:'detached'});
+          console.log(role,'Dashboard report PASS');
+        }else assert.equal(await report.count(),0);
       }
       for(const width of [1440,768,390]){
         await page.setViewportSize({width,height:900});

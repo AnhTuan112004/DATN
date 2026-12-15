@@ -6,13 +6,6 @@ try {
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const click = name=>page.getByRole('button',{name,exact:true}).click();
-  await page.goto('/project');
-  for (const [n,role] of ['Tuyển dụng','Nhân viên','Quản lý','Ban giám đốc'].entries()) {
-    const demo=page.locator('#demonstration');
-    await demo.getByRole('button',{name:role,exact:true}).click();
-    await demo.locator('button.font-semibold').click();
-    assert.equal(await demo.locator('li').filter({hasText:'✓'}).count(),n+1);
-  }
   await page.goto('/careers');
   await page.locator('#career-plan summary').click();
   const launcher=page.locator('[data-ui=career-assistant-trigger]');
@@ -74,5 +67,5 @@ try {
   await page.getByText('Nhận lời mời',{exact:true}).waitFor();
   assert.equal(submissions,1);
   assert.deepEqual(errors,[]);
-  console.log('V5 demo, planner, natural search, draft CV and mock offer confirmation passed');
+  console.log('V5 planner, natural search, draft CV and mock offer confirmation passed');
 } finally {await browser.close()}

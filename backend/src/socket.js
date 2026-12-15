@@ -103,36 +103,11 @@ export const initSocketServer = (httpServer) => {
 export const getIO = () => io;
 
 /**
- * Gán thể hiện Socket.IO (hữu ích cho testing)
- */
-export const setIO = (newIO) => {
-  io = newIO;
-};
-
-/**
  * Phát sự kiện tới 1 người dùng cụ thể
  */
 export const emitToUser = (companyId, userId, event, payload) => {
   if (!io) return false;
   io.to(`user_${userId.toString()}`).emit(event, payload);
-  return true;
-};
-
-/**
- * Phát sự kiện tới toàn bộ người dùng trong 1 tenant
- */
-export const emitToTenant = (companyId, event, payload) => {
-  if (!io) return false;
-  io.to(`tenant_${companyId.toString()}`).emit(event, payload);
-  return true;
-};
-
-/**
- * Phát sự kiện tới nhóm vai trò cụ thể trong 1 tenant
- */
-export const emitToRole = (companyId, role, event, payload) => {
-  if (!io) return false;
-  io.to(`role_${companyId.toString()}_${role}`).emit(event, payload);
   return true;
 };
 

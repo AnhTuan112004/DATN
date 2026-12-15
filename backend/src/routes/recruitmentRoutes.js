@@ -2,6 +2,7 @@
  * [Tuyển dụng & Cổng công khai] Định tuyến API tuyển dụng nội bộ (ATS, AI chấm CV, mời phỏng vấn) và cổng công khai (/careers, /newsroom, Candidate Portal).
  */
 import express from 'express';
+import mongoose from 'mongoose';
 import { requestAlert, manageAlert } from '../services/jobAlerts.js';
 import { careerMatch } from '../services/careerMatch.js';
 import {
@@ -103,7 +104,7 @@ router.get('/presentation', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), async (re
     const [jobs,active,attendance,locked,waiting]=await Promise.all([
       JobPosting.countDocuments({status:'OPEN'}), User.countDocuments({isActive:true}),
       AttendanceLog.countDocuments({date:today,status:'VALID'}),
-      Payroll.countDocuments({period:today.slice(0,7),periodLockedAt:{$ne:null}}),
+      Payroll.countDocuments({period:today.slice(0,7),periodLockedAt:mongoose.trusted({$ne:null})}),
       LeaveRequest.countDocuments({status:'PENDING'})
     ]);
     res.set('Cache-Control','no-store');

@@ -21,16 +21,6 @@ export const getNotificationsApi = async (
 };
 
 /**
- * Lấy số lượng thông báo chưa đọc
- */
-export const getUnreadCountApi = async (): Promise<number> => {
-  const response = await apiClient.get<{ success: boolean; count: number }>(
-    '/notifications/unread-count'
-  );
-  return response.data.count;
-};
-
-/**
  * Đánh dấu 1 thông báo là đã đọc
  */
 export const markNotificationAsReadApi = async (
@@ -69,18 +59,5 @@ export const markAllNotificationsAsReadApi = async (): Promise<{
     success: boolean;
     unreadCount: number;
   }>('/notifications/read-all');
-  return response.data;
-};
-
-/**
- * Xóa một thông báo
- */
-export const deleteNotificationApi = async (
-  id: string
-): Promise<{ success: boolean; unreadCount: number }> => {
-  const response = await apiClient.delete<{
-    success: boolean;
-    unreadCount: number;
-  }>(`/notifications/${id}`);
   return response.data;
 };

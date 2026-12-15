@@ -1,4 +1,5 @@
 import webpush from 'web-push';
+import mongoose from 'mongoose';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { TOTP, Secret } from 'otpauth';
@@ -46,7 +47,7 @@ security.post('/push/test', createRateLimiter({windowMs:60000,max:3,keyGenerator
     return res.sendStatus(204);
   } catch(error) {
     if([404,410].includes(error.statusCode)){
-      await User.updateOne({_id:req.user.id,refreshTokens:{$elemMatch:{family:req.user.sessionId,rotatedAt:null,'pushDevice.endpoint':current.pushDevice.endpoint}}},
+      await User.updateOne({_id:req.user.id,refreshTokens:mongoose.trusted({$elemMatch:{family:req.user.sessionId,rotatedAt:null,'pushDevice.endpoint':current.pushDevice.endpoint}})},
         {$unset:{'refreshTokens.$.pushDevice':1}});
       return res.sendStatus(410);
     }
@@ -65,8 +66,8 @@ security.put('/push', route(async (req, res) => {
       url.port || url.username || url.password || url.href.length > 2048 ||
       !/^[a-zA-Z0-9_-]{22}$/.test(device.keys?.auth) || !/^[a-zA-Z0-9_-]{87}$/.test(device.keys?.p256dh)) return res.sendStatus(400);
   }
-  const result = await User.updateOne({ _id: req.user.id, refreshTokens: { $elemMatch: {
-    family: req.user.sessionId, rotatedAt: null } } }, device === null
+  const result = await User.updateOne({ _id: req.user.id, refreshTokens: mongoose.trusted({ $elemMatch: {
+    family: req.user.sessionId, rotatedAt: null } }) }, device === null
       ? { $unset: { 'refreshTokens.$.pushDevice': 1 } }
       : { $set: { 'refreshTokens.$.pushDevice': { endpoint: device.endpoint, keys: { auth: device.keys.auth, p256dh: device.keys.p256dh } } } });
   res.sendStatus(result.matchedCount ? 204 : 409);
@@ -94,7 +95,7 @@ security.post('/factor', attempts, route(async (req, res) => {
   const step = validStep(pending.secret, code);
   if (step == null) return denied(res);
   const codes = recoveryCodes();
-  const change = await User.updateOne({ _id: user._id, 'factor.cipher': { $exists: false }, passwordHash: user.passwordHash },
+  const change = await User.updateOne({ _id: user._id, 'factor.cipher': mongoose.trusted({ $exists: false }), passwordHash: user.passwordHash },
     { $set: { factor: { cipher: seal(pending.secret, user._id), step, recovery: codes.map(digest) } },
       $pull: { refreshTokens: { family: { $ne: req.user.sessionId } } } });
   setup.delete(String(user._id));

@@ -1,5 +1,5 @@
 /**
- * [Tầng gọi API] Các hàm gọi API chấm công GPS/QR, lịch sử công và báo cáo chuyên cần.
+ * [Tầng gọi API] Các hàm gọi API chấm công GPS, lịch sử công và báo cáo chuyên cần.
  */
 import { apiClient } from './client';
 import {
@@ -7,9 +7,6 @@ import {
   GpsCheckInResponse,
   TodayAttendanceData,
   AttendanceHistoryItem,
-  DynamicQrPassResponse,
-  QrScanPayload,
-  QrScanResponse,
 } from '../types/attendance';
 
 export const attendanceApi = {
@@ -22,22 +19,6 @@ export const attendanceApi = {
    */
   checkInGps: async (payload: GpsCheckInPayload): Promise<GpsCheckInResponse> => {
     const res = await apiClient.post<GpsCheckInResponse>('/attendance/gps', payload);
-    return res.data;
-  },
-
-  /**
-   * Lấy mã QR động phục vụ điểm danh (chu kỳ 30s)
-   */
-  getDynamicQrPass: async (): Promise<DynamicQrPassResponse> => {
-    const res = await apiClient.get<DynamicQrPassResponse>('/attendance/qr-pass');
-    return res.data;
-  },
-
-  /**
-   * Quét mã QR điểm danh (quầy lễ tân hoặc máy quét)
-   */
-  scanQrAttendance: async (payload: QrScanPayload): Promise<QrScanResponse> => {
-    const res = await apiClient.post<QrScanResponse>('/attendance/qr-scan', payload);
     return res.data;
   },
 
@@ -64,4 +45,3 @@ export const attendanceApi = {
     return res.data;
   },
 };
-

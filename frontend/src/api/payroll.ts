@@ -93,17 +93,4 @@ export const payrollApi = {
     );
     return res.data;
   },
-
-  /**
-   * Xem phiếu lương của nhân viên cụ thể (Chỉ CEO / HR Manager - ghi AuditLog)
-   */
-  getUserPayslip: async (
-    userId: string,
-    period: string
-  ): Promise<PayrollApiResponse<PayrollRecord>> => {
-    const res = await apiClient.get<PayrollApiResponse<PayrollRecord>>(
-      `/payrolls/user/${userId}/${period}`
-    );
-    return res.data;
-  },
 };

@@ -55,7 +55,6 @@ export interface WorkDetails {
   growth?: string;
 }
 export const workModeLabel = (mode: WorkDetails['mode']) => {
-  if (localStorage.getItem('pi-language')==='en' && location.pathname.startsWith('/careers')) return mode ? {ONSITE:'On site', HYBRID:'Hybrid',REMOTE:'Remote'}[mode] : 'Undisclosed';
   return mode ? workModes[mode] : 'Chưa công bố';
 };
 

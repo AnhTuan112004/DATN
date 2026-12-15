@@ -4,7 +4,6 @@
 
 - Mở /careers, chọn một vị trí, thử mục luyện phỏng vấn. Phản hồi dùng mô hình trên thiết bị nếu trình duyệt hỗ trợ và đã có mô hình, hoặc dùng danh sách tiêu chí. Chức năng nhập giọng nói có thể dùng dịch vụ của trình duyệt.
 - Chọn PDF hoặc DOCX có văn bản để xem Career Match và CV Coach. Các gợi ý dựa trên từ khóa. Kiểm tra việc xóa kết quả và thử lại với tệp khác.
-- Mở /project để xem sơ đồ, phim và trình chiếu. Dùng phím mũi tên để chuyển trang và Escape để đóng. Mã QR lấy URL hiện tại nên cần mở từ tên miền truy cập được trên điện thoại.
 - Trong menu tài khoản, mở Bảo mật tài khoản để xem phiên và lịch sử. Khi bật Authenticator, phiên khác bị thu hồi. Đăng nhập bằng mật khẩu yêu cầu mã mới. Passkey và duyệt QR là các luồng độc lập. Từ V5, xem [hướng dẫn mã dự phòng](CAREERS_V5.md).
 
 ## Cấu hình triển khai

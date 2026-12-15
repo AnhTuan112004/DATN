@@ -161,21 +161,6 @@ export const TOOL_CONVERSATIONAL_CHAT = {
   description: 'Bắt buộc gọi tool này khi người dùng trò chuyện tự nhiên, chào hỏi (hi, hello...), cảm ơn, hỏi thăm xã giao, tâm sự công việc, nhờ kể chuyện cười, đố vui giải tỏa căng thẳng, thảo luận kinh nghiệm làm việc hoặc hỏi đáp thông thường.',
 };
 
-export const P0_TOOLS_DECLARATIONS = [
-  TOOL_LEAVE_BALANCE,
-  TOOL_PAYSLIP,
-  TOOL_ATTENDANCE_SUMMARY,
-  TOOL_MY_CONTRACT,
-  TOOL_MY_PROFILE,
-  TOOL_SEARCH_COMPANY_POLICY,
-  TOOL_TEAM_LEAVE_STATS,
-  TOOL_CEO_COMPANY_SUMMARY,
-  TOOL_RECRUITMENT_SUMMARY,
-  TOOL_CEO_EMPLOYEE_LOOKUP,
-  TOOL_CONVERSATIONAL_CHAT,
-  TOOL_UNSUPPORTED,
-];
-
 /**
  * Lọc danh sách công cụ gửi cho AI dựa trên Role của người dùng:
  * - EMPLOYEE: Chỉ có công cụ tra cứu dữ liệu của CHÍNH MÌNH (phép, lương, công, hợp đồng, hồ sơ) và tra cứu Nội quy công ty.
@@ -215,4 +200,3 @@ export function getToolsForRole(role) {
 
   return personalTools;
 }
-

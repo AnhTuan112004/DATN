@@ -587,9 +587,9 @@ export class RecruitmentService {
         sent = delivery.sentRealEmail;
       } catch { /* Keep the public response identical for all addresses. */ }
       if (!sent) {
-        await JobPosting.updateOne({ _id: job._id, candidates: { $elemMatch: {
+        await JobPosting.updateOne({ _id: job._id, candidates: mongoose.trusted({ $elemMatch: {
           _id: candidate._id, portalAccessTokenHash: hash,
-        } } }, { $set: { 'candidates.$.portalAccessTokenHash': '', 'candidates.$.portalAccessTokenExpiresAt': null } });
+        } }) }, { $set: { 'candidates.$.portalAccessTokenHash': '', 'candidates.$.portalAccessTokenExpiresAt': null } });
       }
     });
   }
@@ -599,7 +599,7 @@ export class RecruitmentService {
       const match = { portalAccessTokenHash: hash, portalAccessTokenExpiresAt: { $gt: new Date() } };
       if (filter.candidateId) match._id = filter.candidateId;
       const job = await JobPosting.findOneAndUpdate({
-        ...(filter.jobId ? { _id: filter.jobId } : {}), candidates: { $elemMatch: match },
+        ...(filter.jobId ? { _id: filter.jobId } : {}), candidates: mongoose.trusted({ $elemMatch: match }),
       }, { $set: { 'candidates.$.portalAccessTokenHash': '', 'candidates.$.portalAccessTokenExpiresAt': null } },
       { new: false }).select('candidates').lean();
       const candidate = job?.candidates.find(row => row.portalAccessTokenHash === hash);
@@ -645,7 +645,7 @@ export class RecruitmentService {
         (operation === 'POST' && (typeof value !== 'string' || !value.trim() || value.length > 3000))) {
       throw Object.assign(new Error('Bản nháp không hợp lệ'), { statusCode: 400 });
     }
-    const filter = { _id: jobId, candidates: { $elemMatch: { _id: candidateId, email: context.email } } };
+    const filter = { _id: jobId, candidates: mongoose.trusted({ $elemMatch: { _id: candidateId, email: context.email } }) };
     let query;
     if (operation === 'POST') {
       query = JobPosting.findOneAndUpdate(filter, { $push: {
@@ -669,7 +669,7 @@ export class RecruitmentService {
     const filter = deletion ? { deletionRequestedAt: null } : { status: 'OFFER', offerReply: null };
     const change = deletion ? { 'candidates.$.deletionRequestedAt': new Date() } : { 'candidates.$.offerReply': decision };
     const updated = await JobPosting.findOneAndUpdate(
-      { _id: jobId, candidates: { $elemMatch: { _id: candidateId, email: context.email, ...filter } } },
+      { _id: jobId, candidates: mongoose.trusted({ $elemMatch: { _id: candidateId, email: context.email, ...filter } }) },
       { $set: change }, { new: true, runValidators: true });
     if (!updated) throw Object.assign(new Error('Hồ sơ đã thay đổi. Hãy tải lại trang.'), { statusCode: 409 });
     await AuditLog.create({ companyId: context.companyId, userId: null,

@@ -8,7 +8,7 @@ import { config } from '../../src/config/env.js';
 import { ROLES } from '../../src/config/constants.js';
 import { Company, User, Notification } from '../../src/models/index.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
-import { initSocketServer, getIO, emitToUser, emitToTenant } from '../../src/socket.js';
+import { initSocketServer, getIO, emitToUser } from '../../src/socket.js';
 import { createAndSendNotification } from '../../src/services/notificationService.js';
 
 describe('Phân hệ Thông báo Thời gian thực (Socket.io & notifications)', () => {

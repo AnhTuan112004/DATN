@@ -14,6 +14,32 @@ interface State {
   error: Error | null;
 }
 
+// Only retry a failed initial render when Vite served conflicting module revisions.
+function retryMixedReactRuntime(error: Error) {
+  if (performance.now() > 20000 || !error.message?.includes("null (reading 'useContext')")) return;
+  if (!error.stack?.includes('/node_modules/.vite/deps/')) return;
+  const revisions = new Map<string, string>();
+  for (const resource of performance.getEntriesByType('resource')) {
+    if (!resource.name.startsWith(location.origin + '/node_modules/.vite/deps/')) continue;
+    const url = new URL(resource.name);
+    const revision = url.searchParams.get('v');
+    if (!revision) continue;
+    const previous = revisions.get(url.pathname);
+    revisions.set(url.pathname, revision);
+    if (!previous || previous === revision) continue;
+    try {
+      const key = 'pi-vite-runtime-retry';
+      if (Date.now() - Number(sessionStorage.getItem(key)) < 60000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+      // Without session storage we cannot prevent a reload loop.
+      return;
+    }
+    window.location.reload();
+    return;
+  }
+}
+
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
@@ -26,6 +52,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('[ErrorBoundary caught error]:', error, errorInfo);
+    if (import.meta.env.DEV) retryMixedReactRuntime(error);
   }
 
   private handleReset = () => {

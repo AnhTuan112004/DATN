@@ -180,16 +180,3 @@ export interface PayrollRecord {
   createdAt: string;
   updatedAt: string;
 }
-
-export interface PayrollSummary {
-  period: string;
-  isLocked: boolean;
-  periodLockedAt: string | null;
-  totalEmployees: number;
-  totalGrossSalary: number;
-  totalNetSalary: number;
-  totalEmployeeInsurance: number;
-  totalEmployerInsurance: number;
-  totalPit: number;
-  totalEmployerCost: number;
-}
