@@ -1,22 +1,11 @@
 /**
  * [Xác thực & Phiên] Quản lý trạng thái đăng nhập toàn cục, lưu thông tin người dùng hiện tại và kiểm tra phân quyền vai trò.
  */
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { useContext, useState, useEffect, useCallback } from 'react';
 import { User, Role } from '../types/auth';
 import { authApi, setAccessToken, getAccessToken } from '../api/client';
 
-interface AuthContextType {
-  user: User | null;
-  accessToken: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
-  hasRole: (roles: Role | Role[]) => boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type AuthContextType } from './authState';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -38,31 +27,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Khởi tạo phiên làm việc ban đầu (Auto-restore session qua Refresh Token cookie)
   useEffect(() => {
+    let active = true;
     const initAuth = async () => {
       try {
         // Thử làm mới access token từ cookie HttpOnly
         const token = await authApi.refresh();
+        if (!active) return;
         setAccessTokenState(token);
         const meRes = await authApi.getMe();
-        if (meRes.success) {
+        if (active && meRes.success) {
           setUser(meRes.data);
         }
       } catch {
+        if (!active) return;
         setUser(null);
         setAccessToken(null);
         setAccessTokenState(null);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     initAuth();
+    return () => { active = false; };
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, factorCode?: string) => {
     setIsLoading(true);
     try {
-      const res = await authApi.login(email, password);
+      const res = await authApi.login(email, password, factorCode);
       if (res.success && res.data) {
         setUser(res.data.user);
         setAccessTokenState(res.data.accessToken);

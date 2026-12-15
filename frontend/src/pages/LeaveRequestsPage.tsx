@@ -2,6 +2,7 @@
  * [Đơn từ 2 cấp] Quản lý đơn nghỉ phép, OT, WFH và giải trình công kèm quy trình duyệt 2 cấp (Trưởng phòng → HR).
  */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import {useLocation,useNavigate} from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LeaveCalendar } from '../components/leave/LeaveCalendar';
 import { leaveApi } from '../api/leave';
@@ -57,6 +58,16 @@ export const LeaveRequestsPage: React.FC = () => {
 
   // Modals state
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [tomorrow,setTomorrow]=useState(false);
+  const route=useLocation();
+  const navigate=useNavigate();
+  useEffect(()=>{
+    if(route.state?.draftLeave){
+      setTomorrow(!!route.state.tomorrow);
+      setCreateModalOpen(true);
+      navigate(route.pathname,{replace:true,state:null});
+    }
+  },[route,navigate]);
   const [approvalModalOpen, setApprovalModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<LeaveRequest | null>(null);
@@ -176,7 +187,7 @@ export const LeaveRequestsPage: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setCreateModalOpen(true)}
+          onClick={() => {setTomorrow(false);setCreateModalOpen(true)}}
           className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -537,6 +548,7 @@ export const LeaveRequestsPage: React.FC = () => {
       {/* Modals */}
       {createModalOpen && (
         <CreateLeaveModal
+          tomorrow={tomorrow}
           isOpen={createModalOpen}
           onClose={() => setCreateModalOpen(false)}
           onSuccess={() => {

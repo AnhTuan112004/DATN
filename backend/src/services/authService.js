@@ -1,3 +1,4 @@
+import { acceptFactor } from './factor.js';
 /**
  * [Xác thực & Phiên] Nghiệp vụ đăng nhập bcrypt, cấp JWT và Refresh Token Rotation có Grace Window 10–30s chống đăng xuất oan.
  */
@@ -18,9 +19,10 @@ const MAX_SESSIONS_PER_USER = 5;
 /**
  * Sinh JWT Access Token (15 phút)
  */
-export const generateAccessToken = (user) => {
+export const generateAccessToken = (user, sessionId) => {
   return jwt.sign(
     {
+      sessionId,
       userId: user._id,
       companyId: user.companyId,
       role: user.role,
@@ -37,10 +39,10 @@ export const generateAccessToken = (user) => {
  * Đăng nhập người dùng (Email + Password)
  * Luồng chưa có JWT: Tra cứu user với { skipTenant: true }, sau đó bọc phiên trong tenantStore.run
  */
-export const login = async ({ email, password, deviceId = 'web', userAgent = null, ip = null }) => {
+export const login = async ({ email, password, factorCode, deviceId = 'web', userAgent = null, ip = null }) => {
   // 1. Tra cứu user (bỏ qua tenant filter ban đầu để định danh tenant)
   const user = await User.findOne({ email })
-    .select('+passwordHash +refreshTokens')
+    .select('+passwordHash +refreshTokens +factor')
     .setOptions({ skipTenant: true });
 
   if (!user) {
@@ -63,7 +65,15 @@ export const login = async ({ email, password, deviceId = 'web', userAgent = nul
     throw error;
   }
 
-  // 3. Khởi tạo phiên trong ngữ cảnh tenant
+  if (user.factor?.cipher) {
+    const valid = await tenantStore.run({ companyId: user.companyId }, () => acceptFactor(user, factorCode));
+    if (!valid) throw Object.assign(new Error('Nhập mã Authenticator mới hoặc mã dự phòng.'), { statusCode: 428 });
+  }
+  return issueSession(user, { deviceId, userAgent, ip });
+};
+
+export async function issueSession(user, { deviceId, userAgent, ip }) {
+  if (!user?.isActive) throw Object.assign(new Error('Tài khoản không khả dụng'), { statusCode: 403 });
   return await tenantStore.run({ companyId: user.companyId }, async () => {
     // Dọn dẹp token hết hạn trước khi thêm phiên mới
     await User.updateOne(
@@ -76,7 +86,7 @@ export const login = async ({ email, password, deviceId = 'web', userAgent = nul
     const familyId = crypto.randomUUID();
     const rawRefreshToken = crypto.randomBytes(40).toString('hex');
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 ngày
-    const accessToken = generateAccessToken(user);
+    const accessToken = generateAccessToken(user, familyId);
 
     const newSession = {
       token: rawRefreshToken,
@@ -113,6 +123,14 @@ export const login = async ({ email, password, deviceId = 'web', userAgent = nul
       details: { deviceId, familyId },
     });
 
+    if (userAgent && !user.refreshTokens?.some(row => row.userAgent === userAgent && row.expiresAt > new Date())) {
+      try {
+        const { createAndSendNotification } = await import('./notificationService.js');
+        await createAndSendNotification({ companyId: user.companyId, userId: user._id,
+          title: 'Đăng nhập từ trình duyệt mới',
+          message: 'Nếu bạn không thực hiện thao tác này, hãy kiểm tra các phiên trong Bảo mật tài khoản và đổi mật khẩu.' });
+      } catch { console.warn('Could not deliver new browser notice'); }
+    }
     const sanitizedUser = {
       _id: user._id,
       id: user._id,
@@ -181,7 +199,7 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
 
       if (timeSinceRotation <= REFRESH_GRACE_WINDOW_MS) {
         // Trong Grace Window 20s: Nhiều tab refresh cùng lúc -> Cấp lại access token mới mà không thu hồi
-        const accessToken = generateAccessToken(user);
+        const accessToken = generateAccessToken(user, tokenDoc.family);
         return {
           accessToken,
           refreshToken,
@@ -217,37 +235,34 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
     // 3. Xoay vòng hợp lệ: Sinh refresh token mới cùng family
     const newRefreshToken = crypto.randomBytes(40).toString('hex');
     const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    const newAccessToken = generateAccessToken(user);
+    const newAccessToken = generateAccessToken(user, tokenDoc.family);
 
-    // Đánh dấu token cũ là đã rotate (kích hoạt Grace Window)
-    await User.updateOne(
-      { _id: user._id, 'refreshTokens.token': refreshToken },
-      { $set: { 'refreshTokens.$.rotatedAt': new Date() } },
+    // Rotate in one write so a revoked family cannot be recreated by a concurrent request.
+    const next = user.refreshTokens.create({
+      pushDevice: tokenDoc.pushDevice, token: newRefreshToken, family: tokenDoc.family, deviceId: tokenDoc.deviceId || deviceId || 'web',
+      userAgent, ip, createdAt: new Date(), expiresAt: newExpiresAt, rotatedAt: null,
+    }).toObject();
+    const rotated = await User.updateOne(
+      { _id: user._id, isActive: true, refreshTokens: { $elemMatch: { token: refreshToken, rotatedAt: null } } },
+      [{ $set: { refreshTokens: { $slice: [
+        { $concatArrays: [
+          { $map: { input: '$refreshTokens', as: 'row', in: {
+            $cond: [{ $eq: ['$$row.token', { $literal: refreshToken }] },
+              { $mergeObjects: ['$$row', { rotatedAt: '$$NOW' }] }, '$$row'],
+          } } },
+          { $literal: [next] },
+        ] },
+        -(MAX_SESSIONS_PER_USER + 2),
+      ] } } }],
       { skipTenant: true }
     );
-
-    // Đẩy token mới vào mảng
-    await User.updateOne(
-      { _id: user._id },
-      {
-        $push: {
-          refreshTokens: {
-            $each: [{
-              token: newRefreshToken,
-              family: tokenDoc.family,
-              deviceId: deviceId || tokenDoc.deviceId || 'web',
-              userAgent,
-              ip,
-              createdAt: new Date(),
-              expiresAt: newExpiresAt,
-              rotatedAt: null,
-            }],
-            $slice: -(MAX_SESSIONS_PER_USER + 2), // Giữ thêm chỗ cho token cũ trong grace window
-          },
-        },
-      },
-      { skipTenant: true }
-    );
+    if (!rotated.modifiedCount) {
+      const active = await User.exists({ _id: user._id, isActive: true,
+        refreshTokens: { $elemMatch: { family: tokenDoc.family, rotatedAt: null, expiresAt: { $gt: new Date() } } },
+      });
+      if (!active) throw Object.assign(new Error('Phiên đã kết thúc'), { statusCode: 401 });
+      return { accessToken: newAccessToken, refreshToken, isGraceWindow: true };
+    }
 
     return {
       accessToken: newAccessToken,
@@ -365,28 +380,12 @@ export const changePassword = async ({ userId, currentPassword, newPassword, ip 
 export const forgotPassword = async ({ email, ip = null, userAgent = null }) => {
   const normalizedEmail = (email || '').trim().toLowerCase();
 
-  // Hỗ trợ cả email thật của lập trình viên / người chấm đồ án nếu nhập trực tiếp
-  const smtpDevEmail = (process.env.SMTP_USER || '').toLowerCase();
-  const isDevUser = smtpDevEmail && normalizedEmail === smtpDevEmail;
-
-  // Tra cứu người dùng: nếu nhập email cá nhân trùng SMTP_USER, map về tài khoản CEO (Nguyễn Văn An)
-  const user = await User.findOne({
-    $or: [
-      { email: normalizedEmail },
-      ...(isDevUser ? [{ email: 'ceo@peopleinsight.vn' }] : []),
-    ],
-  }).setOptions({ skipTenant: true });
-
-  if (!user) {
-    // Trả về thông báo chung để tránh Brute-force/Enumeration Attack
-    return {
-      success: true,
-      message: 'Nếu email tồn tại trong hệ thống, mã xác nhận OTP đã được gửi.',
-    };
-  }
-
-  // Sinh mã OTP 6 chữ số ngẫu nhiên
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const user = await User.findOne({ email: normalizedEmail, isActive: true }).setOptions({ skipTenant: true });
+  const response = { success: true, message: 'Nếu email đã đăng ký, hãy mở thư để nhận liên kết hoặc mã xác nhận trong 15 phút.' };
+  if (!user) return response;
+  const token = crypto.randomBytes(32).toString('hex');
+  const linkHash = crypto.createHash('sha256').update(token).digest('hex');
+  const otp = crypto.randomInt(100000, 1000000).toString();
   const otpHash = await bcrypt.hash(otp, 8);
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 phút
 
@@ -395,7 +394,7 @@ export const forgotPassword = async ({ email, ip = null, userAgent = null }) => 
     {
       $set: {
         passwordReset: {
-          otpHash,
+          otpHash, linkHash,
           expiresAt,
         },
       },
@@ -403,54 +402,22 @@ export const forgotPassword = async ({ email, ip = null, userAgent = null }) => 
     { skipTenant: true }
   );
 
-  // Gửi EMAIL THẬT qua SMTP
-  // Nếu email tài khoản thuộc domain nội bộ (@peopleinsight.vn), gửi thẳng về SMTP_USER để nhận được thư thật vào Gmail!
-  const realRecipient =
-    normalizedEmail.endsWith('@peopleinsight.vn') && process.env.SMTP_USER
-      ? process.env.SMTP_USER
-      : normalizedEmail;
-
+  const resetUrl = config.clientUrl.replace(/\/$/, '') + '/login#reset=' + token + '&email=' + encodeURIComponent(normalizedEmail);
   try {
-    await EmailService.sendPasswordResetOtpEmail({
-      to: realRecipient,
-      employeeName: user.fullName || 'Thành viên PeopleInsight',
-      otp,
-    });
-  } catch (mailErr) {
-    console.error('[authService.forgotPassword] Lỗi gửi email OTP:', mailErr.message);
+    await EmailService.sendPasswordResetOtpEmail({ to: normalizedEmail, employeeName: user.fullName, otp, resetUrl });
+  } catch {
+    console.warn('Password reset delivery unavailable');
   }
-
   await AuditLog.create({
-    companyId: user.companyId,
-    userId: user._id,
-    action: AUDIT_ACTIONS.FORGOT_PASSWORD_REQUEST,
-    ipAddress: ip,
-    userAgent,
-    details: { email: normalizedEmail, realRecipient, requestedAt: new Date() },
+    companyId: user.companyId, userId: user._id, action: AUDIT_ACTIONS.FORGOT_PASSWORD_REQUEST,
+    ipAddress: ip, userAgent, details: { requestedAt: new Date() },
   });
-
-  return {
-    success: true,
-    message: `Mã OTP đã được gửi về hòm thư ${realRecipient} (hiệu lực 15 phút).`,
-    debugOtp: otp, // Cung cấp OTP trực tiếp cho môi trường dev/demo đồ án
-    sentToEmail: realRecipient,
-  };
+  return response;
 };
 
-/**
- * Xác nhận OTP và đặt lại mật khẩu mới
- */
 export const resetPassword = async ({ email, otp, newPassword, ip = null, userAgent = null }) => {
   const normalizedEmail = (email || '').trim().toLowerCase();
-  const smtpDevEmail = (process.env.SMTP_USER || '').toLowerCase();
-  const isDevUser = smtpDevEmail && normalizedEmail === smtpDevEmail;
-
-  const user = await User.findOne({
-    $or: [
-      { email: normalizedEmail },
-      ...(isDevUser ? [{ email: 'ceo@peopleinsight.vn' }] : []),
-    ],
-  })
+  const user = await User.findOne({ email: normalizedEmail, isActive: true })
     .select('+passwordReset +passwordHash')
     .setOptions({ skipTenant: true });
 
@@ -473,7 +440,9 @@ export const resetPassword = async ({ email, otp, newPassword, ip = null, userAg
   }
 
   // So khớp mã OTP
-  const isOtpValid = await bcrypt.compare(otp, user.passwordReset.otpHash);
+  const isOtpValid = otp.length === 64
+    ? crypto.createHash('sha256').update(otp).digest('hex') === user.passwordReset.linkHash
+    : await bcrypt.compare(otp, user.passwordReset.otpHash);
   if (!isOtpValid) {
     const error = new Error('Mã OTP xác thực không chính xác');
     error.statusCode = 400;
@@ -482,18 +451,19 @@ export const resetPassword = async ({ email, otp, newPassword, ip = null, userAg
 
   // Hash mật khẩu mới và xóa mã OTP, thu hồi toàn bộ refreshTokens cũ
   const newPasswordHash = await bcrypt.hash(newPassword, 10);
-  await User.updateOne(
-    { _id: user._id },
+  const changed = await User.updateOne(
+    { _id: user._id, 'passwordReset.otpHash': user.passwordReset.otpHash, 'passwordReset.expiresAt': { $gt: new Date() } },
     {
       $set: {
         passwordHash: newPasswordHash,
-        passwordReset: null,
+        passwordReset: null, passkeys: [],
         refreshTokens: [],
       },
     },
     { skipTenant: true }
   );
 
+  if (!changed.modifiedCount) throw Object.assign(new Error('Liên kết đã dùng hoặc hết hạn'), { statusCode: 400 });
   await AuditLog.create({
     companyId: user.companyId,
     userId: user._id,

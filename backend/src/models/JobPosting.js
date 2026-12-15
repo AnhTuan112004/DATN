@@ -43,6 +43,10 @@ const CandidateSchema = new Schema({
   portfolioLinks: { type: [CandidatePortfolioLinkSchema], default: [] },
   experience: { type: [CandidateExperienceSchema], default: [] },
   projects: { type: [CandidateProjectSchema], default: [] },
+  cvDrafts: { type: [new Schema({
+    intro: { type: String, required: true, maxlength: 3000 },
+    savedAt: { type: Date, default: Date.now }
+  })], select: false, default: undefined },
   portalAccessTokenHash: { type: String, default: '' },
   portalAccessTokenExpiresAt: { type: Date, default: null },
   candidateResponse: {
@@ -61,6 +65,8 @@ const CandidateSchema = new Schema({
     weaknesses: { type: String, default: '' },     // Điểm hạn chế
     evaluatedAt: { type: Date },                   // Thời điểm AI chấm điểm
   },
+  offerReply: { type: String, enum: ['ACCEPT','DECLINE'] },
+  deletionRequestedAt: Date,
   status: { type: String, enum: ['APPLIED', 'SCREENED', 'INTERVIEW', 'OFFER', 'REJECTED'], default: 'APPLIED' }, // Trạng thái xử lý của HR
   statusHistory: { type: [CandidateStatusHistorySchema], default: [] },
   interviewDetails: {                              // Thông tin lịch hẹn phỏng vấn (nếu HR mời phỏng vấn)

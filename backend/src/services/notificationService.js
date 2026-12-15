@@ -3,6 +3,7 @@
  */
 import mongoose from 'mongoose';
 import { Notification } from '../models/Notification.js';
+import webpush from 'web-push';
 import { User } from '../models/User.js';
 import { ROLES } from '../config/constants.js';
 import { emitToUser, emitToManagers } from '../socket.js';
@@ -52,6 +53,14 @@ export const createAndSendNotification = async ({
     emitToUser(companyId, userId, 'notification', notification);
     emitToUser(companyId, userId, 'unread_count_update', { count: unreadCount });
 
+    const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
+    if (publicKey && privateKey && subject) {
+      void User.findById(userId).select('_id +refreshTokens').lean().then(user =>
+        Promise.allSettled((user?.refreshTokens || []).filter(s => !s.rotatedAt && s.expiresAt > new Date() && s.pushDevice?.endpoint)
+          .map(s => webpush.sendNotification(s.pushDevice, 'notification', { TTL: 300, timeout: 5000,
+            vapidDetails: { publicKey, privateKey, subject } }))))
+        .catch(() => console.warn('Push delivery unavailable'));
+    }
     return notification;
   });
 };
@@ -64,11 +73,12 @@ export const notifyInterviewResponse = async ({ companyId, jobId, candidateId, s
     companyId, isActive: true, role: { $in: [ROLES.HR_MANAGER, ROLES.CEO] },
   }).select('_id role').lean().exec());
   const hr = recipients.filter(user => user.role === ROLES.HR_MANAGER);
-  const needsAction = status === 'RESCHEDULE_REQUESTED';
+  const decision = { ACCEPT: 'Ứng viên nhận lời mời', DECLINE: 'Ứng viên từ chối lời mời', DELETE_REQUEST: 'Ứng viên yêu cầu xóa dữ liệu' }[status];
+  const needsAction = !!decision || status === 'RESCHEDULE_REQUESTED';
   await Promise.all((hr.length ? hr : recipients).map(user => createAndSendNotification({
     companyId, userId: user._id, type: 'INTERVIEW_RESPONSE',
-    title: needsAction ? 'Đề nghị đổi lịch phỏng vấn' : 'Đã xác nhận lịch phỏng vấn',
-    message: needsAction ? 'Mở hồ sơ để xem đề nghị và sắp xếp lịch mới.' : 'Ứng viên đã xác nhận tham dự. Mở hồ sơ để xem lịch.',
+    title: decision || (needsAction ? 'Đề nghị đổi lịch phỏng vấn' : 'Đã xác nhận lịch phỏng vấn'),
+    message: decision ? 'Mở hồ sơ ứng tuyển để xử lý phản hồi.' : needsAction ? 'Mở hồ sơ để xem đề nghị và sắp xếp lịch mới.' : 'Ứng viên đã xác nhận tham dự. Mở hồ sơ để xem lịch.',
     data: { jobId: String(jobId), candidateId: String(candidateId), status, needsAction },
   })));
 };

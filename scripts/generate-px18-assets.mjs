@@ -29,30 +29,8 @@ for (const [index, item] of iconCatalog.entries()) {
   fs.writeFileSync(path.join(iconDirectory, `${item.id}.svg`), svg);
 }
 
-const mark = (dark = false, monochrome = false) => {
-  const fill = monochrome ? (dark ? '#FFFFFF' : '#263251') : 'url(#brand-gradient)';
-  const node = monochrome ? (dark ? '#FFFFFF' : '#263251') : '#54D9E8';
-  return `<defs><linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#635BFF"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="17" fill="${fill}"/><path d="M19 45V19h14a9 9 0 0 1 0 18H19m19 8V19h4l10 15V19" fill="none" stroke="${dark || monochrome ? '#FFFFFF' : '#FFFFFF'}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="47" r="4" fill="${node}"/>`;
-};
-const logos = [
-  { id: 'logo-horizontal-light', title: 'Logo ngang · nền sáng', width: 360, height: 72, dark: false, mono: false, layout: 'horizontal', text: '#182039' },
-  { id: 'logo-horizontal-dark', title: 'Logo ngang · nền tối', width: 360, height: 72, dark: true, mono: false, layout: 'horizontal', text: '#F8FAFC' },
-  { id: 'logo-stacked-light', title: 'Logo dọc · nền sáng', width: 180, height: 156, dark: false, mono: false, layout: 'stacked', text: '#182039' },
-  { id: 'logo-stacked-dark', title: 'Logo dọc · nền tối', width: 180, height: 156, dark: true, mono: false, layout: 'stacked', text: '#F8FAFC' },
-  { id: 'logo-mark-color', title: 'Biểu trưng PI · màu', width: 72, height: 72, dark: false, mono: false, layout: 'mark', text: '#182039' },
-  { id: 'logo-mark-monochrome', title: 'Biểu trưng PI · đơn sắc', width: 72, height: 72, dark: false, mono: true, layout: 'mark', text: '#182039' },
-];
-for (const logo of logos) {
-  const dark = logo.dark ? '<rect width="100%" height="100%" rx="14" fill="#111735"/>' : '';
-  let body = `<g transform="translate(${logo.layout === 'horizontal' ? 2 : (logo.width - 64) / 2} ${logo.layout === 'horizontal' ? 4 : 4})">${mark(logo.dark, logo.mono)}</g>`;
-  if (logo.layout !== 'mark') {
-    const x = logo.layout === 'horizontal' ? 78 : logo.width / 2;
-    const y = logo.layout === 'horizontal' ? 34 : 104;
-    const anchor = logo.layout === 'horizontal' ? 'start' : 'middle';
-    body += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="${logo.layout === 'horizontal' ? 22 : 20}" font-weight="700" fill="${logo.text}">PeopleInsight <tspan fill="${logo.dark ? '#8EA4FF' : '#635BFF'}">AI</tspan></text>${logo.layout === 'stacked' ? `<text x="${x}" y="126" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9" font-weight="600" letter-spacing="1.2" fill="${logo.text}" opacity=".68">THẤU HIỂU CON NGƯỜI</text>` : ''}`;
-  }
-  fs.writeFileSync(path.join(logoDirectory, `${logo.id}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${logo.width} ${logo.height}" role="img" aria-labelledby="title"><title id="title">${safe(logo.title)} · PeopleInsight AI</title>${dark}${body}</svg>`);
-}
+// Pulse SVGs are hand-drawn source assets.
+const logos = fs.readdirSync(logoDirectory).filter(name => name.endsWith('.svg'));
 
 const lottieAssets = [
   ['brand-reveal', 'Logo reveal', 'Biểu trưng thương hiệu xuất hiện theo nhịp mở đầu.', '#635BFF', 'reveal'],
@@ -132,4 +110,4 @@ for (const [assetIndex, asset] of lottieAssets.entries()) {
 }
 fs.writeFileSync(path.join(manifestDirectory, 'px18-lottie-assets.json'), `${JSON.stringify(lottieAssets, null, 2)}\n`);
 
-console.log(`Generated ${iconCatalog.length}/64 independent business icon SVGs, ${logos.length}/6 logo SVGs, and ${lottieAssets.length}/16 Lottie JSON assets.`);
+console.log(`Generated ${iconCatalog.length}/64 independent business icon SVGs, ${logos.length}/6 existing logo SVGs, and ${lottieAssets.length}/16 Lottie JSON assets.`);

@@ -243,7 +243,11 @@ export const DashboardPage: React.FC = () => {
     setData({
       myRequests, pendingRequests, pendingTotal, attendance, attendanceHistory,
       notifications: notificationsResult?.data || [], unreadCount: notificationsResult?.unreadCount || 0,
-      activeEmployees, payroll, employeeHub: employeeHubResult?.data || null,
+      activeEmployees, payroll, employeeHub: employeeHubResult?.data && [
+        employeeHubResult.data.newsArticles, employeeHubResult.data.holidays, employeeHubResult.data.events,
+        employeeHubResult.data.onboardingGuides, employeeHubResult.data.learningPaths,
+        employeeHubResult.data.celebrations, employeeHubResult.data.surveys,
+      ].every(Array.isArray) ? employeeHubResult.data : null,
       companyAttendanceSummary: companyAttendanceResult?.data || null,
       payrollSummary: payrollResult?.summary || null,
       recruitmentSummary,
@@ -362,6 +366,23 @@ export const DashboardPage: React.FC = () => {
     { id: 'knowledge', label: 'Kho tri thức AI', icon: CalendarDays, path: '/rag-knowledge', allowed: isCEO || isHR },
   ].filter((item) => item.allowed);
 
+  const dragWidget = (id: string) => ({
+    draggable: true,
+    title: 'Kéo để đổi vị trí hoặc dùng phần tùy chỉnh bố cục',
+    onDragStart: (event: React.DragEvent) => event.dataTransfer.setData('application/x-pi-widget', id),
+    onDragOver: (event: React.DragEvent) => {
+      if (event.dataTransfer.types.includes('application/x-pi-widget')) event.preventDefault();
+    },
+    onDrop: (event: React.DragEvent) => {
+      const from = event.dataTransfer.getData('application/x-pi-widget');
+      if (!widgetOrder.includes(from) || !widgetOrder.includes(id) || id === from) return;
+      event.preventDefault();
+      const next = widgetOrder.filter(v => v !== from);
+      next.splice(widgetOrder.indexOf(id),0,from);
+      setWidgetOrder(next);
+    }
+  });
+
   const moveWidget = (id: string, direction: -1 | 1) => {
     const visibleOrder = widgetOrder.filter((widgetId) => widgetId !== 'payroll' || canViewCompany);
     const index = visibleOrder.indexOf(id);
@@ -441,6 +462,7 @@ export const DashboardPage: React.FC = () => {
           <div className="relative flex flex-wrap gap-2">
             {isCEO && <button type="button" onClick={startExecutivePresentation} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><Presentation size={17} /> Trình chiếu</button>}
             <button type="button" aria-expanded={showWidgetSettings} onClick={() => setShowWidgetSettings((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><SlidersHorizontal size={16} /> Cá nhân hóa</button>
+                {canViewCompany && <button type="button" className="min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15" onClick={()=>navigate('/project#demonstration')}>Báo cáo tổng hợp</button>}
             <button type="button" onClick={() => navigate('/leave-requests')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/15"><FileText size={17} /> {canManage ? 'Mở đơn từ' : 'Tạo đơn từ'}</button>
             <button type="button" onClick={() => navigate('/attendance')} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:brightness-110"><Clock3 size={17} /> Chấm công</button>
           </div>
@@ -590,7 +612,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <aside className="flex flex-col gap-6">
-          {visibleWidgets.employeeHub && <section data-dashboard-widget="employeeHub" style={{ order: widgetOrder.indexOf('employeeHub') }} className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="employee-hub-title">
+          {visibleWidgets.employeeHub && <section data-dashboard-widget="employeeHub" {...dragWidget('employeeHub')} style={{ order: widgetOrder.indexOf('employeeHub') }} className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="employee-hub-title">
             <div className="flex items-start justify-between gap-3"><div><h2 id="employee-hub-title" className="text-lg font-semibold">Không gian nhân viên</h2><p className="mt-1 text-sm text-muted">Tin tức, sự kiện và tài nguyên nội bộ đã duyệt.</p></div><CalendarDays size={18} className="text-primary" /></div>
             {loading ? <div className="mt-5 h-20 animate-pulse rounded-xl bg-surface-2" /> : <div className="mt-4 space-y-4">
               {!!data.employeeHub?.newsArticles.length && <div><p className="text-xs font-semibold uppercase tracking-wide text-muted">Bản tin</p><div className="mt-2 space-y-2">{data.employeeHub.newsArticles.map((article) => <button key={article.id} type="button" onClick={() => navigate(`/newsroom/${article.slug}`)} className="block w-full rounded-xl bg-surface-2 p-3 text-left hover:bg-line/50"><span className="text-[11px] font-semibold text-primary">{article.category}</span><span className="mt-1 block text-sm font-semibold">{article.title}</span><span className="mt-1 block line-clamp-2 text-xs leading-5 text-muted">{article.excerpt}</span></button>)}</div></div>}
@@ -625,14 +647,14 @@ export const DashboardPage: React.FC = () => {
             </div>}
           </section>}
 
-          {visibleWidgets.payroll && canViewCompany && <section data-dashboard-widget="payroll" style={{ order: widgetOrder.indexOf('payroll') }} className="rounded-2xl bg-surface p-5 sm:p-6">
+          {visibleWidgets.payroll && canViewCompany && <section data-dashboard-widget="payroll" {...dragWidget('payroll')} style={{ order: widgetOrder.indexOf('payroll') }} className="rounded-2xl bg-surface p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-semibold">Kỳ lương hiện tại</h2><p className="mt-1 text-sm text-muted">{new Date(`${period}-01T12:00:00`).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}</p></div><LockKeyhole size={19} className="text-primary" /></div>
             <p className="mt-5 text-xl font-semibold">{loading || data.payroll === null ? 'Chưa có dữ liệu kỳ lương' : payrollLocked ? 'Kỳ lương đã khóa' : 'Kỳ lương đang mở'}</p>
             <p className="mt-2 text-sm leading-6 text-muted">Trạng thái lấy từ hồ sơ lương của kỳ hiện tại.</p>
             <button type="button" onClick={() => navigate('/payrolls')} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line/50">Mở bảng lương <ArrowRight size={15} /></button>
           </section>}
 
-          {visibleWidgets.notifications && <section data-dashboard-widget="notifications" style={{ order: widgetOrder.indexOf('notifications') }} className="rounded-2xl bg-surface p-5 sm:p-6">
+          {visibleWidgets.notifications && <section data-dashboard-widget="notifications" {...dragWidget('notifications')} style={{ order: widgetOrder.indexOf('notifications') }} className="rounded-2xl bg-surface p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Thông báo gần đây</h2><p className="mt-1 text-sm text-muted">Chỉ hiển thị thông báo của tài khoản này.</p></div><Bell size={18} className="text-primary" /></div>
             {loading ? <div className="mt-5 h-24 animate-pulse rounded-xl bg-surface-2" />
               : data.notifications.length ? <div className="mt-4 divide-y divide-line">{data.notifications.map((item) => <article key={item._id} className="py-4 first:pt-1"><div className="flex items-start gap-3"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.isRead ? 'bg-line' : 'bg-primary'}`} /><div className="min-w-0"><h3 className="font-semibold">{item.title}</h3><p className="mt-1 text-sm leading-6 text-muted">{item.message}</p>
@@ -643,13 +665,13 @@ export const DashboardPage: React.FC = () => {
               : <p className="mt-5 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có thông báo.</p>}
           </section>}
 
-          {visibleWidgets.assistant && <section data-dashboard-widget="assistant" style={{ order: widgetOrder.indexOf('assistant') }} className="rounded-2xl bg-[#10132B] p-5 text-white sm:p-6">
+          {visibleWidgets.assistant && <section data-dashboard-widget="assistant" {...dragWidget('assistant')} style={{ order: widgetOrder.indexOf('assistant') }} className="rounded-2xl bg-[#10132B] p-5 text-white sm:p-6">
             <div className="flex items-center gap-3"><PeopleAIOrb size="md" state="connected" /><h2 className="text-lg font-semibold">Trợ lý PeopleAI</h2></div>
             <p className="mt-4 text-sm leading-6 text-slate-200">Hỏi về tác vụ trong phạm vi tài khoản. Câu trả lời và dữ liệu nhạy cảm vẫn tuân theo quyền hiện có.</p>
             <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('peopleai:open'))} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold hover:bg-white/15">Mở trợ lý <ArrowRight size={15} /></button>
           </section>}
 
-          {visibleWidgets.shortcuts && <section data-dashboard-widget="shortcuts" style={{ order: widgetOrder.indexOf('shortcuts') }} className="rounded-2xl bg-surface p-5 sm:p-6">
+          {visibleWidgets.shortcuts && <section data-dashboard-widget="shortcuts" {...dragWidget('shortcuts')} style={{ order: widgetOrder.indexOf('shortcuts') }} className="rounded-2xl bg-surface p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Lối tắt theo vai trò</h2>
             {!!favoriteShortcuts.length && <div className="mt-3"><p className="text-xs font-semibold text-muted">Đã ghim</p><div className="mt-2 grid gap-2">{favoriteShortcuts.map((id) => shortcutOptions.find((item) => item.id === id)).filter((item) => item !== undefined).map((item) => <QuickLink key={`favorite-${item.id}`} icon={item.icon} label={item.label} onClick={() => navigate(item.path)} />)}</div></div>}
             <div className="mt-4 grid gap-2">

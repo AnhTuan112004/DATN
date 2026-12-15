@@ -11,9 +11,9 @@ import {
 import * as authService from '../services/authService.js';
 import { config } from '../config/env.js';
 
-const REFRESH_COOKIE_NAME = 'refreshToken';
+export const REFRESH_COOKIE_NAME = 'refreshToken';
 
-const getCookieOptions = () => ({
+export const getCookieOptions = () => ({
   httpOnly: true,
   secure: config.env === 'production',
   sameSite: 'lax',
@@ -48,6 +48,7 @@ export const login = async (req, res, next) => {
       },
     });
   } catch (error) {
+    if (error.statusCode === 428) return res.status(428).json({ success: false, error: error.message });
     if (error.name === 'ZodError') {
       return res.status(400).json({
         success: false,
@@ -112,6 +113,7 @@ export const refresh = async (req, res, next) => {
         sameSite: 'lax',
         path: '/api/auth',
       });
+      return res.status(401).json({ success: false, error: error.message, message: error.message });
     }
     next(error);
   }

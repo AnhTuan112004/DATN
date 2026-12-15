@@ -76,6 +76,34 @@ describe('Candidate Career Passport', () => {
     } finally { file.mockRestore(); parse.mockRestore(); }
   });
 
+  it('validates vacancies and syncs edits, closing, reopening and deletion with public listings', async () => {
+    const auth = 'Bearer ' + jwt.sign({
+      userId: new mongoose.Types.ObjectId().toString(), companyId: company.id, role: 'HR_MANAGER',
+    }, config.jwt.accessSecret, { expiresIn: '1h' });
+    const api = '/api/recruitment/jobs';
+    const payload = { departmentId: department.id, title: 'QA Position', jobDescription: 'QA description' };
+    const create = data => request(app).post(api).set('Authorization',auth).send({...payload,...data});
+    await create({salaryRange:{min:200,max:100}}).expect(400);
+    await create({departmentId:new mongoose.Types.ObjectId().toString()}).expect(400);
+    const result = await create({salaryRange:{min:100,max:200}}).expect(201);
+    const id = result.body.data._id;
+    const path = api + '/' + id;
+    const published = async () => {
+      const response = await request(app).get('/api/recruitment/public/jobs').expect(200);
+      return response.body.data.find(entry => entry._id === id);
+    };
+    const patch = (field,data) => request(app).patch(path+'/'+field).set('Authorization',auth).send(data);
+    await patch('work-details',{location:'QA Office'}).expect(200);
+    expect((await published()).workDetails.location).toBe('QA Office');
+    await patch('status',{status:'INVALID'}).expect(400);
+    await patch('status',{status:'CLOSED'}).expect(200);
+    expect(await published()).toBeUndefined();
+    await patch('status',{status:'OPEN'}).expect(200);
+    expect(await published()).toBeDefined();
+    await request(app).delete(path).set('Authorization',auth).expect(200);
+    expect(await published()).toBeUndefined();
+  });
+
   it('restricts internal candidate records to CEO and HR roles', async () => {
     const tokenFor = (role) => jwt.sign({
       userId: new mongoose.Types.ObjectId().toString(),
@@ -352,5 +380,127 @@ describe('Candidate Career Passport', () => {
     } finally {
       parseSpy.mockRestore();
     }
+  });
+  it('verifies job alerts, keeps subscriptions private, and supports cancellation', async () => {
+    const mail = jest.spyOn(EmailService, 'sendCareerAlert').mockResolvedValue(true);
+    const find = jest.spyOn(Company, 'findOne');
+    const selectCompany = () => find.mockImplementationOnce(() => Company.find({ _id: company._id }).findOne());
+    try {
+      selectCompany();
+      await request(app).post('/api/recruitment/public/alerts').send({ email, keyword: 'Figma' }).expect(200);
+      const token = mail.mock.calls[0][2].split('#confirm=')[1];
+      selectCompany();
+      await request(app).post('/api/recruitment/public/alerts/manage').send({ action: 'confirm', token }).expect(200);
+      selectCompany();
+      await request(app).post('/api/recruitment/public/alerts/manage').send({ action: 'confirm', token }).expect(410);
+      expect((await Company.findById(company._id).lean()).jobAlerts).toBeUndefined();
+      await tenantStore.run({ companyId: company._id }, async () => {
+        await RecruitmentService.toggleJobStatus(job._id, 'CLOSED');
+        await RecruitmentService.toggleJobStatus(job._id, 'OPEN');
+      });
+      for (let i = 0; i < 40 && mail.mock.calls.length < 2; i++) await new Promise(resolve => setTimeout(resolve, 50));
+      const stop = mail.mock.calls[1][2].split('#stop=')[1];
+      selectCompany();
+      await request(app).post('/api/recruitment/public/alerts/manage').send({ action: 'stop', token: stop }).expect(200);
+      mail.mockResolvedValueOnce(false);
+      selectCompany();
+      await request(app).post('/api/recruitment/public/alerts').send({ email, keyword: 'SQL' }).expect(503);
+      expect((await Company.findById(company._id).select('+jobAlerts')).jobAlerts).toHaveLength(0);
+    } finally { mail.mockRestore(); find.mockRestore(); }
+  });
+
+  it('compares open jobs without attaching the CV to a candidate', async () => {
+    const parse = jest.spyOn(CvParserService, 'parseCvBuffer').mockResolvedValue({ text: 'Product designer with five years of experience in Figma, MySQL.' });
+    const jobs = jest.spyOn(RecruitmentService, 'getPublicJobPostings').mockResolvedValue([job]);
+    try {
+      const result = await request(app).post('/api/recruitment/public/career-match')
+        .attach('cvFile', Buffer.from('%PDF-1.4'), 'example.pdf').expect(200);
+      expect(result.body.data[0]).toMatchObject({ coverage: 50, matched: ['Figma'], missing: ['SQL'] });
+    } finally { parse.mockRestore(); jobs.mockRestore(); }
+  });
+
+  it('allows one portal session by code or link and rejects replay', async () => {
+    const find = jest.spyOn(Company, 'findOne').mockImplementation(() => Company.find({ _id: company._id }).findOne());
+    const mail = jest.spyOn(EmailService, 'sendCandidatePortalAccessEmail').mockResolvedValue({sentRealEmail:true});
+    const post = (path, data) => request(app).post('/api/recruitment/public/portal/'+path).send(data);
+    try {
+      const ask = await post('request-access',{email,method:'otp'}).expect(200);
+      expect(ask.body.code).toBeUndefined();
+      const {code} = mail.mock.calls[0][0];
+      expect(code).toMatch(/^\d{6}$/);
+      const proof = {email,code,challenge:ask.body.challenge};
+      await post('session',{...proof,code:code==='000000'?'000001':'000000'}).expect(401);
+      const results = await Promise.all([post('session',proof),post('session',proof)]);
+      expect(results.map(r=>r.status).sort()).toEqual([200,401]);
+      const cookie = results.find(r=>r.status===200).headers['set-cookie'][0].split(';')[0];
+      await request(app).get('/api/recruitment/public/portal/applications').set('Cookie',cookie).expect(200);
+      await post('request-access',{email}).expect(200);
+      const token = mail.mock.calls[1][0].portalUrl.split('#token=')[1];
+      await post('session',{token}).expect(200);
+      await post('session',{token}).expect(401);
+      const next = await post('request-access',{email,method:'otp'}).expect(200);
+      const nextCode = mail.mock.calls[2][0].code;
+      const failed = {email, challenge: next.body.challenge, code:nextCode==='000000'?'000001':'000000'};
+      for (let i=0; i<5; i++) await post('session',failed).expect(401);
+      await post('session',{...failed,code:nextCode}).expect(429);
+      const fresh = await post('request-access',{email,method:'otp'}).expect(200);
+      await tenantStore.run({companyId:company._id},()=>JobPosting.updateOne(
+        {candidates:{$elemMatch:{email,portalAccessTokenExpiresAt:{$gt:new Date()}}}},
+        {$set:{'candidates.$.portalAccessTokenExpiresAt':new Date(0)}}).exec());
+      await post('session',{email,challenge:fresh.body.challenge,code:mail.mock.calls[3][0].code}).expect(401);
+      const unknown = await post('request-access',{email:'unknown@example.invalid',method:'otp'}).expect(200);
+      expect(unknown.body.message).toEqual(fresh.body.message);
+      expect(mail).toHaveBeenCalledTimes(4);
+    } finally { find.mockRestore(); mail.mockRestore(); }
+  });
+
+  it('limits the live presentation to tenant-level HR and CEO counts', async()=>{
+    const show=role=>request(app).get('/api/recruitment/presentation').set('Authorization','Bearer '+jwt.sign({
+      userId:String(new mongoose.Types.ObjectId()),companyId:company.id,role
+    },config.jwt.accessSecret,{expiresIn:'5m'}));
+    await show('EMPLOYEE').expect(403);
+    await show('EMPLOYEE').query({format:'xlsx'}).expect(403);
+    await show('CEO').query({format:'xlsx'}).expect('Content-Type',/spreadsheetml/).expect(200);
+    await show('MANAGER').expect(403);
+    for(const role of ['HR_MANAGER','CEO']){
+      const live=await show(role).expect(200);
+      expect(Object.keys(live.body).sort()).toEqual(['active','attendance','jobs','locked','today','waiting']);
+      expect(live.body.active).toBe(0);
+    }
+  });
+
+  it('bounds semantic ranking to the supplied roles and removes duplicates', async()=>{
+    const {rankJobs}=await import('../../src/services/jobSearch.js');
+    const jobs=[{_id:'a',title:'Developer'},{_id:'b',title:'Analyst'}];
+    const invoke=fn=>fn({models:{generateContent:async()=>({text:'[1,1,9,-1,0]'})}});
+    expect(await rankJobs('I enjoy exploring datasets',jobs,invoke)).toEqual(['b','a']);
+  });
+
+  it('syncs private CV drafts only for the verified application', async () => {
+    const path = '/api/recruitment/public/portal/applications/'+job._id+'/'+candidate._id+'/drafts';
+    await request(app).get(path).expect(401);
+    const saved = await request(app).post(path).set('Cookie',cookie).send({intro:'Private draft'}).expect(200);
+    const id = saved.body.data[0]._id;
+    const fresh = await request(app).get(path).set('Cookie',cookie).expect(200);
+    expect(fresh.body.data[0].intro).toBe('Private draft');
+    const other = jwt.sign({tokenType:'candidate_portal',companyId:company.id,email:'other@example.invalid',candidateId:candidate.id},config.jwt.accessSecret,{expiresIn:'1h'});
+    await request(app).get(path).set('Cookie','candidatePortalToken='+other).expect(404);
+    const removed = await request(app).delete(path+'/'+id).set('Cookie',cookie).expect(200);
+    expect(removed.body.data).toHaveLength(0);
+  });
+
+  it('requires verified ownership and records a deletion request only once', async () => {
+    const path = '/api/recruitment/public/portal/applications/' + job._id + '/' + candidate._id + '/decision';
+    await request(app).patch(path).send({ decision: 'ACCEPT' }).expect(401);
+    const submit = decision => request(app).patch(path).set('Cookie',cookie).send({decision});
+    await submit('ACCEPT').expect(409);
+    await tenantStore.run({ companyId: company._id.toString() }, () =>
+      RecruitmentService.updateCandidateStatus(job._id, candidate._id, 'OFFER'));
+    const accepted = await submit('ACCEPT').expect(200);
+    expect(accepted.body.data.offerReply).toBe('ACCEPT');
+    await submit('DECLINE').expect(409);
+    const result = await submit('DELETE_REQUEST').expect(200);
+    expect(result.body.data.deletionRequestedAt).toBeTruthy();
+    await submit('DELETE_REQUEST').expect(409);
   });
 });

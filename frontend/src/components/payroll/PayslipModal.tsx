@@ -370,8 +370,8 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
                   <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-bold">
                     <span>
                       • Miễn thuế ăn ca (Trần {formatVND(
-                        (payroll.policySnapshot as { mealAllowanceExemptCap?: number } | undefined)?.mealAllowanceExemptCap
-                        ?? (payroll.period >= '2026-07' ? 1200000 : 730000)
+                        (activePayroll.policySnapshot as { mealAllowanceExemptCap?: number } | undefined)?.mealAllowanceExemptCap
+                        ?? (activePayroll.period >= '2026-07' ? 1200000 : 730000)
                       )}):
                     </span>
                     <span className="font-mono">{formatVND(mealExempt)}</span>

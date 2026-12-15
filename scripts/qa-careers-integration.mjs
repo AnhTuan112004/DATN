@@ -108,6 +108,7 @@ try {
   console.log('Application Studio → API → JobPosting PASS');
   await form.getByRole('link', { name: 'Theo dõi hồ sơ' }).click();
   await page.locator('input[type=email]').fill(email);
+  await button(page, 'Liên kết').click();
   const requested = page.waitForResponse(res => res.url().endsWith('/request-access'));
   await button(page, 'Gửi liên kết').click();
   assert.ok((await requested).ok() && invitation);
@@ -118,14 +119,14 @@ try {
   assert.equal(page.url(), origin + '/candidate-portal');
   await button(card, 'Cập nhật Career Passport').click();
   assert.equal(await card.getByLabel('Tên portfolio 1').inputValue(), 'Dự án QA');
-  await card.getByLabel('Giới thiệu').fill('Đã cập nhật từ Career Passport');
+  await card.getByRole('textbox',{name:'Giới thiệu',exact:true}).fill('Đã cập nhật từ Career Passport');
   const updated = page.waitForResponse(res => res.url().endsWith('/profile') && res.request().method() === 'PATCH');
   await button(card, 'Lưu Career Passport').click();
   assert.ok((await updated).ok());
   assert.equal((await readJob()).candidates[0].summary, 'Đã cập nhật từ Career Passport');
   await page.reload();
   await button(card, 'Cập nhật Career Passport').click();
-  assert.equal(await card.getByLabel('Giới thiệu').inputValue(), 'Đã cập nhật từ Career Passport');
+  assert.equal(await card.getByRole('textbox',{name:'Giới thiệu',exact:true}).inputValue(), 'Đã cập nhật từ Career Passport');
   const sent = [];
   EmailService.sendInterviewInvitationEmail = async details => {
     sent.push([details.interviewDate, details.interviewerName]);
@@ -179,7 +180,7 @@ try {
   await oldTab.close();
   console.log('Interview rescheduling → stale tab prevented → new time confirmed PASS');
   await button(card, 'Cập nhật Career Passport').click();
-  await card.getByLabel('Giới thiệu').fill('Bản nháp chưa lưu');
+  await card.getByRole('textbox',{name:'Giới thiệu',exact:true}).fill('Bản nháp chưa lưu');
   await button(card, 'Hủy chỉnh sửa').click();
   await button(card, 'Xóa thông tin bổ sung').click();
   await button(card, 'Giữ thông tin').click();
@@ -197,7 +198,7 @@ try {
   for (const field of ['cvUrl', 'fullName', 'email', 'status', 'statusHistory', 'candidateResponse', 'interviewDetails']) assert.deepEqual(afterClear[field], beforeClear[field]);
   console.log('Passport cancel, clear optional fields, retain CV and interview PASS');
   await button(page, 'Đăng xuất').click();
-  await button(page, 'Gửi liên kết').waitFor();
+  await button(page, 'Liên kết').waitFor();
   await checkCollections();
   console.log('Isolated MongoDB: 11 collections before and after application and profile update.');
   assert.deepEqual(errors, []);

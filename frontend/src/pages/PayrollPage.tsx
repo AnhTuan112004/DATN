@@ -69,42 +69,48 @@ export const PayrollPage: React.FC = () => {
     isManagerOrAdmin ? 'company' : 'self'
   );
 
+  const latestRequest = React.useRef(0);
+  const saving = calculating || locking || unlocking;
+
   // Load bảng lương công ty
   const fetchCompanyPayrolls = useCallback(async () => {
     if (!isManagerOrAdmin) return;
+    const request = ++latestRequest.current;
+    setPayrolls([]);
     setLoading(true);
     setError(null);
     try {
       const res = await payrollApi.getPeriodPayrolls(period);
+      if (request !== latestRequest.current) return;
       setPayrolls(res.data || []);
     } catch (err: any) {
+      if (request !== latestRequest.current) return;
       console.error('Error fetching payrolls:', err);
       setError(
         err.response?.data?.message || err.response?.data?.error || 'Không thể tải bảng lương kỳ này'
       );
       setPayrolls([]);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [isManagerOrAdmin, period]);
 
   // Load phiếu lương của chính mình
   const fetchMyPayslip = useCallback(async () => {
+    const request = ++latestRequest.current;
+    setMyPayslip(null);
     setLoading(true);
     setError(null);
     try {
       const res = await payrollApi.getMyPayslip(period);
-      setMyPayslip(res.data);
+      if (request === latestRequest.current) setMyPayslip(res.data);
     } catch (err: any) {
-      console.error('Error fetching my payslip:', err);
-      if (err.response?.status === 404) {
-        setMyPayslip(null);
-        setError(`Chưa có phiếu lương cho kỳ ${formatPeriodVN(period)}`);
-      } else {
+      if (request !== latestRequest.current) return;
+      if (err.response?.status !== 404) {
         setError(err.response?.data?.message || err.response?.data?.error || 'Không thể tải phiếu lương');
       }
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [period]);
 
@@ -194,9 +200,14 @@ export const PayrollPage: React.FC = () => {
   };
 
   const safePayrolls = Array.isArray(payrolls) ? payrolls : [];
-  const isPeriodLocked = safePayrolls.some((p) => p.periodLockedAt !== null);
+  const isPeriodLocked = safePayrolls.some((p) => Boolean(p.periodLockedAt));
   const lockedAtDate = safePayrolls.find((p) => p.periodLockedAt)?.periodLockedAt;
 
+  const breakdown = myPayslip ? [
+    {name:'Thực nhận', amount:myPayslip.netSalary, color:'bg-emerald-500'},
+    {name:'Bảo hiểm', amount:myPayslip.totalInsuranceEmployee ?? myPayslip.insuranceBreakdown?.employee?.total ?? 0, color:'bg-indigo-400'},
+    {name:'Thuế', amount:myPayslip.personalIncomeTax ?? myPayslip.taxBreakdown?.pitAmount ?? 0, color:'bg-amber-400'},
+  ] : [];
   const totalNet = safePayrolls.reduce((sum, p) => sum + (p.netSalary || 0), 0);
 
   const filteredPayrolls = safePayrolls.filter((record) => {
@@ -248,7 +259,8 @@ export const PayrollPage: React.FC = () => {
             <input
               type="month"
               value={period}
-              onChange={(e) => setPeriod(e.target.value)}
+              disabled={saving}
+              onChange={(e) => { if (e.target.value) setPeriod(e.target.value); }}
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
               title="Chọn kỳ lương cần xem"
             />
@@ -258,6 +270,7 @@ export const PayrollPage: React.FC = () => {
             <div className="flex p-0.5 bg-surface-2 rounded-xl border border-line text-xs">
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setViewMode('company')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   viewMode === 'company'
@@ -269,6 +282,7 @@ export const PayrollPage: React.FC = () => {
               </button>
               <button
                 type="button"
+                disabled={saving}
                 onClick={() => setViewMode('self')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   viewMode === 'self'
@@ -309,6 +323,13 @@ export const PayrollPage: React.FC = () => {
 
           <div className="flex flex-col lg:flex-row lg:items-baseline justify-between gap-4">
             <div>
+              {isManagerOrAdmin && !!safePayrolls.length && <a className="mb-3 inline-block text-sm font-bold underline" download={'tong-hop-'+period+'.csv'}
+                href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFFKỳ,Số hồ sơ,Tổng thu nhập,Bảo hiểm,Thuế,Thực nhận\r\n'+[
+                  period,safePayrolls.length,
+                  safePayrolls.reduce((n,p)=>n+(p.grossIncome??p.incomeBreakdown?.grossIncome??0),0),
+                  safePayrolls.reduce((n,p)=>n+(p.totalInsuranceEmployee??p.insuranceBreakdown?.employee?.total??0),0),
+                  safePayrolls.reduce((n,p)=>n+(p.personalIncomeTax??p.taxBreakdown?.pitAmount??0),0),totalNet
+                ].join(','))}>Xuất tổng hợp kỳ lương · CSV</a>}
               <div className="text-4xl sm:text-6xl font-black font-display text-fg tracking-tight">
                 {formatVND(totalNet)}
               </div>
@@ -323,7 +344,7 @@ export const PayrollPage: React.FC = () => {
                 {/* Nút Tính Lương Toàn Bộ */}
                 <button
                   onClick={handleCalculatePayroll}
-                  disabled={calculating || isPeriodLocked}
+                  disabled={saving || loading || isPeriodLocked}
                   className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   title={isPeriodLocked ? 'Kỳ lương đã khóa. Vui lòng mở khóa trước nếu cần tính lại.' : 'Chạy tính toán bảng lương toàn doanh nghiệp'}
                 >
@@ -335,7 +356,7 @@ export const PayrollPage: React.FC = () => {
                 {isPeriodLocked && (
                   <button
                     onClick={() => setConfirmUnlockOpen(true)}
-                    disabled={unlocking}
+                    disabled={saving || loading}
                     className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 cursor-pointer"
                     title="Mở khóa kỳ lương để cho phép tính toán lại hoặc điều chỉnh số liệu"
                   >
@@ -348,7 +369,7 @@ export const PayrollPage: React.FC = () => {
                 {!isPeriodLocked && safePayrolls.length > 0 && (
                   <button
                     onClick={() => setConfirmLockOpen(true)}
-                    disabled={locking}
+                    disabled={saving || loading}
                     className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 cursor-pointer"
                   >
                     <Lock className="w-4 h-4 text-white" />
@@ -587,7 +608,7 @@ export const PayrollPage: React.FC = () => {
               <RefreshCw className="w-6 h-6 animate-spin text-accent" />
               <span>Đang tải phiếu lương của bạn...</span>
             </div>
-          ) : !myPayslip ? (
+          ) : !myPayslip && error ? null : !myPayslip ? (
             <div className="py-16 text-center text-muted">
               <FileText className="w-10 h-10 mx-auto text-muted mb-2" />
               <p className="text-base font-black text-fg font-display">Chưa có phiếu lương cho kỳ này</p>
@@ -623,8 +644,15 @@ export const PayrollPage: React.FC = () => {
                     <DollarSign className="w-4 h-4 text-accent" />
                     Khối Thực Nhận (Net Salary)
                   </span>
-                  <span className="text-xs text-muted font-bold">Gross - BH (10.5%) - Thuế TNCN</span>
+                  <span className="text-xs text-muted font-bold">Gross − Bảo hiểm − Thuế TNCN</span>
                 </div>
+                {breakdown.every(x=>x.amount>=0) && breakdown.some(x=>x.amount>0) && <figure>
+                  <div className="flex h-3 overflow-hidden rounded-full" aria-hidden="true">
+                    {breakdown.map(x=><span key={x.name} className={x.color} style={{flex:x.amount}}/>)}
+                  </div>
+                  <figcaption className="mt-2 flex flex-wrap gap-4 text-xs">{breakdown.map(x=>
+                    <span key={x.name}><i className={'mr-1 inline-block size-2 rounded-full '+x.color}/>{x.name} {Math.round(100*x.amount/breakdown.reduce((s,v)=>s+v.amount,0))}%</span>)}</figcaption>
+                </figure>}
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="p-4 rounded-xl bg-surface border border-line">

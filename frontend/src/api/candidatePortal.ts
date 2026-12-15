@@ -4,6 +4,8 @@
 import axios from 'axios';
 
 export interface CandidatePortalApplication {
+  offerReply?: 'ACCEPT' | 'DECLINE';
+  deletionRequestedAt?: string;
   candidateId: string;
   jobId: string;
   jobTitle: string;
@@ -39,8 +41,22 @@ const client = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+export type CvDraft = { _id:string; intro:string; savedAt:string };
 export const candidatePortalApi = {
-  requestAccess: async (email: string) => (await client.post('/request-access', { email })).data,
+  drafts: async (item: CandidatePortalApplication, change?: {intro:string} | {remove:string}) => {
+    const path = '/applications/'+item.jobId+'/'+item.candidateId+'/drafts';
+    const response = await client.request<{data:CvDraft[]}>({
+      method: !change?'GET':'intro' in change?'POST':'DELETE',
+      url: change && 'remove' in change ? path+'/'+change.remove : path,
+      data: change && 'intro' in change ? change : undefined,
+    });
+    if(!Array.isArray(response.data.data)) throw new Error('Invalid draft response');
+    return response.data.data;
+  },
+  requestAccess: async (email: string, method: 'otp' | 'link' = 'link') =>
+    (await client.post<{ challenge?: string; message: string }>('/request-access', { email, method })).data,
+  verifyCode: async (email:string, challenge:string, code:string) =>
+    client.post('/session', { email, challenge, code }),
   exchange: async (token: string) => (await client.post('/session', { token })).data,
   getApplications: async () => (await client.get<{ success: boolean; data: CandidatePortalApplication[] }>('/applications')).data.data,
   updateProfile: async (jobId: string, candidateId: string, payload: {
@@ -53,5 +69,7 @@ export const candidatePortalApi = {
   respondToInterview: async (jobId: string, candidateId: string, response: 'ACCEPTED' | 'RESCHEDULE_REQUESTED', message = '', scheduledAt?: string | null) => (
     await client.patch(`/applications/${jobId}/${candidateId}/interview-response`, { response, message, scheduledAt })
   ).data.data as CandidatePortalApplication,
+  decide: async (item: CandidatePortalApplication, decision: string) =>
+    (await client.patch('/applications/' + item.jobId + '/' + item.candidateId + '/decision', { decision })).data.data as CandidatePortalApplication,
   logout: async () => { await client.post('/logout'); },
 };

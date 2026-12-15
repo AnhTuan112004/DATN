@@ -1,3 +1,4 @@
+import { ApproveLogin } from './components/auth/DeviceLogin';
 /**
  * [Hệ thống cốt lõi] Bảng định tuyến toàn bộ ứng dụng: tách riêng web công khai (/careers, /newsroom) và ứng dụng nội bộ / PWA cài về.
  */
@@ -79,7 +80,9 @@ export const App: React.FC = () => {
           <SocketProvider>
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
+                <Route path="/approve-login" element={<ApproveLogin />} />
               {/* 1. Public Routes: Chỉ hiển thị trên trình duyệt web bên ngoài (ẩn trong ứng dụng PWA cài về) */}
+              <Route path="/project" element={<ProjectPage />} />
               <Route path="/careers" element={<ExternalWebOnly><LandingPage /></ExternalWebOnly>} />
               <Route path="/careers/teams/:teamId" element={<ExternalWebOnly><CareerTeamPage /></ExternalWebOnly>} />
               <Route path="/careers/:slug" element={<ExternalWebOnly><CareerJobDetailPage /></ExternalWebOnly>} />
@@ -226,3 +229,5 @@ export const App: React.FC = () => {
 };
 
 export default App;
+
+const ProjectPage = lazy(() => import('./pages/ProjectPage'));

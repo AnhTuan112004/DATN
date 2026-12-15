@@ -736,6 +736,16 @@ export const AttendancePage: React.FC = () => {
             </span>
           </div>
         </div>
+        {!!history.length && <section aria-label="Tóm tắt các bản ghi gần đây" className="mb-4 rounded-2xl border border-line bg-surface p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+            <strong>{history.length} bản ghi gần nhất</strong>
+            <span>{history.filter(row=>row.isLate).length} đi muộn · {history.filter(row=>row.status==='SUSPICIOUS').length} cần kiểm tra · {history.filter(row=>row.status==='ABSENT').length} vắng</span>
+          </div>
+          <div className="my-3 flex gap-1" aria-hidden="true">
+            {[...history].reverse().map(row=><span key={row._id} title={row.date} className={'h-2 flex-1 rounded-full '+(row.status==='ABSENT'?'bg-slate-400':row.status==='SUSPICIOUS'?'bg-rose-500':row.isLate?'bg-amber-400':'bg-emerald-500')}/>)}
+          </div>
+          <p className="text-xs text-muted">Từ cũ đến mới · Xanh đúng giờ · Vàng đi muộn · Đỏ cần kiểm tra · Xám vắng</p>
+        </section>}
         {attendanceDataError && (todayData || history.length > 0) && <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <span>Chưa làm mới được dữ liệu chấm công. Đang giữ lại dữ liệu đã tải trước đó.</span>
           <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-10 font-semibold underline underline-offset-4">Thử lại</button>

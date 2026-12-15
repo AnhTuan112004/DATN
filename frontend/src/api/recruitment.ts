@@ -41,6 +41,8 @@ export interface Candidate {
     weaknesses: string;
   };
   interviewDetails?: CandidateInterviewDetails;
+  offerReply?: 'ACCEPT' | 'DECLINE';
+  deletionRequestedAt?: string;
   candidateResponse?: { status: 'PENDING' | 'ACCEPTED' | 'RESCHEDULE_REQUESTED'; respondedAt?: string | null; message?: string };
   status: string;
   appliedAt: string;
@@ -52,7 +54,10 @@ export interface WorkDetails {
   location?: string;
   growth?: string;
 }
-export const workModeLabel = (mode: WorkDetails['mode']) => mode ? workModes[mode] : 'Chưa công bố';
+export const workModeLabel = (mode: WorkDetails['mode']) => {
+  if (localStorage.getItem('pi-language')==='en' && location.pathname.startsWith('/careers')) return mode ? {ONSITE:'On site', HYBRID:'Hybrid',REMOTE:'Remote'}[mode] : 'Undisclosed';
+  return mode ? workModes[mode] : 'Chưa công bố';
+};
 
 export interface JobPosting {
   workDetails?: WorkDetails;

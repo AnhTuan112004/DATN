@@ -6,6 +6,7 @@ import { z } from 'zod';
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email({ message: 'Email không hợp lệ' }),
   password: z.string().min(6, { message: 'Mật khẩu phải có tối thiểu 6 ký tự' }),
+  factorCode: z.string().regex(/^(?:[0-9]{6}|[a-f0-9]{20})$/).optional(),
   deviceId: z.string().optional().default('web'),
 }).strict({ message: 'Request chứa trường dữ liệu không được phép (Mass Assignment Prevention)' });
 
@@ -25,6 +26,6 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email({ message: 'Email không hợp lệ' }),
-  otp: z.string().length(6, { message: 'Mã OTP phải có đúng 6 chữ số' }),
+  otp: z.string().regex(/^(?:[0-9]{6}|[a-f0-9]{64})$/),
   newPassword: z.string().min(6, { message: 'Mật khẩu mới phải có tối thiểu 6 ký tự' }),
 }).strict({ message: 'Request chứa trường dữ liệu không được phép' });

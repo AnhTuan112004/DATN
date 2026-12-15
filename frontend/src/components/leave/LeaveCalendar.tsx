@@ -34,6 +34,10 @@ export function LeaveCalendar({scope, refresh, onDetail}: Props) {
   const count = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth()+1,0)).getUTCDate();
   const days = Array.from({length:count}, (_,i) => month + '-' + String(i+1).padStart(2,'0'));
   const rowsOn = (date: string) => items.filter(r => r.startDate.slice(0,10) <= date && r.endDate.slice(0,10) >= date);
+  const overlap = open && state==='ready' && scope!=='my' ? days.filter(day=>{
+    const employees=new Set(rowsOn(day).map(row=>row.userId?._id).filter(Boolean));
+    return employees.size>1;
+  }) : [];
   const rows = selected ? rowsOn(selected) : items;
   return <section className="rounded-2xl border border-line bg-surface p-4">
     <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)} className="flex w-full items-center justify-between min-h-11 font-semibold text-sm">
@@ -42,6 +46,10 @@ export function LeaveCalendar({scope, refresh, onDetail}: Props) {
     {open && <div className="grid gap-5 md:grid-cols-2 mt-3">
       <div className="min-w-0">
         <label className="text-sm text-muted">Tháng <input className="bg-surface-2 text-fg rounded-lg p-2" type="month" value={month} onChange={e=>{if(/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)){setMonth(e.target.value);select('');}}}/></label>
+        {overlap.length>0 && <div className="my-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+          <p>Nhiều nhân viên cùng nghỉ. Chọn ngày để kiểm tra phân công.</p>
+          <div className="flex flex-wrap gap-2">{overlap.map(d=><button key={d} type="button" className="min-h-10 px-2 underline" onClick={()=>select(d)}>{d.slice(8)}/{d.slice(5,7)}</button>)}</div>
+        </div>}
         {state === 'ready' && <div className="grid grid-cols-7 gap-1 mt-3 text-center text-xs">
           {['T2','T3','T4','T5','T6','T7','CN'].map(d=><span key={d} className="py-2 text-muted">{d}</span>)}
           {days.map((d,i)=>{

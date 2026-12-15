@@ -3,7 +3,7 @@
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import * as faceapi from '@vladmandic/face-api';
+const loadFaceApi = () => import('@vladmandic/face-api');
 import {
   X,
   ShieldCheck,
@@ -135,6 +135,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     try {
       // 1. Nạp models nếu chưa tải
       if (!modelsLoaded) {
+        const faceapi = await loadFaceApi();
         await Promise.all([
           faceapi.nets.ssdMobilenetv1.loadFromUri('/models'),
           faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
@@ -188,6 +189,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         if (!isDetecting) {
           isDetecting = true;
           try {
+            const faceapi = await loadFaceApi();
             const detections = await faceapi
               .detectAllFaces(
                 videoRef.current,

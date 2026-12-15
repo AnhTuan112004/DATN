@@ -43,6 +43,16 @@ try {
       console.error(`Careers route rendered ${page.url()}: ${(await page.locator('body').innerText()).slice(0, 500)}`);
       throw new Error('Hero scene did not render.');
     });
+    const planet = scene.locator('.ai-planet');
+    await planet.waitFor({ state: 'visible' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (await planet.evaluate(el => el.getAnimations({ subtree: true }).length)) {
+      throw new Error('Planet should be static with reduced motion.');
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.waitForFunction(() => document.querySelector('.ai-planet__orbit i')
+      .getAnimations().some(animation => animation.playState === 'running'));
+    await scene.locator('img').evaluate(image => image.decode());
     const bounds = await scene.boundingBox();
     if (!bounds) throw new Error(`Hero scene missing at ${viewport.width}px`);
     const layout = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: innerWidth, scene: !!document.querySelector('.career-hero-scene__depth'), cta: !!document.querySelector('#top a[href="#jobs"]') }));
@@ -53,7 +63,7 @@ try {
       const tilt = await scene.evaluate((element) => element.style.getPropertyValue('--hero-tilt-x'));
       if (!tilt || tilt === '0deg') throw new Error('Mouse interaction did not update the hero parallax.');
       const initialScrollLight = await scene.evaluate((element) => element.style.getPropertyValue('--hero-scroll-light'));
-      await page.evaluate(() => window.scrollTo(0, 160));
+      await page.evaluate(() => window.scrollTo({top: 160, behavior: 'instant'}));
       await page.waitForTimeout(80);
       const scrolledLight = await scene.evaluate((element) => element.style.getPropertyValue('--hero-scroll-light'));
       if (!scrolledLight || scrolledLight === initialScrollLight) throw new Error('Scrolling did not update the hero light.');
@@ -62,11 +72,16 @@ try {
       if (reduced !== 'none') throw new Error(`Reduced-motion fallback is not static: ${reduced}`);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
     await page.mouse.move(0, 0);
     await page.locator('#top > section').first().screenshot({ path: path.join(outputDir, `careers-${viewport.width}.png`) });
     if (runtimeErrors.length) throw new Error(`Runtime errors: ${runtimeErrors.join('; ')}`);
     console.log(`${viewport.width}px: no overflow, hero/CTA rendered, no runtime errors${viewport.width >= 768 ? ', tilt and reduced-motion verified' : ', touch layout verified'}`);
+    await page.locator('.career-intro a[href="#jobs"]').click();
+    await page.waitForFunction(() => {
+      const top = document.querySelector('#jobs').getBoundingClientRect().top;
+      return top >= document.querySelector('header').offsetHeight && top < 120;
+    }, null, { timeout: 6000 });
     await page.close();
   }
 } finally {

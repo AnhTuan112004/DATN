@@ -2,8 +2,9 @@
  * [Tuyển dụng & Cổng công khai] Nghiệp vụ ATS tuyển dụng, đối chiếu kỹ năng CV, quản trị Careers/Newsroom CMS, Candidate Portal và trợ lý Career AI.
  */
 import fs from 'fs';
+import { notifyOpening } from './jobAlerts.js';
 import path from 'path';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { JobPosting } from '../models/JobPosting.js';
@@ -19,6 +20,8 @@ import { config } from '../config/env.js';
 import { isBundledConceptAsset } from '../validations/assetSources.js';
 import { suggestInterviewSlots } from './interviewScheduling.js';
 
+const otpDigest = (email, challenge, code) => createHmac('sha256', config.jwt.accessSecret)
+  .update(JSON.stringify(['portal-otp', email, challenge, code])).digest('hex');
 const hashPortalToken = (token) => createHash('sha256').update(token).digest('hex');
 const normalizeMatchText = (value) => String(value || '')
   .normalize('NFD')
@@ -41,6 +44,7 @@ const safeCandidate = (candidate, job) => ({
   skills: candidate.skills || [], summary: candidate.summary || '', portfolioUrl: candidate.portfolioUrl || '',
   portfolioLinks: candidate.portfolioLinks || [],
   experience: candidate.experience || [], projects: candidate.projects || [],
+  offerReply: candidate.offerReply, deletionRequestedAt: candidate.deletionRequestedAt,
   status: candidate.status, appliedAt: candidate.appliedAt,
   statusHistory: candidate.statusHistory || [],
   interviewDetails: candidate.interviewDetails?.interviewDate ? {
@@ -111,6 +115,7 @@ export class RecruitmentService {
       locationId: loc.locationId,
       name: loc.name,
       radiusMeters: loc.radiusMeters,
+      isPrimary: loc.isPrimary,
     }));
   }
 
@@ -518,7 +523,7 @@ export class RecruitmentService {
     const tenant = tenantStore.getStore();
     const query = tenant?.companyId ? { companyId: tenant.companyId, ...filter } : filter;
     return JobPosting.find(query)
-      .select('-candidates.portalAccessTokenHash -candidates.portalAccessTokenExpiresAt')
+      .select('-candidates.cvDrafts -candidates.portalAccessTokenHash -candidates.portalAccessTokenExpiresAt')
       .populate('departmentId', 'name code')
       .sort({ createdAt: -1 });
   }
@@ -549,7 +554,7 @@ export class RecruitmentService {
     };
   }
 
-  static async requestCandidatePortalAccess(email) {
+  static async requestCandidatePortalAccess(email, challenge = null) {
     const normalizedEmail = String(email || '').trim().toLowerCase();
     if (!normalizedEmail || normalizedEmail.length > 254) return;
     const company = await Company.findOne().select('name').lean();
@@ -557,29 +562,60 @@ export class RecruitmentService {
 
     return tenantStore.run({ companyId: company._id }, async () => {
       const escapedEmail = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const job = await JobPosting.findOne({ 'candidates.email': new RegExp(`^${escapedEmail}$`, 'i') }).sort({ updatedAt: -1 });
+      const job = await JobPosting.findOne({ 'candidates.email': new RegExp('^' + escapedEmail + '$', 'i') }).sort({ createdAt: -1, _id: -1 });
       if (!job) return;
       const candidate = job.candidates.find((item) => item.email.toLowerCase() === normalizedEmail);
       if (!candidate) return;
 
       const token = `${job._id}.${candidate._id}.${randomBytes(32).toString('base64url')}`;
-      candidate.portalAccessTokenHash = hashPortalToken(token);
-      candidate.portalAccessTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
-      await job.save();
-
-      const portalUrl = `${config.clientUrl.replace(/\/$/, '')}/candidate-portal#token=${encodeURIComponent(token)}`;
-      const delivery = await EmailService.sendCandidatePortalAccessEmail({
-        candidateEmail: candidate.email,
-        candidateName: candidate.fullName,
-        portalUrl,
-        companyName: company.name,
-      });
-      if (!delivery.sentRealEmail) {
-        candidate.portalAccessTokenHash = '';
-        candidate.portalAccessTokenExpiresAt = null;
-        await job.save();
+      const code = challenge ? String(randomInt(1000000)).padStart(6, '0') : null;
+      const hash = code ? otpDigest(normalizedEmail, challenge, code) : hashPortalToken(token);
+      const expires = new Date(Date.now() + (code ? 5 : 15) * 60000);
+      const filter = { _id: job._id, 'candidates._id': candidate._id };
+      const result = await JobPosting.updateOne(filter, { $set: {
+        'candidates.$.portalAccessTokenHash': hash,
+        'candidates.$.portalAccessTokenExpiresAt': expires,
+      } });
+      if (!result.matchedCount) return;
+      const portalUrl = config.clientUrl.replace(/\/$/, '') + '/candidate-portal#token=' + encodeURIComponent(token);
+      let sent = false;
+      try {
+        const delivery = await EmailService.sendCandidatePortalAccessEmail({
+          candidateEmail: candidate.email, candidateName: candidate.fullName,
+          companyName: company.name, ...(code ? { code } : { portalUrl }),
+        });
+        sent = delivery.sentRealEmail;
+      } catch { /* Keep the public response identical for all addresses. */ }
+      if (!sent) {
+        await JobPosting.updateOne({ _id: job._id, candidates: { $elemMatch: {
+          _id: candidate._id, portalAccessTokenHash: hash,
+        } } }, { $set: { 'candidates.$.portalAccessTokenHash': '', 'candidates.$.portalAccessTokenExpiresAt': null } });
       }
     });
+  }
+
+  static async consumePortalAccess(companyId, filter, hash) {
+    return tenantStore.run({ companyId }, async () => {
+      const match = { portalAccessTokenHash: hash, portalAccessTokenExpiresAt: { $gt: new Date() } };
+      if (filter.candidateId) match._id = filter.candidateId;
+      const job = await JobPosting.findOneAndUpdate({
+        ...(filter.jobId ? { _id: filter.jobId } : {}), candidates: { $elemMatch: match },
+      }, { $set: { 'candidates.$.portalAccessTokenHash': '', 'candidates.$.portalAccessTokenExpiresAt': null } },
+      { new: false }).select('candidates').lean();
+      const candidate = job?.candidates.find(row => row.portalAccessTokenHash === hash);
+      if (!candidate || (filter.email && candidate.email.toLowerCase() !== filter.email)) return null;
+      return { sessionToken: jwt.sign({
+        tokenType: 'candidate_portal', candidateId: String(candidate._id),
+        companyId: String(companyId), email: candidate.email.toLowerCase(),
+      }, config.jwt.accessSecret, { expiresIn: '2h' }) };
+    });
+  }
+
+  static async consumeCandidateOtp({email, challenge, code}) {
+    const company = await Company.findOne().select('_id').lean();
+    if (!company) return null;
+    const normalized = email.trim().toLowerCase();
+    return this.consumePortalAccess(company._id, {email: normalized}, otpDigest(normalized, challenge, code));
   }
 
   static async consumeCandidatePortalToken(token) {
@@ -590,25 +626,7 @@ export class RecruitmentService {
     const rawJob = await JobPosting.findById(jobId, null, { skipTenant: true }).select('companyId').lean();
     if (!rawJob?.companyId) return null;
 
-    return tenantStore.run({ companyId: rawJob.companyId }, async () => {
-      const job = await JobPosting.findOne({ _id: jobId, 'candidates._id': candidateId }).select('title companyId candidates');
-      const candidate = job?.candidates.id(candidateId);
-      if (!candidate || !candidate.portalAccessTokenHash || !candidate.portalAccessTokenExpiresAt || candidate.portalAccessTokenExpiresAt <= new Date()) return null;
-      const expected = Buffer.from(candidate.portalAccessTokenHash, 'hex');
-      const actual = Buffer.from(hashPortalToken(token), 'hex');
-      if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
-
-      candidate.portalAccessTokenHash = '';
-      candidate.portalAccessTokenExpiresAt = null;
-      await job.save();
-      const sessionToken = jwt.sign({
-        tokenType: 'candidate_portal',
-        candidateId: String(candidate._id),
-        companyId: String(rawJob.companyId),
-        email: candidate.email.toLowerCase(),
-      }, config.jwt.accessSecret, { expiresIn: '2h' });
-      return { sessionToken };
-    });
+    return this.consumePortalAccess(rawJob.companyId, { jobId, candidateId }, hashPortalToken(token));
   }
 
   static async getCandidatePortalApplications(candidateContext) {
@@ -619,6 +637,46 @@ export class RecruitmentService {
     return jobs.flatMap((job) => (job.candidates || [])
       .filter((candidate) => candidate.email.toLowerCase() === candidateContext.email)
       .map((candidate) => safeCandidate(candidate, job)));
+  }
+
+  static async portalDrafts(context, jobId, candidateId, operation, value) {
+    const valid = id => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
+    if (!valid(jobId) || !valid(candidateId) || (operation === 'DELETE' && !valid(value)) ||
+        (operation === 'POST' && (typeof value !== 'string' || !value.trim() || value.length > 3000))) {
+      throw Object.assign(new Error('Bản nháp không hợp lệ'), { statusCode: 400 });
+    }
+    const filter = { _id: jobId, candidates: { $elemMatch: { _id: candidateId, email: context.email } } };
+    let query;
+    if (operation === 'POST') {
+      query = JobPosting.findOneAndUpdate(filter, { $push: {
+        'candidates.$.cvDrafts': { $each: [{ intro: value.trim(), savedAt: new Date() }], $slice: -10 },
+      } }, { new: true, runValidators: true });
+    } else if (operation === 'DELETE') {
+      query = JobPosting.findOneAndUpdate(filter, { $pull: { 'candidates.$.cvDrafts': { _id: value } } }, { new: true });
+    } else query = JobPosting.findOne(filter);
+    const job = await query.select('candidates._id candidates.cvDrafts').lean();
+    const row = job?.candidates.find(c => String(c._id) === candidateId);
+    if (!row) throw Object.assign(new Error('Không tìm thấy hồ sơ'), { statusCode: 404 });
+    return row.cvDrafts || [];
+  }
+
+  static async portalDecision(context, jobId, candidateId, decision) {
+    if (!['ACCEPT','DECLINE','DELETE_REQUEST'].includes(decision) ||
+        ![jobId,candidateId].every(id => /^[a-f0-9]{24}$/i.test(id))) {
+      throw Object.assign(new Error('Yêu cầu không hợp lệ'), { statusCode: 400 });
+    }
+    const deletion = decision === 'DELETE_REQUEST';
+    const filter = deletion ? { deletionRequestedAt: null } : { status: 'OFFER', offerReply: null };
+    const change = deletion ? { 'candidates.$.deletionRequestedAt': new Date() } : { 'candidates.$.offerReply': decision };
+    const updated = await JobPosting.findOneAndUpdate(
+      { _id: jobId, candidates: { $elemMatch: { _id: candidateId, email: context.email, ...filter } } },
+      { $set: change }, { new: true, runValidators: true });
+    if (!updated) throw Object.assign(new Error('Hồ sơ đã thay đổi. Hãy tải lại trang.'), { statusCode: 409 });
+    await AuditLog.create({ companyId: context.companyId, userId: null,
+      action: AUDIT_ACTIONS.CANDIDATE_PORTAL_PROFILE_UPDATE, details: { jobId, candidateId, decision } });
+    await notifyInterviewResponse({ companyId: context.companyId, jobId, candidateId, status: decision })
+      .catch(() => console.warn('Candidate decision notification unavailable'));
+    return safeCandidate(updated.candidates.id(candidateId), updated);
   }
 
   static async updateCandidatePortalProfile(candidateContext, jobId, candidateId, payload, requestMeta = {}) {
@@ -734,17 +792,22 @@ export class RecruitmentService {
    */
   static async createJobPosting(data) {
     const tenant = tenantStore.getStore();
-    let deptId = data.departmentId;
-    if (!deptId) {
-      const defaultDept = await Department.findOne({ companyId: tenant?.companyId });
-      deptId = defaultDept?._id;
+    const department = await Department.findOne({
+      companyId: tenant?.companyId,
+      ...(data.departmentId ? { _id: data.departmentId } : {}),
+    }).select('_id').lean();
+    if (!department) {
+      throw Object.assign(new Error('Phòng ban không tồn tại. Hãy tải lại danh sách phòng ban.'), { status: 400 });
     }
+    const deptId = department._id;
     const job = new JobPosting({
       ...data,
       departmentId: deptId,
       companyId: tenant?.companyId,
     });
-    return job.save();
+    await job.save();
+    if (job.status === 'OPEN') void notifyOpening(job).catch(() => console.warn('Job alert dispatch failed', job._id));
+    return job;
   }
 
   static async updateWorkDetails(jobId, details) {
@@ -767,8 +830,10 @@ export class RecruitmentService {
     const filter = tenant?.companyId ? { _id: jobId, companyId: tenant.companyId } : { _id: jobId };
     const job = await JobPosting.findOne(filter);
     if (!job) throw new Error('Tin tuyển dụng không tồn tại');
+    const wasClosed = job.status === 'CLOSED';
     job.status = status || (job.status === 'OPEN' ? 'CLOSED' : 'OPEN');
     await job.save();
+    if (wasClosed && job.status === 'OPEN') void notifyOpening(job).catch(() => console.warn('Job alert dispatch failed', job._id));
     return job;
   }
 
@@ -833,6 +898,7 @@ export class RecruitmentService {
         candidate.statusHistory.push({ status: 'SCREENED', changedAt: candidate.aiScreening.evaluatedAt });
       }
     }
+    if (previousStatus !== status) candidate.offerReply = undefined;
     candidate.status = status;
     if (status !== previousStatus) candidate.statusHistory.push({ status, changedAt: new Date() });
 
@@ -885,6 +951,7 @@ export class RecruitmentService {
 
     const safe = candidate.toObject();
     if (invitationSent !== undefined) safe.invitationSent = invitationSent;
+    delete safe.cvDrafts;
     delete safe.portalAccessTokenHash;
     delete safe.portalAccessTokenExpiresAt;
     return safe;

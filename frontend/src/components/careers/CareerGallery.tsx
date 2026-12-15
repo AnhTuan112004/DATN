@@ -1,3 +1,4 @@
+import { copyText } from '../common/usePublicLanguage';
 /**
  * [Tuyển dụng & Cổng công khai] Thư viện ảnh văn hóa & không gian doanh nghiệp kèm hộp thoại xem ảnh phóng lớn (Lightbox).
  */
@@ -18,14 +19,14 @@ function GalleryPhoto({ item, expanded = false, onRecover }: { item: CareersImag
   if (state === 'failed') return (
     <span className="grid min-h-44 place-content-center gap-2 px-4 text-center text-sm text-slate-200">
       <span>{item.altText}</span>
-      <span>Không tải được ảnh.</span>
+      <span>{copyText("Không tải được ảnh.","Could not load the photo.")}</span>
       {expanded && <button type="button" className="min-h-11 underline" onClick={event => {
         event.currentTarget.closest('dialog')?.querySelector('button')?.focus();
         setState('retry');
-      }}>Thử lại</button>}
+      }}>{copyText("Thử lại","Retry")}</button>}
     </span>
   );
-  return <img src={item.imageUrl} alt={item.altText} onError={() => setState('failed')}
+  return <img data-career-photo src={item.imageUrl} alt={item.altText} onError={() => setState('failed')}
     onLoad={() => { if (state === 'retry') onRecover?.(); }}
     loading={expanded ? 'eager' : 'lazy'} decoding="async"
     className={expanded ? 'max-h-[65svh] w-full object-contain' : 'aspect-[16/10] w-full object-cover'} />;
@@ -70,7 +71,7 @@ export function CareerGallery({ items }: { items: CareersImage[] }) {
         </figcaption>
       </figure>
     ))}
-    <dialog ref={dialog} aria-label="Xem ảnh lớn" onClose={() => setIndex(null)}
+    <dialog ref={dialog} aria-label={copyText("Xem ảnh lớn","Enlarge photo")} onClose={() => setIndex(null)}
       onKeyDown={event => {
         if (event.key === 'ArrowLeft') move(-1);
         if (event.key === 'ArrowRight') move(1);
@@ -79,18 +80,18 @@ export function CareerGallery({ items }: { items: CareersImage[] }) {
       {current && <div>
         <div className="flex items-center justify-between gap-3 px-4 py-2">
           <span className="text-sm font-medium text-slate-200">{current.title}</span>
-          <button type="button" aria-label="Đóng ảnh" className={control} onClick={() => dialog.current?.close()}><X size={20} /></button>
+          <button type="button" aria-label={copyText("Đóng ảnh","Close photo")} className={control} onClick={() => dialog.current?.close()}><X size={20} /></button>
         </div>
         <GalleryPhoto key={current.imageUrl} item={current} expanded onRecover={() =>
           setRetries(counts => ({ ...counts, [current.imageUrl]: (counts[current.imageUrl] || 0) + 1 }))
         } />
         <div className="flex items-center gap-3 p-4">
-          {items.length > 1 && <button type="button" aria-label="Ảnh trước" className={control} onClick={() => move(-1)}><ArrowLeft size={20} /></button>}
+          {items.length > 1 && <button type="button" aria-label={copyText("Ảnh trước","Previous photo")} className={control} onClick={() => move(-1)}><ArrowLeft size={20} /></button>}
           <div role="status" aria-atomic="true" className="min-w-0 flex-1 text-center">
             <p className="text-xs tabular-nums text-slate-300">{(index ?? 0) + 1} / {items.length}</p>
             <p className="mt-1 text-sm font-semibold [overflow-wrap:anywhere]">{current.title}</p>
           </div>
-          {items.length > 1 && <button type="button" aria-label="Ảnh tiếp theo" className={control} onClick={() => move(1)}><ArrowRight size={20} /></button>}
+          {items.length > 1 && <button type="button" aria-label={copyText("Ảnh tiếp theo","Next photo")} className={control} onClick={() => move(1)}><ArrowRight size={20} /></button>}
         </div>
       </div>}
     </dialog>

@@ -80,14 +80,7 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const { data } = await axios.post<RefreshResponse>(
-          '/api/auth/refresh',
-          {},
-          { withCredentials: true }
-        );
-
-        const newAccessToken = data.data.accessToken;
-        setAccessToken(newAccessToken);
+        const newAccessToken = await authApi.refresh();
 
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
@@ -112,21 +105,26 @@ apiClient.interceptors.response.use(
   }
 );
 
-// Auth API Calls
+// Share rotation across StrictMode mounts and interceptor retries.
+let pendingRefresh: Promise<string> | undefined;
+
 export const authApi = {
-  login: async (email: string, password: string): Promise<AuthResponse> => {
-    const res = await apiClient.post<AuthResponse>('/auth/login', { email, password });
+  login: async (email: string, password: string, factorCode?: string): Promise<AuthResponse> => {
+    const res = await apiClient.post<AuthResponse>('/auth/login', { email, password, factorCode });
     if (res.data?.data?.accessToken) {
       setAccessToken(res.data.data.accessToken);
     }
     return res.data;
   },
 
-  refresh: async (): Promise<string> => {
-    const res = await axios.post<RefreshResponse>('/api/auth/refresh', {}, { withCredentials: true });
-    const newToken = res.data.data.accessToken;
-    setAccessToken(newToken);
-    return newToken;
+  refresh: (): Promise<string> => {
+    pendingRefresh ??= axios.post<RefreshResponse>('/api/auth/refresh', {}, { withCredentials: true })
+      .then(({ data }) => {
+        setAccessToken(data.data.accessToken);
+        return data.data.accessToken;
+      })
+      .finally(() => { pendingRefresh = undefined; });
+    return pendingRefresh;
   },
 
   getMe: async (): Promise<{ success: boolean; data: User }> => {
@@ -150,8 +148,8 @@ export const authApi = {
     return res.data;
   },
 
-  forgotPassword: async (email: string): Promise<{ success: boolean; message: string; debugOtp?: string }> => {
-    const res = await apiClient.post<{ success: boolean; message: string; debugOtp?: string }>('/auth/forgot-password', {
+  forgotPassword: async (email: string): Promise<{ success: boolean; message: string }> => {
+    const res = await apiClient.post<{ success: boolean; message: string }>('/auth/forgot-password', {
       email,
     });
     return res.data;

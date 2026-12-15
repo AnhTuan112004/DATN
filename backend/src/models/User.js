@@ -37,6 +37,7 @@ const SalaryConfigSchema = new Schema({
 }, { _id: false });
 
 const RefreshTokenSchema = new Schema({
+  pushDevice: { type: new Schema({ endpoint: String, keys: { auth: String, p256dh: String } }, { _id: false }) },
   token: { type: String, required: true },
   family: { type: String, required: true }, // Family ID để phát hiện Token Reuse
   deviceId: { type: String, default: 'web' },
@@ -59,6 +60,7 @@ const RoleProposalSchema = new Schema({
 }, { _id: false });
 
 const PasswordResetSchema = new Schema({
+  linkHash: String,
   otpHash: { type: String, required: true },
   expiresAt: { type: Date, required: true },
 }, { _id: false });
@@ -98,6 +100,14 @@ const UserSchema = new Schema({
   leaveBalance: { type: LeaveBalanceSchema, default: () => ({}) },
   salaryConfig: { type: SalaryConfigSchema, default: () => ({}), select: false },
   refreshTokens: { type: [RefreshTokenSchema], default: [], select: false },
+  factor: {
+    type: new Schema({ cipher: String, step: Number, recovery: [String] }, { _id: false }),
+    default: undefined, select: false,
+  },
+  passkeys: {
+    type: [new Schema({ credential: String, key: String, counter: Number }, { _id: false })],
+    select: false, default: undefined,
+  },
   passwordReset: { type: PasswordResetSchema, default: null, select: false },
   workspacePreferences: { type: WorkspacePreferencesSchema, default: () => ({}), select: false },
   completedLearningItems: { type: [String], default: [], select: false },

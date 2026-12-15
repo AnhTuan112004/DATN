@@ -107,6 +107,7 @@ export const RecruitmentPage: React.FC = () => {
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
   const [loading, setLoading] = useState(true);
+  const [departmentError, setDepartmentError] = useState(false);
   const [departments, setDepartments] = useState<DepartmentItem[]>([]);
 
   // Modal Chi tiết & Đánh giá ứng viên
@@ -138,6 +139,9 @@ export const RecruitmentPage: React.FC = () => {
   // Modal Thêm ứng viên nội bộ
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [showScoring, setShowScoring] = useState(false);
+  const [skillFilter, setSkillFilter] = useState('');
+  const visibleCandidates = (selectedJob?.candidates || []).filter(c=>!skillFilter.trim() ||
+    c.skills?.some(skill=>skill.toLowerCase().includes(skillFilter.trim().toLowerCase())));
   const [candidateViewMode, setCandidateViewMode] = useState<'table' | 'kanban' | 'interviews'>('kanban');
   const [applyTargetJobId, setApplyTargetJobId] = useState('');
   const [applicantName, setApplicantName] = useState('');
@@ -204,12 +208,10 @@ export const RecruitmentPage: React.FC = () => {
         departmentsApi.getAllDepartments().catch(() => ({ success: false, data: [] })),
       ]);
       if (request !== jobRequest.current) return;
-      if (resDepts?.success && resDepts.data?.length) {
-        setDepartments(resDepts.data);
-        if (!newJobDeptId) {
-          setNewJobDeptId(resDepts.data[0]._id);
-        }
-      }
+      const available = resDepts.success ? resDepts.data : [];
+      setDepartmentError(!resDepts.success);
+      setDepartments(available);
+      setNewJobDeptId(current => available.some(dept => dept._id === current) ? current : '');
       if (target) {
         const opening = resJobs?.success && resJobs.data?.find(job => job._id === target.jobId);
         const applicant = opening && opening.candidates?.find(candidate => candidate._id === target.candidateId);
@@ -224,7 +226,10 @@ export const RecruitmentPage: React.FC = () => {
       }
       if (resJobs?.success && resJobs.data?.length) {
         setJobs(resJobs.data);
-        if (!selectedJob) {
+        if (location.state?.skill && !selectedJob) {
+          const skill = String(location.state.skill).toLowerCase();
+          setSelectedJob(resJobs.data.find(j=>j.candidates?.some(c=>c.skills?.some(s=>s.toLowerCase().includes(skill)))) || resJobs.data[0]);
+        } else if (!selectedJob) {
           setSelectedJob(resJobs.data[0]);
         } else {
           const updatedSelected = resJobs.data.find((j: JobPosting) => j._id === selectedJob._id);
@@ -329,6 +334,8 @@ export const RecruitmentPage: React.FC = () => {
   }, [activeCandidate?._id, interviewCandidate?._id, previewCvCandidate?._id]);
 
   useEffect(() => {
+    setSkillFilter(location.state?.skill || '');
+    if(location.state?.agenda) setCandidateViewMode('interviews');
     void fetchJobs(location.state?.interview);
     return () => { jobRequest.current++; };
   }, [location.key]);
@@ -510,14 +517,15 @@ export const RecruitmentPage: React.FC = () => {
 
   const handleCreateNewJob = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newJobTitle.trim()) return;
+    if (!newJobTitle.trim() || !newJobDeptId || isCreatingJob) return;
+    if (newJobMinSalary < 0 || newJobMaxSalary < newJobMinSalary) return;
     setIsCreatingJob(true);
     try {
       const skillsArr = newJobSkills.split(',').map((s) => s.trim()).filter(Boolean);
       await recruitmentApi.createJob({
         title: newJobTitle.trim(),
         workDetails: newWorkDetails,
-        departmentId: newJobDeptId || (departments.length ? departments[0]._id : undefined),
+        departmentId: newJobDeptId,
         jobDescription: newJobDesc.trim() || 'Tuyển dụng nhân sự cho dự án mới.',
         requirements: {
           skills: skillsArr.length ? skillsArr : ['Chuyên môn'],
@@ -777,7 +785,7 @@ export const RecruitmentPage: React.FC = () => {
               <div className="p-4 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-black text-fg uppercase tracking-wider font-display">
-                    Danh sách ứng viên ({selectedJob.candidates?.length || 0})
+                    Danh sách ứng viên ({visibleCandidates.length})
                   </h3>
                   <div className="flex items-center gap-3">
                     <div className="inline-flex items-center p-0.5 rounded-xl bg-surface-2 border border-line">
@@ -822,11 +830,14 @@ export const RecruitmentPage: React.FC = () => {
                   </div>
                 </div>
 
-                {selectedJob.candidates?.length ? (
-                  candidateViewMode === 'interviews' ? <InterviewAgenda candidates={selectedJob.candidates || []} onSelect={setActiveCandidate} /> : <>
+                <label className="mb-4 block text-sm">Lọc theo kỹ năng trong vị trí này
+                  <input className="app-input ml-2 max-w-full" placeholder="Ví dụ · React" value={skillFilter} onChange={e=>setSkillFilter(e.target.value)}/>
+                </label>
+                {visibleCandidates.length ? (
+                  candidateViewMode === 'interviews' ? <InterviewAgenda candidates={visibleCandidates} onSelect={setActiveCandidate} /> : <>
                     {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
                     <div className="space-y-3 sm:hidden">
-                      {selectedJob.candidates.map((cand) => {
+                      {visibleCandidates.map((cand) => {
                         const passingScore = selectedJob.requirements?.passingScore || 70;
                         const score = hasMatchScore(cand.aiScore) ? cand.aiScore : null;
                         const hasScore = score !== null;
@@ -927,7 +938,7 @@ export const RecruitmentPage: React.FC = () => {
                           { key: 'INTERVIEW', title: 'Phỏng vấn', dot: 'bg-amber-500', tone: 'text-amber-600 dark:text-amber-400' },
                           { key: 'OFFER', title: 'Đã tuyển', dot: 'bg-emerald-500', tone: 'text-emerald-600 dark:text-emerald-400' },
                         ].map((col) => {
-                          const colItems = (selectedJob.candidates || []).filter((c) => c.status === col.key);
+                          const colItems = (visibleCandidates).filter((c) => c.status === col.key);
                           return (
                             <div key={col.key} className="rounded-2xl border border-line bg-surface-2/60 p-3.5 space-y-3 min-h-[280px]">
                               <div className="flex items-center justify-between px-1">
@@ -1042,7 +1053,7 @@ export const RecruitmentPage: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody className="divide-y-2 divide-line bg-surface">
-                          {selectedJob.candidates.map((cand) => {
+                          {visibleCandidates.map((cand) => {
                             const passingScore = selectedJob.requirements?.passingScore || 70;
                             const score = hasMatchScore(cand.aiScore) ? cand.aiScore : null;
                             const hasScore = score !== null;
@@ -1397,6 +1408,8 @@ export const RecruitmentPage: React.FC = () => {
             <div className="px-6 py-4 border-b border-line bg-surface flex items-center justify-between">
               <div>
                 <h3 id="candidate-review-title" className="text-base font-black text-fg font-display">{activeCandidate.fullName}</h3>
+                {activeCandidate.offerReply && <p>{activeCandidate.offerReply === 'ACCEPT' ? 'Đã nhận lời mời' : 'Đã từ chối lời mời'}</p>}
+                {activeCandidate.deletionRequestedAt && <p className="font-semibold text-status-rose">Yêu cầu xóa dữ liệu · {new Date(activeCandidate.deletionRequestedAt).toLocaleDateString('vi-VN')}</p>}
                 <div className="text-xs text-muted font-medium mt-0.5">{activeCandidate.email} • {activeCandidate.phone || 'Chưa có SĐT'}</div>
               </div>
               <button type="button" aria-label="Đóng chi tiết ứng viên" onClick={() => setActiveCandidate(null)} className="p-1.5 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm">
@@ -1737,6 +1750,7 @@ export const RecruitmentPage: React.FC = () => {
                   onChange={(e) => setNewJobDeptId(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface-2 text-fg focus:outline-none focus:border-accent font-bold shadow-sm cursor-pointer"
                 >
+                  <option value="">{departmentError ? 'Không tải được phòng ban. Hãy tải lại trang.' : departments.length ? 'Chọn phòng ban' : 'Hãy tạo phòng ban trước khi đăng tin'}</option>
                   {departments.length > 0 ? (
                     departments.map((dept) => (
                       <option key={dept._id} value={dept._id}>
@@ -1744,7 +1758,7 @@ export const RecruitmentPage: React.FC = () => {
                       </option>
                     ))
                   ) : (
-                    <option value="">Đang tải danh sách phòng ban...</option>
+                    null
                   )}
                 </select>
               </div>
@@ -1804,6 +1818,7 @@ export const RecruitmentPage: React.FC = () => {
                   <input
                     type="number"
                     step="1000000"
+                    min={0}
                     value={newJobMinSalary}
                     onChange={(e) => setNewJobMinSalary(parseInt(e.target.value) || 0)}
                     className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-sm"
@@ -1814,6 +1829,7 @@ export const RecruitmentPage: React.FC = () => {
                   <input
                     type="number"
                     step="1000000"
+                    min={newJobMinSalary}
                     value={newJobMaxSalary}
                     onChange={(e) => setNewJobMaxSalary(parseInt(e.target.value) || 0)}
                     className="w-full px-3.5 py-2 rounded-xl border border-line bg-surface-2 text-fg font-mono focus:outline-none focus:border-accent shadow-sm"
@@ -1821,6 +1837,7 @@ export const RecruitmentPage: React.FC = () => {
                 </div>
               </div>
 
+              {(newJobMinSalary < 0 || newJobMaxSalary < newJobMinSalary) && <p role="alert" className="text-sm text-rose-600">Lương tối thiểu phải từ 0 đồng và không vượt quá lương tối đa.</p>}
               <div className="flex justify-end gap-2.5 pt-3 border-t border-line">
                 <button
                   type="button"
@@ -1831,7 +1848,7 @@ export const RecruitmentPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isCreatingJob}
+                  disabled={isCreatingJob || !newJobDeptId || newJobMinSalary < 0 || newJobMaxSalary < newJobMinSalary}
                   className="px-6 py-2.5 rounded-xl bg-primary text-white font-black border border-line shadow-sm uppercase tracking-wider disabled:opacity-50 transition cursor-pointer"
                 >
                   {isCreatingJob ? 'Đang tạo…' : 'Tạo vị trí tuyển dụng'}
@@ -1996,7 +2013,15 @@ const InterviewAgenda: React.FC<{ candidates: Candidate[]; onSelect: (candidate:
   const today = new Date();
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(() => localDateValue(today));
-  const [view, setView] = useState<'month' | 'agenda'>('month');
+  const [view, setView] = useState<'month' | 'agenda' | 'week'>('month');
+  const weekOf = new Date(selectedDate+'T12:00:00');
+  weekOf.setDate(weekOf.getDate() - (weekOf.getDay()+6)%7);
+  const weekDays = Array.from({length:7},(_,index)=>new Date(weekOf.getFullYear(),weekOf.getMonth(),weekOf.getDate()+index));
+  const shiftWeek=(offset:number)=>{
+    const day=new Date(weekOf.getFullYear(),weekOf.getMonth(),weekOf.getDate()+offset*7);
+    setSelectedDate(localDateValue(day));
+    setVisibleMonth(new Date(day.getFullYear(),day.getMonth(),1));
+  };
   const byDate = new Map<string, ScheduledCandidate[]>();
   scheduled.forEach((candidate) => {
     const key = candidate.interviewDetails!.interviewDate.slice(0, 10);
@@ -2022,8 +2047,23 @@ const InterviewAgenda: React.FC<{ candidates: Candidate[]; onSelect: (candidate:
   };
 
   return <section aria-labelledby="interview-agenda-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
-    <div className="flex flex-wrap items-end justify-between gap-3"><div><h4 id="interview-agenda-title" className="text-lg font-semibold">Interview Hub</h4><p className="mt-1 text-sm text-muted">Lịch lấy từ các hồ sơ đã được lên lịch, sắp xếp theo ngày và giờ.</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">{scheduled.length} lịch</span><div className="flex rounded-xl border border-line p-1" role="group" aria-label="Kiểu xem lịch phỏng vấn"><button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')} className={`grid h-9 w-9 place-items-center rounded-lg ${view === 'month' ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'}`} aria-label="Xem lịch tháng"><CalendarDays size={16} /></button><button type="button" aria-pressed={view === 'agenda'} onClick={() => setView('agenda')} className={`grid h-9 w-9 place-items-center rounded-lg ${view === 'agenda' ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'}`} aria-label="Xem danh sách lịch"><List size={16} /></button></div></div></div>
-    {scheduled.length ? view === 'month' ? <div className="mt-5">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h4 id="interview-agenda-title" className="text-lg font-semibold">Interview Hub</h4><p className="mt-1 text-sm text-muted">Lịch lấy từ các hồ sơ đã được lên lịch, sắp xếp theo ngày và giờ.</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">{scheduled.length} lịch</span><div className="flex rounded-xl border border-line p-1" role="group" aria-label="Kiểu xem lịch phỏng vấn">
+      <button type="button" aria-label="Xem lịch tuần" className="rounded-lg px-2 text-sm aria-pressed:bg-primary aria-pressed:text-[var(--on-primary)]" aria-pressed={view==='week'} onClick={()=>setView('week')}>Tuần</button><button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')} className={`grid h-9 w-9 place-items-center rounded-lg ${view === 'month' ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'}`} aria-label="Xem lịch tháng"><CalendarDays size={16} /></button><button type="button" aria-pressed={view === 'agenda'} onClick={() => setView('agenda')} className={`grid h-9 w-9 place-items-center rounded-lg ${view === 'agenda' ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'}`} aria-label="Xem danh sách lịch"><List size={16} /></button></div></div></div>
+    {scheduled.length ? view === 'week' ? <div className="mt-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <button className="min-h-11 px-2" onClick={()=>shiftWeek(-1)}>← Tuần trước</button>
+        <strong>{weekDays[0].toLocaleDateString('vi-VN')} – {weekDays[6].toLocaleDateString('vi-VN')}</strong>
+        <button className="min-h-11 px-2" onClick={()=>shiftWeek(1)}>Tuần sau →</button>
+      </div>
+      {weekDays.map(day=>{
+        const date=localDateValue(day);
+        const entries=byDate.get(date)||[];
+        return <section key={date} className="grid gap-3 border-t border-line py-4 sm:grid-cols-[8rem_1fr]">
+          <h5 className="text-sm font-semibold">{day.toLocaleDateString('vi-VN',{weekday:'short',day:'numeric',month:'numeric'})}</h5>
+          <div className="grid min-w-0 gap-2 lg:grid-cols-2">{entries.length?entries.map(renderInterviewCard):<p className="text-sm text-muted">Trống</p>}</div>
+        </section>;
+      })}
+    </div> : view === 'month' ? <div className="mt-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-1"><button type="button" onClick={() => setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="Tháng trước" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-surface-2"><ChevronRight className="rotate-180" size={17} /></button><h5 className="min-w-36 text-center text-sm font-semibold capitalize">{visibleMonth.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}</h5><button type="button" onClick={() => setVisibleMonth((month) => new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Tháng sau" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-surface-2"><ChevronRight size={17} /></button></div><button type="button" onClick={() => { const now = new Date(); setVisibleMonth(new Date(now.getFullYear(), now.getMonth(), 1)); setSelectedDate(localDateValue(now)); }} className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold hover:bg-surface-2">Hôm nay</button></div>
       <div className="grid grid-cols-7 border-l border-t border-line" aria-label="Lịch phỏng vấn theo tháng">
         {dayNames.map((day) => <div key={day} className="border-b border-r border-line bg-surface-2 px-1 py-2 text-center text-[10px] font-semibold text-muted sm:text-xs">{day}</div>)}

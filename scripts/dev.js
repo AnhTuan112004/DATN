@@ -1,5 +1,7 @@
 import { spawn, execSync } from 'node:child_process';
 import path from 'node:path';
+import { createServer } from 'node:net';
+import { parse } from 'dotenv';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -8,6 +10,28 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
 const isWin = process.platform === 'win32';
+const envFile = path.join(rootDir, 'backend', '.env');
+const backendEnv = fs.existsSync(envFile) ? parse(fs.readFileSync(envFile)) : {};
+const backendPort = parseInt(process.env.PORT ?? backendEnv.PORT, 10) || 5000;
+
+// Check both listeners before launching either watcher.
+async function checkPort(port, host) {
+  const probe = createServer();
+  await new Promise((resolve, reject) => {
+    probe.once('error', reject);
+    probe.listen({ port, host }, () => probe.close(resolve));
+  });
+}
+
+try {
+  await checkPort(backendPort);
+  await checkPort(5173, 'localhost');
+} catch (error) {
+  if (error.code !== 'EADDRINUSE') throw error;
+  console.error(`Cổng ${error.port} đang được sử dụng. Không khởi chạy thêm phiên PeopleInsight AI.`);
+  console.error(`Kiểm tra http://localhost:${backendPort}/health và http://localhost:5173 hoặc dừng phiên cũ bằng Ctrl+C.`);
+  process.exit(1);
+}
 
 // Định vị trực tiếp binary Node của nodemon và vite để chạy trực tiếp không qua batch file cmd
 const nodemonBin = [
@@ -22,7 +46,7 @@ const viteBin = [
 
 console.log('\x1b[36m%s\x1b[0m', '====================================================================');
 console.log('\x1b[1m\x1b[32m%s\x1b[0m', '  🚀 PEOPLEINSIGHT AI — DEV SERVER (FULL-STACK)');
-console.log('\x1b[36m%s\x1b[0m', '  📦 Backend:  http://localhost:5000  (Express & Nodemon)');
+console.log('\x1b[36m%s\x1b[0m', `  📦 Backend:  http://localhost:${backendPort}  (Express & Nodemon)`);
 console.log('\x1b[36m%s\x1b[0m', '  💻 Frontend: http://localhost:5173  (React 19 & Vite HMR)');
 console.log('\x1b[33m%s\x1b[0m', '  🛑 Bấm Ctrl + C để dừng tức thì toàn bộ dịch vụ (Không hỏi xác nhận).');
 console.log('\x1b[36m%s\x1b[0m', '====================================================================\n');
@@ -74,7 +98,7 @@ startFrontend();
 function cleanup() {
   if (isCleaningUp) return;
   isCleaningUp = true;
-  console.log('\n\x1b[32m%s\x1b[0m', '✅ Đã dừng toàn bộ dịch vụ và giải phóng cổng 5000 & 5173 thành công.');
+  console.log('\n\x1b[32m%s\x1b[0m', 'Đang dừng các dịch vụ của phiên này…');
 
   if (isWin) {
     try {

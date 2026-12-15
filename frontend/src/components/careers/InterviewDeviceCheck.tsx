@@ -1,3 +1,4 @@
+import { copyText } from '../common/usePublicLanguage';
 /**
  * [Tuyển dụng & Cổng công khai] Công cụ kiểm tra camera và micro cho ứng viên trên Candidate Portal trước buổi phỏng vấn trực tuyến.
  */
@@ -51,7 +52,7 @@ export const InterviewDeviceCheck: React.FC = () => {
   const startCamera = async () => {
     setCameraError('');
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError('Trình duyệt hoặc kết nối hiện tại không hỗ trợ kiểm tra camera.');
+      setCameraError(copyText("Trình duyệt hoặc kết nối hiện tại không hỗ trợ kiểm tra camera.","Camera access is unavailable in this browser or connection."));
       return;
     }
     try {
@@ -62,14 +63,14 @@ export const InterviewDeviceCheck: React.FC = () => {
       }
       setCameraStream(stream);
     } catch {
-      if (isMountedRef.current) setCameraError('Chưa thể mở camera. Hãy kiểm tra quyền trình duyệt hoặc thiết bị.');
+      if (isMountedRef.current) setCameraError(copyText("Chưa thể mở camera. Hãy kiểm tra quyền trình duyệt hoặc thiết bị.","Check camera permissions and try again."));
     }
   };
 
   const startMicrophone = async () => {
     setMicrophoneError('');
     if (!navigator.mediaDevices?.getUserMedia) {
-      setMicrophoneError('Trình duyệt hoặc kết nối hiện tại không hỗ trợ kiểm tra microphone.');
+      setMicrophoneError(copyText("Trình duyệt hoặc kết nối hiện tại không hỗ trợ kiểm tra microphone.","Microphone access is unavailable in this browser or connection."));
       return;
     }
     try {
@@ -96,17 +97,17 @@ export const InterviewDeviceCheck: React.FC = () => {
       sample();
     } catch {
       if (isMountedRef.current) {
-        setMicrophoneError('Chưa thể mở microphone. Hãy kiểm tra quyền trình duyệt hoặc thiết bị.');
+        setMicrophoneError(copyText("Chưa thể mở microphone. Hãy kiểm tra quyền trình duyệt hoặc thiết bị.","Check microphone permissions and try again."));
         stopMicrophone();
       }
     }
   };
 
   return <section aria-labelledby="interview-device-check-title" className="mt-5 rounded-xl border border-line bg-surface p-4">
-    <div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Camera size={17} /></span><div><h3 id="interview-device-check-title" className="text-sm font-semibold">Chuẩn bị thiết bị</h3><p className="mt-1 text-xs leading-5 text-muted">Chỉ kiểm tra khi bạn bấm nút. Hình và âm thanh chỉ xử lý trên thiết bị, không ghi hoặc gửi đi.</p></div></div>
+    <div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Camera size={17} /></span><div><h3 id="interview-device-check-title" className="text-sm font-semibold">{copyText("Chuẩn bị thiết bị","Device check")}</h3><p className="mt-1 text-xs leading-5 text-muted">{copyText("Chỉ kiểm tra khi bạn bấm nút. Hình và âm thanh chỉ xử lý trên thiết bị, không ghi hoặc gửi đi.","Checks start only when requested. Audio and video stay on your device and are not recorded.")}</p></div></div>
     <div className="mt-4 grid gap-4 sm:grid-cols-2">
-      <div className="min-w-0 rounded-lg bg-bg p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-2 text-sm font-medium"><Camera size={15} /> Camera</p>{cameraStream ? <button type="button" onClick={stopCamera} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold"><Square size={12} /> Dừng</button> : <button type="button" onClick={() => void startCamera()} className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white">Kiểm tra camera</button>}</div>{cameraStream && <video ref={videoRef} autoPlay muted playsInline aria-label="Xem trước camera trên thiết bị" className="mt-3 max-h-40 w-full rounded-lg bg-black object-cover" />}{cameraError && <p role="alert" className="mt-2 text-xs text-rose-700">{cameraError}</p>}</div>
-      <div className="min-w-0 rounded-lg bg-bg p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-2 text-sm font-medium"><Mic size={15} /> Microphone</p>{microphoneRunning ? <button type="button" onClick={stopMicrophone} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold"><Square size={12} /> Dừng kiểm tra</button> : <button type="button" onClick={() => void startMicrophone()} className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white">Kiểm tra microphone</button>}</div>{microphoneRunning && <div className="mt-3"><label htmlFor="microphone-level" className="text-xs text-muted">Mức âm thanh đầu vào</label><progress id="microphone-level" aria-label="Mức âm thanh đầu vào" max={100} value={microphoneLevel} className="mt-1 block h-2 w-full accent-emerald-600" /><p role="status" className="mt-1 text-xs text-muted">{microphoneLevel > 5 ? 'Microphone đang nhận âm thanh.' : 'Hãy nói thử để kiểm tra.'}</p></div>}{microphoneError && <p role="alert" className="mt-2 text-xs text-rose-700">{microphoneError}</p>}</div>
+      <div className="min-w-0 rounded-lg bg-bg p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-2 text-sm font-medium"><Camera size={15} /> Camera</p>{cameraStream ? <button type="button" onClick={stopCamera} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold"><Square size={12} /> {copyText("Dừng","Stop")}</button> : <button type="button" onClick={() => void startCamera()} className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white">{copyText("Kiểm tra camera","Test camera")}</button>}</div>{cameraStream && <video ref={videoRef} autoPlay muted playsInline aria-label={copyText("Xem trước camera trên thiết bị","Camera preview")} className="mt-3 max-h-40 w-full rounded-lg bg-black object-cover" />}{cameraError && <p role="alert" className="mt-2 text-xs text-rose-700">{cameraError}</p>}</div>
+      <div className="min-w-0 rounded-lg bg-bg p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-2 text-sm font-medium"><Mic size={15} /> Microphone</p>{microphoneRunning ? <button type="button" onClick={stopMicrophone} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold"><Square size={12} /> {copyText("Dừng kiểm tra","Stop test")}</button> : <button type="button" onClick={() => void startMicrophone()} className="min-h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-white">{copyText("Kiểm tra microphone","Test microphone")}</button>}</div>{microphoneRunning && <div className="mt-3"><label htmlFor="microphone-level" className="text-xs text-muted">{copyText("Mức âm thanh đầu vào","Input level")}</label><progress id="microphone-level" aria-label={copyText("Mức âm thanh đầu vào","Input level")} max={100} value={microphoneLevel} className="mt-1 block h-2 w-full accent-emerald-600" /><p role="status" className="mt-1 text-xs text-muted">{microphoneLevel > 5 ? copyText("Microphone đang nhận âm thanh.","Microphone detects sound") : copyText("Hãy nói thử để kiểm tra.","Speak to test your microphone")}</p></div>}{microphoneError && <p role="alert" className="mt-2 text-xs text-rose-700">{microphoneError}</p>}</div>
     </div>
   </section>;
 };

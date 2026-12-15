@@ -3,7 +3,7 @@
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as faceapi from '@vladmandic/face-api';
+const loadFaceApi = () => import('@vladmandic/face-api');
 import axios from 'axios';
 import {
   AlertTriangle,
@@ -43,10 +43,11 @@ export const KioskPage: React.FC = () => {
 
   // Kiosk Device Configuration
   const [kioskToken, setKioskToken] = useState<string>(
-    localStorage.getItem('kiosk_token') || 'kiosk_defense_gate_token'
+    localStorage.getItem('kiosk_token') || ''
   );
   const [activeLocation, setActiveLocation] = useState<{ locationId: string; name: string } | null>(null);
-  const [isConnected, setIsConnected] = useState<boolean>(true);
+  const [connection, setConnection] = useState<'checking' | 'online' | 'denied' | 'offline'>('checking');
+  const isConnected = connection === 'online';
   const [currentTime, setCurrentTime] = useState<string>('');
   const [currentDate, setCurrentDate] = useState<string>('');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -170,27 +171,36 @@ export const KioskPage: React.FC = () => {
   }, []);
 
   // 1.5. Đồng bộ thông tin Kiosk & Địa điểm hiện tại từ máy chủ
-  const fetchKioskInfo = useCallback(async () => {
-    try {
-      const res = await axios.get('/api/kiosk/info', {
-        headers: { 'x-kiosk-token': kioskToken },
-      });
-      if (res.data.success && res.data.data) {
-        if (res.data.data.activeLocation) {
-          setActiveLocation(res.data.data.activeLocation);
-        }
-        setIsConnected(true);
-      }
-    } catch (err: any) {
-      console.warn('Lỗi lấy thông tin Kiosk:', err.message);
-    }
-  }, [kioskToken]);
-
   useEffect(() => {
-    fetchKioskInfo();
+    setActiveLocation(null);
+    setConnection('checking');
+    if (!kioskToken) return;
+    const controller = new AbortController();
+    const fetchKioskInfo = async () => {
+      try {
+        const { data } = await axios.get('/api/kiosk/info', {
+          headers: { 'x-kiosk-token': kioskToken },
+          signal: controller.signal,
+          timeout: 10000,
+        });
+        if (controller.signal.aborted) return;
+        if (!data.success || !data.data) throw new Error('Invalid kiosk response');
+        setActiveLocation(data.data.activeLocation ?? null);
+        setConnection('online');
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+        setActiveLocation(null);
+        setConnection(status === 401 || status === 403 ? 'denied' : 'offline');
+      }
+    };
+    void fetchKioskInfo();
     const timer = setInterval(fetchKioskInfo, 20000);
-    return () => clearInterval(timer);
-  }, [fetchKioskInfo]);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [kioskToken]);
 
   // Fullscreen Listener
   useEffect(() => {
@@ -233,6 +243,7 @@ export const KioskPage: React.FC = () => {
       try {
         setStatusMessage('Đang nạp mô hình nhận diện khuôn mặt...');
         const MODEL_URL = '/models';
+        const faceapi = await loadFaceApi();
         await Promise.all([
           faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
           faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -349,7 +360,7 @@ export const KioskPage: React.FC = () => {
   // 5. Hàm Chấm công Trực tiếp theo Khuôn mặt (Tự động nhận diện khi người đứng trước cam)
   const performDirectCheckIn = useCallback(
     async (descriptor: Float32Array) => {
-      if (isVerifying || attendanceResult || checkInError) return;
+      if (!isConnected || isVerifying || attendanceResult || checkInError) return;
 
       try {
         setIsVerifying(true);
@@ -378,7 +389,6 @@ export const KioskPage: React.FC = () => {
           emptyFrames.current = 0;
           setWaitingForExit(true);
           setAttendanceResult(result);
-          setIsConnected(true);
           setStatusMessage(
             `Nhận diện thành công: ${result.employee.fullName} (${
               result.actionType === 'CHECK_IN' ? 'VÀO CA' : 'TAN CA'
@@ -435,7 +445,7 @@ export const KioskPage: React.FC = () => {
         }, 3000);
       }
     },
-    [isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode]
+    [isConnected, isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode]
   );
 
   // 6. Vòng lặp Detection Frame liên tục trên Camera
@@ -449,6 +459,7 @@ export const KioskPage: React.FC = () => {
       const canvas = canvasRef.current;
 
       if (video && canvas && video.readyState === 4) {
+        const faceapi = await loadFaceApi();
         const detections = await faceapi
           .detectAllFaces(video, new faceapi.SsdMobilenetv1Options({ minConfidence }))
           .withFaceLandmarks()
@@ -542,12 +553,12 @@ export const KioskPage: React.FC = () => {
             <div className="hidden sm:flex text-[11px] text-slate-400 items-center gap-2">
               <span className="flex items-center gap-1.5 text-teal-300 font-medium truncate">
                 <Building2 className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                <span className="truncate">{activeLocation ? activeLocation.name : 'Văn phòng chính'}</span>
+                <span className="truncate">{activeLocation?.name ?? (isConnected ? 'Văn phòng chính' : 'Kiosk')}</span>
               </span>
               <span className="text-slate-600">•</span>
-              <span className="flex items-center gap-1 text-emerald-400 font-medium shrink-0">
+              <span role="status" className={isConnected ? "flex items-center gap-1 text-emerald-400" : "flex items-center gap-1 text-amber-300"}>
                 <Radio className="w-3 h-3 animate-pulse" />
-                {isConnected ? 'Máy chủ trực tuyến' : 'Ngoại tuyến'}
+                {!kioskToken ? 'Cài đặt cam để nhập mã Kiosk' : isConnected ? 'Máy chủ trực tuyến' : connection === 'denied' ? 'Mã Kiosk bị từ chối' : connection === 'checking' ? 'Đang kết nối' : 'Ngoại tuyến'}
               </span>
             </div>
           </div>

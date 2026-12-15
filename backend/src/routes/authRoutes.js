@@ -1,6 +1,8 @@
+import security from './securityRoutes.js';
 /**
  * [Xác thực & Phiên] Định tuyến API đăng nhập, làm mới token (Rotation), đăng xuất, đổi mật khẩu và quên mật khẩu.
  */
+import deviceAuth from './deviceAuth.js';
 import { Router } from 'express';
 import * as authController from '../controllers/authController.js';
 import { authenticate, optionalAuthenticate } from '../middleware/auth.js';
@@ -8,6 +10,8 @@ import { authenticate, optionalAuthenticate } from '../middleware/auth.js';
 import { authLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
+router.use('/security', security);
+router.use('/device', deviceAuth);
 
 // Endpoint công khai có giới hạn chống Brute-force (tối đa 5 lần / 15 phút)
 router.post('/login', authLimiter, authController.login);

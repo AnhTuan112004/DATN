@@ -1,3 +1,4 @@
+import { User } from '../models/User.js';
 /**
  * [Bảo mật & Multi-tenant] Xác thực JWT Access Token, kiểm tra phiên hợp lệ và khởi tạo ngữ cảnh tenantStore.run theo companyId.
  */
@@ -32,6 +33,7 @@ export const authenticate = (req, res, next) => {
     // Xác minh chữ ký JWT và trích xuất thông tin định danh nhân sự
     const decoded = jwt.verify(token, config.jwt.accessSecret);
     req.user = {
+      sessionId: decoded.sessionId,
       id: decoded.userId,
       userId: decoded.userId,
       companyId: decoded.companyId,
@@ -41,8 +43,14 @@ export const authenticate = (req, res, next) => {
     };
 
     // Tự động kích hoạt ngữ cảnh công ty (Multi-tenant Fail-Closed) cho mọi truy vấn DB phía sau
-    tenantStore.run({ companyId: decoded.companyId }, () => {
-      next();
+    return tenantStore.run({ companyId: decoded.companyId }, async () => {
+      try {
+        if (decoded.sessionId && !await User.exists({
+          _id: decoded.userId, isActive: true,
+          refreshTokens: { $elemMatch: { family: decoded.sessionId, rotatedAt: null, expiresAt: { $gt: new Date() } } },
+        })) return res.status(401).json({ success: false, error: 'Phiên đã kết thúc.' });
+        next();
+      } catch (error) { next(error); }
     });
   } catch (error) {
     if (error.name === 'TokenExpiredError') {

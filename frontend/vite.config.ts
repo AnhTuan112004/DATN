@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      '@vladmandic/face-api': path.resolve(__dirname, '../node_modules/@vladmandic/face-api/dist/face-api.esm-nobundle.js'),
       '@': path.resolve(__dirname, './src'),
     },
   },
@@ -24,6 +25,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('@tensorflow/')) {
+            const name = id.split('@tensorflow/')[1].split('/')[0];
+            return 'vendor-' + name;
+          }
           if (id.includes('@vladmandic/face-api')) {
             return 'vendor-faceapi';
           }
@@ -49,8 +54,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    strictPort: true,
     allowedHosts: true,
     proxy: {
+      '/sitemap.xml': 'http://127.0.0.1:5000',
       '/api': {
         target: 'http://127.0.0.1:5000',
         changeOrigin: true,

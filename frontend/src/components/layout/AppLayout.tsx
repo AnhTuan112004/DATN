@@ -1,6 +1,9 @@
+import { AccountSecurity } from '../auth/AccountSecurity';
+import { PasskeySettings } from '../auth/DeviceLogin';
 /**
  * [Giao diện dùng chung] Khung giao diện chính của hệ thống nội bộ gồm thanh menu bên trái (Sidebar), thanh trên cùng, thông báo và Trợ lý AI nổi.
  */
+import { BrandLogo } from '../common/BrandLogo';
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -144,6 +147,10 @@ const pageTitleMap: Record<string, string> = {
 };
 
 export const AppLayout: React.FC = () => {
+  const swipe = useRef<{x:number; y:number} | null>(null);
+  const [compact, setCompact] = useState(() => localStorage.getItem('pi-compact') === '1');
+  const [securityOpen, setSecurityOpen] = useState(false);
+  const [passkeyOpen, setPasskeyOpen] = useState(false);
   const { user, refreshUser, logout, hasRole } = useAuth();
   const { isInstalled } = usePWAInstall();
   const navigate = useNavigate();
@@ -257,8 +264,7 @@ export const AppLayout: React.FC = () => {
       >
         <div className={`h-16 border-b border-line flex items-center justify-between ${sidebarCollapsed ? 'px-3.5 md:justify-center' : 'px-5'}`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="" width="36" height="36" loading="lazy" decoding="async" className="h-9 w-9 shrink-0 object-contain" />
-            {!sidebarCollapsed && <span className="text-sm font-bold text-fg tracking-tight truncate">PeopleInsight</span>}
+            {sidebarCollapsed ? <img src="/images/px18/brand-logos/logo-mark-color.svg" alt="PeopleInsight AI" width="36" height="36" loading="lazy" decoding="async" className="h-9 w-9 shrink-0 object-contain" /> : <BrandLogo className="w-40" />}
           </div>
           <button
             onClick={toggleSidebarCollapse}
@@ -440,6 +446,12 @@ export const AppLayout: React.FC = () => {
                       <KeyRound className="w-4 h-4 text-accent" strokeWidth={2} />
                       Đổi mật khẩu
                     </button>
+                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-xs font-bold hover:bg-surface-2" onClick={() => { setUserDropdownOpen(false); setPasskeyOpen(true); }}><KeyRound size={16} />Passkey</button>
+                    <button className="w-full p-3 text-left text-xs font-bold hover:bg-surface-2" aria-pressed={compact}
+                      onClick={()=>{localStorage.setItem('pi-compact',compact?'0':'1');setCompact(!compact);}}>
+                      {compact?'Bố cục thoáng':'Bố cục gọn'}
+                    </button>
+                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-xs font-bold hover:bg-surface-2" onClick={() => { setUserDropdownOpen(false); setSecurityOpen(true); }}><KeyRound size={16} />Bảo mật tài khoản</button>
                     <div className="my-1 border-t border-line/20" />
                     <button
                       onClick={() => {
@@ -459,8 +471,25 @@ export const AppLayout: React.FC = () => {
         </header>
 
         {/* Nội dung trang */}
-        <main data-workspace className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 md:pb-24 bg-bg text-fg">
-          <ErrorBoundary>
+        <main data-workspace data-density={compact?'compact':'comfortable'}
+          onTouchStart={event=>{
+            const touch = event.touches[0];
+            swipe.current = event.touches.length===1 && touch.clientX>28 && touch.clientX<innerWidth-28 &&
+              !(event.target as HTMLElement).closest('input,textarea,select,table,button,a,dialog,[role=dialog],[contenteditable],canvas,[class*=overflow-x]') ?
+              {x:touch.clientX,y:touch.clientY}:null;
+          }}
+          onTouchEnd={event=>{
+            const start = swipe.current; swipe.current = null;
+            if (!start || innerWidth>=768 || mobileMoreOpen || document.querySelector('dialog[open],[role=dialog],form:focus-within')) return;
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX-start.x;
+            const tabs=['/','/attendance','/leave-requests'];
+            const active=tabs.indexOf(location.pathname);
+            const next=tabs[active+(dx<0?1:-1)];
+            if (active>=0 && next && Math.abs(dx)>120 && Math.abs(touch.clientY-start.y)<28 && !document.querySelector('[data-workspace] form')) navigate(next);
+          }}
+          className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8 pb-32 sm:pb-32 md:pb-24 bg-bg text-fg">
+          <ErrorBoundary key={location.pathname}>
             <Outlet />
           </ErrorBoundary>
         </main>
@@ -576,6 +605,8 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Modal Đổi Mật Khẩu */}
+      {securityOpen && <AccountSecurity close={() => setSecurityOpen(false)} />}
+      {passkeyOpen && <PasskeySettings close={() => setPasskeyOpen(false)} />}
       <ChangePasswordModal
         isOpen={changePasswordModalOpen}
         onClose={() => setChangePasswordModalOpen(false)}

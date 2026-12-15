@@ -33,8 +33,8 @@ const logoVariants = [
   { id: 'logo-horizontal-dark', title: 'Logo ngang · nền tối', surface: 'bg-[#111735]' },
   { id: 'logo-stacked-light', title: 'Logo dọc · nền sáng', surface: 'bg-white' },
   { id: 'logo-stacked-dark', title: 'Logo dọc · nền tối', surface: 'bg-[#111735]' },
-  { id: 'logo-mark-color', title: 'Biểu trưng PI · màu', surface: 'bg-white' },
-  { id: 'logo-mark-monochrome', title: 'Biểu trưng PI · đơn sắc', surface: 'bg-white' },
+  { id: 'logo-mark-color', title: 'Biểu trưng Pulse · màu', surface: 'bg-white' },
+  { id: 'logo-mark-monochrome', title: 'Biểu trưng Pulse · đơn sắc', surface: 'bg-white' },
 ];
 
 const px18Groups = [

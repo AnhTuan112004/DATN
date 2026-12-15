@@ -1,3 +1,8 @@
+import webpush from 'web-push';
+import { createECDH,randomBytes } from 'node:crypto';
+import { URI } from 'otpauth';
+import { jest } from '@jest/globals';
+import { EmailService } from '../../src/services/emailService.js';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
@@ -222,6 +227,15 @@ describe('Auth & Multi-tenancy Module (v6.1 FINAL FREEZE)', () => {
         .select('+refreshTokens')
         .setOptions({ skipTenant: true });
       expect(updatedUser.refreshTokens.length).toBe(0);
+
+      const revoked = await request(app)
+        .post('/api/auth/refresh')
+        .set('Cookie', [`refreshToken=${initialRefreshToken}`])
+        .send();
+      expect(revoked.status).toBe(401);
+      expect(revoked.body.success).toBe(false);
+      expect(revoked.body.stack).toBeUndefined();
+      expect(revoked.headers['set-cookie'][0]).toContain('refreshToken=; Path=/api/auth');
     });
   });
 
@@ -298,5 +312,104 @@ describe('Auth & Multi-tenancy Module (v6.1 FINAL FREEZE)', () => {
 
       await expect(user.save()).rejects.toThrow('FORBIDDEN_OPERATION');
     });
+  });
+  it('allows a signed-in phone to approve one QR session', async () => {
+    const email = testUser.email;
+    const post = path => request(app).post('/api/auth/device/' + path);
+    const login = await request(app).post('/api/auth/login').send({ email, password: testPassword }).expect(200);
+    const auth = 'Bearer ' + login.body.data.accessToken;
+    const { body } = await post('qr').send({ email }).expect(200);
+    expect(body.url).not.toContain(body.secret);
+    const { id, secret, code } = body;
+    await post('qr/approve').set('Authorization', auth).send({ id, code }).expect(200);
+    const signed = await post('qr/poll').send({ id, secret }).expect(200);
+    expect(signed.body.data.user.email).toBe(email);
+    await post('qr/poll').send({ id, secret }).expect(403);
+    const registration = await post('register').set('Authorization', auth).send({ password: testPassword }).expect(200);
+    expect(registration.body.options.authenticatorSelection.userVerification).toBe('required');
+  });
+
+  it('signs test notifications for the current session and disables expired subscriptions', async()=>{
+    const base='/api/auth/security/push';
+    const pair=webpush.generateVAPIDKeys();
+    const previous=['VAPID_PUBLIC_KEY','VAPID_PRIVATE_KEY','VAPID_SUBJECT'].map(k=>[k,process.env[k]]);
+    const subscriber=createECDH('prime256v1');
+    const device={endpoint:'https://fcm.googleapis.com/fcm/send/fixture',keys:{
+      p256dh:subscriber.generateKeys().toString('base64url'),auth:randomBytes(16).toString('base64url')
+    }};
+    const send=jest.spyOn(webpush,'sendNotification').mockImplementation(async (subscription, message, options)=>{
+      const signed=webpush.generateRequestDetails(subscription,message,options);
+      if (!signed.headers.Authorization || !signed.body.length) throw new Error('Signing failed');
+      return {statusCode:201};
+    });
+    try {
+      process.env.VAPID_PUBLIC_KEY=pair.publicKey; process.env.VAPID_PRIVATE_KEY=pair.privateKey;
+      process.env.VAPID_SUBJECT='mailto:qa@example.invalid';
+      const logged=await request(app).post('/api/auth/login').send({email:testUser.email,password:testPassword}).expect(200);
+      const auth='Bearer '+logged.body.data.accessToken;
+      const test=()=>request(app).post(base+'/test').set('Authorization',auth);
+      await request(app).put(base).set('Authorization',auth).send({device}).expect(204);
+      await test().expect(204);
+      send.mockRejectedValueOnce({statusCode:410});
+      await test().expect(410);
+      await test().expect(409);
+    }finally{
+      send.mockRestore();
+      for(const [key,value] of previous) { if(value===undefined) delete process.env[key]; else process.env[key]=value; }
+    }
+  });
+
+  it('enforces one-time codes and revokes another device immediately', async () => {
+    const login = factorCode => request(app).post('/api/auth/login').send({ email: testUser.email, password: testPassword, factorCode });
+    const token = response => 'Bearer ' + response.body.data.accessToken;
+    const first = token(await login().expect(200));
+    const path = '/api/auth/security';
+    const factor = (bearer, action, code) => request(app).post(path + '/factor')
+      .set('Authorization', bearer).send({ password: testPassword, action, code });
+    const enrollment = await factor(first, 'start').expect(200);
+    const otp = URI.parse(enrollment.body.uri);
+    const now = Date.now();
+    // Keep all three adjacent TOTP steps in the same validation window.
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
+    try {
+      const enabled = await factor(first, 'enable', otp.generate({ timestamp: now - 30000 })).expect(200);
+      await login().expect(428);
+      const code = otp.generate({ timestamp: now });
+      const second = token(await login(code).expect(200));
+      await login(code).expect(428);
+      const info = await request(app).get(path).set('Authorization', second).expect(200);
+      expect(info.body.enabled).toBe(true);
+      expect(info.body.remaining).toBe(8);
+      await request(app).put(path + '/push').set('Authorization', second)
+        .send({ device:{ endpoint:'https://example.invalid/test' } }).expect(400);
+      await request(app).put(path + '/push').set('Authorization', second)
+        .send({ device:null }).expect(204);
+      expect(info.body.sessions).toHaveLength(2);
+      const other = info.body.sessions.find(row => !row.current);
+      await request(app).delete(path + '/sessions/' + other.id).set('Authorization', second).expect(200);
+      await request(app).get('/api/auth/me').set('Authorization', first).expect(401);
+      expect(enabled.body.codes).toHaveLength(8);
+      await login(enabled.body.codes[0]).expect(200);
+      await login(enabled.body.codes[0]).expect(428);
+      await factor(second, 'remove', otp.generate({ timestamp: now + 30000 })).expect(200);
+    } finally { clock.mockRestore(); }
+  });
+
+  it('keeps reset credentials in email, allows a single reset and clears sessions', async () => {
+    const mail = jest.spyOn(EmailService, 'sendPasswordResetOtpEmail').mockResolvedValue({ sentRealEmail: true });
+    try {
+      const email = testUser.email;
+      const result = await request(app).post('/api/auth/forgot-password').send({ email }).expect(200);
+      expect(result.body.debugOtp).toBeUndefined();
+      const delivery = mail.mock.calls[0][0];
+      expect(delivery.to).toBe(email);
+      const token = new URLSearchParams(new URL(delivery.resetUrl).hash.slice(1)).get('reset');
+      const reset = () => request(app).post('/api/auth/reset-password').send({ email, otp: token, newPassword: 'NewExample@456' });
+      await reset().expect(200);
+      await reset().expect(400);
+      const updated = await User.findById(testUser._id).select('+passwordReset +refreshTokens').setOptions({ skipTenant: true });
+      expect(updated.refreshTokens).toHaveLength(0);
+      expect(updated.passwordReset).toBeNull();
+    } finally { mail.mockRestore(); }
   });
 });

@@ -1,3 +1,4 @@
+import { randomBytes as portalRandomBytes } from 'node:crypto';
 /**
  * [Tuyển dụng & Cổng công khai] Xử lý toàn bộ API tuyển dụng nội bộ, công khai (/careers, /newsroom), Smart Fill CV và trợ lý PeopleAI Career.
  */
@@ -24,7 +25,9 @@ export const updateWorkDetails = async (req, res, next) => {
   }
 };
 
-const portalAccessSchema = z.object({ email: z.string().trim().email().max(254) }).strict();
+const portalEmail = z.string().trim().email().max(254);
+const portalAccessSchema = z.object({ email: portalEmail, method: z.enum(['link','otp']).optional() }).strict();
+const portalOtpSchema = z.object({ email: portalEmail, code: z.string().regex(/^\d{6}$/), challenge: z.string().regex(/^[a-f0-9]{48}$/) }).strict();
 const portalExchangeSchema = z.object({ token: z.string().min(80).max(512) }).strict();
 const portalProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
@@ -120,8 +123,10 @@ export const getPublicCareerContent = async (req, res, next) => {
 
 export const requestCandidatePortalAccess = async (req, res, next) => {
   try {
-    const { email } = portalAccessSchema.parse(req.body);
-    await RecruitmentService.requestCandidatePortalAccess(email);
+    const { email, method } = portalAccessSchema.parse(req.body);
+    const challenge = method === 'otp' ? portalRandomBytes(24).toString('hex') : null;
+    await RecruitmentService.requestCandidatePortalAccess(email, challenge);
+    if (challenge) return res.json({ success: true, challenge, message: 'Nếu email khớp hồ sơ, mã đăng nhập sẽ được gửi. Hãy kiểm tra cả thư rác.' });
     res.status(200).json({
       success: true,
       message: 'Nếu email khớp hồ sơ, liên kết truy cập sẽ được gửi. Hãy kiểm tra cả thư mục spam.',
@@ -134,8 +139,10 @@ export const requestCandidatePortalAccess = async (req, res, next) => {
 
 export const exchangeCandidatePortalToken = async (req, res, next) => {
   try {
-    const { token } = portalExchangeSchema.parse(req.body);
-    const session = await RecruitmentService.consumeCandidatePortalToken(token);
+    const otp = req.body?.code !== undefined;
+    const session = otp ? await RecruitmentService.consumeCandidateOtp(portalOtpSchema.parse(req.body))
+      : await RecruitmentService.consumeCandidatePortalToken(portalExchangeSchema.parse(req.body).token);
+    if (otp && !session) return res.status(401).json({ success:false, error:'Mã không đúng, đã dùng hoặc hết hạn.' });
     if (!session) return res.status(401).json({ success: false, error: 'Liên kết không hợp lệ, đã dùng hoặc hết hạn.' });
     res.cookie('candidatePortalToken', session.sessionToken, {
       httpOnly: true,
@@ -259,8 +266,22 @@ export const getInterviewSuggestions = async (req, res, next) => {
  */
 export const createJobPosting = async (req, res, next) => {
   try {
-    const payload = { ...req.body };
-    if (payload.workDetails !== undefined) payload.workDetails = workDetailsSchema.partial().parse(payload.workDetails);
+    const payload = z.object({
+      title: z.string().trim().min(1),
+      departmentId: z.string().regex(/^[a-f0-9]{24}$/i).optional(),
+      jobDescription: z.string().trim().min(1),
+      workDetails: workDetailsSchema.partial().optional(),
+      requirements: z.object({
+        skills: z.array(z.string()).optional(),
+        minYearsOfExp: z.number().nonnegative().optional(),
+        passingScore: z.number().min(0).max(100).optional(),
+      }).optional(),
+      salaryRange: z.object({
+        min: z.number().nonnegative().optional(),
+        max: z.number().nonnegative().optional(),
+      }).refine(({min,max}) => min === undefined || max === undefined || min <= max).optional(),
+      status: z.enum(['OPEN','CLOSED']).optional(),
+    }).parse(req.body);
     const job = await RecruitmentService.createJobPosting(payload);
     res.status(201).json({ success: true, data: job });
   } catch (error) {
@@ -330,6 +351,9 @@ export const toggleJobStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    if (status !== undefined && !['OPEN', 'CLOSED'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Trạng thái tin tuyển dụng không hợp lệ' });
+    }
     const job = await RecruitmentService.toggleJobStatus(id, status);
     res.status(200).json({
       success: true,

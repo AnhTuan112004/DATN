@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'peopleinsight-shell-v2';
-const STATIC_CACHE = 'peopleinsight-static-v2';
+const SHELL_CACHE = 'peopleinsight-shell-v3-pulse';
+const STATIC_CACHE = 'peopleinsight-static-v3-pulse';
 const APP_SHELL = ['/', '/login', '/manifest.json', '/icons/peopleinsight-app.svg', '/icons/peopleinsight-192.png', '/icons/peopleinsight-512.png', '/icons/peopleinsight-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -46,4 +46,14 @@ self.addEventListener('fetch', (event) => {
     }
     return response;
   })());
+});
+
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('PeopleInsight AI', {
+    body: event.data?.text()==='test' ? 'Thông báo thử đã đến thiết bị này.' : 'Bạn có thông báo mới. Mở ứng dụng để xem.', icon: '/icons/peopleinsight-192.png', tag: 'pi-news'
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow('/'));
 });

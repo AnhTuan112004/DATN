@@ -68,12 +68,26 @@ const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleIn
 };
 
 export class EmailService {
-  static async sendCandidatePortalAccessEmail({ candidateEmail, candidateName, portalUrl, companyName = 'PeopleInsight AI' }) {
+  static async sendCareerAlert(to, subject, text) {
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
+    const delivery = await sendMailHelper({ to, subject, text });
+    return delivery.sentRealEmail;
+  }
+
+  static async sendCandidatePortalAccessEmail({ candidateEmail, candidateName, portalUrl, code, companyName = 'PeopleInsight AI' }) {
     if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
       return { success: false, sentRealEmail: false, reason: 'SMTP_UNAVAILABLE' };
     }
     const safeName = escapeHtml(candidateName);
     const safeCompany = escapeHtml(companyName);
+    if (code) {
+      const subject = '[' + companyName + '] Mã đăng nhập Không gian ứng viên';
+      const notice = 'Mã dùng một lần trong 5 phút. Không chia sẻ mã với bất kỳ ai. Nếu bạn không yêu cầu, hãy bỏ qua thư này.';
+      const text = 'Mã đăng nhập của bạn là ' + code + '. ' + notice;
+      const html = '<main style="font:16px Arial;color:#151937"><p>' + safeCompany + ' · Không gian ứng viên</p><h2>Chào ' + safeName +
+        '</h2><p>Mã đăng nhập của bạn</p><strong style="font-size:32px;letter-spacing:6px;color:#5046d9">' + code + '</strong><p>' + notice + '</p></main>';
+      return sendMailHelper({ to: candidateEmail, subject, text, html, companyName });
+    }
     const safeUrl = escapeHtml(portalUrl);
     const subject = `[${companyName}] Liên kết truy cập hồ sơ ứng tuyển`;
     const text = `Xin chào ${candidateName},\n\nMở liên kết bảo mật trong vòng 15 phút để xem lịch sử ứng tuyển và phản hồi lịch phỏng vấn của bạn:\n${portalUrl}\n\nNếu bạn không yêu cầu liên kết này, hãy bỏ qua email.\n\n${companyName}`;
@@ -622,16 +636,18 @@ ${companyName}
   static async sendPasswordResetOtpEmail({
     to,
     employeeName = 'Thành viên PeopleInsight',
-    otp,
+    otp, resetUrl,
     companyName = 'Tập Đoàn Công Nghệ PeopleInsight Việt Nam',
   }) {
-    const subject = `[${companyName}] 🔐 MÃ XÁC THỰC OTP ĐẶT LẠI MẬT KHẨU: ${otp}`;
+    if (process.env.NODE_ENV !== 'test' && (!process.env.SMTP_USER || !process.env.SMTP_PASS)) return { sentRealEmail: false };
+    const subject = 'PeopleInsight AI · Đặt lại mật khẩu';
 
     const textContent = `
-Kính gửi ${employeeName},
+Kính gửi ${escapeHtml(employeeName)},
 
 Hệ thống PeopleInsight AI nhận được yêu cầu đặt lại mật khẩu cho tài khoản: ${to}.
 
+${resetUrl || ""}
 Mã xác thực OTP của bạn là: ${otp}
 
 - Thời hạn hiệu lực: 15 phút kể từ lúc nhận thư.
@@ -658,12 +674,12 @@ ${companyName}
     </div>
     
     <div style="padding: 28px 26px; font-size: 14px; color: #14131a; line-height: 1.6;">
-      <p style="margin-top: 0; font-size: 15px;">Kính gửi <strong>${employeeName}</strong>,</p>
+      <p style="margin-top: 0; font-size: 15px;">Kính gửi <strong>${escapeHtml(employeeName)}</strong>,</p>
       <p>Hệ thống vừa nhận được yêu cầu đặt lại mật khẩu cho tài khoản liên kết với email <strong>${to}</strong>.</p>
       
       <div style="background: #fdfae7; border: 2px solid #14131a; border-radius: 14px; padding: 22px; margin: 24px 0; text-align: center; box-shadow: 2px 2px 0px #14131a;">
         <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #71717a; margin-bottom: 8px;">
-          MÃ XÁC THỰC OTP CỦA BẠN
+          ${resetUrl ? '<a href="' + escapeHtml(resetUrl) + '">Đặt lại mật khẩu</a><br/>' : ""}MÃ XÁC THỰC OTP CỦA BẠN
         </div>
         <div style="font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #14131a; padding: 6px 0;">
           ${otp}

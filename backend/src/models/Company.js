@@ -257,6 +257,12 @@ const EmployeeHubSchema = new Schema({
 // Schema chính của collection 'companies' (lưu thông tin doanh nghiệp và toàn bộ cấu hình)
 // Lưu ý: Collection này KHÔNG gắn tenantPlugin vì chính nó là gốc định danh từng công ty (tenant)
 const CompanySchema = new Schema({
+  jobAlerts: {
+    select: false, default: undefined,
+    type: [new Schema({
+      email: String, keyword: String, hash: String, expires: Date, stop: String, stopHash: String,
+    }, { _id: false })],
+  },
   name: { type: String, required: true, trim: true },                             // Tên doanh nghiệp
   code: { type: String, required: true, unique: true, uppercase: true, trim: true }, // Mã viết tắt công ty
   settings: {

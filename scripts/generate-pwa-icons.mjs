@@ -14,7 +14,7 @@ try {
   for (const [name, size, inset] of [
     ['peopleinsight-192.png', 192, 0],
     ['peopleinsight-512.png', 512, 0],
-    ['peopleinsight-maskable-512.png', 512, 77],
+    ['peopleinsight-maskable-512.png', 512, 35],
     ['apple-touch-icon.png', 180, 0],
   ]) {
     const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });

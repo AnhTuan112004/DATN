@@ -1,3 +1,4 @@
+import { RecruitmentService } from './services/recruitmentService.js';
 /**
  * [Hệ thống cốt lõi] Cấu hình ứng dụng Express: Helmet, CORS, Cookie Parser, Rate Limiter, định tuyến toàn bộ API và bộ xử lý lỗi toàn cục.
  */
@@ -62,7 +63,22 @@ export const createApp = () => {
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   // Health check endpoint (for keep-alive by cron-job.org)
-  app.get('/health', (req, res) => {
+  app.get(['/sitemap.xml', '/api/sitemap.xml'], async (_req, res, next) => {
+    try {
+      const jobs = await RecruitmentService.getPublicJobPostings();
+      const paths = ['/careers', '/project', '/newsroom', ...jobs.map(job => {
+        const slug = job.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd')
+          .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+        return '/careers/' + (slug || 'vi-tri') + '-' + job._id;
+      })];
+      const origin = new URL(config.clientUrl).origin;
+      res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+        paths.map(path => '<url><loc>' + origin + path + '</loc></url>').join('') + '</urlset>');
+    } catch (error) { next(error); }
+  });
+
+  app.get(['/health', '/api/health'], (req, res) => {
     res.status(200).json({
       status: 'OK',
       version: '6.1.0',

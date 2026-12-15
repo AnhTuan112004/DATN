@@ -45,6 +45,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState('');
   const [matchingUsers, setMatchingUsers] = useState<UserItem[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
+  const normalized = query.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d');
+  const intent = [
+    {pattern:/luong|thu nhap|payslip/,path:'/payrolls'},
+    {pattern:/nghi phep|don tu|xin nghi|nghi hom nay/,path:'/leave-requests'},
+    {pattern:/phong van|ung vien|tuyen dung|loc cv/,path:'/recruitment'},
+    {pattern:/cham cong|vao ca|tan ca|di muon/,path:'/attendance'},
+    {pattern:/phong ban|so do to chuc/,path:'/departments'},
+    {pattern:/dao tao|khoa hoc/,path:'/learning'},
+    {pattern:/nhan su|ho so nhan vien/,path:'/users'},
+    {pattern:/bang dieu khien|trang chu/,path:'/'},
+  ].find(rule=>rule.pattern.test(normalized))?.path;
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
 
@@ -96,7 +107,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   // Search users debounce
   useEffect(() => {
     let active = true;
-    if (!isOpen || !query.trim() || query.trim().length < 2) {
+    if (!isOpen || intent || !query.trim() || query.trim().length < 2) {
       setMatchingUsers([]);
       setLoadingUsers(false);
       return () => { active = false; };
@@ -119,7 +130,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       active = false;
       clearTimeout(timer);
     };
-  }, [isOpen, query]);
+  }, [isOpen, query, intent]);
 
   // Listen for ESC
   useEffect(() => {
@@ -135,7 +146,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!isOpen) return null;
 
   const filteredNav = navigationItems.filter((item) =>
-    item.label.toLowerCase().includes(query.toLowerCase()) ||
+    item.path === intent || item.label.toLowerCase().includes(query.toLowerCase()) ||
     item.category.toLowerCase().includes(query.toLowerCase())
   );
 
@@ -245,6 +256,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
 
           {/* Section 3: Điều hướng trang */}
+          {query.trim().length>3 && <button type="button" className="mx-4 my-2 min-h-11 font-semibold text-primary" onClick={()=>{
+            onClose();
+            requestAnimationFrame(()=>window.dispatchEvent(new CustomEvent('peopleai:open',{detail:{draft:query.trim()}})));
+          }}>Soạn câu hỏi cho PeopleAI ↗</button>}
+          {intent && <p role="status" className="px-4 py-3 text-sm text-muted">{filteredNav.length
+            ? 'PeopleAI · Mở phân hệ phù hợp để xem dữ liệu và xác nhận thao tác.'
+            : 'Tài khoản này không có quyền mở phân hệ được yêu cầu.'}</p>}
           {filteredNav.length > 0 && (
             <div>
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted px-2 block mb-1">
@@ -256,7 +274,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     key={idx}
                     onClick={() => {
                       onClose();
-                      navigate(item.path);
+                      if(item.path==='/leave-requests' && /tao don|xin nghi/.test(normalized)) {
+                        navigate(item.path,{state:{draftLeave:true,tomorrow:normalized.includes('ngay mai')}});
+                      } else if(item.path==='/recruitment' && intent===item.path) {
+                        const skill=query.match(/(?:kỹ năng|kĩ năng|ky nang|skill)\s+(.+?)\s*[?.!]*$/i)?.[1];
+                        navigate(item.path,{state:{skill,agenda:normalized.includes('phong van')}});
+                      } else navigate(item.path);
                     }}
                     className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-surface-2 text-left transition group cursor-pointer border border-transparent hover:border-line"
                   >

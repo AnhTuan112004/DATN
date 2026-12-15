@@ -4,10 +4,14 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { companiesApi, type EmployeeHubData } from '../api/companies';
+import { useAuth } from '../context/AuthContext';
 import { LearningList } from '../components/common/LearningList';
 import { OnboardingArtwork } from '../components/common/OnboardingArtwork';
 
 export default function LearningPage() {
+  const {user}=useAuth();
+  const goalKey='pi-learning-goal-'+user?._id;
+  const [goal,chooseGoal]=useState(()=>localStorage.getItem(goalKey)||'');
   const [paths, setPaths] = useState<EmployeeHubData['learningPaths']>([]);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   useEffect(() => {
@@ -45,6 +49,25 @@ export default function LearningPage() {
       !paths.length ? <p>Chưa có lộ trình được đăng. Các bài học mới của công ty sẽ xuất hiện tại đây.</p> :
       <section className="space-y-4">
         <h2 className="font-display text-xl font-semibold">Lộ trình học tập ({paths.length})</h2>
+        {paths.length>0 && <details className="my-5 rounded-2xl border border-line p-5">
+          <summary className="cursor-pointer font-semibold">Mục tiêu và tiến độ theo lộ trình</summary>
+          <p className="mt-2 text-sm text-muted">Theo dõi số bài hoàn thành. Mục tiêu được lưu cho tài khoản trên thiết bị này.</p>
+          {paths.map(path=>{
+            const done=path.items.filter(x=>x.completed).length;
+            const target=goal===path.id;
+            return <div key={path.id} className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+              <span className="text-sm font-medium">{path.title}</span>
+              <div className="flex items-center gap-3 text-sm">
+                <progress className="min-w-0 flex-1 accent-emerald-600" aria-label={path.title} value={done} max={path.items.length||1}/>
+                {done}/{path.items.length}
+              </div>
+              <button aria-pressed={target} className="min-h-10 rounded-lg border border-line px-3 text-sm aria-pressed:bg-primary aria-pressed:text-[var(--on-primary)]"
+                onClick={()=>{const next=target?'':path.id;localStorage.setItem(goalKey,next);chooseGoal(next)}}>
+                {target?'Bỏ mục tiêu':'Đặt mục tiêu'}
+              </button>
+            </div>
+          })}
+        </details>}
         <LearningList paths={paths} onChange={setPaths} />
       </section>}
   </main>;

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 
 interface CreateLeaveModalProps {
+  tomorrow?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
@@ -30,6 +31,7 @@ interface CreateLeaveModalProps {
 
 export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
   isOpen,
+  tomorrow=false,
   onClose,
   onSuccess,
 }) => {
@@ -58,7 +60,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
   // Set default dates to today
   useEffect(() => {
     if (isOpen) {
-      const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const today = new Date(Date.now() + (tomorrow ? 86400000 : 0)).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       setStartDate(today);
       setEndDate(today);
       setTargetDate(today);
@@ -70,7 +72,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
       setFileUploadError(null);
       setError(null);
     }
-  }, [isOpen]);
+  }, [isOpen,tomorrow]);
 
   // Auto calculate duration in days
   useEffect(() => {
