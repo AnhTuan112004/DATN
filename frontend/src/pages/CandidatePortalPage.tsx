@@ -70,13 +70,13 @@ export const CandidatePortalPage: React.FC = () => {
         }
       } finally { if (!cancelled) setLoading(false); }
     };
-    // A link opened in the current tab can change only the fragment. Start with
-    // a fresh page so an earlier candidate's drafts cannot follow the new link.
+    // Liên kết mở trong cùng tab có thể chỉ đổi phần hash; khởi tạo lại trang sạch
+    // để bản nháp của ứng viên trước không dính sang phiên mới.
     const onHashChange = () => {
       if (new URLSearchParams(window.location.hash.slice(1)).get('token')) window.location.reload();
     };
     window.addEventListener('hashchange', onHashChange);
-    // Let StrictMode dispose its first effect before consuming a single-use link.
+    // Đợi StrictMode hoàn tất chu kỳ đầu trước khi tiêu thụ liên kết đăng nhập dùng 1 lần.
     queueMicrotask(() => { if (!cancelled) void load(); });
     return () => {
       cancelled = true;

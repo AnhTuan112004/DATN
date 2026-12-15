@@ -3,12 +3,12 @@
  * @author nat
  */
 /**
- * Centralized formatting and geographic calculation utilities.
- * Deduplicates formatting across UI components.
+ * Bộ hàm tiện ích định dạng dữ liệu và tính khoảng cách địa lý dùng chung toàn hệ thống.
+ * Tránh viết lặp lại các hàm định dạng tiền tệ, ngày tháng ở nhiều component.
  */
 
 /**
- * Format currency amount in Vietnamese Dong (VND).
+ * Định dạng số tiền theo đơn vị Việt Nam Đồng (VNĐ).
  * e.g., 15500000 -> "15.500.000 ₫"
  */
 export const formatVND = (amount?: number | null): string => {
@@ -21,7 +21,7 @@ export const formatVND = (amount?: number | null): string => {
 };
 
 /**
- * Format date in Vietnamese format (DD/MM/YYYY).
+ * Định dạng ngày tháng theo chuẩn Việt Nam (DD/MM/YYYY).
  */
 export const formatDate = (date?: string | Date | null): string => {
   if (!date) return '—';
@@ -39,7 +39,7 @@ export const formatDate = (date?: string | Date | null): string => {
 };
 
 /**
- * Haversine formula to compute great-circle distance between two GPS coordinates in meters.
+ * Công thức Haversine tính khoảng cách đường chim bay (mét) giữa hai tọa độ GPS.
  */
 export const calculateHaversineDistanceMeters = (
   lat1: number,
@@ -63,7 +63,7 @@ export const calculateHaversineDistanceMeters = (
 };
 
 /**
- * Human-friendly distance format (e.g., "45 m" or "1.2 km").
+ * Định dạng khoảng cách thân thiện với người dùng (ví dụ: "45 m" hoặc "1.2 km").
  */
 export const formatDistance = (meters?: number | null): string => {
   if (meters === undefined || meters === null || isNaN(meters)) return '—';

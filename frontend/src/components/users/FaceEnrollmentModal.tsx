@@ -115,7 +115,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     };
   }, [stopCamera]);
 
-  // Reset when modal opens / closes
+  // Đặt lại trạng thái khi mở hoặc đóng hộp thoại lấy mẫu
   useEffect(() => {
     if (isOpen) {
       setStep('CONSENT');
@@ -340,7 +340,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       ref={dialogRef}
     >
       <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-surface shadow-md text-fg flex flex-col max-h-[92vh]">
-        {/* Header Modal */}
+        {/* Phần đầu hộp thoại */}
         <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-surface shrink-0">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg shadow-sm">
@@ -421,7 +421,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Body */}
+        {/* Nội dung chính hộp thoại */}
         <div className="p-6 overflow-y-auto space-y-4">
           {/* ===================== STEP 1: CONSENT VIEW ===================== */}
           {step === 'CONSENT' && (
@@ -745,7 +745,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             </div>
           )}
 
-          {/* ===================== STEP 3: SUCCESS VIEW ===================== */}
+          {/* ===================== BƯỚC 3: HOÀN TẤT LẤY MẪU ===================== */}
           {step === 'SUCCESS' && (
             <div className="py-6 flex flex-col items-center text-center space-y-4">
               <div className="w-16 h-16 rounded-2xl bg-primary border border-line flex items-center justify-center text-white shadow-sm">

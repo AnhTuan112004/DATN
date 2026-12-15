@@ -78,7 +78,7 @@ export const UsersPage: React.FC = () => {
   const [terminating, setTerminating] = useState<boolean>(false);
   const [terminateError, setTerminateError] = useState<string | null>(null);
 
-  // Fetch departments list
+  // Tải danh sách phòng ban
   useEffect(() => {
     departmentsApi
       .getAllDepartments()
@@ -90,7 +90,7 @@ export const UsersPage: React.FC = () => {
       });
   }, []);
 
-  // Fetch users list
+  // Tải danh sách hồ sơ nhân sự
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -342,7 +342,7 @@ export const UsersPage: React.FC = () => {
         )}
       </div>
 
-      {/* Error Banner */}
+      {/* Thông báo lỗi tải dữ liệu */}
       {error && (
         <div className="p-3.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-xl text-fg text-xs flex items-center justify-between shadow-sm">
           <span>{error}</span>
@@ -357,7 +357,7 @@ export const UsersPage: React.FC = () => {
 
       {/* 3. Main Table Card */}
       <div className="rounded-2xl bg-surface border border-line overflow-hidden shadow-sm">
-        {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
+        {/* Giao diện điện thoại: hiển thị dạng thẻ xếp dọc */}
         <div className="space-y-3 p-3 sm:hidden">
           {loading ? (
             <div className="py-12 text-center text-muted">
@@ -445,7 +445,7 @@ export const UsersPage: React.FC = () => {
           )}
         </div>
 
-        {/* Desktop View: Full Data Table (Hidden on Mobile) */}
+        {/* Giao diện máy tính: hiển thị bảng dữ liệu đầy đủ */}
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-surface-2 border-b border-line text-muted font-mono font-bold text-[10px] uppercase tracking-wider">
@@ -487,7 +487,7 @@ export const UsersPage: React.FC = () => {
                     key={u._id}
                     className="hover:bg-surface-2/60 transition-colors group"
                   >
-                    {/* User Profile with Left Border */}
+                    {/* Thông tin nhân sự kèm viền trạng thái bên trái */}
                     <td className={`px-5 py-3.5 border-l-4 ${u.isActive ? 'border-l-emerald-500' : 'border-l-rose-500'}`}>
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 rounded-lg overflow-hidden border border-line bg-surface-2 flex items-center justify-center shrink-0">
@@ -565,7 +565,7 @@ export const UsersPage: React.FC = () => {
                       ) : null}
                     </td>
 
-                    {/* Active Status */}
+                    {/* Trạng thái hoạt động */}
                     <td className="px-4 py-3.5">
                       <span
                         className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${

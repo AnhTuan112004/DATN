@@ -39,12 +39,12 @@ export const AttendancePage: React.FC = () => {
   const { user, hasRole } = useAuth();
   const canManageLocations = hasRole(['CEO', 'HR_MANAGER']);
 
-  // Current GPS state
+  // Trạng thái định vị GPS hiện tại
   const [gpsLoading, setGpsLoading] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
 
-  // Locations of company & Active Location
+  // Danh sách địa điểm công ty và địa điểm đang hoạt động
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [locationsError, setLocationsError] = useState(false);
@@ -55,7 +55,7 @@ export const AttendancePage: React.FC = () => {
   const [loadingData, setLoadingData] = useState(true);
   const [attendanceDataError, setAttendanceDataError] = useState(false);
 
-  // Check-in action state
+  // Trạng thái thao tác bấm chấm công
   const [submittingGps, setSubmittingGps] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<GpsCheckInResponse | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -296,7 +296,7 @@ export const AttendancePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Main Interactive Check-In Grid */}
+      {/* 2. Khu vực tương tác chấm công chính */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Chấm công định vị GPS (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
@@ -418,7 +418,7 @@ export const AttendancePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Error or Success Alert */}
+            {/* Thông báo kết quả thành công hoặc lỗi */}
             {gpsError && (
               <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5 animate-fade-in">
                 <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
@@ -453,7 +453,7 @@ export const AttendancePage: React.FC = () => {
               </div>
             )}
 
-            {/* CTA Check-In Button */}
+            {/* Nút bấm xác nhận chấm công */}
             <div className="pt-2 flex flex-col items-center">
               <button
                 type="button"
@@ -756,7 +756,7 @@ export const AttendancePage: React.FC = () => {
           Không tải được nhật ký chấm công nên chưa thể xác định có bản ghi nào. <button type="button" onClick={() => void fetchAttendanceStatus()} className="min-h-10 font-semibold underline underline-offset-4">Thử tải lại</button>
         </div>}
 
-        {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
+        {/* Giao diện điện thoại: hiển thị dạng thẻ xếp dọc */}
         <div className="space-y-3 sm:hidden">
           {loadingData ? (
             <div role="status" className="py-8 text-center text-sm text-muted">Đang tải nhật ký chấm công…</div>
@@ -841,7 +841,7 @@ export const AttendancePage: React.FC = () => {
           )}
         </div>
 
-        {/* Desktop View: Full Table (Hidden on sm:hidden) */}
+        {/* Giao diện máy tính: hiển thị bảng đầy đủ */}
         <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line text-muted text-xs font-semibold uppercase tracking-wider">

@@ -107,7 +107,7 @@ export const uploadAvatarToCloudinary = (buffer, options = {}) => {
   });
 };
 
-/** Upload a public Careers/Employee Hub image without avatar cropping or data-URI fallback. */
+/** Tải ảnh công khai cho trang Tuyển dụng/Cổng nhân viên lên Cloudinary (không cắt ảnh đại diện, không rơi về data-URI). */
 export const uploadCompanyAssetToCloudinary = (buffer, mimeType, { companyId, assetRole }) => {
   if (process.env.NODE_ENV === 'test') {
     const publicId = `${companyId}/${assetRole}/${randomUUID()}`;

@@ -30,7 +30,7 @@ export const LocationsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal
+  // Trạng thái hộp thoại thêm/sửa địa điểm
   const [modalOpen, setModalOpen] = useState(false);
   const [locToEdit, setLocToEdit] = useState<LocationItem | null>(null);
 
@@ -74,7 +74,7 @@ export const LocationsPage: React.FC = () => {
     fetchLocations();
   }, [fetchLocations]);
 
-  // Test current device location
+  // Kiểm tra tọa độ GPS hiện tại của thiết bị
   const handleTestDeviceLocation = () => {
     if (!navigator.geolocation) {
       setGpsError('Trình duyệt không hỗ trợ Geolocation API.');
@@ -101,7 +101,7 @@ export const LocationsPage: React.FC = () => {
     );
   };
 
-  // Seed default location
+  // Nạp nhanh địa điểm văn phòng mặc định
   const handleSeedDefenseRoom = async () => {
     setError(null);
     try {
@@ -115,7 +115,7 @@ export const LocationsPage: React.FC = () => {
     }
   };
 
-  // Delete location
+  // Xóa địa điểm chấm công
   const handleDelete = async (loc: LocationItem) => {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa địa điểm "${loc.name}" (${loc.locationId})?`)) return;
 
@@ -131,7 +131,7 @@ export const LocationsPage: React.FC = () => {
     }
   };
 
-  // Set active location & sync to map view
+  // Đặt địa điểm đang kích hoạt và đồng bộ bản đồ
   const handleSetActive = async (loc: LocationItem) => {
     setSelectedMapLoc(loc); // Cập nhật ngay lập tức bản đồ sang vị trí được chọn
     if (!isCeoOrHr) return;
@@ -358,7 +358,7 @@ export const LocationsPage: React.FC = () => {
           </div>
         ) : (
           locations.map((loc) => {
-            // Distance calculation if current coords available
+            // Tính khoảng cách tới văn phòng khi đã có tọa độ GPS
             const distance = currentCoords
               ? calculateHaversineDistanceMeters(
                   currentCoords.lat,
@@ -411,7 +411,7 @@ export const LocationsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Live Distance Check if user clicked GPS */}
+                  {/* Hiển thị kết quả đo khoảng cách GPS trực tiếp */}
                   {distance !== null && (
                     <div
                       className={`p-2.5 rounded-[var(--radius)] text-xs border ${
@@ -498,7 +498,7 @@ export const LocationsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Location Modal */}
+      {/* Hộp thoại thêm/chỉnh sửa địa điểm */}
       {modalOpen && (
         <LocationModal
           isOpen={modalOpen}

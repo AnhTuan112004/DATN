@@ -58,7 +58,7 @@ router.get('/career-content/campaign-banners', requireRoles(ROLES.CEO, ROLES.HR_
 router.put('/career-content/campaign-banners', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateCareerCampaignBanners);
 // [nat] API POST /assets
 router.post('/assets', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), careerAssetUpload, uploadCareerAsset);
-// Backwards-compatible path for existing Careers CMS clients.
+// Đường dẫn tương thích ngược cho giao diện CMS Tuyển dụng cũ.
 router.post('/career-content/assets', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), careerAssetUpload, uploadCareerAsset);
 // [nat] API GET /employee-hub
 router.get('/employee-hub', getEmployeeHub);

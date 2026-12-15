@@ -162,7 +162,7 @@ export const careerContentApi = {
     form.append('file', file);
     form.append('assetRole', assetRole);
     const response = await apiClient.post<{ success: boolean; data: { url: string; assetRole: CareerAssetRole } }>('/companies/assets', form, {
-      // Override apiClient's JSON default so Axios preserves the FormData body and supplies the multipart boundary.
+      // Ghi đè mặc định JSON của apiClient để Axios giữ nguyên FormData và tự gắn ranh giới multipart.
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return response.data.data;

@@ -158,7 +158,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   }, [user]);
 
-  // Load salary config when tab opens
+  // Tải cấu hình lương khi mở tab Lương & Thuế
   useEffect(() => {
     if (activeTab === 'salary' && user) {
       // Nếu là Manager xem nhân viên khác: Chặn lập tức ở frontend (bảo vệ IDOR)
@@ -188,7 +188,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   }, [activeTab, user, currentUser, hasRole]);
 
-  // Load face status when biometrics tab opens
+  // Tải trạng thái khuôn mặt khi mở tab Sinh trắc học
   const loadFaceStatus = React.useCallback(async () => {
     if (!user) return;
     setFaceLoading(true);
@@ -238,7 +238,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const isHr = currentUser?.role === 'HR_MANAGER' || hasRole('HR_MANAGER');
   const isManager = currentUser?.role === 'MANAGER' && !isSelf;
 
-  // Submit salary update
+  // Gửi yêu cầu cập nhật cấu hình lương
   const handleUpdateSalary = async (e: React.FormEvent) => {
     e.preventDefault();
     setSalaryLoading(true);
@@ -439,7 +439,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         ref={dialogRef}
         className="relative w-full max-w-4xl bg-surface border border-line rounded-3xl shadow-md flex flex-col max-h-[92vh] overflow-hidden text-fg"
       >
-        {/* Modal Top Header */}
+        {/* Thanh tiêu đề trên cùng hộp thoại */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-surface-2 text-fg">
           <div className="flex items-center space-x-3">
             <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-white border border-line font-mono shadow-xs">
@@ -462,7 +462,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         {/* User Quick Identity Bar */}
         <div className="p-6 bg-surface border-b border-line text-fg">
           <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-5">
-            {/* Avatar with quick change */}
+            {/* Ảnh đại diện kèm nút thay đổi nhanh */}
             <div className="relative group shrink-0">
               <div className="w-20 h-20 rounded-2xl overflow-hidden border border-line bg-surface-2 shadow-xs flex items-center justify-center">
                 {user.avatarUrl ? (
@@ -603,7 +603,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Scrollable Body */}
+        {/* Phần nội dung cuộn được của hộp thoại */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-bg text-fg">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
@@ -924,7 +924,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           {/* TAB 3: SALARY CONFIG */}
           {activeTab === 'salary' && (
             <div className="space-y-4">
-              {/* IDOR Protection Notice for Manager */}
+              {/* Thông báo giới hạn quyền xem lương đối với Quản lý */}
               {isManager && (
                 <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-start space-x-3 text-xs text-rose-300">
                   <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
@@ -940,7 +940,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 </div>
               )}
 
-              {/* For Authorized: CEO, HR or Self */}
+              {/* Dành cho người có quyền xem: CEO, HR hoặc chính nhân viên đó */}
               {!isManager && (
                 <>
                   <div className="flex items-center justify-between">
@@ -1728,7 +1728,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           )}
         </div>
 
-        {/* Modal Footer */}
+        {/* Phần chân hộp thoại */}
         <div className="flex items-center justify-end px-6 py-4 bg-surface-2 border-t border-line">
           <button
             type="button"
@@ -1740,7 +1740,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
         </div>
       </div>
 
-      {/* Face Enrollment Modal */}
+      {/* Hộp thoại lấy mẫu khuôn mặt FaceID */}
       {enrollModalOpen && (
         <LazyFaceEnrollmentModal
           user={user}

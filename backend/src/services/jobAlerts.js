@@ -54,7 +54,7 @@ export async function manageAlert(req, res, next) {
     if (company && action === 'stop') {
       result = await Company.updateOne({ _id: company._id }, { $pull: { jobAlerts: { stopHash: hash } } });
     } else if (pending) {
-      // Replace any previous subscription for this mailbox only after verification.
+      // Chỉ thay thế đăng ký nhận tin việc làm cũ của hộp thư này sau khi đã xác minh hợp lệ.
       const stop = secret();
       const active = { email: pending.email, keyword: pending.keyword, stop, stopHash: digest(stop) };
       const previous = company.jobAlerts.filter(item => item.email === pending.email && item.stopHash);

@@ -79,7 +79,7 @@ const teamStatsArgsSchema = z.object({
 });
 
 // ==========================================
-// 2. IN-MEMORY CACHE & CIRCUIT BREAKER
+// 2. BỘ NHỚ ĐỆM (CACHE) & CƠ CHẾ NGẮT MẠCH (CIRCUIT BREAKER)
 // ==========================================
 const chatCache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -952,7 +952,7 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
           req,
         });
       } catch {
-        // ignore
+        // Bỏ qua lỗi không nghiêm trọng
       }
     }
   }
@@ -1055,7 +1055,7 @@ export const handleChatMessage = async ({ user, message, history = [], model = n
             req,
           });
         } catch {
-          // ignore
+          // Bỏ qua lỗi không nghiêm trọng
         }
       }
     }

@@ -99,7 +99,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
         ref={dialogRef}
         className="payslip-print-dialog bg-surface rounded-3xl shadow-md border border-line w-full max-w-4xl my-8 overflow-hidden text-fg"
       >
-        {/* Modal Header */}
+        {/* Phần đầu phiếu lương */}
         <div className="px-6 py-4 border-b border-line bg-surface-2 flex items-center justify-between gap-3 text-fg">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary border border-line text-white flex items-center justify-center shadow-sm shrink-0">
@@ -148,7 +148,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Body */}
+        {/* Nội dung chi tiết phiếu lương */}
         <div className="payslip-print-content p-6 max-h-[80vh] overflow-y-auto space-y-5 text-fg font-medium">
           {/* Employee Info Header Card */}
           <div className="p-4 rounded-2xl bg-surface-2 border border-line shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">

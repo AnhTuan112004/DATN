@@ -427,8 +427,8 @@ export class RecruitmentService {
         const error = new Error('Email này đã ứng tuyển vị trí. Hãy mở Candidate Portal để xem hồ sơ hiện có.'); error.statusCode = 409; throw error;
       }
 
-      // Explainable ATS-lite: count configured skill phrases found in applicant-provided or parsed text.
-      // This is keyword matching, not an AI capability assessment or an employment decision.
+      // Sàng lọc ATS minh bạch: đếm số cụm kỹ năng cấu hình xuất hiện trong hồ sơ hoặc CV ứng viên.
+      // Đây chỉ là đối khớp từ khóa, không phải đánh giá năng lực hay quyết định tuyển dụng tự động.
       const requiredSkills = [...new Map((job.requirements?.skills || [])
         .map((skill) => String(skill || '').trim())
         .filter(Boolean)
@@ -489,7 +489,7 @@ export class RecruitmentService {
         ],
       });
 
-      // Recheck the opening and duplicate conditions in the same write as the insert.
+      // Kiểm tra lại trạng thái tin đang mở và điều kiện chống nộp trùng ngay trong cùng một lệnh ghi.
       const inserted = await JobPosting.updateOne(
         { _id: job._id, companyId, status: 'OPEN', 'candidates.email': mongoose.trusted({ $ne: email }) },
         { $push: { candidates: candidate.toObject() }, $inc: { __v: 1 } },
@@ -717,7 +717,7 @@ export class RecruitmentService {
       respondedAt: new Date(),
       message: payload.message || '',
     };
-    // Older clients omit scheduledAt. Guard those writes against changes since the read.
+    // Client cũ có thể không gửi scheduledAt; vẫn bảo vệ chống ghi đè nếu lịch đã thay đổi sau lần đọc.
     const expected = payload.scheduledAt === undefined
       ? candidate.interviewDetails.scheduledAt ?? null
       : payload.scheduledAt;

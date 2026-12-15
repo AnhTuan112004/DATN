@@ -26,7 +26,7 @@ export const getDepartmentWorld = (department: string) => {
 
 interface DepartmentIllustrationProps { department: string; className?: string }
 
-/** Brand-owned code-native illustration used when an approved CMS image is unavailable. */
+/** Hình minh họa vector dùng thay thế khi phòng ban chưa có ảnh tải lên từ CMS. */
 export const DepartmentIllustration: React.FC<DepartmentIllustrationProps> = ({ department, className = '' }) => {
   const world = getDepartmentWorld(department);
   const Icon = world.icon;

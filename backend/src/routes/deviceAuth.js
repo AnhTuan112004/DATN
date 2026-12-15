@@ -18,7 +18,7 @@ import { tenantStore } from '../plugins/tenantPlugin.js';
 const router = Router();
 const { origin, hostname: rpID } = new URL(config.clientUrl);
 const random = () => randomBytes(32).toString('hex');
-// Ephemeral requests are local to this API instance. Never put the desktop secret in the QR.
+// Yêu cầu tạm thời chỉ lưu cục bộ trên tiến trình API hiện tại; không bao giờ đưa mã bí mật máy tính vào mã QR.
 const pending = new Map();
 function begin(data) {
   for (const [id, item] of pending) if (item.until <= Date.now()) pending.delete(id);

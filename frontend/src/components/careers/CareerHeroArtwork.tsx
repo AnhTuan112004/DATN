@@ -15,7 +15,7 @@ export const careerHeroArtworks: Array<{ id: string; name: string; colors: [stri
 
 interface CareerHeroArtworkProps { variant: string; className?: string }
 
-/** Lightweight, scalable career hero artwork; all marks are illustrative, never company metrics. */
+/** Đồ họa minh họa nhẹ cho khối đầu trang Tuyển dụng; các chi tiết chỉ mang tính trang trí, không phải số liệu vận hành. */
 export const CareerHeroArtwork: React.FC<CareerHeroArtworkProps> = ({ variant, className = '' }) => {
   const art = careerHeroArtworks.find((item) => item.id === variant) || careerHeroArtworks[0];
   const id = React.useId().replace(/:/g, '');

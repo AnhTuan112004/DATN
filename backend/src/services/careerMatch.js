@@ -8,7 +8,7 @@ import { RecruitmentService } from './recruitmentService.js';
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
   .replace(/[^\p{L}\p{N}+#.]+/gu, ' ').replace(/\.(?= |$)/g, '').trim();
 
-// Explicit equivalents keep skill evidence local and explainable.
+// Danh sách kỹ năng tương đương giúp giải thích minh bạch mức độ khớp kỹ năng.
 const concepts = [
   ['react', 'reactjs', 'react.js'], ['node.js', 'nodejs', 'node js'], ['js', 'javascript'],
   ['typescript', 'ts'], ['vue', 'vue.js', 'vuejs'], ['postgres', 'postgresql'],
@@ -22,7 +22,7 @@ const concepts = [
 const terms = new Map();
 for (const group of concepts) for (const name of group) terms.set(normalize(name), group);
 
-// Binary term frequency with smoothed inverse document frequency over open jobs.
+// Tính trọng số TF nhị phân kết hợp IDF làm mượt trên tập các vị trí đang tuyển.
 export function compareSkills(text, jobs) {
   const cv = ' ' + normalize(text) + ' ';
   const frequency = new Map();
@@ -60,7 +60,7 @@ export async function careerMatch(req, res, next) {
     const text = String(parsed.text || '').slice(0, 100000);
     if (text.trim().length < 40) return res.status(422).json({ error: 'Không đọc đủ nội dung. Hãy chọn CV có văn bản.' });
     const jobs = await RecruitmentService.getPublicJobPostings();
-    // Return only the checks, never the contact details or document text.
+    // Chỉ trả về kết quả đối chiếu kỹ năng, tuyệt đối không trả thông tin liên hệ hay nội dung văn bản gốc.
     const coach = {
       contact: /[^\s@]+@[^\s@]+\.[^\s@]+/.test(text),
       evidence: /\d+\s*(?:%|users?\b|customers?\b|khách hàng|người dùng|giờ|hours?\b)/iu.test(text),

@@ -28,7 +28,7 @@ interface PeopleAIMascotProps {
   className?: string;
 }
 
-/** PeopleAI's compact 3D companion, based on SX11 in the V1.6 visual library. */
+/** Biểu tượng trợ lý ảo PeopleAI dạng 3D thu gọn cho giao diện hệ thống. */
 export const PeopleAIMascot: React.FC<PeopleAIMascotProps> = ({ state = 'idle', pose, className = '' }) => {
   const poseDefinition = PEOPLE_AI_MASCOT_POSES.find((item) => item.pose === pose);
   const currentState = poseDefinition?.state || state;

@@ -71,7 +71,7 @@ export const EmployeeRiskDetailModal: React.FC<EmployeeRiskDetailModalProps> = (
         tabIndex={-1}
         className="app-surface w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden focus:outline-none"
       >
-        {/* Modal Header */}
+        {/* Phần đầu hộp thoại */}
         <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
           <div>
             <h3 id="risk-detail-title" className="text-base font-semibold text-[var(--text)]">
@@ -90,7 +90,7 @@ export const EmployeeRiskDetailModal: React.FC<EmployeeRiskDetailModalProps> = (
           </button>
         </div>
 
-        {/* Modal Body */}
+        {/* Nội dung chính hộp thoại */}
         <div className="p-6 overflow-y-auto space-y-5">
           {/* 1. Thẻ Điểm Rủi Ro Chính */}
           <div className="p-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-muted)]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -310,7 +310,7 @@ export const EmployeeRiskDetailModal: React.FC<EmployeeRiskDetailModalProps> = (
           </div>
         </div>
 
-        {/* Modal Footer */}
+        {/* Phần chân hộp thoại */}
         <div className="px-6 py-3 border-t border-[var(--border)] flex justify-end">
           <button
             onClick={onClose}

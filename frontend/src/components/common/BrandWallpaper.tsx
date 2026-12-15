@@ -26,7 +26,7 @@ const palettes: Record<BrandWallpaperVariant, { light: string; mid: string; dark
   sky: { light: '#E5F2FF', mid: '#799EC9', dark: '#32466F', orbit: '#C6E1FF' },
 };
 
-/** Decorative orbital artwork for brand surfaces; it never carries UI meaning. */
+/** Hoa văn quỹ đạo trang trí nền thương hiệu, thuần túy về mặt thị giác. */
 export const BrandWallpaper: React.FC<BrandWallpaperProps> = ({ variant, className = '' }) => {
   const id = React.useId().replace(/:/g, '');
   const palette = palettes[variant];

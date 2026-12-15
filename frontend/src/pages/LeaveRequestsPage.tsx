@@ -110,7 +110,7 @@ export const LeaveRequestsPage: React.FC = () => {
     fetchRequests();
   }, [fetchRequests]);
 
-  // Client-side search filter by applicant name or code
+  // Lọc tìm kiếm đơn từ tại giao diện theo tên hoặc mã nhân viên
   const filteredRequests = requests.filter((req) => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
@@ -323,7 +323,7 @@ export const LeaveRequestsPage: React.FC = () => {
           </div>
         )}
 
-        {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
+        {/* Giao diện điện thoại: hiển thị dạng thẻ xếp dọc */}
         <div className="space-y-3 sm:hidden">
           {loading ? (
             <div className="p-8 text-center text-muted">
@@ -392,7 +392,7 @@ export const LeaveRequestsPage: React.FC = () => {
           )}
         </div>
 
-        {/* Desktop View: Full Data Table (Hidden on Mobile) */}
+        {/* Giao diện máy tính: hiển thị bảng dữ liệu đầy đủ */}
         <div className="hidden sm:block overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line text-muted font-medium tracking-wide bg-surface-2">

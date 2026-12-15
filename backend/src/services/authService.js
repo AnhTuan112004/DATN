@@ -243,7 +243,7 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
     const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const newAccessToken = generateAccessToken(user, tokenDoc.family);
 
-    // Rotate in one write so a revoked family cannot be recreated by a concurrent request.
+    // Xoay vòng token trong một lệnh ghi nguyên tử để yêu cầu đồng thời không thể khôi phục phiên đã thu hồi.
     const next = user.refreshTokens.create({
       pushDevice: tokenDoc.pushDevice, token: newRefreshToken, family: tokenDoc.family, deviceId: tokenDoc.deviceId || deviceId || 'web',
       userAgent, ip, createdAt: new Date(), expiresAt: newExpiresAt, rotatedAt: null,

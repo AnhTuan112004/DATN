@@ -15,7 +15,7 @@ import { AUDIT_ACTIONS } from '../config/constants.js';
 export async function extractTextFromFile({ buffer, originalname, mimetype }) {
   const ext = (originalname.split('.').pop() || '').toLowerCase();
 
-  // 0. File PDF; use the shared parser but never log applicant/document filenames.
+  // 0. Tệp PDF: dùng bộ trích xuất dùng chung nhưng tuyệt đối không ghi tên tệp/ứng viên vào log.
   if (ext === 'pdf' || mimetype === 'application/pdf') {
     if (buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
       throw new Error('Nội dung tệp không khớp định dạng PDF.');

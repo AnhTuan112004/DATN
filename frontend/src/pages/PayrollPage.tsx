@@ -39,7 +39,7 @@ export const PayrollPage: React.FC = () => {
   const { hasRole } = useAuth();
   const isManagerOrAdmin = hasRole(['CEO', 'HR_MANAGER']);
 
-  // Format YYYY-MM
+  // Định dạng kỳ lương YYYY-MM
   const getInitialPeriod = () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -445,7 +445,7 @@ export const PayrollPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
+          {/* Giao diện điện thoại: hiển thị dạng thẻ xếp dọc */}
           <div className="space-y-3 sm:hidden">
             {loading ? (
               <div className="py-12 text-center text-muted font-bold">
@@ -505,7 +505,7 @@ export const PayrollPage: React.FC = () => {
             )}
           </div>
 
-          {/* Desktop View: Full Data Table (Hidden on Mobile) */}
+          {/* Giao diện máy tính: hiển thị bảng lương đầy đủ */}
           <div className="hidden sm:block overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-line text-fg font-black tracking-wide bg-surface-2 font-display">

@@ -44,7 +44,7 @@ const parseInterviewStart = (date: string, time: string) => {
   const localDate = new Date(Date.UTC(year, month - 1, day));
   if (localDate.getUTCFullYear() !== year || localDate.getUTCMonth() !== month - 1 || localDate.getUTCDate() !== day) return null;
 
-  // Interview records use Vietnam local time (UTC+7); ICS uses UTC to avoid device timezone drift.
+  // Lịch phỏng vấn lưu theo giờ Việt Nam (UTC+7); tệp lịch ICS chuyển sang UTC để không lệch múi giờ thiết bị.
   return Date.UTC(year, month - 1, day, hour, minute) - 7 * 60 * 60 * 1000;
 };
 
@@ -70,7 +70,7 @@ export const buildInterviewCalendar = (details: InterviewCalendarDetails, now = 
   const start = parseInterviewStart(details.interviewDate, details.interviewTime);
   if (start === null) return null;
 
-  // A one-hour calendar block is a conventional editable default; interview duration is not stored by the current system.
+  // Mặc định thời lượng lịch phỏng vấn là 60 phút (có thể chỉnh tay) vì hệ thống không lưu trường thời lượng riêng.
   const end = start + 60 * 60 * 1000;
   const summary = `Phỏng vấn: ${details.jobTitle} — ${details.candidateName}`;
   const description = [

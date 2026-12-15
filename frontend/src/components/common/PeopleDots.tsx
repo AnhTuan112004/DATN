@@ -39,7 +39,7 @@ export const PeopleDots: React.FC<PeopleDotsProps> = ({
 }) => {
   const [hoveredPerson, setHoveredPerson] = useState<PeopleDotItem | null>(null);
 
-  // Counts for accessibility and legend
+  // Đếm số lượng từng trạng thái cho chú giải và hỗ trợ trình đọc màn hình
   const attendanceCounts = {
     present: people.filter((p) => (p.status || 'present') === 'present').length,
     late: people.filter((p) => p.status === 'late').length,
@@ -190,7 +190,7 @@ export const PeopleDots: React.FC<PeopleDotsProps> = ({
         )}
       </div>
 
-      {/* Accessible Legend with Text + Icon for Color-Blind Users */}
+      {/* Chú giải trạng thái kèm chữ và biểu tượng dễ quan sát */}
       {showLegend && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-400 pt-1">
           {mode === 'risk' ? (

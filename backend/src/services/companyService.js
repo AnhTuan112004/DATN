@@ -727,7 +727,7 @@ export const updateCareerContent = async (companyId, payload, currentUser) => {
     updatedAt: now,
     updatedBy: currentUser.userId || currentUser.id,
   }));
-  // Older editors omit the team list or individual profile fields. An explicit [] removes all teams.
+  // Trình soạn thảo cũ có thể bỏ qua danh sách đội ngũ hoặc vài trường hồ sơ; truyền mảng rỗng [] rõ ràng sẽ xóa toàn bộ đội ngũ.
   const savedTeams = company.settings?.careerContent?.departmentHighlights || [];
   const departmentHighlights = payload.departmentHighlights?.map((team) => {
     const previous = savedTeams.find(item => String(item.departmentId) === team.departmentId.toLowerCase());

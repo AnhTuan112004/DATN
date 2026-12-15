@@ -52,7 +52,7 @@ export const DepartmentsPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [organizationZoom, setOrganizationZoom] = useState(100);
 
-  // Expanded nodes in tree
+  // Danh sách các nhánh phòng ban đang mở rộng
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
 
   // Modals
@@ -66,7 +66,7 @@ export const DepartmentsPage: React.FC = () => {
   const [selectedUserDetail, setSelectedUserDetail] = useState<UserItem | null>(null);
   const [userDetailModalOpen, setUserDetailModalOpen] = useState(false);
 
-  // Load tree and potential managers
+  // Tải cây phòng ban và danh sách ứng viên trưởng bộ phận
   const fetchDepartments = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -112,14 +112,14 @@ export const DepartmentsPage: React.FC = () => {
     }));
   };
 
-  // Open create root department
+  // Mở hộp thoại tạo khối/phòng ban cấp 1
   const handleOpenCreateRoot = () => {
     setDeptToEdit(null);
     setParentDeptForNew(null);
     setDeptModalOpen(true);
   };
 
-  // Open create child department
+  // Mở hộp thoại tạo phòng ban trực thuộc cấp 2
   const handleOpenCreateChild = (parentDept: DepartmentItem) => {
     setDeptToEdit(null);
     setParentDeptForNew(parentDept);
@@ -133,19 +133,19 @@ export const DepartmentsPage: React.FC = () => {
     setDeptModalOpen(true);
   };
 
-  // Open members modal
+  // Mở hộp thoại danh sách thành viên phòng ban
   const handleOpenMembers = (dept: DepartmentItem) => {
     setSelectedDeptForMembers(dept);
     setMembersModalOpen(true);
   };
 
-  // Open user detail from member list
+  // Mở hồ sơ chi tiết nhân sự từ danh sách thành viên
   const handleViewUserDetail = (user: UserItem) => {
     setSelectedUserDetail(user);
     setUserDetailModalOpen(true);
   };
 
-  // Delete department
+  // Xử lý xóa phòng ban
   const handleDelete = async (dept: DepartmentItem) => {
     const isRoot = !dept.parentDepartmentId;
     const confirmText = `Bạn có chắc chắn muốn xóa ${isRoot ? 'Khối' : 'Phòng ban'} "${dept.name}" (${dept.code})?`;
@@ -179,7 +179,7 @@ export const DepartmentsPage: React.FC = () => {
     return acc + sum;
   }, 0);
 
-  // Filtered department list for search
+  // Lọc danh sách phòng ban theo từ khóa tìm kiếm
   const query = search.trim().toLocaleLowerCase('vi');
   const matchesDepartment = (department: DepartmentItem) => !query ||
     department.name.toLocaleLowerCase('vi').includes(query) || department.code.toLocaleLowerCase('vi').includes(query);
@@ -278,7 +278,7 @@ export const DepartmentsPage: React.FC = () => {
           />
         </div>
 
-        {/* View mode toggle with UnderlineTabs */}
+        {/* Bộ chuyển chế độ xem Cây / Lưới */}
         <UnderlineTabs
           tabs={[
             { id: 'tree', label: 'Sơ Đồ Cây', icon: <FolderTree className="w-3.5 h-3.5" /> },
@@ -305,7 +305,7 @@ export const DepartmentsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Notification / Error alerts */}
+      {/* Thông báo thành công hoặc báo lỗi */}
       {error && (
         <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-2xl text-fg text-xs flex items-center space-x-2 shadow-sm">
           <AlertCircle className="w-4 h-4 shrink-0 text-fg" strokeWidth={2.5} />
@@ -393,7 +393,7 @@ export const DepartmentsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Metadata & Actions of Root */}
+                    {/* Thông tin chung và nút thao tác của khối cấp 1 */}
                     <div className="flex flex-wrap items-center gap-2.5 self-end lg:self-auto text-xs">
                       {/* Manager */}
                       <div className="flex items-center space-x-1.5 px-3 py-1.5 bg-surface border border-line rounded-xl text-muted shadow-xs">
@@ -404,7 +404,7 @@ export const DepartmentsPage: React.FC = () => {
                         </span>
                       </div>
 
-                      {/* Members Strip with Signature Dots */}
+                      {/* Dải chấm hiển thị số lượng thành viên trực thuộc */}
                       <button
                         onClick={() => handleOpenMembers(root)}
                         className="px-3 py-1.5 bg-surface hover:bg-surface-2 text-fg border border-line rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow-xs"

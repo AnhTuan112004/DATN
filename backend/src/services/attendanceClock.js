@@ -2,7 +2,7 @@
  * [Chấm công] Xử lý nghiệp vụ bấm giờ vào/ra (check-in/check-out), kiểm tra ca làm việc và tính toán đi muộn/về sớm.
  * @author nat
  */
-// Match the timezone used by the attendance scheduler regardless of server TZ.
+// Đồng bộ theo múi giờ Việt Nam của bộ lập lịch chấm công bất kể múi giờ máy chủ.
 export const ATTENDANCE_ZONE = 'Asia/Ho_Chi_Minh';
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: ATTENDANCE_ZONE });
 const clock = new Intl.DateTimeFormat('en-GB', {

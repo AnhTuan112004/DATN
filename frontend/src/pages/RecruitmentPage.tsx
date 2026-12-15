@@ -837,7 +837,7 @@ export const RecruitmentPage: React.FC = () => {
                 </label>
                 {visibleCandidates.length ? (
                   candidateViewMode === 'interviews' ? <InterviewAgenda candidates={visibleCandidates} onSelect={setActiveCandidate} /> : <>
-                    {/* Mobile View: Stacked Cards (Visible on sm:hidden) */}
+                    {/* Giao diện điện thoại: hiển thị dạng thẻ xếp dọc */}
                     <div className="space-y-3 sm:hidden">
                       {visibleCandidates.map((cand) => {
                         const passingScore = selectedJob.requirements?.passingScore || 70;
@@ -988,7 +988,7 @@ export const RecruitmentPage: React.FC = () => {
                                           </div>
                                         </div>
 
-                                        {/* Transparent keyword-match score; it is not a hiring recommendation. */}
+                                        {/* Điểm khớp từ khóa minh bạch, không phải khuyến nghị tuyển dụng tự động */}
                                         <div className="space-y-1">
                                           <div className="flex items-center justify-between text-[10px]">
                                             <span className="text-muted font-medium">So khớp từ khóa</span>
@@ -1084,7 +1084,7 @@ export const RecruitmentPage: React.FC = () => {
                                   </div>
                                 </td>
 
-                                {/* A keyword threshold is informational; the hiring decision remains with HR. */}
+                                {/* Ngưỡng từ khóa chỉ mang tính tham khảo; quyết định tuyển dụng thuộc về HR */}
                                 <td className="py-3 px-2 whitespace-nowrap">
                                   {!hasScore ? (
                                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-surface-2 text-muted border border-line">Chưa đủ dữ liệu</span>
@@ -1403,7 +1403,7 @@ export const RecruitmentPage: React.FC = () => {
         document.body
       )}
 
-      {/* Candidate review: keyword evidence is informational, HR makes the decision. */}
+      {/* Đánh giá ứng viên: bằng chứng từ khóa chỉ để tham khảo, HR tự quyết định */}
       {activeCandidate && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="candidate-review-title">
           <div ref={candidateReviewDialogRef} className="bg-surface border border-line rounded-3xl max-w-lg w-full shadow-md overflow-hidden flex flex-col text-xs max-h-[85vh] text-fg">
@@ -1455,7 +1455,7 @@ export const RecruitmentPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* A missing keyword is not proof that the applicant lacks the skill. */}
+              {/* Thiếu từ khóa không đồng nghĩa ứng viên thiếu kỹ năng thực tế */}
               {hasMatchScore(activeCandidate.aiScore) && activeCandidate.aiScore < (selectedJob?.requirements?.passingScore || 70) && (
                 <div className="p-3.5 rounded-2xl bg-amber-400/20 border border-line text-fg flex items-start gap-2.5 shadow-sm font-medium">
                   <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
@@ -1686,7 +1686,7 @@ export const RecruitmentPage: React.FC = () => {
         document.body
       )}
 
-      {/* Explain the limits of automated keyword matching. */}
+      {/* Giải thích giới hạn của việc đối khớp từ khóa tự động */}
       {showScoring && createPortal(
         <div ref={scoringDialogRef} className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="keyword-scoring-dialog-title">
           <div className="h-full w-full max-w-sm bg-surface p-6 shadow-md border-l-2 border-line space-y-4 text-xs text-fg">
@@ -1988,7 +1988,7 @@ export const RecruitmentPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Footer modal */}
+            {/* Phần chân hộp thoại */}
             <div className="px-6 py-4 border-t border-line bg-surface-2 flex items-center justify-end">
               <button
                 type="button"

@@ -1,5 +1,5 @@
 /**
- * In-memory Sliding Window Rate Limiter
+ * Bộ giới hạn tần suất yêu cầu trong RAM theo cửa sổ trượt (Sliding Window)
  * Bảo vệ API khỏi Brute-force, DoS và lạm dụng tài nguyên theo chuẩn v6.1 FINAL FREEZE
  * @author nat
  */

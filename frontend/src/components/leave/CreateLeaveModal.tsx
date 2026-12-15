@@ -50,7 +50,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const [fileUploadError, setFileUploadError] = useState<string | null>(null);
 
-  // Fields for FORGOT_CHECKIN
+  // Các trường bổ sung riêng cho đơn giải trình quên chấm công
   const [targetDate, setTargetDate] = useState('');
   const [checkType, setCheckType] = useState<'CHECK_IN' | 'CHECK_OUT' | 'BOTH'>('CHECK_IN');
   const [requestedTime, setRequestedTime] = useState('08:30');
@@ -58,7 +58,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Set default dates to today
+  // Đặt ngày bắt đầu và kết thúc mặc định là hôm nay
   useEffect(() => {
     if (isOpen) {
       const today = new Date(Date.now() + (tomorrow ? 86400000 : 0)).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -75,7 +75,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
     }
   }, [isOpen,tomorrow]);
 
-  // Auto calculate duration in days
+  // Tự động tính tổng số ngày nghỉ theo khoảng thời gian đã chọn
   useEffect(() => {
     if (startDate && endDate && selectedType !== 'FORGOT_CHECKIN') {
       const start = new Date(startDate);

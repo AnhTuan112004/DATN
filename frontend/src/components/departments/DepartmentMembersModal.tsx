@@ -82,7 +82,7 @@ export const DepartmentMembersModal: React.FC<DepartmentMembersModalProps> = ({
           </button>
         </div>
 
-        {/* Modal Body */}
+        {/* Nội dung danh sách nhân sự */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Manager Spotlight Card */}
           {department.managerId ? (

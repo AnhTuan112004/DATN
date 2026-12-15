@@ -10,18 +10,18 @@ import { config } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { initCronJobs } from './jobs/cronScheduler.js';
 
-// Server entrypoint with Multi-Key Pool support
+// Điểm khởi chạy máy chủ Backend hỗ trợ bể chứa luân phiên nhiều Gemini API key
 const startServer = async () => {
-  // Connect to MongoDB Atlas
+  // Kết nối tới cơ sở dữ liệu MongoDB
   await connectDB();
 
   const app = createApp();
   const httpServer = http.createServer(app);
 
-  // Setup Socket.io for real-time notifications with JWT & tenant isolation
+  // Khởi tạo Socket.io phát thông báo thời gian thực có xác thực JWT và cách ly theo công ty
   const io = initSocketServer(httpServer);
 
-  // Make io accessible globally if needed
+  // Lưu đối tượng io vào app để các dịch vụ khác có thể truy cập khi cần
   app.set('io', io);
 
   httpServer.listen(config.port);

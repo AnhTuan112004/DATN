@@ -45,8 +45,8 @@ const formatTime = (minutes) => {
 };
 
 /**
- * Proposes Vietnam-local working-hour slots that do not overlap saved company
- * interviews. Suggestions are advisory: external calendars are not connected.
+ * Đề xuất các khung giờ hành chính tại Việt Nam không trùng với lịch phỏng vấn đã lưu của công ty.
+ * Các khung giờ chỉ mang tính gợi ý vì hệ thống chưa đồng bộ lịch ngoài (Google/Outlook).
  */
 export const suggestInterviewSlots = ({
   interviews = [],

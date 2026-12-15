@@ -53,7 +53,7 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
-// Axios response interceptor for Single-Flight Refresh Rotation
+// Bộ chặn phản hồi Axios tự động làm mới token đơn luồng (Single-Flight Refresh Rotation)
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -108,7 +108,7 @@ apiClient.interceptors.response.use(
   }
 );
 
-// Share rotation across StrictMode mounts and interceptor retries.
+// Dùng chung một lượt làm mới token giữa các lần mount StrictMode và yêu cầu thử lại.
 let pendingRefresh: Promise<string> | undefined;
 
 export const authApi = {

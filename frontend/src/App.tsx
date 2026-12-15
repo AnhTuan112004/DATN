@@ -21,7 +21,7 @@ import { NewsroomPage } from './pages/NewsroomPage';
 import { EmployeeHubCmsPage } from './pages/EmployeeHubCmsPage';
 import { PWAInstallProvider, usePWAInstall } from './context/PWAInstallContext';
 
-// Code-split route-level pages with React.lazy
+// Tách mã nguồn theo từng trang bằng React.lazy để tăng tốc tải ban đầu
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
 const DepartmentsPage = lazy(() => import('./pages/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage })));
 const LocationsPage = lazy(() => import('./pages/LocationsPage').then((m) => ({ default: m.LocationsPage })));
@@ -215,7 +215,7 @@ export const App: React.FC = () => {
                 />
               </Route>
 
-              {/* Fallback */}
+              {/* Điều hướng dự phòng khi đường dẫn không tồn tại */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

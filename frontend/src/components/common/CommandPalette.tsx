@@ -96,7 +96,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
   ];
 
-  // Focus input on open
+  // Tự động đặt con trỏ vào ô tìm kiếm khi mở bảng lệnh
   useEffect(() => {
     if (isOpen) {
       setQuery('');
@@ -133,7 +133,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     };
   }, [isOpen, query, intent]);
 
-  // Listen for ESC
+  // Lắng nghe phím ESC để đóng hộp thoại
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -299,7 +299,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             </div>
           )}
 
-          {/* Empty state */}
+          {/* Trạng thái không có kết quả */}
           {query && matchingUsers.length === 0 && filteredNav.length === 0 && !loadingUsers && (
             <div className="py-8 text-center text-muted space-y-1">
               <Search className="w-6 h-6 mx-auto text-muted mb-1 opacity-50" />

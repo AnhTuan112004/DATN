@@ -9,7 +9,7 @@ export function attendanceConflict(message) {
   return Object.assign(new Error(message), { statusCode: 409, code: 'ATTENDANCE_CONFLICT' });
 }
 
-// A second device must not overwrite a completed shift.
+// Thiết bị thứ hai không được phép ghi đè ca làm việc đã hoàn tất.
 export async function finishShift(log, checkTime, changes = {}) {
   if (!log?.checkInTime || log.checkOutTime) {
     throw attendanceConflict(log?.checkOutTime ? 'Ca làm đã kết thúc.' : 'Chưa có giờ vào ca hợp lệ.');

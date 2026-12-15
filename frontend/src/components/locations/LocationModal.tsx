@@ -193,7 +193,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               </div>
             )}
 
-            {/* GPS Coordinates with Quick Get Location Button */}
+            {/* Tọa độ GPS kèm nút lấy vị trí hiện tại nhanh */}
             <div className="p-4 bg-surface-2 border border-line rounded-2xl space-y-3 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="font-black text-fg text-xs flex items-center space-x-1.5 font-display">
@@ -244,7 +244,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                 </div>
               </div>
 
-              {/* External Map Link */}
+              {/* Liên kết mở bản đồ Google Maps bên ngoài */}
               <div className="pt-1 flex justify-end">
                 <a
                   href={`https://www.google.com/maps?q=${form.latitude},${form.longitude}`}

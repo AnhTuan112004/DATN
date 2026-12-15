@@ -67,7 +67,7 @@ export const createApp = () => {
   // Tệp tài liệu khác giữ nguyên luồng phục vụ hiện có.
   app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
-  // Health check endpoint (for keep-alive by cron-job.org)
+  // Endpoint kiểm tra sức khỏe hệ thống (dùng cho cron-job.org giữ server hoạt động)
   app.get(['/sitemap.xml', '/api/sitemap.xml'], async (_req, res, next) => {
     try {
       const jobs = await RecruitmentService.getPublicJobPostings();
@@ -119,7 +119,7 @@ export const createApp = () => {
   app.use('/api/recruitment', recruitmentRoutes);
   app.use('/api/policies', policyRoutes);
 
-  // Global Error Handler
+  // Bộ xử lý lỗi tập trung toàn cục
   app.use((err, req, res, next) => {
     console.error(`[Global Error] ${err.message}`, err.stack);
     const statusCode = err.statusCode || err.status || 500;

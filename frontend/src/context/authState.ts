@@ -16,5 +16,5 @@ export interface AuthContextType {
   hasRole: (roles: Role | Role[]) => boolean;
 }
 
-// Keep the context independent of provider reloads in Vite.
+// Tách ngữ cảnh xác thực độc lập để tránh mất trạng thái khi Vite tải nóng (HMR).
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
