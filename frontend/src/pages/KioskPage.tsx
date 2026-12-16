@@ -471,13 +471,7 @@ export const KioskPage: React.FC = () => {
         requestingChallengeRef.current = false;
         setLiveInstruction('');
 
-        // Tự động đóng thông báo lỗi sau 3 giây để thử lại
-        setTimeout(() => {
-          setCheckInError(null);
-          setIsVerifying(false);
-          stableFramesRef.current = 0;
-          setScanProgress(0);
-        }, 3000);
+        // Giữ lỗi cho đến khi nhân viên chủ động thử lại hoặc chọn GPS.
       }
     },
     [isConnected, isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode]
@@ -805,17 +799,17 @@ export const KioskPage: React.FC = () => {
         </div>
 
         {/* Thanh Điều Khiển Chế Độ Ghi Nhận Ra/Vào */}
-        <div className="flex flex-col sm:flex-row items-center justify-between w-full max-w-4xl px-2 gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+        <div className="flex w-full max-w-4xl flex-col items-center justify-between gap-3 px-2 sm:flex-row">
+          <div className="flex w-full flex-col items-start gap-2.5 sm:w-auto sm:flex-row sm:items-center">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
               Chế độ điểm danh:
             </span>
-            <div className="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shadow-sm">
+            <div className="flex w-full items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shadow-sm sm:w-auto">
               <button
                 type="button"
                 onClick={() => setAttendanceMode('AUTO')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-11 flex-1 justify-center px-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 sm:flex-none sm:px-3 ${
                   attendanceMode === 'AUTO'
                     ? 'bg-teal-700 text-white shadow-sm'
                     : 'text-slate-400 hover:text-slate-200'
@@ -826,7 +820,7 @@ export const KioskPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAttendanceMode('CHECK_IN')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-11 flex-1 justify-center px-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 sm:flex-none sm:px-3 ${
                   attendanceMode === 'CHECK_IN'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-emerald-300'
@@ -838,7 +832,7 @@ export const KioskPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAttendanceMode('CHECK_OUT')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-11 flex-1 justify-center px-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 sm:flex-none sm:px-3 ${
                   attendanceMode === 'CHECK_OUT'
                     ? 'bg-sky-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-sky-300'
@@ -1066,7 +1060,7 @@ export const KioskPage: React.FC = () => {
                 </span>
                 <span className="text-slate-300">{faceCount > 1 ? 'Người tiếp theo vui lòng chờ sau vạch.' : 'Mời người tiếp theo.'}</span>
               </div>
-              <div className="mt-2 flex items-center justify-end gap-3">
+              <div className="mt-2 flex items-center justify-end gap-2">
                 {mismatchFeedback === 'sent' ? (
                   <p role="status" className="text-xs text-emerald-300">Đã ghi vào nhật ký để quản trị viên đối soát. Bản ghi công chưa tự thay đổi.</p>
                 ) : (
@@ -1074,7 +1068,7 @@ export const KioskPage: React.FC = () => {
                     type="button"
                     onClick={reportIncorrectMatch}
                     disabled={mismatchFeedback === 'sending'}
-                    className="text-xs font-semibold text-amber-200 underline underline-offset-2 disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-semibold text-amber-200 underline underline-offset-2 disabled:opacity-60"
                   >
                     {mismatchFeedback === 'sending' ? 'Đang gửi phản hồi…' : mismatchFeedback === 'failed' ? 'Gửi lại báo cáo nhận diện nhầm' : 'Sai người? Báo quản trị viên'}
                   </button>
@@ -1085,7 +1079,7 @@ export const KioskPage: React.FC = () => {
 
           {/* THÔNG BÁO THẤT BẠI */}
           {checkInError && (
-            <div className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-slate-950/95 backdrop-blur-xl border border-rose-500/70 rounded-2xl p-4 shadow-[0_0_30px_rgba(244,63,94,0.3)] z-30 animate-fade-in">
+            <div role="alert" className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-slate-950/95 backdrop-blur-xl border border-rose-500/70 rounded-2xl p-4 shadow-[0_0_30px_rgba(244,63,94,0.3)] z-30 animate-fade-in">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-500 flex items-center justify-center shrink-0">
                   <AlertTriangle className="w-6 h-6 text-rose-400" />
@@ -1095,11 +1089,12 @@ export const KioskPage: React.FC = () => {
                     {checkInError.fallbackTo1To1 ? 'Chưa xác minh được khuôn mặt' : 'Chưa chấm công được'}
                   </div>
                   <p className="text-sm text-white font-medium">{checkInError.message}</p>
-                  <p className="text-xs text-slate-300 mt-1">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
                     {checkInError.fallbackTo1To1
                       ? 'Bạn có thể chuyển sang chấm công GPS hoặc nhờ HR hỗ trợ.'
-                      : 'Nếu vẫn chưa nhận diện được, hãy thử lại hoặc nhờ HR hỗ trợ chấm công bằng phương thức dự phòng.'}
+                      : 'Hãy thử lại một lần. Nếu camera vẫn không nhận diện được, chuyển sang chấm công GPS hoặc nhờ HR hỗ trợ.'}
                   </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -1110,17 +1105,18 @@ export const KioskPage: React.FC = () => {
                       challengeRef.current = null;
                       requestingChallengeRef.current = false;
                     }}
-                    className="mt-2 text-xs font-bold text-white underline underline-offset-2"
+                    className="min-h-11 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/15"
                   >
                     Thử lại
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/attendance')}
-                    className="ml-4 mt-2 text-xs font-bold text-emerald-300 underline underline-offset-2"
+                    className="min-h-11 rounded-xl bg-emerald-600/20 px-3 text-xs font-bold text-emerald-200 hover:bg-emerald-600/30"
                   >
                     Chấm công bằng GPS
                   </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -569,7 +569,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               </div>
 
               {/* Thông tin xác lập */}
-              <div className="grid grid-cols-2 gap-3 text-xs bg-surface-2 p-3.5 rounded-2xl border border-line">
+              <div className="grid grid-cols-1 gap-3 text-xs bg-surface-2 p-3.5 rounded-2xl border border-line sm:grid-cols-2">
                 <div>
                   <span className="text-muted font-bold">Chủ thể dữ liệu (Người lao động):</span>
                   <p className="font-black text-fg mt-0.5 text-sm">
@@ -674,7 +674,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                 <div className="flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-amber-700 shrink-0" />
                   <span>
-                    <strong>HR ĐANG GIÁM SÁT TRỰC TIẾP TẠI VĂN PHÒNG:</strong> Bắt buộc lấy mẫu từ camera máy tính tại trụ sở, cấm nhân viên tự gửi ảnh từ xa.
+                    <strong>HR GIÁM SÁT TRỰC TIẾP:</strong> Lấy mẫu bằng camera trực tiếp tại văn phòng. Có thể dùng máy tính hoặc điện thoại do HR hỗ trợ; không tải ảnh lên hay gửi ảnh từ xa.
                   </span>
                 </div>
                 <span className="px-2.5 py-1 rounded-xl bg-surface border border-line text-fg font-mono font-black text-xs shadow-sm">
@@ -832,7 +832,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                           type="button"
                           onClick={() => handleRetakeSample(idx)}
                           disabled={submitting}
-                          className="mt-1 text-xs font-semibold text-accent underline underline-offset-2 disabled:opacity-50"
+                          className="mt-1 inline-flex min-h-10 items-center px-2 text-xs font-semibold text-accent underline underline-offset-2 disabled:opacity-50"
                         >
                           Chụp lại góc này
                         </button>
@@ -843,13 +843,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-between pt-2 border-t border-line">
-                <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 border-t border-line pt-3 sm:flex sm:items-center sm:justify-between">
+                <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:items-center">
                   <button
                     type="button"
                     onClick={handleResetSamples}
                     disabled={samples.length === 0 || submitting}
-                    className="px-3.5 py-2 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition cursor-pointer shadow-sm disabled:opacity-40"
+                    className="min-h-11 px-2 text-[11px] font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition cursor-pointer shadow-sm disabled:opacity-40 sm:px-3.5 sm:text-xs"
                   >
                     Chụp lại từ đầu
                   </button>
@@ -859,19 +859,19 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                       stopCamera();
                       setStep('CONSENT');
                     }}
-                    className="px-3.5 py-2 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition cursor-pointer shadow-sm"
+                    className="min-h-11 px-2 text-[11px] font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition cursor-pointer shadow-sm sm:px-3.5 sm:text-xs"
                   >
                     Xem lại điều khoản
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:items-center sm:gap-3">
                   {samples.length < targetSampleCount ? (
                     <button
                       type="button"
                       disabled={facesCount !== 1 || !currentFaceDescriptor || !poseReady}
                       onClick={() => handleCaptureSample()}
-                      className={`px-5 py-2.5 text-xs font-black rounded-xl border border-line flex items-center gap-2 transition cursor-pointer uppercase tracking-wider ${
+                      className={`min-h-11 px-3 py-2.5 text-xs font-black rounded-xl border border-line flex items-center justify-center gap-2 transition cursor-pointer uppercase tracking-wider ${facesCount === 1 && currentFaceDescriptor && faceQuality.acceptable && !poseReady ? 'col-span-1' : 'col-span-2'} sm:col-span-1 ${
                         facesCount === 1 && currentFaceDescriptor && poseReady
                           ? 'bg-primary text-white shadow-sm'
                           : 'bg-surface-2 text-muted border-line/50 cursor-not-allowed opacity-50'
@@ -885,7 +885,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                       type="button"
                       disabled={submitting}
                       onClick={handleSubmitEnrollment}
-                      className="px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer uppercase tracking-wider"
+                      className="col-span-2 min-h-11 px-4 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm flex items-center justify-center gap-2 transition cursor-pointer uppercase tracking-wider sm:col-span-1"
                     >
                       {submitting ? (
                         <>
@@ -904,7 +904,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCaptureSample(true)}
-                      className="px-3 py-2.5 text-xs font-semibold text-fg underline underline-offset-2 cursor-pointer"
+                      className="min-h-11 px-2 text-xs font-semibold text-fg underline underline-offset-2 cursor-pointer"
                     >
                       Chụp thủ công
                     </button>
