@@ -217,24 +217,24 @@ export const NotificationBell: React.FC = () => {
 
       {/* Dropdown Popover Danh Sách Thông Báo */}
       {isOpen && (
-        <div role="region" aria-label="Trung tâm thông báo" className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] sm:w-96 bg-surface border border-line rounded-2xl shadow-md overflow-hidden z-50 text-fg animate-fadeIn">
+        <div role="region" aria-label="Trung tâm thông báo" className="fixed inset-x-3 top-16 sm:inset-auto sm:absolute sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-surface border border-line rounded-2xl shadow-lg overflow-hidden z-50 text-fg animate-fadeIn">
           {/* Header Popover */}
-          <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-surface-2">
+          <div className="px-3.5 sm:px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-surface-2">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-black text-fg font-display">Thông báo</span>
+              <span className="text-sm font-black text-fg font-display whitespace-nowrap">Thông báo</span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-rose-500/10 border border-line text-rose-700 font-black text-[10px] shadow-xs">
+                <span className="px-2 py-0.5 rounded-full bg-rose-500/10 border border-line text-rose-700 font-black text-[10px] shadow-xs whitespace-nowrap">
                   {unreadCount} mới
                 </span>
               )}
             </div>
-            <div className="flex items-center space-x-2">
-              <button type="button" aria-pressed={showImportant} onClick={() => setShowImportant((current) => !current)} className={`min-h-8 rounded-lg px-2 text-xs font-semibold ${showImportant ? 'bg-amber-100 text-amber-900' : 'text-muted hover:bg-surface'}`}>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" aria-pressed={showImportant} onClick={() => setShowImportant((current) => !current)} className={`min-h-8 rounded-lg px-2 text-xs font-semibold whitespace-nowrap ${showImportant ? 'bg-amber-100 text-amber-900' : 'text-muted hover:bg-surface'}`}>
                 <Star size={13} className="mr-1 inline" /> Quan trọng
               </button>
               <button
                 onClick={() => fetchNotifications()}
-                className="p-1 rounded-lg text-fg hover:bg-surface border border-line transition cursor-pointer shadow-xs"
+                className="p-1.5 rounded-lg text-fg hover:bg-surface border border-line transition cursor-pointer shadow-xs"
                 title="Làm mới thông báo"
               >
                 <RotateCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-accent' : ''}`} />
@@ -242,7 +242,7 @@ export const NotificationBell: React.FC = () => {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="text-xs text-muted hover:text-fg font-bold inline-flex items-center gap-1 cursor-pointer transition"
+                  className="text-xs text-muted hover:text-fg font-bold inline-flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
                   title="Đánh dấu tất cả là đã đọc"
                 >
                   <CheckCheck className="w-3.5 h-3.5 text-accent" />
@@ -347,13 +347,13 @@ export const NotificationBell: React.FC = () => {
           </div>
 
           {/* Footer Popover */}
-          <div className="p-3 border-t border-line bg-surface-2 flex items-center justify-between px-4 text-xs font-bold">
+          <div className="p-3 border-t border-line bg-surface-2 flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-4 text-xs font-bold">
             <button
               onClick={() => {
                 setIsOpen(false);
                 navigate('/leave-requests');
               }}
-              className="text-fg hover:text-accent hover:underline transition cursor-pointer"
+              className="text-fg hover:text-accent hover:underline transition cursor-pointer whitespace-nowrap"
             >
               Xem đơn từ & phê duyệt &rarr;
             </button>
@@ -362,7 +362,7 @@ export const NotificationBell: React.FC = () => {
                 setIsOpen(false);
                 navigate('/users');
               }}
-              className="text-fg hover:text-accent hover:underline transition cursor-pointer"
+              className="text-fg hover:text-accent hover:underline transition cursor-pointer whitespace-nowrap"
             >
               Quản lý nhân sự &rarr;
             </button>

@@ -325,17 +325,23 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               const eyeCenter = (points[36].x + points[39].x + points[42].x + points[45].x) / 4;
               const eyeWidth = (Math.abs(points[39].x - points[36].x) + Math.abs(points[45].x - points[42].x)) / 2;
               const yaw = eyeWidth > 0 ? (points[30].x - eyeCenter) / eyeWidth : 0;
+              // [nat] Ngưỡng nghiêng nhẹ 0.13 và giảm dần 1 bậc khi rung tay để tự chụp mượt trên cả điện thoại
               const poseAligned = samples.length === 0
-                ? Math.abs(yaw) < 0.16
+                ? Math.abs(yaw) < 0.18
                 : samples.length === 1
-                  ? Math.abs(yaw) > 0.2
-                  : poseSideRef.current !== 0 && yaw * poseSideRef.current < -0.2;
+                  ? Math.abs(yaw) > 0.13
+                  : poseSideRef.current !== 0
+                    ? yaw * poseSideRef.current < -0.13
+                    : Math.abs(yaw) > 0.13;
               const ready = poseAligned && quality.acceptable;
               if (samples.length === 1 && ready && poseSideRef.current === 0) poseSideRef.current = Math.sign(yaw);
               setPoseReady(ready);
-              poseStableFramesRef.current = ready ? poseStableFramesRef.current + 1 : 0;
-              setPoseProgress(Math.min(100, Math.round((poseStableFramesRef.current / 6) * 100)));
-              if (ready && poseStableFramesRef.current >= 6 && autoCapturedStageRef.current !== samples.length) {
+              const requiredFrames = 3;
+              poseStableFramesRef.current = ready
+                ? poseStableFramesRef.current + 1
+                : Math.max(0, poseStableFramesRef.current - 1);
+              setPoseProgress(Math.min(100, Math.round((poseStableFramesRef.current / requiredFrames) * 100)));
+              if (ready && poseStableFramesRef.current >= requiredFrames && autoCapturedStageRef.current !== samples.length) {
                 autoCapturedStageRef.current = samples.length;
                 recordSample(single.descriptor, samples.length, box);
               }
@@ -845,6 +851,17 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               {/* Action Buttons */}
               <div className="grid grid-cols-2 gap-2 border-t border-line pt-3 sm:flex sm:items-center sm:justify-between">
                 <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:items-center">
+                  {samples.length < targetSampleCount && (
+                    <button
+                      type="button"
+                      onClick={() => handleCaptureSample(true)}
+                      disabled={!currentFaceDescriptor || facesCount !== 1 || !faceQuality.acceptable || submitting}
+                      className="col-span-2 min-h-11 px-3.5 text-xs font-bold text-white bg-primary border border-line rounded-xl shadow-sm transition cursor-pointer disabled:opacity-40 sm:col-span-1 flex items-center justify-center gap-1.5"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Chụp mẫu #{samples.length + 1} ngay</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleResetSamples}
