@@ -88,8 +88,8 @@ export const refresh = async (req, res, next) => {
       userAgent,
     });
 
-    // Nếu không phải grace window, set cookie refresh token mới
-    if (!result.isGraceWindow) {
+    // Request đồng thời trong grace window cũng phải đồng bộ cookie về token còn hiệu lực.
+    if (result.refreshToken && result.refreshToken !== rawRefreshToken) {
       res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getCookieOptions());
     }
 
@@ -108,14 +108,14 @@ export const refresh = async (req, res, next) => {
         details: error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
       });
     }
-    if (error.statusCode === 401) {
+    if (error.statusCode === 401 || error.statusCode === 403) {
       res.clearCookie(REFRESH_COOKIE_NAME, {
         httpOnly: true,
         secure: config.env === 'production',
         sameSite: 'lax',
         path: '/api/auth',
       });
-      return res.status(401).json({ success: false, error: error.message, message: error.message });
+      return res.status(error.statusCode).json({ success: false, error: error.message, message: error.message });
     }
     next(error);
   }

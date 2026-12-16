@@ -79,6 +79,8 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
         descriptors: [baseVectorUser1],
         vectorDimension: 128,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
       });
 
@@ -88,6 +90,8 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
         descriptors: [baseVectorUser2],
         vectorDimension: 128,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
       });
     });
@@ -218,6 +222,17 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     expect(errorMsg2).toContain('Chống Replay Attack');
   });
 
+  it('3a. Từ chối nonce giả không được cấp bởi máy chủ', async () => {
+    const res = await request(app)
+      .post('/api/kiosk/check-in')
+      .set('x-kiosk-token', rawKioskToken)
+      .send({ nonce: `direct_${Date.now()}`, vStart: baseVectorUser1, vEnd: baseVectorUser1 });
+
+    expect(res.status).toBe(422);
+    const message = res.body.error || res.body.message;
+    expect(message).toContain('thử thách');
+  });
+
   it('4. Chặn gian lận Liveness: Từ chối khi khoảng cách giữa V_start và V_end vượt ngưỡng 0.40 (Tráo đổi người/ảnh)', async () => {
     const challenge = createKioskChallenge(testCompany._id, deviceId, 'TURN_LEFT');
 
@@ -276,6 +291,8 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
         descriptors: [verySimilarVector],
         vectorDimension: 128,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
       });
     });

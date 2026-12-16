@@ -76,9 +76,16 @@ export const KioskPage: React.FC = () => {
   // Direct Face Recognition & Scanning States
   const [waitingForExit, setWaitingForExit] = useState(false);
   const emptyFrames = useRef(0);
+  const completedFaceBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
+  const completedFaceDescriptorRef = useRef<Float32Array | null>(null);
+  const completedFaceMissingFramesRef = useRef(0);
+  const challengeFaceBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const stableFramesRef = useRef<number>(0);
   const [faceCount, setFaceCount] = useState<number>(0);
   const [scanProgress, setScanProgress] = useState<number>(0);
+  const [liveInstruction, setLiveInstruction] = useState('');
+  const challengeRef = useRef<{ nonce: string; startVector: number[]; sawClosedEyes: boolean; expiresAt: number } | null>(null);
+  const requestingChallengeRef = useRef(false);
 
   // Trạng thái Điểm danh (Server-side 1:N Matching & AttendanceLog)
   const [attendanceResult, setAttendanceResult] = useState<{
@@ -290,6 +297,9 @@ export const KioskPage: React.FC = () => {
     }
     setFaceCount(0);
     setScanProgress(0);
+    challengeRef.current = null;
+    requestingChallengeRef.current = false;
+    setLiveInstruction('');
     setCameraActive(false);
   }, []);
 
@@ -361,21 +371,20 @@ export const KioskPage: React.FC = () => {
 
   // 5. Hàm Chấm công Trực tiếp theo Khuôn mặt (Tự động nhận diện khi người đứng trước cam)
   const performDirectCheckIn = useCallback(
-    async (descriptor: Float32Array) => {
+    async (nonce: string, vStart: number[], descriptor: Float32Array, faceBox: { x: number; y: number; width: number; height: number }) => {
       if (!isConnected || isVerifying || attendanceResult || checkInError) return;
 
       try {
         setIsVerifying(true);
         setStatusMessage('Đang so khớp danh tính và ghi nhận giờ ra vào...');
 
-        const nonceToSend = `direct_${Date.now()}`;
         const vecArray = Array.from(descriptor);
 
         const res = await axios.post(
           '/api/kiosk/check-in',
           {
-            nonce: nonceToSend,
-            vStart: vecArray,
+            nonce,
+            vStart,
             vEnd: vecArray,
             mode: attendanceMode,
           },
@@ -389,8 +398,15 @@ export const KioskPage: React.FC = () => {
         if (res.data.success) {
           const result = res.data.data;
           emptyFrames.current = 0;
+          completedFaceBoxRef.current = faceBox;
+          completedFaceDescriptorRef.current = descriptor;
+          completedFaceMissingFramesRef.current = 0;
+          challengeFaceBoxRef.current = null;
           setWaitingForExit(true);
           setAttendanceResult(result);
+          challengeRef.current = null;
+          requestingChallengeRef.current = false;
+          setLiveInstruction('');
           setStatusMessage(
             `Nhận diện thành công: ${result.employee.fullName} (${
               result.actionType === 'CHECK_IN' ? 'VÀO CA' : 'TAN CA'
@@ -414,13 +430,13 @@ export const KioskPage: React.FC = () => {
             ...prev.slice(0, 5), // Lưu tối đa 6 lượt gần nhất
           ]);
 
-          // Tự động đóng thông báo sau 3.5 giây để đón người tiếp theo
+          // Giữ kết quả đủ lâu để nhân viên đọc, sau đó sẵn sàng lượt kế tiếp
           setTimeout(() => {
             setAttendanceResult(null);
             setIsVerifying(false);
             stableFramesRef.current = 0;
             setScanProgress(0);
-          }, 3500);
+          }, 2500);
         }
       } catch (err: any) {
         console.error('Lỗi điểm danh Kiosk FaceID:', err);
@@ -431,12 +447,24 @@ export const KioskPage: React.FC = () => {
           errorData?.message ||
           err.message ||
           'Không tìm thấy khuôn mặt phù hợp trong hệ thống';
+        const normalizedMessage = String(msg).toLowerCase();
+        const friendlyMessage = fallback
+          ? 'Khuôn mặt chưa đủ rõ để xác minh chắc chắn.'
+          : /liveness|continuity|challenge|thử thách|chớp mắt/.test(normalizedMessage)
+            ? 'Chưa hoàn tất bước xác minh. Hãy nhìn vào camera và chớp mắt tự nhiên một lần.'
+            : /khuôn mặt|face|match|nhận diện/.test(normalizedMessage)
+              ? 'Camera chưa nhận diện rõ khuôn mặt. Hãy đứng gần hơn, nhìn thẳng và chọn nơi đủ sáng.'
+              : 'Chưa thể ghi nhận công lúc này. Vui lòng thử lại hoặc nhờ HR hỗ trợ.';
 
         setCheckInError({
-          message: msg,
+          message: friendlyMessage,
           fallbackTo1To1: fallback,
         });
         setStatusMessage(`Nhận diện thất bại: ${msg}`);
+        challengeRef.current = null;
+        challengeFaceBoxRef.current = null;
+        requestingChallengeRef.current = false;
+        setLiveInstruction('');
 
         // Tự động đóng thông báo lỗi sau 3 giây để thử lại
         setTimeout(() => {
@@ -457,6 +485,7 @@ export const KioskPage: React.FC = () => {
     let animId: number;
     let stopped = false;
     const loop = async () => {
+      try {
       const video = videoRef.current;
       const canvas = canvasRef.current;
 
@@ -469,13 +498,36 @@ export const KioskPage: React.FC = () => {
 
         if (stopped) return;
         const count = detections.length;
-        if (waitingForExit) {
-          emptyFrames.current = count === 0 ? emptyFrames.current + 1 : 0;
-          if (emptyFrames.current >= 3) setWaitingForExit(false);
-        }
         setFaceCount(count);
 
-        const targetDetection = count === 1 ? detections[0] : undefined;
+        let targetDetection: (typeof detections)[number] | undefined;
+        if (waitingForExit && completedFaceBoxRef.current) {
+          const previous = completedFaceBoxRef.current;
+          const samePersonStillVisible = detections.some(({ detection, descriptor }) => {
+            const box = detection.box;
+            const oldCenterX = previous.x + previous.width / 2;
+            const oldCenterY = previous.y + previous.height / 2;
+            const newCenterX = box.x + box.width / 2;
+            const newCenterY = box.y + box.height / 2;
+            const scale = Math.max(previous.width, previous.height, box.width, box.height);
+            const samePosition = Math.hypot(oldCenterX - newCenterX, oldCenterY - newCenterY) / Math.max(scale, 1) < 0.45;
+            const previousDescriptor = completedFaceDescriptorRef.current;
+            const descriptorDistance = previousDescriptor
+              ? Math.sqrt(descriptor.reduce((sum, value, index) => sum + (value - previousDescriptor[index]) ** 2, 0))
+              : Number.POSITIVE_INFINITY;
+            return samePosition || descriptorDistance < 0.5;
+          });
+          completedFaceMissingFramesRef.current = samePersonStillVisible ? 0 : completedFaceMissingFramesRef.current + 1;
+          if (completedFaceMissingFramesRef.current >= 3) {
+            completedFaceBoxRef.current = null;
+            completedFaceDescriptorRef.current = null;
+            completedFaceMissingFramesRef.current = 0;
+            setWaitingForExit(false);
+            targetDetection = detections.sort((a, b) => b.detection.box.width * b.detection.box.height - a.detection.box.width * a.detection.box.height)[0];
+          }
+        } else if (!waitingForExit && count > 0) {
+          targetDetection = [...detections].sort((a, b) => b.detection.box.width * b.detection.box.height - a.detection.box.width * a.detection.box.height)[0];
+        }
 
         const displaySize = { width: video.videoWidth, height: video.videoHeight };
         faceapi.matchDimensions(canvas, displaySize);
@@ -483,27 +535,92 @@ export const KioskPage: React.FC = () => {
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         if (targetDetection) {
+          const targetBox = targetDetection.detection.box;
+          if (challengeFaceBoxRef.current) {
+            const prev = challengeFaceBoxRef.current;
+            const distance = Math.hypot(
+              prev.x + prev.width / 2 - (targetBox.x + targetBox.width / 2),
+              prev.y + prev.height / 2 - (targetBox.y + targetBox.height / 2)
+            ) / Math.max(prev.width, prev.height, targetBox.width, targetBox.height, 1);
+            if (distance >= 0.45) {
+              challengeRef.current = null;
+              requestingChallengeRef.current = false;
+              challengeFaceBoxRef.current = null;
+              stableFramesRef.current = 0;
+              setLiveInstruction('');
+            }
+          }
           const resized = faceapi.resizeResults(targetDetection, displaySize);
           faceapi.draw.drawDetections(canvas, resized);
           faceapi.draw.drawFaceLandmarks(canvas, resized);
 
-          // Tự động nhận diện sau khi mặt ổn định ~6 frames (~0.25 giây)
+          // Khi mặt ổn định, yêu cầu thử thách chớp mắt dùng một lần từ máy chủ.
           if (!waitingForExit && !isVerifying && !attendanceResult && !checkInError) {
             stableFramesRef.current += 1;
             const pct = Math.min(100, Math.round((stableFramesRef.current / 6) * 100));
             setScanProgress(pct);
 
-            if (stableFramesRef.current === 6) {
-              performDirectCheckIn(targetDetection.descriptor);
+            if (stableFramesRef.current >= 6 && !challengeRef.current && !requestingChallengeRef.current) {
+              requestingChallengeRef.current = true;
+              setStatusMessage('Đang chuẩn bị thử thách xác thực...');
+              axios.get('/api/kiosk/challenge?challengeType=BLINK', { headers: { 'x-kiosk-token': kioskToken } })
+                .then(({ data }) => {
+                  const challenge = data?.data;
+                  if (!challenge?.nonce) throw new Error('Không nhận được thử thách xác thực.');
+                  challengeRef.current = {
+                    nonce: challenge.nonce,
+                    startVector: Array.from(targetDetection.descriptor),
+                    sawClosedEyes: false,
+                    expiresAt: Date.now() + 55_000,
+                  };
+                  challengeFaceBoxRef.current = targetBox;
+                  setLiveInstruction(challenge.instruction || 'Vui lòng chớp mắt một lần.');
+                  setStatusMessage(challenge.instruction || 'Vui lòng chớp mắt một lần.');
+                })
+                .catch((error) => {
+                  requestingChallengeRef.current = false;
+                  stableFramesRef.current = 0;
+                  setStatusMessage(error.response?.data?.message || error.message || 'Không thể bắt đầu thử thách xác thực.');
+                });
+            }
+
+            const challenge = challengeRef.current;
+            if (challenge) {
+              if (Date.now() >= challenge.expiresAt) {
+                challengeRef.current = null;
+                requestingChallengeRef.current = false;
+                stableFramesRef.current = 0;
+                setLiveInstruction('');
+                setStatusMessage('Thử thách đã hết hạn. Đang chuẩn bị lượt mới...');
+              } else {
+              const points = targetDetection.landmarks.positions;
+              const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+              const leftEyeRatio = (distance(points[37], points[41]) + distance(points[38], points[40])) / (2 * distance(points[36], points[39]));
+              const rightEyeRatio = (distance(points[43], points[47]) + distance(points[44], points[46])) / (2 * distance(points[42], points[45]));
+              const eyeRatio = (leftEyeRatio + rightEyeRatio) / 2;
+              if (eyeRatio < 0.19) challenge.sawClosedEyes = true;
+              if (challenge.sawClosedEyes && eyeRatio > 0.24) {
+                challengeRef.current = null;
+                performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox);
+              }
+              }
             }
           }
         } else {
           stableFramesRef.current = 0;
           setScanProgress(0);
+          challengeRef.current = null;
+          requestingChallengeRef.current = false;
+          setLiveInstruction('');
+          challengeFaceBoxRef.current = null;
         }
       }
 
-      animId = requestAnimationFrame(loop);
+      } catch (error) {
+        console.error('Lỗi xử lý khung hình camera kiosk:', error);
+        setStatusMessage('Camera đang gặp trục trặc tạm thời. Hệ thống sẽ thử quét lại.');
+      }
+      if (!stopped) animId = requestAnimationFrame(loop);
     };
 
     animId = requestAnimationFrame(loop);
@@ -511,7 +628,7 @@ export const KioskPage: React.FC = () => {
       stopped = true;
       cancelAnimationFrame(animId);
     };
-  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isVerifying, attendanceResult, checkInError, performDirectCheckIn]);
+  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isVerifying, attendanceResult, checkInError, performDirectCheckIn, kioskToken]);
 
   // 7. Khởi động camera tự động ĐÚNG 1 LẦN khi nạp xong model lần đầu (Tránh tự bật lại khi bấm tắt)
   const hasAutoStartedRef = useRef<boolean>(false);
@@ -640,6 +757,7 @@ export const KioskPage: React.FC = () => {
           <div className="flex items-center gap-2 text-slate-400">
             <Activity className="w-3.5 h-3.5 text-teal-400 animate-pulse" />
             <span className="break-words max-w-xs sm:max-w-md">{statusMessage}</span>
+            {liveInstruction && <span className="font-semibold text-amber-300">{liveInstruction}</span>}
           </div>
         </div>
 
@@ -700,7 +818,7 @@ export const KioskPage: React.FC = () => {
         <div
           className={`relative w-full max-w-4xl aspect-[16/10] sm:aspect-[16/9] ${!cameraActive ? 'min-h-72' : ''} rounded-3xl overflow-hidden bg-slate-900 border-2 transition-all duration-300 shadow-2xl flex items-center justify-center ${
             faceCount > 1
-              ? 'border-rose-500 shadow-rose-500/40 ring-4 ring-rose-500/20'
+              ? 'border-amber-400 shadow-amber-500/30 ring-4 ring-amber-500/15'
               : scanProgress > 50
               ? 'border-emerald-500/80 shadow-emerald-500/30 ring-4 ring-emerald-500/20'
               : 'border-teal-500/40 shadow-teal-500/20'
@@ -743,7 +861,7 @@ export const KioskPage: React.FC = () => {
             <div
               className={`absolute top-6 left-6 w-16 h-16 border-t-4 border-l-4 rounded-tl-2xl opacity-90 shadow-lg transition-colors duration-300 ${
                 faceCount > 1
-                  ? 'border-rose-500 shadow-rose-500/60'
+                  ? 'border-amber-400 shadow-amber-500/50'
                   : scanProgress > 50
                   ? 'border-emerald-400 shadow-emerald-400/60'
                   : 'border-teal-500 shadow-teal-500/50'
@@ -752,7 +870,7 @@ export const KioskPage: React.FC = () => {
             <div
               className={`absolute top-6 right-6 w-16 h-16 border-t-4 border-r-4 rounded-tr-2xl opacity-90 shadow-lg transition-colors duration-300 ${
                 faceCount > 1
-                  ? 'border-rose-500 shadow-rose-500/60'
+                  ? 'border-amber-400 shadow-amber-500/50'
                   : scanProgress > 50
                   ? 'border-emerald-400 shadow-emerald-400/60'
                   : 'border-teal-500 shadow-teal-500/50'
@@ -761,7 +879,7 @@ export const KioskPage: React.FC = () => {
             <div
               className={`absolute bottom-6 left-6 w-16 h-16 border-b-4 border-l-4 rounded-bl-2xl opacity-90 shadow-lg transition-colors duration-300 ${
                 faceCount > 1
-                  ? 'border-rose-500 shadow-rose-500/60'
+                  ? 'border-amber-400 shadow-amber-500/50'
                   : scanProgress > 50
                   ? 'border-emerald-400 shadow-emerald-400/60'
                   : 'border-teal-500 shadow-teal-500/50'
@@ -770,7 +888,7 @@ export const KioskPage: React.FC = () => {
             <div
               className={`absolute bottom-6 right-6 w-16 h-16 border-b-4 border-r-4 rounded-br-2xl opacity-90 shadow-lg transition-colors duration-300 ${
                 faceCount > 1
-                  ? 'border-rose-500 shadow-rose-500/60'
+                  ? 'border-amber-400 shadow-amber-500/50'
                   : scanProgress > 50
                   ? 'border-emerald-400 shadow-emerald-400/60'
                   : 'border-teal-500 shadow-teal-500/50'
@@ -781,8 +899,8 @@ export const KioskPage: React.FC = () => {
             {cameraActive && !attendanceResult && !checkInError && (
               <div
                 className={`w-full h-1 bg-gradient-to-r opacity-80 animate-pulse ${
-                  faceCount > 1
-                    ? 'from-transparent via-rose-500 to-transparent'
+                    faceCount > 1
+                    ? 'from-transparent via-amber-400 to-transparent'
                     : 'from-transparent via-emerald-400 to-transparent'
                 }`}
               />
@@ -790,17 +908,17 @@ export const KioskPage: React.FC = () => {
           </div>
 
           {/* Hướng dẫn nhìn thẳng phía trên */}
-          {cameraActive && modelsLoaded && !attendanceResult && !checkInError && !isVerifying && faceCount <= 1 && (
+          {cameraActive && modelsLoaded && !attendanceResult && !checkInError && !isVerifying && (
             <div className="absolute top-6 inset-x-0 mx-auto w-fit z-20 pointer-events-none">
               <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950/85 backdrop-blur-md border border-slate-700/80 text-slate-200 text-xs font-medium shadow-2xl">
                 <UserCheck className="w-4 h-4 text-emerald-400" />
-                <span>{waitingForExit ? 'Đã ghi nhận. Vui lòng rời khung hình để đón lượt tiếp theo.' : 'Vui lòng nhìn thẳng vào ống kính để ghi nhận công'}</span>
+                <span>{waitingForExit ? (faceCount > 1 ? 'Đã ghi nhận người gần camera. Người đó vui lòng bước ra để đến lượt tiếp theo.' : 'Đã ghi nhận. Vui lòng rời khung hình để đón lượt tiếp theo.') : faceCount > 1 ? `Đang xác minh người gần camera nhất · ${faceCount - 1} người chờ lượt` : 'Vui lòng nhìn thẳng vào ống kính để ghi nhận công'}</span>
               </div>
             </div>
           )}
 
           {/* Thanh Tiến Độ Nhận Diện Tức Thì Khi Có Mặt */}
-          {scanProgress > 0 && !attendanceResult && !checkInError && faceCount === 1 && (
+          {scanProgress > 0 && !attendanceResult && !checkInError && faceCount > 0 && !waitingForExit && (
             <div className="absolute top-18 inset-x-0 mx-auto w-fit z-20 pointer-events-none animate-fade-in">
               <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-950/90 backdrop-blur-md border border-emerald-500/50 text-emerald-300 text-xs font-semibold shadow-xl">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-400" />
@@ -838,16 +956,17 @@ export const KioskPage: React.FC = () => {
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping" />
                       {attendanceResult.actionType === 'CHECK_IN'
-                        ? 'VÀO CA (CHECK-IN)'
-                        : 'TAN CA (CHECK-OUT)'}
+                        ? 'ĐÃ CHẤM CÔNG VÀO CA'
+                        : 'ĐÃ CHẤM CÔNG RA VỀ'}
                     </span>
-                    <span className="text-xs font-mono font-bold text-emerald-400">
+                    <span className="text-sm font-semibold text-emerald-300">
                       {attendanceResult.attendance.time || currentTime}
                     </span>
                   </div>
 
-                  <div className="flex items-baseline gap-2">
-                    <h3 className="text-base font-bold text-white truncate">
+                  <p className="text-xs text-slate-300">Đã ghi nhận cho</p>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <h3 className="text-xl sm:text-2xl font-bold text-white truncate">
                       {attendanceResult.employee.fullName}
                     </h3>
                     <span className="text-[11px] text-slate-400 font-mono">
@@ -881,9 +1000,9 @@ export const KioskPage: React.FC = () => {
               <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
                 <span className="flex items-center gap-1.5 text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Đã ghi nhận công nguyên tử vào CSDL
+                  Chấm công đã được lưu.
                 </span>
-                <span className="text-slate-400">Tự động đón người tiếp theo...</span>
+                <span className="text-slate-300">{faceCount > 1 ? 'Người tiếp theo vui lòng chờ sau vạch.' : 'Mời người tiếp theo.'}</span>
               </div>
             </div>
           )}
@@ -897,33 +1016,49 @@ export const KioskPage: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[11px] font-bold text-rose-400 uppercase tracking-wide">
-                    {checkInError.fallbackTo1To1 ? 'Cần xác minh danh tính 1:1' : 'Điểm danh chưa thành công'}
+                    {checkInError.fallbackTo1To1 ? 'Chưa xác minh được khuôn mặt' : 'Chưa chấm công được'}
                   </div>
-                  <p className="text-xs text-slate-200 font-medium truncate">{checkInError.message}</p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Vui lòng nhìn thẳng ống kính, tháo khẩu trang/kính râm hoặc liên hệ HR.
+                  <p className="text-sm text-white font-medium">{checkInError.message}</p>
+                  <p className="text-xs text-slate-300 mt-1">
+                    {checkInError.fallbackTo1To1
+                      ? 'Bạn có thể chấm công bằng QR hoặc GPS trên ứng dụng nhân viên, hoặc nhờ HR xác minh.'
+                      : 'Nếu vẫn chưa nhận diện được, hãy thử lại hoặc nhờ HR hỗ trợ chấm công bằng phương thức dự phòng.'}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheckInError(null);
+                      setIsVerifying(false);
+                      stableFramesRef.current = 0;
+                      setScanProgress(0);
+                      challengeRef.current = null;
+                      requestingChallengeRef.current = false;
+                    }}
+                    className="mt-2 text-xs font-bold text-white underline underline-offset-2"
+                  >
+                    Thử lại
+                  </button>
                 </div>
               </div>
             </div>
           )}
 
           {/* CẢNH BÁO NHIỀU KHUÔN MẶT */}
-          {faceCount > 1 && !attendanceResult && !checkInError && (
-            <div className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-rose-950/95 backdrop-blur-xl border border-rose-500/80 rounded-2xl p-4 shadow-2xl z-30 animate-fade-in">
+          {faceCount > 1 && !attendanceResult && !checkInError && !waitingForExit && (
+            <div className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-slate-950/95 backdrop-blur-xl border border-amber-400/60 rounded-2xl p-4 shadow-2xl z-30 animate-fade-in">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-500 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/30">
-                  <AlertTriangle className="w-6 h-6 text-rose-400 animate-bounce" />
+                <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/60 flex items-center justify-center shrink-0">
+                  <UserCheck className="w-6 h-6 text-amber-300" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold text-rose-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>Cảnh báo an ninh ({faceCount} người trong khung hình)</span>
+                  <div className="text-xs font-bold text-amber-200 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>{faceCount} người trong khung hình</span>
                   </div>
                   <p className="text-xs text-white font-medium mt-0.5">
-                    Hệ thống tạm dừng quét để bảo đảm tính chuẩn xác.
+                    Kiosk đang xác minh người đứng gần camera nhất.
                   </p>
-                  <p className="text-[10px] text-rose-300/80 mt-0.5">
-                    Vui lòng chỉ 1 người đứng trước camera để ghi nhận công.
+                  <p className="text-[10px] text-slate-300 mt-0.5">
+                    Những người còn lại vui lòng chờ sau vạch để hệ thống ghi nhận lần lượt.
                   </p>
                 </div>
               </div>

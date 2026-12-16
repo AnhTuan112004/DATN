@@ -19,6 +19,12 @@ export const enrollFaceSchema = z.object({
   hasConsent: z.literal(true, {
     errorMap: () => ({ message: 'Chủ thể dữ liệu bắt buộc phải xác nhận đồng ý theo Điều 13 Luật BVDLCN 91/2025/QH15' }),
   }),
+  subjectConsentConfirmed: z.literal(true, {
+    errorMap: () => ({ message: 'Nhân viên cần trực tiếp xác nhận đồng ý trên màn hình đăng ký' }),
+  }),
+  hrWitnessConfirmed: z.literal(true, {
+    errorMap: () => ({ message: 'Cán bộ nhân sự cần xác nhận đã chứng kiến sự đồng ý của nhân viên' }),
+  }),
   consentPolicyVersion: z.string().min(1).default('v2026.1'),
   modelName: z.string().default('face-api-ssd-mobilenetv1'),
   modelVersion: z.string().default('1.0'),
@@ -37,7 +43,10 @@ export const getFaceStatus = async (companyId, targetUserId) => {
     throw error;
   }
 
-  const template = await FaceTemplate.findOne({ companyId, userId: targetUserId }).lean();
+  const template = await FaceTemplate.findOne({ companyId, userId: targetUserId })
+    .select('companyId userId descriptors sampleCount vectorDimension modelName modelVersion hasConsent consentTimestamp consentWitnessedBy consentWitnessedAt consentPolicyVersion registeredAt enrolledBy')
+    .select('+descriptors')
+    .lean();
 
   if (!template) {
     return {
@@ -57,13 +66,15 @@ export const getFaceStatus = async (companyId, targetUserId) => {
 
   return {
     hasFaceRegistered: true,
-    sampleCount: template.descriptors ? template.descriptors.length : 0,
+    sampleCount: template.sampleCount || template.descriptors?.length || 0,
     vectorDimension: template.vectorDimension || 128,
     modelName: template.modelName || 'face-api-ssd-mobilenetv1',
     modelVersion: template.modelVersion || '1.0',
     consent: {
       hasConsent: template.hasConsent,
       consentTimestamp: template.consentTimestamp,
+      consentWitnessedAt: template.consentWitnessedAt,
+      consentWitnessedBy: template.consentWitnessedBy,
       consentPolicyVersion: template.consentPolicyVersion,
       registeredAt: template.registeredAt,
       enrolledBy: enrolledByInfo
@@ -101,13 +112,15 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
     { companyId, userId: targetUserId },
     {
       $set: {
-        descriptors: validated.descriptors,
         encryptedPayload,
+        sampleCount: validated.descriptors.length,
         modelName: validated.modelName,
         modelVersion: validated.modelVersion,
         vectorDimension: 128,
         hasConsent: true,
         consentTimestamp: new Date(),
+        consentWitnessedBy: hrUser.userId || hrUser._id,
+        consentWitnessedAt: new Date(),
         consentPolicyVersion: validated.consentPolicyVersion,
         enrolledBy: hrUser.userId || hrUser._id,
         registeredAt: new Date(),
@@ -129,6 +142,8 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
       targetFullName: targetUser.fullName,
       enrolledBy: hrUser.userId || hrUser._id,
       consentPolicyVersion: validated.consentPolicyVersion,
+      subjectConsentConfirmed: validated.subjectConsentConfirmed,
+      consentWitnessedBy: hrUser.userId || hrUser._id,
       sampleCount: validated.descriptors.length,
       vectorDimension: 128,
       legalBasis: 'Khoản 1 Điều 11 & Điều 13 Luật BVDLCN 91/2025/QH15',

@@ -199,6 +199,35 @@ describe('Auth & Multi-tenancy Module (v6.1 FINAL FREEZE)', () => {
       expect(res2.body.data.accessToken).toBeDefined();
     });
 
+    it('Hai request refresh đồng thời nhận cùng token hiện hành và phiên tiếp tục refresh được', async () => {
+      const sendRefresh = () => request(app)
+        .post('/api/auth/refresh')
+        .set('Cookie', [`refreshToken=${initialRefreshToken}`])
+        .send();
+
+      const [first, second] = await Promise.all([sendRefresh(), sendRefresh()]);
+      expect(first.status).toBe(200);
+      expect(second.status).toBe(200);
+
+      const readCookie = (response) => response.headers['set-cookie']
+        ?.find((cookie) => cookie.startsWith('refreshToken='))
+        ?.split(';')[0]
+        ?.split('=')[1];
+      const firstCurrentToken = readCookie(first);
+      const secondCurrentToken = readCookie(second);
+      expect(firstCurrentToken).toBeTruthy();
+      expect(secondCurrentToken).toBe(firstCurrentToken);
+      expect(firstCurrentToken).not.toBe(initialRefreshToken);
+
+      const next = await request(app)
+        .post('/api/auth/refresh')
+        .set('Cookie', [`refreshToken=${firstCurrentToken}`])
+        .send();
+      expect(next.status).toBe(200);
+      expect(readCookie(next)).toBeTruthy();
+      expect(readCookie(next)).not.toBe(firstCurrentToken);
+    });
+
     it('Token Reuse Detection: Attacker dùng lại token cũ sau Grace Window -> Thu hồi toàn bộ phiên (403)', async () => {
       // Lần refresh 1: Xoay vòng
       await request(app)
@@ -221,6 +250,7 @@ describe('Auth & Multi-tenancy Module (v6.1 FINAL FREEZE)', () => {
 
       expect(attackRes.status).toBe(403);
       expect(attackRes.body.error).toContain('Phát hiện sử dụng lại Refresh Token');
+      expect(attackRes.headers['set-cookie'][0]).toContain('refreshToken=; Path=/api/auth');
 
       // Xác minh toàn bộ token trong family đã bị thu hồi khỏi CSDL
       const updatedUser = await User.findOne({ email: 'test.auth@peopleinsight.vn' })

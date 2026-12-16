@@ -121,12 +121,21 @@ export const authApi = {
   },
 
   refresh: (): Promise<string> => {
-    pendingRefresh ??= axios.post<RefreshResponse>('/api/auth/refresh', {}, { withCredentials: true })
+    const requestRefresh = () => axios.post<RefreshResponse>('/api/auth/refresh', {}, { withCredentials: true })
       .then(({ data }) => {
         setAccessToken(data.data.accessToken);
         return data.data.accessToken;
-      })
-      .finally(() => { pendingRefresh = undefined; });
+      });
+
+    if (!pendingRefresh) {
+      const lockRefresh = typeof navigator !== 'undefined' && 'locks' in navigator
+        ? navigator.locks.request<Promise<string>>('peopleinsight-auth-refresh', { mode: 'exclusive' }, () => requestRefresh())
+        : undefined;
+      const coordinatedRefresh: Promise<string> = lockRefresh
+        ? lockRefresh.then((refreshResult) => refreshResult)
+        : requestRefresh();
+      pendingRefresh = coordinatedRefresh.finally(() => { pendingRefresh = undefined; });
+    }
     return pendingRefresh;
   },
 

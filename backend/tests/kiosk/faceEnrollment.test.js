@@ -148,6 +148,8 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
       .send({
         descriptors: validDescriptors,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
       });
 
@@ -162,6 +164,8 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
       .send({
         descriptors: validDescriptors,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
       });
 
     expect(res.status).toBe(403);
@@ -180,6 +184,16 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
     expect(res.body.success).toBe(false);
   });
 
+  it('Từ chối lấy mẫu nếu nhân viên chưa trực tiếp xác nhận hoặc HR chưa làm chứng', async () => {
+    const res = await request(app)
+      .post(`/api/users/${employeeUserA._id}/face-enrollment`)
+      .set('Authorization', `Bearer ${hrTokenA}`)
+      .send({ descriptors: validDescriptors, hasConsent: true, hrWitnessConfirmed: true });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/nhân viên cần trực tiếp xác nhận/i);
+  });
+
   it('5. Từ chối khi số lượng mẫu < 3 hoặc vector sai số chiều (!= 128)', async () => {
     // Chỉ gửi 2 mẫu
     const res1 = await request(app)
@@ -188,6 +202,8 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
       .send({
         descriptors: [validDescriptors[0], validDescriptors[1]],
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
       });
 
     expect(res1.status).toBe(400);
@@ -201,6 +217,8 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
       .send({
         descriptors: [invalidDimensionVector, invalidDimensionVector, invalidDimensionVector],
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
       });
 
     expect(res2.status).toBe(400);
@@ -214,6 +232,8 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
       .send({
         descriptors: validDescriptors,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
         modelName: 'face-api-ssd-mobilenetv1',
         modelVersion: '1.0',
@@ -233,6 +253,8 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
 
       expect(template).toBeDefined();
       expect(template.hasConsent).toBe(true);
+      expect(template.consentWitnessedBy.toString()).toBe(hrUserA._id.toString());
+      expect(template.consentWitnessedAt).toBeInstanceOf(Date);
       expect(template.enrolledBy.toString()).toBe(hrUserA._id.toString());
       expect(template.encryptedPayload).toBeDefined();
       expect(template.encryptedPayload.split(':').length).toBe(3); // iv:authTag:cipher

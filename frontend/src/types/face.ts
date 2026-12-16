@@ -5,6 +5,8 @@
 export interface FaceConsentInfo {
   hasConsent: boolean;
   consentTimestamp: string;
+  consentWitnessedAt?: string;
+  consentWitnessedBy?: string | null;
   consentPolicyVersion: string;
   registeredAt: string;
   enrolledBy: {
@@ -27,6 +29,8 @@ export interface FaceStatusResponse {
 export interface EnrollFacePayload {
   descriptors: number[][];
   hasConsent: true;
+  subjectConsentConfirmed: true;
+  hrWitnessConfirmed: true;
   consentPolicyVersion?: string;
   modelName?: string;
   modelVersion?: string;

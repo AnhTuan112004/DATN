@@ -64,7 +64,9 @@ const FaceTemplateSchema = new Schema({
   // Vector descriptors (Embedding vectors: 128 chiều trích xuất từ Spike Tuần 0)
   descriptors: {
     type: [[Number]],
-    required: true,
+    default: undefined,
+    select: false,
+    required: false,
     validate: {
       validator: (v) => Array.isArray(v) && v.length > 0,
       message: 'At least one face embedding descriptor is required',
@@ -74,13 +76,16 @@ const FaceTemplateSchema = new Schema({
   modelName: { type: String, default: 'face-api-ssd-mobilenetv1' },
   modelVersion: { type: String, default: '1.0' },
   vectorDimension: { type: Number, required: true, default: 128 },
+  sampleCount: { type: Number, default: 0, min: 0, max: 5 },
 
   // Chuỗi mã hóa AES-256-GCM bảo vệ vector at-rest
   encryptedPayload: { type: String, default: null },
 
   // Tuân thủ Luật BVDLCN 91/2025/QH15 & Quy trình lấy mẫu trực tiếp có HR giám sát
-  hasConsent: { type: Boolean, required: true, default: true },
-  consentTimestamp: { type: Date, default: Date.now },
+  hasConsent: { type: Boolean, required: true, default: false },
+  consentTimestamp: { type: Date, default: null },
+  consentWitnessedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  consentWitnessedAt: { type: Date, default: null },
   consentPolicyVersion: { type: String, default: 'v2026.1' },
   enrolledBy: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // ID của HR Manager trực tiếp lấy mẫu
   registeredAt: { type: Date, default: Date.now },
@@ -94,6 +99,8 @@ FaceTemplateSchema.pre('save', function (next) {
   if (this.descriptors && this.descriptors.length > 0) {
     try {
       this.encryptedPayload = encryptDescriptors(this.descriptors);
+      this.sampleCount = this.descriptors.length;
+      this.descriptors = undefined;
     } catch (err) {
       return next(err);
     }

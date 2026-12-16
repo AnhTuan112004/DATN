@@ -146,6 +146,8 @@ describe('Kiosk FaceID Tầng 1: Challenge Nonce, Device Auth & AES-256 Encrypti
         descriptors: [dummyDescriptor],
         vectorDimension: 128,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
       });
 

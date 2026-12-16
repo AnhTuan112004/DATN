@@ -17,6 +17,7 @@ import {
   UserCheck,
   Lock,
   ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { faceApi } from '../../api/face';
@@ -52,7 +53,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   const [step, setStep] = useState<EnrollmentStep>('CONSENT');
 
   // Consent checkbox
-  const [hasAgreedConsent, setHasAgreedConsent] = useState(false);
+  const [hasSubjectConsent, setHasSubjectConsent] = useState(false);
+  const [hasHrWitnessedConsent, setHasHrWitnessedConsent] = useState(false);
+  const hasAgreedConsent = hasSubjectConsent && hasHrWitnessedConsent;
 
   // Model loading & Camera states
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -66,6 +69,11 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   // Realtime Detection metrics
   const [facesCount, setFacesCount] = useState<number>(0);
   const [currentFaceDescriptor, setCurrentFaceDescriptor] = useState<Float32Array | null>(null);
+  const [poseReady, setPoseReady] = useState(false);
+  const [poseProgress, setPoseProgress] = useState(0);
+  const poseSideRef = useRef<number>(0);
+  const poseStableFramesRef = useRef(0);
+  const autoCapturedStageRef = useRef(-1);
 
   // Samples collection (Target: 3 samples)
   const [samples, setSamples] = useState<SampleItem[]>([]);
@@ -119,8 +127,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setStep('CONSENT');
-      setHasAgreedConsent(false);
+      setHasSubjectConsent(false);
+      setHasHrWitnessedConsent(false);
       setSamples([]);
+      poseSideRef.current = 0;
+      poseStableFramesRef.current = 0;
+      autoCapturedStageRef.current = -1;
+      setPoseProgress(0);
       setSubmitError(null);
       setCameraError(null);
     } else {
@@ -174,6 +187,39 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     }
   }, [modelsLoaded]);
 
+  const recordSample = useCallback((descriptor: Float32Array, sampleIndex: number) => {
+    poseStableFramesRef.current = 0;
+    setPoseReady(false);
+    setCurrentFaceDescriptor(null);
+    setPoseProgress(0);
+    let previewUrl: string | undefined;
+    if (videoRef.current) {
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = 160;
+      snapCanvas.height = 120;
+      const ctx = snapCanvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(videoRef.current, 0, 0, snapCanvas.width, snapCanvas.height);
+        previewUrl = snapCanvas.toDataURL('image/jpeg', 0.6);
+      }
+    }
+    const sampleLabels = [
+      'Mẫu 1: Nhìn thẳng chính diện',
+      'Mẫu 2: Nghiêng đầu nhẹ sang một bên',
+      'Mẫu 3: Nghiêng đầu nhẹ sang bên còn lại',
+    ];
+    setSamples((prev) => {
+      if (prev.length !== sampleIndex || prev.length >= targetSampleCount) return prev;
+      return [...prev, {
+        index: sampleIndex + 1,
+        label: sampleLabels[sampleIndex] || `Mẫu số ${sampleIndex + 1}`,
+        descriptor: Array.from(descriptor),
+        capturedAt: new Date().toLocaleTimeString('vi-VN'),
+        previewDataUrl: previewUrl,
+      }];
+    });
+  }, []);
+
   // Vòng lặp phát hiện khuôn mặt thời gian thực khi Camera active
   useEffect(() => {
     let animationFrameId: number;
@@ -204,8 +250,28 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             if (detections.length === 1) {
               const single = detections[0];
               setCurrentFaceDescriptor(single.descriptor);
+              const points = single.landmarks.positions;
+              const eyeCenter = (points[36].x + points[39].x + points[42].x + points[45].x) / 4;
+              const eyeWidth = (Math.abs(points[39].x - points[36].x) + Math.abs(points[45].x - points[42].x)) / 2;
+              const yaw = eyeWidth > 0 ? (points[30].x - eyeCenter) / eyeWidth : 0;
+              const ready = samples.length === 0
+                ? Math.abs(yaw) < 0.16
+                : samples.length === 1
+                  ? Math.abs(yaw) > 0.2
+                  : poseSideRef.current !== 0 && yaw * poseSideRef.current < -0.2;
+              if (samples.length === 1 && ready && poseSideRef.current === 0) poseSideRef.current = Math.sign(yaw);
+              setPoseReady(ready);
+              poseStableFramesRef.current = ready ? poseStableFramesRef.current + 1 : 0;
+              setPoseProgress(Math.min(100, Math.round((poseStableFramesRef.current / 6) * 100)));
+              if (ready && poseStableFramesRef.current >= 6 && autoCapturedStageRef.current !== samples.length) {
+                autoCapturedStageRef.current = samples.length;
+                recordSample(single.descriptor, samples.length);
+              }
             } else {
               setCurrentFaceDescriptor(null);
+              setPoseReady(false);
+              poseStableFramesRef.current = 0;
+              setPoseProgress(0);
             }
           } catch (e) {
             console.error('Lỗi vòng lặp phát hiện khuôn mặt:', e);
@@ -224,7 +290,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [cameraActive, step]);
+  }, [cameraActive, step, samples.length, recordSample]);
 
   // Dọn dẹp stream khi unmount
   useEffect(() => {
@@ -257,44 +323,34 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   };
 
   // Chụp mẫu khuôn mặt hiện tại
-  const handleCaptureSample = () => {
+  const handleCaptureSample = (allowAnyPose = false) => {
     if (!currentFaceDescriptor || facesCount !== 1) return;
+    if (!allowAnyPose && !poseReady) return;
     if (samples.length >= targetSampleCount) return;
-
-    // Chụp snapshot frame từ video để hiển thị thumbnail tạm
-    let previewUrl: string | undefined;
-    if (videoRef.current) {
-      const snapCanvas = document.createElement('canvas');
-      snapCanvas.width = 160;
-      snapCanvas.height = 120;
-      const ctx = snapCanvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(videoRef.current, 0, 0, snapCanvas.width, snapCanvas.height);
-        previewUrl = snapCanvas.toDataURL('image/jpeg', 0.6);
-      }
-    }
-
-    const sampleLabels = [
-      'Mẫu 1: Nhìn thẳng chính diện',
-      'Mẫu 2: Nghiêng nhẹ góc trái / Mỉm cười',
-      'Mẫu 3: Nghiêng nhẹ góc phải',
-    ];
-
-    const newSample: SampleItem = {
-      index: samples.length + 1,
-      label: sampleLabels[samples.length] || `Mẫu số ${samples.length + 1}`,
-      descriptor: Array.from(currentFaceDescriptor),
-      capturedAt: new Date().toLocaleTimeString('vi-VN'),
-      previewDataUrl: previewUrl,
-    };
-
-    setSamples((prev) => [...prev, newSample]);
+    autoCapturedStageRef.current = samples.length;
+    recordSample(currentFaceDescriptor, samples.length);
   };
 
   // Xóa làm lại toàn bộ mẫu
   const handleResetSamples = () => {
     setSamples([]);
+    poseSideRef.current = 0;
+    setPoseReady(false);
+    setCurrentFaceDescriptor(null);
+    poseStableFramesRef.current = 0;
+    autoCapturedStageRef.current = -1;
+    setPoseProgress(0);
     setSubmitError(null);
+  };
+
+  const handleRetakeSample = (index: number) => {
+    setSamples((previous) => previous.slice(0, index));
+    if (index <= 1) poseSideRef.current = 0;
+    poseStableFramesRef.current = 0;
+    autoCapturedStageRef.current = -1;
+    setPoseReady(false);
+    setCurrentFaceDescriptor(null);
+    setPoseProgress(0);
   };
 
   // Hoàn tất lưu trữ và gửi API
@@ -309,6 +365,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       await faceApi.enrollFace(user._id, {
         descriptors: payloadDescriptors,
         hasConsent: true,
+        subjectConsentConfirmed: true,
+        hrWitnessConfirmed: true,
         consentPolicyVersion: 'v2026.1',
         modelName: 'face-api-ssd-mobilenetv1',
         modelVersion: '1.0',
@@ -493,18 +551,17 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                 </div>
               </div>
 
-              {/* Checkbox Explicit Consent */}
-              <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-line bg-surface-2 cursor-pointer shadow-sm hover:bg-surface transition">
-                <input
-                  type="checkbox"
-                  checked={hasAgreedConsent}
-                  onChange={(e) => setHasAgreedConsent(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border border-line text-fg focus:ring-lime cursor-pointer accent-lime"
-                />
-                <span className="text-xs text-fg leading-relaxed font-bold">
-                  Chủ thể dữ liệu và Cán bộ Nhân sự xác nhận đã đọc, hiểu rõ và tự nguyện đồng ý cho phép thu thập dữ liệu đặc trưng khuôn mặt phục vụ chấm công theo đúng các điều khoản quy định tại Luật BVDLCN số 91/2025/QH15.
-                </span>
-              </label>
+              <div className="rounded-2xl border border-line bg-surface-2 p-4 space-y-3">
+                <p className="text-sm font-bold text-fg">{user?.fullName || 'Nhân viên'} vui lòng đọc và tự xác nhận trên màn hình này.</p>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" checked={hasSubjectConsent} onChange={(event) => setHasSubjectConsent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-lime" />
+                  <span className="text-sm leading-relaxed text-fg">Tôi đồng ý cho PeopleInsight AI sử dụng dữ liệu đặc trưng khuôn mặt để xác minh chấm công theo nội dung ở trên. Tôi có thể yêu cầu rút lại sự đồng ý.</span>
+                </label>
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" checked={hasHrWitnessedConsent} onChange={(event) => setHasHrWitnessedConsent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-lime" />
+                  <span className="text-sm leading-relaxed text-fg">Tôi, {currentUser?.fullName || 'cán bộ nhân sự'}, xác nhận đã giải thích mục đích và trực tiếp chứng kiến nhân viên xác nhận.</span>
+                </label>
+              </div>
 
               {/* Action Button */}
               <div className="flex justify-end gap-3 pt-2">
@@ -593,7 +650,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
                   <div
                     className={`w-48 h-64 rounded-[999px] border-4 border-dashed transition-all duration-300 ${
-                      facesCount === 1
+                      facesCount === 1 && poseReady
                         ? 'border-lime shadow-[0_0_25px_rgba(204,255,0,0.6)]'
                         : facesCount > 1
                         ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.6)]'
@@ -604,10 +661,10 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
                 {/* Badge trạng thái khuôn mặt thời gian thực */}
                 <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-                  {facesCount === 1 ? (
+                    {facesCount === 1 ? (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-white border border-line text-xs font-black shadow-sm">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Phát hiện 1 khuôn mặt hợp lệ
+                      {poseReady ? 'Đúng tư thế · có thể lấy mẫu' : 'Đang căn chỉnh tư thế'}
                     </span>
                   ) : facesCount > 1 ? (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white border border-line text-xs font-black shadow-sm">
@@ -625,13 +682,29 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                 {/* Gợi ý góc chụp theo mẫu hiện tại */}
                 <div className="absolute bottom-3 inset-x-0 mx-auto w-fit pointer-events-none">
                   <div className="px-4 py-1.5 rounded-full bg-surface border border-line text-fg text-xs font-black shadow-sm">
-                    {samples.length === 0 && '👉 Mẫu 1: Nhìn thẳng chính diện vào camera'}
-                    {samples.length === 1 && '👉 Mẫu 2: Hơi nghiêng nhẹ góc mặt sang trái hoặc cười nhẹ'}
-                    {samples.length === 2 && '👉 Mẫu 3: Hơi nghiêng nhẹ góc mặt sang phải'}
-                    {samples.length >= 3 && '✅ Đã đủ 3 mẫu! Bấm Lưu trữ để hoàn tất'}
+                    <span className="inline-flex items-center gap-2">
+                      {samples.length === 1 ? <ArrowLeft className="w-4 h-4" /> : samples.length === 2 ? <ArrowRight className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                      {samples.length === 0 && 'Nhìn thẳng vào camera'}
+                      {samples.length === 1 && 'Từ từ nghiêng đầu sang một bên'}
+                      {samples.length === 2 && 'Nghiêng đầu sang bên còn lại'}
+                      {samples.length < 3 && '· giữ yên khi thấy thanh tiến độ đầy'}
+                    </span>
+                    {samples.length >= 3 && 'Đã lấy đủ 3 góc nhìn · Có thể lưu đăng ký'}
                   </div>
                 </div>
               </div>
+
+              {samples.length < targetSampleCount && (
+                <div className="space-y-1" role="status" aria-live="polite">
+                  <div className="flex justify-between text-xs text-muted">
+                    <span>{facesCount === 0 ? 'Đưa mặt vào giữa khung hình' : facesCount > 1 ? 'Chỉ một người đứng trước camera' : poseReady ? 'Tư thế phù hợp · đang giữ ổn định' : 'Điều chỉnh nhẹ theo hướng dẫn'}</span>
+                    <span>{poseProgress}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-surface-2 overflow-hidden" role="progressbar" aria-valuenow={poseProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Độ ổn định tư thế khuôn mặt">
+                    <div className="h-full bg-primary transition-[width] duration-150" style={{ width: `${poseProgress}%` }} />
+                  </div>
+                </div>
+              )}
 
               {/* Danh sách 3 mẫu đã chụp & nút Chụp */}
               <div className="grid grid-cols-3 gap-3">
@@ -654,7 +727,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                         </span>
                         {sample ? (
                           <span className="text-[10px] text-white font-bold flex items-center gap-1 bg-primary px-2 py-0.5 rounded-md border border-line">
-                            <CheckCircle2 className="w-3 h-3 text-current" /> 128D
+                            <CheckCircle2 className="w-3 h-3 text-current" /> Đã lấy
                           </span>
                         ) : (
                           <span className="text-[10px] text-muted font-bold">Chờ chụp</span>
@@ -676,6 +749,16 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                         <div className="aspect-[4/3] rounded-xl border-2 border-dashed border-line bg-surface flex items-center justify-center text-muted text-xs font-bold">
                           {idx === samples.length ? 'Đang chờ chụp' : 'Trống'}
                         </div>
+                      )}
+                      {sample && (
+                        <button
+                          type="button"
+                          onClick={() => handleRetakeSample(idx)}
+                          disabled={submitting}
+                          className="mt-1 text-xs font-semibold text-accent underline underline-offset-2 disabled:opacity-50"
+                        >
+                          Chụp lại góc này
+                        </button>
                       )}
                     </div>
                   );
@@ -709,16 +792,16 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   {samples.length < targetSampleCount ? (
                     <button
                       type="button"
-                      disabled={facesCount !== 1 || !currentFaceDescriptor}
-                      onClick={handleCaptureSample}
+                      disabled={facesCount !== 1 || !currentFaceDescriptor || !poseReady}
+                      onClick={() => handleCaptureSample()}
                       className={`px-5 py-2.5 text-xs font-black rounded-xl border border-line flex items-center gap-2 transition cursor-pointer uppercase tracking-wider ${
-                        facesCount === 1 && currentFaceDescriptor
+                        facesCount === 1 && currentFaceDescriptor && poseReady
                           ? 'bg-primary text-white shadow-sm'
                           : 'bg-surface-2 text-muted border-line/50 cursor-not-allowed opacity-50'
                       }`}
                     >
                       <Camera className="w-4 h-4" />
-                      Chụp Mẫu #{samples.length + 1}
+                      {poseReady ? `Lấy mẫu ${samples.length + 1}` : 'Điều chỉnh tư thế'}
                     </button>
                   ) : (
                     <button
@@ -738,6 +821,15 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                           Hoàn tất Đăng ký & Mã hóa Dữ liệu
                         </>
                       )}
+                    </button>
+                  )}
+                  {samples.length < targetSampleCount && facesCount === 1 && currentFaceDescriptor && !poseReady && (
+                    <button
+                      type="button"
+                      onClick={() => handleCaptureSample(true)}
+                      className="px-3 py-2.5 text-xs font-semibold text-fg underline underline-offset-2 cursor-pointer"
+                    >
+                      Chụp thủ công
                     </button>
                   )}
                 </div>

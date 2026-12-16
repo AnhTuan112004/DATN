@@ -181,6 +181,14 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
   return await tenantStore.run({ companyId: user.companyId }, async () => {
     const tokenDoc = user.refreshTokens.find((t) => t.token === refreshToken);
 
+    const getCurrentFamilyToken = async () => {
+      const latestUser = await User.findOne({ _id: user._id, isActive: true }).select('+refreshTokens');
+      const current = latestUser?.refreshTokens.find((row) =>
+        row.family === tokenDoc.family && !row.rotatedAt && new Date(row.expiresAt) > new Date()
+      );
+      return current?.token || null;
+    };
+
     if (!tokenDoc) {
       const error = new Error('Token document not found');
       error.statusCode = 401;
@@ -204,11 +212,13 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
       const timeSinceRotation = Date.now() - new Date(tokenDoc.rotatedAt).getTime();
 
       if (timeSinceRotation <= REFRESH_GRACE_WINDOW_MS) {
-        // Trong Grace Window 20s: Nhiều tab refresh cùng lúc -> Cấp lại access token mới mà không thu hồi
+        // Request đồng thời phải nhận token đang hoạt động, không trả token cũ đã xoay vòng.
+        const currentRefreshToken = await getCurrentFamilyToken();
+        if (!currentRefreshToken) throw Object.assign(new Error('Phiên đăng nhập đã kết thúc'), { statusCode: 401 });
         const accessToken = generateAccessToken(user, tokenDoc.family);
         return {
           accessToken,
-          refreshToken,
+          refreshToken: currentRefreshToken,
           isGraceWindow: true,
         };
       }
@@ -263,11 +273,9 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
       { skipTenant: true }
     );
     if (!rotated.modifiedCount) {
-      const active = await User.exists({ _id: user._id, isActive: true,
-        refreshTokens: mongoose.trusted({ $elemMatch: { family: tokenDoc.family, rotatedAt: null, expiresAt: { $gt: new Date() } } }),
-      });
-      if (!active) throw Object.assign(new Error('Phiên đã kết thúc'), { statusCode: 401 });
-      return { accessToken: newAccessToken, refreshToken, isGraceWindow: true };
+      const currentRefreshToken = await getCurrentFamilyToken();
+      if (!currentRefreshToken) throw Object.assign(new Error('Phiên đăng nhập đã kết thúc'), { statusCode: 401 });
+      return { accessToken: newAccessToken, refreshToken: currentRefreshToken, isGraceWindow: true };
     }
 
     return {
