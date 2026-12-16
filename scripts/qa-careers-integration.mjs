@@ -104,7 +104,8 @@ try {
   assert.equal(saved.length, 1);
   assert.equal((await response.json()).data.candidateId, String(saved[0]._id));
   assert.equal(saved[0].portfolioLinks[0].label, 'Dự án QA');
-  assert.equal(saved[0].status, 'SCREENED');
+  assert.equal(saved[0].status, 'APPLIED');
+  assert.equal(saved[0].aiScreening.decision, 'RECOMMENDED');
   console.log('Application Studio → API → JobPosting PASS');
   await form.getByRole('link', { name: 'Theo dõi hồ sơ' }).click();
   await page.locator('input[type=email]').fill(email);
