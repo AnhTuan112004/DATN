@@ -274,7 +274,8 @@ describe('Candidate Career Passport', () => {
       .expect(201);
 
     expect(response.body.data.aiScore).toBe(75);
-    expect(response.body.data.decision).toBe('ACCEPTED');
+    expect(response.body.data.decision).toBe('RECOMMENDED');
+    expect(response.body.data.status).toBe('APPLIED');
     const saved = await tenantStore.run({ companyId: company._id.toString() }, async () => JobPosting.findById(scoringJob._id).lean());
     const scored = saved.candidates[0];
     expect(scored.aiScreening.matchedSkills).toEqual(['C++', 'Vue.js', 'Tư duy phản biện']);

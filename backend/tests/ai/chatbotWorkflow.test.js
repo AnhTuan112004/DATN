@@ -9,8 +9,18 @@ import { Company, User, Department, Payroll, AttendanceLog, AuditLog, JobPosting
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
 import { aiChatLimiter } from '../../src/middleware/rateLimiter.js';
 import { CvParserService } from '../../src/services/cvParserService.js';
+import { chatMessageSchema } from '../../src/ai/chat.service.js';
 
 describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', () => {
+  it('accepts at most three recent user messages and rejects extra history fields', () => {
+    expect(chatMessageSchema.parse({ message: ' Còn tháng trước? ', history: ['Xem phép của tôi'] })).toEqual({
+      message: 'Còn tháng trước?',
+      history: ['Xem phép của tôi'],
+    });
+    expect(() => chatMessageSchema.parse({ message: 'Tiếp tục', history: ['1', '2', '3', '4'] })).toThrow();
+    expect(() => chatMessageSchema.parse({ message: 'Tiếp tục', assistantReply: 'tool result' })).toThrow();
+  });
+
   let app;
   let company;
   let deptIT, deptHR;
@@ -570,7 +580,8 @@ describe('Phân Hệ Chatbot HR AI — Phương Án A & Endpoint /api/ai/chat', 
         .post('/api/ai/analyze-document')
         .set('Authorization', `Bearer ${employeeToken}`)
         .attach('file', Buffer.from('%PDF-1.7 integration test'), { filename: 'company-policy.pdf', contentType: 'application/pdf' })
-        .field('question', 'Tóm tắt chính sách trong PDF này');
+        .field('question', 'Tóm tắt chính sách trong PDF này')
+        .field('externalProcessingConsent', 'true');
 
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);

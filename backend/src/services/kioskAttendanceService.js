@@ -31,26 +31,34 @@ export const processKioskFaceCheckIn = async ({
   const checkTime = new Date(referenceDate);
 
   // 1. Xác thực Nonce một lần; chỉ luồng direct/simulated cũ mới được bỏ qua challenge.
-  if (nonce && !nonce.startsWith('direct_') && !nonce.startsWith('simulated_')) {
-    verifyAndConsumeNonce(nonce, companyId, deviceId);
+  if (!nonce || nonce.startsWith('direct_') || nonce.startsWith('simulated_')) {
+    const error = new Error('Cần hoàn tất thử thách xác thực khuôn mặt trước khi chấm công.');
+    error.statusCode = 422;
+    error.code = 'LIVENESS_CHALLENGE_REQUIRED';
+    throw error;
   }
+  verifyAndConsumeNonce(nonce, companyId, deviceId);
 
-  // 2. Thẩm định tính liên tục Liveness nếu có 2 vector khác biệt
-  if (vStart && vEnd && JSON.stringify(vStart) !== JSON.stringify(vEnd)) {
-    const continuityCheck = verifyLivenessContinuity(vStart, vEnd);
-    if (!continuityCheck.isValid) {
-      const error = new Error(continuityCheck.message);
-      error.statusCode = 422;
-      error.code = 'LIVENESS_CONTINUITY_FAILED';
-      throw error;
-    }
+  // Kiểm tra cả hai mẫu; thử thách chớp mắt được xác minh ở phía kiosk trước khi gửi.
+  if (!Array.isArray(vStart) || !Array.isArray(vEnd) || vStart.length !== 128 || vEnd.length !== 128) {
+    const error = new Error('Cần gửi hai vector khuôn mặt hợp lệ cho thử thách.');
+    error.statusCode = 422;
+    error.code = 'LIVENESS_SAMPLES_REQUIRED';
+    throw error;
+  }
+  const continuityCheck = verifyLivenessContinuity(vStart, vEnd);
+  if (!continuityCheck.isValid) {
+    const error = new Error(continuityCheck.message);
+    error.statusCode = 422;
+    error.code = 'LIVENESS_CONTINUITY_FAILED';
+    throw error;
   }
 
   // 3. Lấy toàn bộ mẫu khuôn mặt của công ty (chỉ lấy mẫu có đồng ý BVDLCN)
   const faceTemplates = await FaceTemplate.find({
     companyId,
     hasConsent: true,
-  });
+  }).select('+descriptors');
 
   if (!faceTemplates || faceTemplates.length === 0) {
     const error = new Error('Doanh nghiệp chưa có dữ liệu mẫu khuôn mặt nào được đăng ký');

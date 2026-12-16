@@ -5,6 +5,8 @@
 import { PolicyChunk } from '../models/PolicyChunk.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export class PolicyService {
   /**
    * Tìm kiếm nội quy lao động công ty theo từ khóa thông minh (RAG)
@@ -21,7 +23,7 @@ export class PolicyService {
 
     // 1. Thử tìm kiếm khớp trực tiếp cả cụm từ
     const rawClean = queryText.trim();
-    const exactRegex = new RegExp(rawClean, 'i');
+    const exactRegex = new RegExp(escapeRegex(rawClean), 'i');
     let results = await PolicyChunk.find({
       ...baseFilter,
       $or: [{ title: exactRegex }, { content: exactRegex }],
@@ -44,7 +46,7 @@ export class PolicyService {
 
     if (words.length > 0) {
       // Tìm theo bất kỳ từ khóa chính nào (ví dụ: "ot", "thêm", "giờ", "phép", "trang phục")
-      const regexPattern = words.join('|');
+      const regexPattern = words.map(escapeRegex).join('|');
       const keywordRegex = new RegExp(regexPattern, 'i');
       results = await PolicyChunk.find({
         ...baseFilter,
@@ -52,12 +54,8 @@ export class PolicyService {
       }).sort({ createdAt: -1 }).limit(10).lean();
     }
 
-    // 3. Fallback: Nếu không khớp từ khóa đặc thù, trả về toàn bộ nội quy công ty
-    if (!results || results.length === 0) {
-      results = await PolicyChunk.find(baseFilter).sort({ createdAt: 1 }).limit(10).lean();
-    }
-
-    return results;
+    // Không trả tài liệu không liên quan làm kết quả thay thế.
+    return results || [];
   }
 
   /**

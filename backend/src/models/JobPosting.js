@@ -59,7 +59,7 @@ const CandidateSchema = new Schema({
   aiSummary: { type: String, default: '' },        // Tóm tắt đánh giá của AI
   aiScreening: {                                   // Kết quả sàng lọc chi tiết của AI ATS-lite
     score: { type: Number, default: 0 },
-    decision: { type: String, enum: ['ACCEPTED', 'REJECTED', 'NEEDS_REVIEW', 'PENDING'], default: 'PENDING' }, // Đề xuất tuyển dụng
+    decision: { type: String, enum: ['ACCEPTED', 'REJECTED', 'NEEDS_REVIEW', 'RECOMMENDED', 'PENDING'], default: 'PENDING' }, // Gợi ý để HR tham khảo
     matchedSkills: [String],                       // Kỹ năng đáp ứng yêu cầu
     missingSkills: [String],                       // Kỹ năng còn thiếu
     strengths: { type: String, default: '' },      // Điểm mạnh nổi bật

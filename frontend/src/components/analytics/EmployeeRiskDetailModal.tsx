@@ -305,7 +305,7 @@ export const EmployeeRiskDetailModal: React.FC<EmployeeRiskDetailModalProps> = (
           <div className="flex items-start gap-2 bg-[var(--surface-muted)]/30 p-3 rounded-[var(--radius)] border border-[var(--border)] text-xs text-[var(--text-muted)]">
             <ShieldCheck className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
             <p>
-              Đánh giá rủi ro chỉ đóng vai trò tham khảo nhằm hỗ trợ ban quản lý và HR lắng nghe nhân viên kịp thời. Hệ thống không sử dụng các yếu tố tuổi tác, giới tính hay tình trạng hôn nhân để tránh thiên lệch.
+              Đây là mô hình thử nghiệm dùng trọng số từ bộ dữ liệu IBM và chưa được hiệu chỉnh cho doanh nghiệp này. Hồ sơ chưa lưu một số đầu vào nên hệ thống dùng giá trị mặc định; điểm số không phải xác suất đã được kiểm chứng và không dùng làm căn cứ cho quyết định nhân sự. Hãy xem đây là gợi ý để trao đổi, không phải kết luận về một nhân viên.
             </p>
           </div>
         </div>

@@ -511,6 +511,11 @@ export const ChatWidget: React.FC = () => {
     if (!rawText && !selectedDocFile && !sampleDoc) return;
     if (isLoading) return;
 
+    const isDocumentRequest = Boolean(selectedDocFile || sampleDoc || activeDocumentContext);
+    if (isDocumentRequest && !window.confirm('Nội dung tài liệu và câu hỏi sẽ được gửi tới dịch vụ Gemini để xử lý. Chỉ tiếp tục nếu bạn có quyền chia sẻ tài liệu này và tài liệu không chứa thông tin cần giữ nội bộ. Bạn có muốn tiếp tục không?')) {
+      return;
+    }
+
     if (rawText.length > 500) {
       alert('Câu hỏi tối đa 500 ký tự để bảo đảm an toàn hệ thống.');
       return;
@@ -550,6 +555,7 @@ export const ChatWidget: React.FC = () => {
       if (docFileToUpload) {
         const formData = new FormData();
         formData.append('file', docFileToUpload);
+        formData.append('externalProcessingConsent', 'true');
         if (rawText) formData.append('question', rawText);
         const startTime = Date.now();
         const resData = await analyzeDocumentApi(formData);
@@ -569,6 +575,7 @@ export const ChatWidget: React.FC = () => {
           content: sampleDocToUse.content,
           fileName: sampleDocToUse.fileName,
           question: rawText || undefined,
+          externalProcessingConsent: true,
         });
         latency = Date.now() - startTime;
         responseMarkdown = resData?.markdown || 'Không nhận được kết quả phân tích.';
@@ -586,17 +593,18 @@ export const ChatWidget: React.FC = () => {
           content: activeDocumentContext.content,
           fileName: activeDocumentContext.fileName,
           question: rawText,
+          externalProcessingConsent: true,
         });
         latency = Date.now() - startTime;
         responseMarkdown = resData?.markdown || 'Không nhận được kết quả trả lời.';
         toolName = 'document_qa';
         modelName = resData?.usedModel || selectedModel;
       } else {
-        const recentHistory = messages.slice(-6).map((m) => ({
-          sender: m.sender,
-          text: m.text,
-        }));
-        const response = await sendChatMessage(rawText, recentHistory, selectedModel);
+        const recentUserMessages = messages
+          .filter((entry) => entry.sender === 'user' && !entry.attachment)
+          .slice(-3)
+          .map((entry) => entry.text);
+        const response = await sendChatMessage(rawText, selectedModel, recentUserMessages);
         responseMarkdown = response.markdown;
         toolName = response.tool;
         modelName = response.usedModel || selectedModel;
@@ -1131,6 +1139,7 @@ export const ChatWidget: React.FC = () => {
                     ref={inputRef}
                     type="text"
                     aria-label="Nhập câu hỏi cho PeopleAI"
+                    aria-describedby="peopleai-privacy-note"
                     placeholder={
                       isListening
                         ? 'Đang lắng nghe bạn nói tiếng Việt...'
@@ -1157,6 +1166,10 @@ export const ChatWidget: React.FC = () => {
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-current" /> : <Send className="w-4 h-4 text-current" />}
                   </button>
                 </form>
+
+                <p id="peopleai-privacy-note" className="mt-2 px-2 text-[11px] leading-4 text-muted">
+                  Câu hỏi và tối đa 3 tin nhắn gần nhất của bạn được gửi tới Gemini để giữ ngữ cảnh. Tránh nhập mật khẩu hoặc thông tin nhân sự nhạy cảm.
+                </p>
 
                 {/* Thanh chip gợi ý tài liệu mẫu & độ dài */}
                 <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted px-2 font-mono">

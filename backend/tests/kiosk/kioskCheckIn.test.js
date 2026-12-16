@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import crypto from 'crypto';
 import { createApp } from '../../src/app.js';
 import { config } from '../../src/config/env.js';
-import { Company, User, FaceTemplate, AttendanceLog } from '../../src/models/index.js';
+import { Company, User, FaceTemplate, AttendanceLog, AuditLog } from '../../src/models/index.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
 import { createKioskChallenge, _clearAllNoncesForTest } from '../../src/services/kioskChallengeService.js';
 
@@ -263,11 +263,19 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
         nonce: challenge.nonce,
         vStart: strangerVector,
         vEnd: strangerVector,
+        faceCount: 2,
       });
 
     expect(res.status).toBe(422);
     const errorMsg = typeof res.body.error === 'string' ? res.body.error : res.body.message;
     expect(errorMsg).toContain('không khớp với bất kỳ nhân sự nào');
+    const failedMatchLog = await AuditLog.findOne({
+      companyId: testCompany._id,
+      action: 'KIOSK_FACE_DIAGNOSTIC',
+      'details.outcome': 'NO_MATCH',
+    }).setOptions({ skipTenant: true });
+    expect(failedMatchLog).toBeTruthy();
+    expect(failedMatchLog.details.faceCount).toBe(2);
   });
 
   it('6. Kiểm soát FAR: Fallback sang xác thực 1:1 khi biên an toàn phân tách giữa 2 ứng viên quá nhỏ (margin < 0.15)', async () => {
@@ -315,7 +323,22 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     expect(res.status).toBe(409);
     expect(res.body.fallbackTo1To1).toBe(true);
     const errorMsg = typeof res.body.error === 'string' ? res.body.error : res.body.message;
-    expect(errorMsg).toContain('nhỏ hơn biên an toàn');
-    expect(errorMsg).toContain('xác minh 1:1');
+    expect(errorMsg).toContain('chấm công GPS');
+    expect(errorMsg).toContain('nhờ HR hỗ trợ');
+  });
+
+  it('Ghi nhận phản hồi nhận diện nhầm vào AuditLog', async () => {
+    const eventId = crypto.randomUUID();
+    const res = await request(app)
+      .post('/api/kiosk/feedback')
+      .set('x-kiosk-token', rawKioskToken)
+      .send({ outcome: 'MISMATCH_REPORTED', eventId, employeeId: user1._id.toString(), faceCount: 2 });
+
+    expect(res.status).toBe(201);
+    const feedbackLog = await AuditLog.findOne({ companyId: testCompany._id, 'details.eventId': eventId })
+      .setOptions({ skipTenant: true });
+    expect(feedbackLog.action).toBe('KIOSK_FACE_DIAGNOSTIC');
+    expect(feedbackLog.details.outcome).toBe('MISMATCH_REPORTED');
+    expect(feedbackLog.targetUserId.toString()).toBe(user1._id.toString());
   });
 });

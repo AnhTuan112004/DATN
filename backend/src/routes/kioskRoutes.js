@@ -9,6 +9,8 @@ import { kioskLimiter } from '../middleware/rateLimiter.js';
 import { createKioskChallenge } from '../services/kioskChallengeService.js';
 import { processKioskFaceCheckIn } from '../services/kioskAttendanceService.js';
 import { verifyAndProcessQrScan } from '../services/qrAttendanceService.js';
+import { AuditLog, User } from '../models/index.js';
+import { AUDIT_ACTIONS } from '../config/constants.js';
 
 const router = express.Router();
 
@@ -21,6 +23,14 @@ const kioskCheckInSchema = z.object({
   vEnd: z.array(z.number()).length(128, 'vEnd bắt buộc phải là vector embedding 128 chiều'),
   referenceDate: z.string().optional(),
   mode: z.enum(['AUTO', 'CHECK_IN', 'CHECK_OUT']).optional(),
+  faceCount: z.number().int().min(0).max(20).optional(),
+}).strict();
+
+const kioskFaceFeedbackSchema = z.object({
+  outcome: z.literal('MISMATCH_REPORTED'),
+  eventId: z.string().uuid(),
+  employeeId: z.string().regex(/^[a-f\d]{24}$/i),
+  faceCount: z.number().int().min(1).max(20),
 }).strict();
 
 /**
@@ -65,8 +75,10 @@ router.get('/challenge', kioskLimiter, authenticateKioskDevice, (req, res) => {
  * Điểm danh FaceID Tầng 2: So khớp 1:N & ghi nhận AttendanceLog
  */
 router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+  let detectedFaceCount = null;
   try {
     const validatedData = kioskCheckInSchema.parse(req.body);
+    detectedFaceCount = validatedData.faceCount ?? null;
 
     const result = await processKioskFaceCheckIn({
       companyId: req.kiosk.companyId,
@@ -91,6 +103,40 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
         errors: error.errors,
       });
     }
+    if (['NO_MATCH_FOUND', 'AMBIGUOUS_MATCH', 'NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED', 'NO_VALID_DESCRIPTORS'].includes(error.code)) {
+      try {
+        await AuditLog.create({
+          companyId: req.kiosk.companyId,
+          action: AUDIT_ACTIONS.KIOSK_FACE_DIAGNOSTIC,
+          details: {
+            outcome: error.code === 'AMBIGUOUS_MATCH' ? 'AMBIGUOUS_MATCH' : error.code === 'NO_MATCH_FOUND' ? 'NO_MATCH' : ['NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED'].includes(error.code) ? 'NO_ENROLLMENTS' : 'NO_VALID_DESCRIPTORS',
+            faceCount: detectedFaceCount,
+            deviceId: req.kiosk.deviceId,
+          },
+        });
+      } catch (auditError) {
+        console.error('Không ghi được chẩn đoán nhận diện kiosk:', auditError);
+      }
+    }
+    next(error);
+  }
+});
+
+router.post('/feedback', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+  try {
+    const { eventId, employeeId, faceCount } = kioskFaceFeedbackSchema.parse(req.body);
+    const employeeExists = await User.exists({ _id: employeeId, companyId: req.kiosk.companyId, isActive: true });
+    if (!employeeExists) return res.status(404).json({ success: false, message: 'Không tìm thấy hồ sơ nhân viên trong công ty.' });
+
+    await AuditLog.create({
+      companyId: req.kiosk.companyId,
+      targetUserId: employeeId,
+      action: AUDIT_ACTIONS.KIOSK_FACE_DIAGNOSTIC,
+      details: { outcome: 'MISMATCH_REPORTED', eventId, faceCount, deviceId: req.kiosk.deviceId },
+    });
+    res.status(201).json({ success: true, message: 'Đã ghi nhận phản hồi để quản trị viên kiểm tra.' });
+  } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json({ success: false, message: 'Thông tin phản hồi không hợp lệ.' });
     next(error);
   }
 });

@@ -41,6 +41,58 @@ interface SampleItem {
   previewDataUrl?: string;
 }
 
+interface FaceFrameQuality {
+  acceptable: boolean;
+  guidance: string;
+}
+
+const inspectFaceFrame = (
+  video: HTMLVideoElement,
+  box: { x: number; y: number; width: number; height: number }
+): FaceFrameQuality => {
+  if (!video.videoWidth || !video.videoHeight) return { acceptable: false, guidance: 'Đang chờ hình ảnh từ camera.' };
+  if (box.height / video.videoHeight < 0.22) return { acceptable: false, guidance: 'Hãy tiến gần camera hơn để khuôn mặt rõ hơn.' };
+
+  const cropSize = Math.max(box.width, box.height) * 1.15;
+  const sourceX = Math.max(0, Math.min(video.videoWidth - cropSize, box.x + box.width / 2 - cropSize / 2));
+  const sourceY = Math.max(0, Math.min(video.videoHeight - cropSize, box.y + box.height / 2 - cropSize / 2));
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return { acceptable: false, guidance: 'Không kiểm tra được chất lượng hình. Hãy thử lại camera.' };
+
+  context.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, 64, 64);
+  const { data } = context.getImageData(0, 0, 64, 64);
+  const luminance = new Float32Array(64 * 64);
+  let totalLight = 0;
+  for (let i = 0; i < luminance.length; i += 1) {
+    const pixel = i * 4;
+    const value = 0.299 * data[pixel] + 0.587 * data[pixel + 1] + 0.114 * data[pixel + 2];
+    luminance[i] = value;
+    totalLight += value;
+  }
+  const averageLight = totalLight / luminance.length;
+  if (averageLight < 62) return { acceptable: false, guidance: 'Ảnh hơi tối. Hãy bật thêm đèn hoặc quay mặt về phía nguồn sáng.' };
+  if (averageLight > 222) return { acceptable: false, guidance: 'Ảnh bị ngược sáng. Hãy đổi hướng camera hoặc giảm ánh sáng phía sau.' };
+
+  let laplacianTotal = 0;
+  let laplacianSquaredTotal = 0;
+  let samples = 0;
+  for (let y = 1; y < 63; y += 1) {
+    for (let x = 1; x < 63; x += 1) {
+      const i = y * 64 + x;
+      const laplacian = 4 * luminance[i] - luminance[i - 1] - luminance[i + 1] - luminance[i - 64] - luminance[i + 64];
+      laplacianTotal += laplacian;
+      laplacianSquaredTotal += laplacian * laplacian;
+      samples += 1;
+    }
+  }
+  const sharpness = laplacianSquaredTotal / samples - (laplacianTotal / samples) ** 2;
+  if (sharpness < 22) return { acceptable: false, guidance: 'Ảnh đang mờ. Hãy giữ đầu và camera yên một chút.' };
+  return { acceptable: true, guidance: 'Ánh sáng và độ rõ phù hợp.' };
+};
+
 export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   user,
   isOpen,
@@ -70,6 +122,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   const [facesCount, setFacesCount] = useState<number>(0);
   const [currentFaceDescriptor, setCurrentFaceDescriptor] = useState<Float32Array | null>(null);
   const [poseReady, setPoseReady] = useState(false);
+  const [faceQuality, setFaceQuality] = useState<FaceFrameQuality>({ acceptable: false, guidance: 'Đưa khuôn mặt vào giữa khung hình.' });
+  const [currentFaceBox, setCurrentFaceBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const [poseProgress, setPoseProgress] = useState(0);
   const poseSideRef = useRef<number>(0);
   const poseStableFramesRef = useRef(0);
@@ -130,6 +184,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       setHasSubjectConsent(false);
       setHasHrWitnessedConsent(false);
       setSamples([]);
+      setFaceQuality({ acceptable: false, guidance: 'Đưa khuôn mặt vào giữa khung hình.' });
+      setCurrentFaceBox(null);
       poseSideRef.current = 0;
       poseStableFramesRef.current = 0;
       autoCapturedStageRef.current = -1;
@@ -187,7 +243,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     }
   }, [modelsLoaded]);
 
-  const recordSample = useCallback((descriptor: Float32Array, sampleIndex: number) => {
+  const recordSample = useCallback((descriptor: Float32Array, sampleIndex: number, faceBox: { x: number; y: number; width: number; height: number }) => {
     poseStableFramesRef.current = 0;
     setPoseReady(false);
     setCurrentFaceDescriptor(null);
@@ -195,11 +251,15 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     let previewUrl: string | undefined;
     if (videoRef.current) {
       const snapCanvas = document.createElement('canvas');
-      snapCanvas.width = 160;
-      snapCanvas.height = 120;
+      snapCanvas.width = 256;
+      snapCanvas.height = 256;
       const ctx = snapCanvas.getContext('2d');
       if (ctx) {
-        ctx.drawImage(videoRef.current, 0, 0, snapCanvas.width, snapCanvas.height);
+        const video = videoRef.current;
+        const cropSize = Math.max(faceBox.width, faceBox.height) * 1.25;
+        const sourceX = Math.max(0, Math.min(video.videoWidth - cropSize, faceBox.x + faceBox.width / 2 - cropSize / 2));
+        const sourceY = Math.max(0, Math.min(video.videoHeight - cropSize, faceBox.y + faceBox.height / 2 - cropSize / 2));
+        ctx.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, snapCanvas.width, snapCanvas.height);
         previewUrl = snapCanvas.toDataURL('image/jpeg', 0.6);
       }
     }
@@ -236,10 +296,12 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         if (!isDetecting) {
           isDetecting = true;
           try {
+            const video = videoRef.current;
+            if (!video) return;
             const faceapi = await loadFaceApi();
             const detections = await faceapi
               .detectAllFaces(
-                videoRef.current,
+                video,
                 new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 })
               )
               .withFaceLandmarks()
@@ -249,26 +311,33 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
             if (detections.length === 1) {
               const single = detections[0];
+              const box = single.detection.box;
+              const quality = inspectFaceFrame(video, box);
+              setCurrentFaceBox(box);
+              setFaceQuality((previous) => previous.acceptable === quality.acceptable && previous.guidance === quality.guidance ? previous : quality);
               setCurrentFaceDescriptor(single.descriptor);
               const points = single.landmarks.positions;
               const eyeCenter = (points[36].x + points[39].x + points[42].x + points[45].x) / 4;
               const eyeWidth = (Math.abs(points[39].x - points[36].x) + Math.abs(points[45].x - points[42].x)) / 2;
               const yaw = eyeWidth > 0 ? (points[30].x - eyeCenter) / eyeWidth : 0;
-              const ready = samples.length === 0
+              const poseAligned = samples.length === 0
                 ? Math.abs(yaw) < 0.16
                 : samples.length === 1
                   ? Math.abs(yaw) > 0.2
                   : poseSideRef.current !== 0 && yaw * poseSideRef.current < -0.2;
+              const ready = poseAligned && quality.acceptable;
               if (samples.length === 1 && ready && poseSideRef.current === 0) poseSideRef.current = Math.sign(yaw);
               setPoseReady(ready);
               poseStableFramesRef.current = ready ? poseStableFramesRef.current + 1 : 0;
               setPoseProgress(Math.min(100, Math.round((poseStableFramesRef.current / 6) * 100)));
               if (ready && poseStableFramesRef.current >= 6 && autoCapturedStageRef.current !== samples.length) {
                 autoCapturedStageRef.current = samples.length;
-                recordSample(single.descriptor, samples.length);
+                recordSample(single.descriptor, samples.length, box);
               }
             } else {
               setCurrentFaceDescriptor(null);
+              setCurrentFaceBox(null);
+              setFaceQuality({ acceptable: false, guidance: detections.length > 1 ? 'Chỉ để một người trước camera khi đăng ký.' : 'Chưa thấy khuôn mặt. Hãy đưa mặt vào giữa khung và đảm bảo không bị che.' });
               setPoseReady(false);
               poseStableFramesRef.current = 0;
               setPoseProgress(0);
@@ -324,11 +393,11 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
   // Chụp mẫu khuôn mặt hiện tại
   const handleCaptureSample = (allowAnyPose = false) => {
-    if (!currentFaceDescriptor || facesCount !== 1) return;
+    if (!currentFaceDescriptor || !currentFaceBox || facesCount !== 1 || !faceQuality.acceptable) return;
     if (!allowAnyPose && !poseReady) return;
     if (samples.length >= targetSampleCount) return;
     autoCapturedStageRef.current = samples.length;
-    recordSample(currentFaceDescriptor, samples.length);
+    recordSample(currentFaceDescriptor, samples.length, currentFaceBox);
   };
 
   // Xóa làm lại toàn bộ mẫu
@@ -697,7 +766,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               {samples.length < targetSampleCount && (
                 <div className="space-y-1" role="status" aria-live="polite">
                   <div className="flex justify-between text-xs text-muted">
-                    <span>{facesCount === 0 ? 'Đưa mặt vào giữa khung hình' : facesCount > 1 ? 'Chỉ một người đứng trước camera' : poseReady ? 'Tư thế phù hợp · đang giữ ổn định' : 'Điều chỉnh nhẹ theo hướng dẫn'}</span>
+                    <span>{facesCount !== 1 || !faceQuality.acceptable ? faceQuality.guidance : poseReady ? 'Tư thế phù hợp · đang giữ ổn định' : 'Điều chỉnh nhẹ theo hướng dẫn'}</span>
                     <span>{poseProgress}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-surface-2 overflow-hidden" role="progressbar" aria-valuenow={poseProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Độ ổn định tư thế khuôn mặt">
@@ -823,7 +892,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                       )}
                     </button>
                   )}
-                  {samples.length < targetSampleCount && facesCount === 1 && currentFaceDescriptor && !poseReady && (
+                  {samples.length < targetSampleCount && facesCount === 1 && currentFaceDescriptor && faceQuality.acceptable && !poseReady && (
                     <button
                       type="button"
                       onClick={() => handleCaptureSample(true)}

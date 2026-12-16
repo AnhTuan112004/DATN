@@ -627,7 +627,7 @@ export const LandingPage: React.FC = () => {
           <a href="#top" className="flex min-w-0 shrink items-center gap-2" aria-label={`${careerContent?.companyName || 'PeopleInsight AI'}, đầu trang`}>
             {careerContent?.brand?.logoUrl ? <><img src={careerContent.brand.logoUrl} alt="" className="h-8 max-w-10 object-contain sm:h-9 sm:max-w-32" /><span className="font-display text-xs font-bold leading-tight tracking-tight sm:text-lg">PeopleInsight <span className="text-primary">AI</span></span></> : <BrandLogo className="w-40 sm:w-48" />}
           </a>
-          <nav className={`${menuOpen ? 'absolute inset-x-0 top-full flex flex-col border-b border-line bg-surface p-4 shadow-lg' : 'hidden'} gap-4 text-sm font-medium text-muted xl:static xl:flex xl:flex-row xl:items-center xl:gap-4 xl:border-none xl:bg-transparent xl:p-0 xl:shadow-none`}>
+          <nav className={`${menuOpen ? 'absolute inset-x-0 top-full flex flex-col rounded-b-2xl bg-surface-2 p-4' : 'hidden'} gap-4 text-sm font-medium text-muted xl:static xl:flex xl:flex-row xl:items-center xl:gap-4 xl:rounded-none xl:bg-transparent xl:p-0`}>
             <a href="#story" onClick={() => setMenuOpen(false)} className="whitespace-nowrap hover:text-primary">Câu chuyện</a>
             <a href="#culture" onClick={() => setMenuOpen(false)} className="whitespace-nowrap hover:text-primary">Văn hóa</a>
             <a href="#teams" onClick={() => setMenuOpen(false)} className="whitespace-nowrap hover:text-primary">Đội nhóm</a>
@@ -740,7 +740,7 @@ export const LandingPage: React.FC = () => {
               if (event.key === 'ArrowLeft') setActiveChapter((activeChapter + chapters.length - 1) % chapters.length);
             }}>
               <img key={activeChapter} src={scenes[activeChapter]} loading="lazy" className="career-photo absolute inset-0 h-full w-full object-cover" alt="" />
-              <div className="relative flex min-h-full flex-col justify-between gap-12 bg-gradient-to-t from-black via-black/50 to-black/30 p-6 sm:p-14">
+              <div className="relative flex min-h-full flex-col justify-between gap-12 bg-black/55 p-6 sm:p-14">
                 <button className="self-end rounded-full bg-black/70 p-3" onClick={() => reader.current?.close()} aria-label="Đóng"><X /></button>
                 <div aria-live="polite" className="max-w-3xl">
                   <p>{activeChapter + 1} / {chapters.length} · {currentChapter.label}</p>
@@ -762,7 +762,7 @@ export const LandingPage: React.FC = () => {
                   onClick={() => setActiveChapter(index)}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
                     activeChapter === index
-                      ? 'bg-primary text-white shadow-sm'
+                      ? 'bg-primary text-white'
                       : 'border border-line bg-bg text-muted hover:border-primary/40 hover:text-fg'
                   }`}
                 >
@@ -785,7 +785,7 @@ export const LandingPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-5">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -826,7 +826,7 @@ export const LandingPage: React.FC = () => {
                     <span>{activeChapter + 1} / {chapters.length}</span>
                   </div>
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-[#A9A4FF] transition-all duration-300" style={{ width: `${((activeChapter + 1) / chapters.length) * 100}%` }} />
+                    <div className="h-full rounded-full bg-[#A9A4FF] transition-[width] duration-300" style={{ width: `${((activeChapter + 1) / chapters.length) * 100}%` }} />
                   </div>
                 </div>
               </div>
@@ -946,14 +946,14 @@ export const LandingPage: React.FC = () => {
             {loadError && <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Không tải được danh sách việc làm. Vui lòng tải lại trang sau.</div>}
             {!loading && !loadError && <p role="status" aria-live="polite" className="mt-5 text-sm text-muted">{visibleJobs.length} vị trí phù hợp{jobs.length !== visibleJobs.length ? ` trên tổng ${jobs.length} vị trí đang mở` : ''}.</p>}
             {loading ? (
-              <div aria-hidden="true" className="mt-8 grid gap-4 md:grid-cols-2"><div className="h-52 rounded-2xl bg-surface-2 motion-safe:animate-pulse" /><div className="h-52 rounded-2xl bg-surface-2 motion-safe:animate-pulse" /></div>
+              <div aria-hidden="true" className="mt-8 grid gap-4 md:grid-cols-2"><div className="h-52 rounded-2xl bg-surface-2" /><div className="h-52 rounded-2xl bg-surface-2" /></div>
             ) : visibleJobs.length ? (
-              <div className={compactJobs ? 'mt-6 divide-y divide-line rounded-2xl border border-line bg-surface' : 'mt-6 grid gap-4 lg:grid-cols-2'}>
+              <div className={compactJobs ? 'mt-6 grid gap-2 rounded-2xl border border-line bg-surface p-2' : 'mt-6 grid gap-4 lg:grid-cols-2'}>
                 {visibleJobs.map((job) => {
                   const selected = compareIds.includes(job._id);
                   const compareFull = compareIds.length >= 3 && !selected;
                   const saved = savedJobIds.includes(job._id);
-                  return <article key={job._id} className={compactJobs ? 'min-w-0 space-y-2 p-4 [overflow-wrap:anywhere]' : 'min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6 transition hover:border-primary/35 [overflow-wrap:anywhere]'}>
+                  return <article key={job._id} className={compactJobs ? 'min-w-0 space-y-2 rounded-xl bg-bg p-4 [overflow-wrap:anywhere]' : 'min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6 transition hover:border-primary/35 [overflow-wrap:anywhere]'}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-xs font-medium text-primary">
                         <span className="grid size-8 place-items-center rounded-xl bg-primary/10">{job.departmentId?.code?.slice(0, 3) || <Users size={15} />}</span>
@@ -1008,7 +1008,7 @@ export const LandingPage: React.FC = () => {
             {comparedJobs.length >= 2 && <div id="comparison" className="mt-10 min-w-0 scroll-mt-24 rounded-2xl border border-line bg-surface p-3 sm:p-7">
               <div className="flex items-center justify-between"><h3 className="text-xl font-semibold">So sánh vị trí</h3><span className="text-xs text-muted">Thông tin theo tin tuyển dụng</span></div>
               <p className="mt-3 text-xs text-muted sm:hidden">Vuốt ngang để xem các vị trí.</p>
-              <div role="region" aria-label="So sánh công việc" tabIndex={0} className="mt-5 overflow-x-auto focus-visible:ring-2 focus-visible:ring-primary"><table aria-label="So sánh vị trí" className="w-full min-w-[580px] table-fixed text-left text-sm [overflow-wrap:anywhere]"><thead><tr><th scope="col" className="sticky left-0 w-24 bg-surface py-3 text-xs font-medium text-muted sm:w-36">Tiêu chí</th>{comparedJobs.map((job) => <th scope="col" key={job._id} className="p-3 font-semibold"><Link className="underline underline-offset-4" to={'/careers/' + buildJobSlug(job)}>{job.title}</Link></th>)}</tr></thead><tbody>{([
+              <div role="region" aria-label="So sánh công việc" tabIndex={0} className="mt-5 overflow-x-auto focus-visible:ring-2 focus-visible:ring-primary"><table data-ui aria-label="So sánh vị trí" className="w-full min-w-[580px] table-fixed text-left text-sm [overflow-wrap:anywhere]"><thead><tr><th scope="col" className="sticky left-0 w-24 bg-surface py-3 text-xs font-medium text-muted sm:w-36">Tiêu chí</th>{comparedJobs.map((job) => <th scope="col" key={job._id} className="p-3 font-semibold"><Link className="underline underline-offset-4" to={'/careers/' + buildJobSlug(job)}>{job.title}</Link></th>)}</tr></thead><tbody>{([
                 ["Phòng ban", (job: JobPosting) => job.departmentId?.name || "Chưa công bố"],
                 ["Hình thức làm việc", (job: JobPosting) => workModeLabel(job.workDetails?.mode)],
                 ["Nơi làm việc", (job: JobPosting) => job.workDetails?.location || "Chưa công bố"],
@@ -1019,7 +1019,7 @@ export const LandingPage: React.FC = () => {
                 ["Cơ hội phát triển", (job: JobPosting) => job.workDetails?.growth || "Chưa công bố"],
                 ["Thu nhập", (job: JobPosting) => job.salaryRange?.min && job.salaryRange?.max ? `${formatVND(job.salaryRange.min)} – ${formatVND(job.salaryRange.max)}` : "Chưa công bố"],
                 ["Kỹ năng", (job: JobPosting) => (job.requirements?.skills || []).join(', ') || "Chưa công bố"],
-              ] as Array<[string, (job: JobPosting) => string]>).map(([label, getter]) => <tr key={label} className="border-t border-line"><th scope="row" className="sticky left-0 bg-surface py-3 pr-3 text-xs font-medium text-muted">{label}</th>{comparedJobs.map((job) => <td key={job._id} className="p-3 align-top">{getter(job)}</td>)}</tr>)}</tbody></table></div>
+              ] as Array<[string, (job: JobPosting) => string]>).map(([label, getter]) => <tr key={label} className="bg-surface-2/50"><th scope="row" className="sticky left-0 bg-inherit py-3 pr-3 text-xs font-medium text-muted">{label}</th>{comparedJobs.map((job) => <td key={job._id} className="p-3 align-top">{getter(job)}</td>)}</tr>)}</tbody></table></div>
             </div>}
           </div>
         </section>
@@ -1080,7 +1080,7 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-bg text-sm text-muted">
+      <footer className="bg-surface-2 text-sm text-muted">
         <div className="mx-auto max-w-7xl px-5 pb-36 pt-12 sm:px-6 sm:pb-10 lg:px-8">
           <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.15fr_.75fr_1.1fr] lg:gap-12">
             <section aria-labelledby="footer-company" className="min-w-0 sm:col-span-2 lg:col-span-1">
@@ -1164,7 +1164,7 @@ export const LandingPage: React.FC = () => {
               </div>
             ) : (
               <>
-                <div className="mt-6 grid grid-cols-3 gap-2">{['Thông tin','CV & kỹ năng','Xác nhận'].map((label, index) => <div key={label} tabIndex={-1} aria-current={step === index + 1 ? 'step' : undefined} className={`rounded-xl px-3 py-2 text-center text-xs font-medium ${step === index + 1 ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{String(index + 1).padStart(2, '0')} · {label}</div>)}</div>
+                <div className="mt-6 grid grid-cols-3 gap-2">{['Thông tin','CV & kỹ năng','Xác nhận'].map((label, index) => <div key={label} tabIndex={-1} aria-current={step === index + 1 ? 'step' : undefined} className={`rounded-xl px-3 py-2 text-center text-xs font-medium ${step === index + 1 ? 'bg-primary text-white' : 'bg-surface-2 text-muted'}`}>{index + 1} · {label}</div>)}</div>
                 <form className="mt-6 space-y-4" onSubmit={handleApplicationSubmit}>
                   {step === 1 && <div className="grid gap-4 sm:grid-cols-2">
                     <label className="text-sm font-medium">Họ và tên<input required value={fullName} onChange={(event) => setFullName(event.target.value)} className="app-input mt-2" autoComplete="name" /></label>
@@ -1238,7 +1238,7 @@ export const LandingPage: React.FC = () => {
                   </div>}
 
                   {step === 2 && !step1Valid && <p role="alert">Quay lại để kiểm tra họ tên, email và liên kết CV.</p>}
-                  <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-4">
+                  <div className="flex flex-wrap justify-between gap-2 pt-4">
                     <button type="button" disabled={submitting} onClick={() => step === 1 ? closeApplication() : setStep(step - 1)} className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium">{step === 1 ? "Hủy" : "Quay lại"}</button>
                     <button type="button" disabled={submitting} onClick={saveDraft} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">Lưu bản nháp</button>
                     {step < 3 ? (

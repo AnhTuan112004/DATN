@@ -180,7 +180,9 @@ export class RecruitmentService {
    * Lấy danh sách tin tuyển dụng công khai cho ứng viên xem bên ngoài (Public Career Portal)
    */
   static async getPublicJobPostings() {
-    const company = await Company.findOne().lean();
+    // Public careers runs without a tenant token. Resolve the deployment's most recently
+    // provisioned company instead of depending on MongoDB's unspecified findOne order.
+    const company = await Company.findOne().sort({ createdAt: -1, _id: -1 }).lean();
     if (!company) return [];
 
     return tenantStore.run({ companyId: company._id }, async () => {
@@ -470,7 +472,7 @@ export class RecruitmentService {
         aiSummary: screeningSummary,
         aiScreening: {
           score: skillScore,
-          decision: isAccepted ? 'ACCEPTED' : 'NEEDS_REVIEW',
+          decision: isAccepted ? 'RECOMMENDED' : 'NEEDS_REVIEW',
           matchedSkills,
           missingSkills,
           strengths: matchedSkills.length > 0 ? `Từ khóa có trong hồ sơ: ${matchedSkills.join(', ')}. Cần HR xác minh minh chứng.` : 'Chưa tìm thấy từ khóa kỹ năng yêu cầu trong nội dung được cung cấp.',
@@ -481,12 +483,9 @@ export class RecruitmentService {
               : 'Đã thấy các từ khóa yêu cầu; HR cần đánh giá ngữ cảnh và minh chứng.',
           evaluatedAt,
         },
-        status: isAccepted ? 'SCREENED' : 'APPLIED',
+        status: 'APPLIED',
         appliedAt: evaluatedAt,
-        statusHistory: [
-          { status: 'APPLIED', changedAt: evaluatedAt },
-          ...(isAccepted ? [{ status: 'SCREENED', changedAt: evaluatedAt }] : []),
-        ],
+        statusHistory: [{ status: 'APPLIED', changedAt: evaluatedAt }],
       });
 
       // Kiểm tra lại trạng thái tin đang mở và điều kiện chống nộp trùng ngay trong cùng một lệnh ghi.
@@ -522,7 +521,9 @@ export class RecruitmentService {
    */
   static async getJobPostings(filter = {}) {
     const tenant = tenantStore.getStore();
-    const query = tenant?.companyId ? { companyId: tenant.companyId, ...filter } : filter;
+    const query = tenant?.companyId
+      ? { ...filter, companyId: tenant.companyId }
+      : filter;
     return JobPosting.find(query)
       .select('-candidates.cvDrafts -candidates.portalAccessTokenHash -candidates.portalAccessTokenExpiresAt')
       .populate('departmentId', 'name code')

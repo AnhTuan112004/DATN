@@ -264,7 +264,7 @@ export const applyJobPublic = async (req, res, next) => {
  */
 export const getJobPostings = async (req, res, next) => {
   try {
-    const jobs = await RecruitmentService.getJobPostings();
+    const jobs = await RecruitmentService.getJobPostings({ companyId: req.user.companyId });
     res.status(200).json({ success: true, data: jobs });
   } catch (error) {
     next(error);

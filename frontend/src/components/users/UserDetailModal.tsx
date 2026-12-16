@@ -218,7 +218,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     setRevokingConsent(true);
     try {
       await faceApi.revokeConsent(user._id);
-      setRevokeSuccessMsg('Đã rút lại sự đồng ý và xóa vĩnh viễn dữ liệu sinh trắc học theo Luật BVDLCN số 91/2025/QH15');
+      setRevokeSuccessMsg('Đã rút lại sự đồng ý và xóa mẫu khuôn mặt. Nhân viên có thể tiếp tục chấm công bằng GPS.');
       setRevokeConfirmOpen(false);
       await loadFaceStatus();
     } catch (err: unknown) {
@@ -1612,24 +1612,26 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             Lấy mẫu lại
                           </button>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => setRevokeConfirmOpen(true)}
-                          className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Rút đồng ý &amp; Xóa mẫu</span>
-                        </button>
+                        {(isSelf || isCeoOrHr) && (
+                          <button
+                            type="button"
+                            onClick={() => setRevokeConfirmOpen(true)}
+                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Rút đồng ý và xóa dữ liệu</span>
+                          </button>
+                        )}
                       </div>
                     </div>
 
                     {/* Metadata chi tiết */}
                     <div className="mt-5 pt-4 border-t border-line/40 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
-                        <span className="text-muted font-bold font-mono text-[11px]">Thời gian chấp thuận &amp; Lấy mẫu:</span>
+                        <span className="text-muted font-bold font-mono text-[11px]">Thời điểm nhân viên đồng ý:</span>
                         <p className="font-bold text-fg mt-0.5 font-mono">
-                          {faceStatus.consent?.registeredAt
-                            ? new Date(faceStatus.consent.registeredAt).toLocaleString('vi-VN')
+                          {faceStatus.consent?.consentWitnessedAt
+                            ? new Date(faceStatus.consent.consentWitnessedAt).toLocaleString('vi-VN')
                             : 'Chưa xác định'}
                         </p>
                       </div>
@@ -1696,10 +1698,10 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                     <div>
                       <h5 className="text-xs font-bold text-rose-200">
-                        Xác nhận rút lại đồng ý theo Khoản 2 Điều 14 Luật BVDLCN số 91/2025?
+                        Rút lại đồng ý và xóa dữ liệu khuôn mặt?
                       </h5>
                       <p className="text-xs text-rose-300/80 mt-1 leading-relaxed">
-                        Toàn bộ dữ liệu đặc trưng khuôn mặt của nhân viên sẽ bị <strong>xóa vĩnh viễn</strong> ngay lập tức. Sau khi xóa, nhân viên không thể điểm danh bằng FaceID và phải chuyển sang hình thức chấm công khác.
+                        Mẫu khuôn mặt đã mã hóa sẽ bị <strong>xóa khỏi hệ thống</strong>. Nhân viên sẽ không thể chấm công bằng FaceID và có thể tiếp tục dùng GPS. HR chỉ có thể đăng ký lại sau khi nhân viên đồng ý lần nữa.
                       </p>
                     </div>
                   </div>

@@ -82,6 +82,8 @@ export const KioskPage: React.FC = () => {
   const challengeFaceBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const stableFramesRef = useRef<number>(0);
   const [faceCount, setFaceCount] = useState<number>(0);
+  const [selectedFaceRect, setSelectedFaceRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [mismatchFeedback, setMismatchFeedback] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [scanProgress, setScanProgress] = useState<number>(0);
   const [liveInstruction, setLiveInstruction] = useState('');
   const challengeRef = useRef<{ nonce: string; startVector: number[]; sawClosedEyes: boolean; expiresAt: number } | null>(null);
@@ -91,6 +93,7 @@ export const KioskPage: React.FC = () => {
   const [attendanceResult, setAttendanceResult] = useState<{
     actionType: 'CHECK_IN' | 'CHECK_OUT';
     employee: {
+      userId: string;
       employeeCode: string;
       fullName: string;
       departmentName?: string;
@@ -371,7 +374,7 @@ export const KioskPage: React.FC = () => {
 
   // 5. Hàm Chấm công Trực tiếp theo Khuôn mặt (Tự động nhận diện khi người đứng trước cam)
   const performDirectCheckIn = useCallback(
-    async (nonce: string, vStart: number[], descriptor: Float32Array, faceBox: { x: number; y: number; width: number; height: number }) => {
+    async (nonce: string, vStart: number[], descriptor: Float32Array, faceBox: { x: number; y: number; width: number; height: number }, detectedFaceCount: number) => {
       if (!isConnected || isVerifying || attendanceResult || checkInError) return;
 
       try {
@@ -387,6 +390,7 @@ export const KioskPage: React.FC = () => {
             vStart,
             vEnd: vecArray,
             mode: attendanceMode,
+            faceCount: detectedFaceCount,
           },
           {
             headers: {
@@ -404,6 +408,7 @@ export const KioskPage: React.FC = () => {
           challengeFaceBoxRef.current = null;
           setWaitingForExit(true);
           setAttendanceResult(result);
+          setMismatchFeedback('idle');
           challengeRef.current = null;
           requestingChallengeRef.current = false;
           setLiveInstruction('');
@@ -436,7 +441,7 @@ export const KioskPage: React.FC = () => {
             setIsVerifying(false);
             stableFramesRef.current = 0;
             setScanProgress(0);
-          }, 2500);
+          }, 5000);
         }
       } catch (err: any) {
         console.error('Lỗi điểm danh Kiosk FaceID:', err);
@@ -477,6 +482,23 @@ export const KioskPage: React.FC = () => {
     },
     [isConnected, isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode]
   );
+
+  const reportIncorrectMatch = async () => {
+    if (!attendanceResult || mismatchFeedback === 'sending' || mismatchFeedback === 'sent') return;
+    setMismatchFeedback('sending');
+    try {
+      await axios.post('/api/kiosk/feedback', {
+        outcome: 'MISMATCH_REPORTED',
+        eventId: crypto.randomUUID(),
+        employeeId: attendanceResult.employee.userId,
+        faceCount: Math.max(faceCount, 1),
+      }, { headers: { 'x-kiosk-token': kioskToken } });
+      setMismatchFeedback('sent');
+    } catch (error) {
+      console.error('Không gửi được phản hồi nhận diện kiosk:', error);
+      setMismatchFeedback('failed');
+    }
+  };
 
   // 6. Vòng lặp Detection Frame liên tục trên Camera
   useEffect(() => {
@@ -536,6 +558,26 @@ export const KioskPage: React.FC = () => {
 
         if (targetDetection) {
           const targetBox = targetDetection.detection.box;
+          const frameRect = canvas.getBoundingClientRect();
+          const coverScale = Math.max(frameRect.width / video.videoWidth, frameRect.height / video.videoHeight);
+          const cropX = (video.videoWidth * coverScale - frameRect.width) / 2;
+          const cropY = (video.videoHeight * coverScale - frameRect.height) / 2;
+          const drawnWidth = targetBox.width * coverScale;
+          const drawnHeight = targetBox.height * coverScale;
+          const drawnLeft = targetBox.x * coverScale - cropX;
+          const drawnTop = targetBox.y * coverScale - cropY;
+          const rectLeft = isMirrored ? frameRect.width - drawnLeft - drawnWidth : drawnLeft;
+          const nextRect = {
+            left: (rectLeft / frameRect.width) * 100,
+            top: (drawnTop / frameRect.height) * 100,
+            width: (drawnWidth / frameRect.width) * 100,
+            height: (drawnHeight / frameRect.height) * 100,
+          };
+          setSelectedFaceRect((previous) => previous &&
+            Math.abs(previous.left - nextRect.left) < 0.8 &&
+            Math.abs(previous.top - nextRect.top) < 0.8 &&
+            Math.abs(previous.width - nextRect.width) < 0.8 &&
+            Math.abs(previous.height - nextRect.height) < 0.8 ? previous : nextRect);
           if (challengeFaceBoxRef.current) {
             const prev = challengeFaceBoxRef.current;
             const distance = Math.hypot(
@@ -601,12 +643,13 @@ export const KioskPage: React.FC = () => {
               if (eyeRatio < 0.19) challenge.sawClosedEyes = true;
               if (challenge.sawClosedEyes && eyeRatio > 0.24) {
                 challengeRef.current = null;
-                performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox);
+                performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count);
               }
               }
             }
           }
         } else {
+          setSelectedFaceRect(null);
           stableFramesRef.current = 0;
           setScanProgress(0);
           challengeRef.current = null;
@@ -628,7 +671,7 @@ export const KioskPage: React.FC = () => {
       stopped = true;
       cancelAnimationFrame(animId);
     };
-  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isVerifying, attendanceResult, checkInError, performDirectCheckIn, kioskToken]);
+  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isMirrored, isVerifying, attendanceResult, checkInError, performDirectCheckIn, kioskToken]);
 
   // 7. Khởi động camera tự động ĐÚNG 1 LẦN khi nạp xong model lần đầu (Tránh tự bật lại khi bấm tắt)
   const hasAutoStartedRef = useRef<boolean>(false);
@@ -842,6 +885,13 @@ export const KioskPage: React.FC = () => {
                 <Camera className="w-5 h-5" />
                 Bật Camera Ngay (Phím C)
               </button>
+              <button
+                type="button"
+                onClick={() => navigate('/attendance')}
+                className="mt-3 px-5 py-2.5 rounded-xl border border-slate-600 text-slate-200 hover:bg-slate-800 text-sm font-semibold transition"
+              >
+                Chuyển sang chấm công GPS
+              </button>
             </div>
           )}
 
@@ -855,6 +905,18 @@ export const KioskPage: React.FC = () => {
             ref={canvasRef}
             className={`absolute inset-0 w-full h-full object-cover pointer-events-none ${isMirrored ? '-scale-x-100' : ''}`}
           />
+
+          {selectedFaceRect && cameraActive && !waitingForExit && !attendanceResult && (
+            <div
+              aria-label="Khuôn mặt đang được kiosk xác minh"
+              className="absolute z-10 pointer-events-none rounded-xl border-[3px] border-emerald-400 transition-all duration-150"
+              style={{ left: `${selectedFaceRect.left}%`, top: `${selectedFaceRect.top}%`, width: `${selectedFaceRect.width}%`, height: `${selectedFaceRect.height}%` }}
+            >
+              <span className="absolute -top-7 left-0 whitespace-nowrap rounded-md bg-emerald-500 px-2 py-1 text-[10px] font-bold text-slate-950 shadow">
+                ĐANG XÁC MINH NGƯỜI NÀY
+              </span>
+            </div>
+          )}
 
           {/* Viền góc định vị khuôn mặt (Biometric Corner Brackets) */}
           <div className="absolute inset-0 pointer-events-none">
@@ -1004,6 +1066,20 @@ export const KioskPage: React.FC = () => {
                 </span>
                 <span className="text-slate-300">{faceCount > 1 ? 'Người tiếp theo vui lòng chờ sau vạch.' : 'Mời người tiếp theo.'}</span>
               </div>
+              <div className="mt-2 flex items-center justify-end gap-3">
+                {mismatchFeedback === 'sent' ? (
+                  <p role="status" className="text-xs text-emerald-300">Đã ghi vào nhật ký để quản trị viên đối soát. Bản ghi công chưa tự thay đổi.</p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={reportIncorrectMatch}
+                    disabled={mismatchFeedback === 'sending'}
+                    className="text-xs font-semibold text-amber-200 underline underline-offset-2 disabled:opacity-60"
+                  >
+                    {mismatchFeedback === 'sending' ? 'Đang gửi phản hồi…' : mismatchFeedback === 'failed' ? 'Gửi lại báo cáo nhận diện nhầm' : 'Sai người? Báo quản trị viên'}
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -1021,7 +1097,7 @@ export const KioskPage: React.FC = () => {
                   <p className="text-sm text-white font-medium">{checkInError.message}</p>
                   <p className="text-xs text-slate-300 mt-1">
                     {checkInError.fallbackTo1To1
-                      ? 'Bạn có thể chấm công bằng QR hoặc GPS trên ứng dụng nhân viên, hoặc nhờ HR xác minh.'
+                      ? 'Bạn có thể chuyển sang chấm công GPS hoặc nhờ HR hỗ trợ.'
                       : 'Nếu vẫn chưa nhận diện được, hãy thử lại hoặc nhờ HR hỗ trợ chấm công bằng phương thức dự phòng.'}
                   </p>
                   <button
@@ -1037,6 +1113,13 @@ export const KioskPage: React.FC = () => {
                     className="mt-2 text-xs font-bold text-white underline underline-offset-2"
                   >
                     Thử lại
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/attendance')}
+                    className="ml-4 mt-2 text-xs font-bold text-emerald-300 underline underline-offset-2"
+                  >
+                    Chấm công bằng GPS
                   </button>
                 </div>
               </div>

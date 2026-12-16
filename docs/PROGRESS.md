@@ -1,4 +1,7 @@
 # TRẠNG THÁI TIẾN ĐỘ DỰ ÁN (PROGRESS TRACKER)
+## Rà soát báo cáo theo `.agents` (16/12/2026)
+- [x] Đọc workflow, quy định trình bày NTU, Humanizer và các kỹ năng dự án; áp dụng Humanizer cho phần tóm tắt/kết luận, đối chiếu mô tả hệ thống với mã nguồn theo PeopleInsight Architecture. Các kỹ năng thiên về triển khai UI/code không áp dụng trực tiếp cho việc biên tập văn bản.
+- [x] Tạo bản Word riêng trong Downloads `2310900113_K23CNT1_NguyenAnhTuan_BaoCaoDATN_BanDeHieu.docx`; làm rõ ranh giới giữa chatbot function calling và phân tích tệp qua Gemini, giới hạn kết quả thực nghiệm theo tập mẫu, cập nhật mô tả model và bỏ tuyên bố Passkey/WCAG chưa khớp bằng chứng hiện có; bổ sung 27 thuật ngữ kèm diễn giải tiếng Việt, viết lại phần tóm tắt và các đoạn FaceID, tính lương, ML, kiểm thử theo câu tiếng Việt dễ hiểu; hạn chế ngoặc và giải thích ý nghĩa chỉ số. Cập nhật các trường mục lục tự động; dọn bản trung gian, giữ một bản Word cuối. Không sửa mã nguồn/API/schema.
 
 ## Phiên rà soát toàn diện & Đóng băng kỹ thuật (15/12/2026) — `@author nat`
 - [x] **Rà soát tổng thể & Dọn sạch file thừa (`049d41d`):** Xác nhận 0 file chết trong đồ thị import `frontend/src` & `backend/src`, đúng **11 Mongoose collections** (9 P0 + 2 P1), 0 mẫu code bị cấm (`user.save()`, `.collection.`, `bulkWrite()`, `insertMany()`). Xóa 55+ file ảnh/log tạm trong `output/` và `frontend/tsconfig.tsbuildinfo`, bổ sung vào `.gitignore`.

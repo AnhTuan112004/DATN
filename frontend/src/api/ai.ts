@@ -32,19 +32,19 @@ export interface ChatMessage {
 // [nat] Gửi trò chuyện AI tin nhắn (sendChatMessage)
 export const sendChatMessage = async (
   message: string,
-  history?: Array<{ sender: string; text: string }>,
-  model?: string
+  model?: string,
+  history: string[] = []
 ): Promise<ChatApiResponseData> => {
   const response = await apiClient.post<{ success: boolean; data: ChatApiResponseData }>(
     '/ai/chat',
-    { message, history, model }
+    { message, model, history }
   );
   return response.data.data;
 };
 
 // [nat] Xử lý analyze document api (analyzeDocumentApi)
 export const analyzeDocumentApi = async (
-  data: FormData | { content: string; fileName?: string; question?: string }
+  data: FormData | { content: string; fileName?: string; question?: string; externalProcessingConsent?: boolean }
 ): Promise<any> => {
   const isFormData = data instanceof FormData;
   const response = await apiClient.post<{ success: boolean; data: any }>(

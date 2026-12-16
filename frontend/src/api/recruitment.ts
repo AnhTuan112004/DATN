@@ -35,7 +35,7 @@ export interface Candidate {
   aiSummary: string;
   aiScreening?: {
     score: number | null;
-    decision: 'ACCEPTED' | 'REJECTED' | 'NEEDS_REVIEW' | 'PENDING';
+    decision: 'ACCEPTED' | 'REJECTED' | 'NEEDS_REVIEW' | 'RECOMMENDED' | 'PENDING';
     matchedSkills: string[];
     missingSkills: string[];
     strengths: string;

@@ -155,7 +155,7 @@ export const matchFace1ToN = (queryVector, faceTemplates) => {
         success: false,
         reason: 'AMBIGUOUS_MATCH',
         fallbackTo1To1: true,
-        message: `Độ chênh lệch giữa hai ứng viên (${margin}) nhỏ hơn biên an toàn ${MATCHING_THRESHOLDS.SEPARATION_MARGIN_MIN}. Vui lòng quét mã QR hoặc nhập mã nhân viên để xác minh 1:1.`,
+        message: `Chưa thể xác minh chắc chắn khuôn mặt này. Vui lòng thử lại ở nơi đủ sáng hoặc chuyển sang chấm công GPS; nếu vẫn gặp lỗi, hãy nhờ HR hỗ trợ.`,
         margin,
         topCandidates: [
           { userId: top1.userId, distance: d1 },

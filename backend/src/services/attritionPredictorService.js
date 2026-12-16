@@ -229,7 +229,7 @@ export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = nu
       allEmployees: [],
       departmentBreakdown: [],
       featureImportance: getFeatureImportanceList(),
-      disclaimer: 'Dữ liệu dự báo chỉ mang tính định hướng quản trị nhân sự, tuân thủ Điều 8 BLLĐ 2019 về chống phân biệt đối xử.',
+      disclaimer: 'Mô hình thử nghiệm dùng trọng số từ bộ dữ liệu IBM, chưa được hiệu chỉnh cho doanh nghiệp này. Giờ làm thêm lấy từ chấm công; một số đầu vào đang dùng giá trị mặc định vì hồ sơ chưa lưu. Điểm số không phải xác suất nghỉ việc đã được kiểm chứng, cần được rà soát theo Điều 8 BLLĐ và không được dùng làm căn cứ kỷ luật, tuyển dụng, lương thưởng hay quyết định nhân sự.',
     };
   }
 
@@ -262,19 +262,10 @@ export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = nu
 
   for (const u of users) {
     const uIdStr = u._id.toString();
-    const codeNum = parseInt((u.employeeCode || '').replace(/\D/g, '') || '10', 10);
-
     // Tính tổng giờ OT trong tháng
     const rawOtHours = (otMinutesMap.get(uIdStr) || 0) / 60;
-    // Đảm bảo dữ liệu mẫu phản ánh thực tế với một số nhân sự tăng ca thường xuyên
-    const highRiskCodes = ['EMP009', 'EMP021', 'EMP033'];
-    const mediumRiskCodes = ['EMP015', 'EMP028', 'EMP037', 'EMP044', 'EMP048'];
-    const isHighDemo = highRiskCodes.includes(u.employeeCode);
-    const isMediumDemo = mediumRiskCodes.includes(u.employeeCode);
-
-    const totalOtHours = rawOtHours >= 4
-      ? rawOtHours
-      : (isHighDemo ? 8.5 : (isMediumDemo ? 5.0 : rawOtHours));
+    // Chỉ dùng giờ làm thêm có trong dữ liệu chấm công, không gán điểm theo mã nhân viên.
+    const totalOtHours = rawOtHours;
     const overTime = totalOtHours >= 4 ? 1 : 0;
 
     // Tính năm gắn bó tại công ty từ signedDate hoặc hireDate
@@ -286,17 +277,12 @@ export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = nu
     const monthlyIncome = Math.min(20000, Math.max(1000, Math.round(rawSalary / 2500)));
 
     // Thâm niên nghề và số công ty cũ từ hồ sơ hoặc phân bổ thực tế
-    const totalWorkingYears = isHighDemo
-      ? 2
-      : (u.totalWorkingYears || Math.max(1, Math.round(yearsAtCompany + ((codeNum % 5) + 1))));
-    const numCompaniesWorked = isHighDemo
-      ? 5
-      : (isMediumDemo ? 4 : (u.numCompaniesWorked || ((codeNum % 3) + 1)));
+    const totalWorkingYears = u.totalWorkingYears || yearsAtCompany;
+    const numCompaniesWorked = u.numCompaniesWorked || 1;
 
-    // Khoảng cách đi làm thực tế (3km - 27km)
-    const distanceFromHome = isHighDemo
-      ? 24
-      : (isMediumDemo ? 18 : Math.max(3, ((codeNum * 7) % 20) + 3));
+    // Hồ sơ hiện chưa lưu khoảng cách đi làm. Dùng giá trị trung vị của tập huấn luyện,
+    // không suy diễn từ mã nhân viên; xem disclaimer trước khi diễn giải điểm số.
+    const distanceFromHome = 5;
 
     const prediction = calculateAttritionRisk({
       overTime,
@@ -380,7 +366,7 @@ export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = nu
     allEmployees: analyzedEmployees,
     departmentBreakdown,
     featureImportance: getFeatureImportanceList(),
-    disclaimer: 'Dữ liệu dự báo chỉ mang tính định hướng quản trị nhân sự, tuân thủ Điều 8 BLLĐ 2019 về chống phân biệt đối xử.',
+    disclaimer: 'Mô hình thử nghiệm dùng trọng số từ bộ dữ liệu IBM, chưa được hiệu chỉnh cho doanh nghiệp này. Giờ làm thêm lấy từ chấm công; một số đầu vào đang dùng giá trị mặc định vì hồ sơ chưa lưu. Điểm số không phải xác suất nghỉ việc đã được kiểm chứng, cần được rà soát theo Điều 8 BLLĐ và không được dùng làm căn cứ kỷ luật, tuyển dụng, lương thưởng hay quyết định nhân sự.',
   };
 
   analysisCache.set(cacheKey, { timestamp: Date.now(), data: result });

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T04:27:46Z",
+  "title": "Design System: PeopleInsight AI",
+  "extensions": {
+    "colorMeta": {
+      "indigo": { "role": "primary", "displayName": "AI Indigo", "canonical": "#635BFF", "tonalRamp": ["#211C79", "#302A9A", "#4039B8", "#514BD1", "#635BFF", "#8984FF", "#B5B2FF", "#E6E5FF"] },
+      "emerald": { "role": "secondary", "displayName": "Career Emerald", "canonical": "#10B981", "tonalRamp": ["#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5"] },
+      "sky": { "role": "tertiary", "displayName": "Sky Blue", "canonical": "#0EA5E9", "tonalRamp": ["#0C4A6E", "#075985", "#0369A1", "#0284C7", "#0EA5E9", "#38BDF8", "#7DD3FC", "#E0F2FE"] },
+      "cloud": { "role": "neutral", "displayName": "Cloud White", "canonical": "#F6F8FC", "tonalRamp": ["#0F172A", "#334155", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#E2E8F0", "#F6F8FC"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Inter Display", "purpose": "Tiêu đề lớn, đặc biệt phần mở đầu Careers." },
+      "body": { "displayName": "Be Vietnam Pro", "purpose": "Nội dung và điều khiển giao diện tiếng Việt." },
+      "label": { "displayName": "Be Vietnam Pro Label", "purpose": "Nhãn ngắn, trạng thái và nội dung phụ." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)", "purpose": "Tách card khỏi nền ở trạng thái thường." },
+      { "name": "hard-lg", "value": "0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -4px rgba(0,0,0,0.05)", "purpose": "Tạo chiều sâu cho menu nổi hoặc hộp thoại." }
+    ],
+    "motion": [
+      { "name": "ease-ui", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Chuyển trạng thái giao diện." },
+      { "name": "ease-enter", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Đưa nội dung mới vào nhẹ nhàng." },
+      { "name": "motion-hover", "value": "150ms", "purpose": "Phản hồi hover." },
+      { "name": "motion-modal", "value": "250ms", "purpose": "Chuyển động hộp thoại." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính; lấy màu từ theme khu vực đang hiển thị.",
+      "html": "<button class=\"ds-btn-primary\">Tiếp tục</button>",
+      "css": ".ds-btn-primary { min-height: 38px; padding: 6px 16px; border: 1px solid transparent; border-radius: 10px; background: var(--primary); color: var(--on-primary); font: 600 13px 'Be Vietnam Pro', system-ui, sans-serif; transition: filter 150ms cubic-bezier(0.22,1,0.36,1), transform 100ms cubic-bezier(0.22,1,0.36,1); cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, var(--primary)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Nút phụ",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hành động bổ trợ có trọng lượng nhẹ hơn nút chính.",
+      "html": "<button class=\"ds-btn-secondary\">Quay lại</button>",
+      "css": ".ds-btn-secondary { min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: 500 13px 'Be Vietnam Pro', system-ui, sans-serif; transition: background 150ms cubic-bezier(0.22,1,0.36,1), transform 100ms cubic-bezier(0.22,1,0.36,1); cursor: pointer; } .ds-btn-secondary:hover { background: var(--surface-2); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus, var(--primary)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Trường nhập liệu",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Trường nhập liệu tiêu chuẩn dùng trong biểu mẫu.",
+      "html": "<input class=\"ds-input\" aria-label=\"Email\" placeholder=\"Email của bạn\" />",
+      "css": ".ds-input { width: 100%; min-height: 38px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: 400 13px 'Be Vietnam Pro', system-ui, sans-serif; transition: border-color 150ms cubic-bezier(0.22,1,0.36,1), box-shadow 150ms cubic-bezier(0.22,1,0.36,1); } .ds-input::placeholder { color: var(--fg-muted); } .ds-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(99,91,255,0.16); }"
+    },
+    {
+      "name": "Thẻ nội dung",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Bề mặt phân nhóm nội dung dashboard và cổng ứng viên.",
+      "html": "<section class=\"ds-card\"><strong>Hồ sơ ứng tuyển</strong><p>Theo dõi cập nhật mới nhất.</p></section>",
+      "css": ".ds-card { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03); font: 400 14px/1.6 'Be Vietnam Pro', system-ui, sans-serif; } .ds-card strong { font-weight: 600; } .ds-card p { margin: 6px 0 0; color: var(--fg-muted); }"
+    },
+    {
+      "name": "Nhãn trạng thái",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Nhãn gọn cho trạng thái công việc hoặc hồ sơ.",
+      "html": "<span class=\"ds-chip\">Đang xử lý</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border-radius: 999px; background: #E2F7ED; color: #047857; font: 600 12px/1.4 'Be Vietnam Pro', system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Human × Technology — công nghệ phục vụ con người",
+    "overview": "PeopleInsight AI dùng công nghệ để làm các quy trình nhân sự dễ hiểu và dễ thao tác. Giao diện ưu tiên nội dung rõ ràng, chữ dễ đọc, trạng thái có ý nghĩa và chuyển động vừa đủ để chỉ dẫn người dùng.\n\nHệ thống giữ hai sắc thái có chủ đích: Indigo cho giao diện nội bộ và Emerald cho Career. Cổng ứng viên dùng cùng ngôn ngữ chữ và bề mặt sáng, đồng thời dành không gian cho hình ảnh con người và linh vật PeopleAI. Các khu vực có thể khác màu và nhịp trình bày theo nhiệm vụ, nhưng phải giữ nhận diện PeopleInsight và cách tương tác nhất quán.",
+    "keyCharacteristics": ["Indigo nội bộ, Emerald Career; nền trung tính giúp nội dung nổi bật.", "Be Vietnam Pro cho nội dung tiếng Việt; Inter hỗ trợ tiêu đề lớn.", "Bố cục thích ứng từ màn hình rộng đến điện thoại.", "Chuyển động tôn trọng cài đặt giảm chuyển động của thiết bị."],
+    "rules": [{ "name": "The Two Worlds Rule", "body": "Dùng Indigo trong ứng dụng nội bộ và Emerald trong Careers theo theme của khu vực; không trộn hai màu thành hai màu chính cạnh tranh trên cùng một màn hình.", "section": "colors" }],
+    "dos": ["Do dùng màu theo theme nội bộ hoặc Career thay vì tự chọn màu chính cho từng trang.", "Do dùng Be Vietnam Pro cho nội dung tiếng Việt để dấu và nhịp chữ nhất quán.", "Do dùng bề mặt, khoảng cách và phân cấp chữ để nhóm nội dung.", "Do giữ trạng thái focus-visible và hỗ trợ giảm chuyển động.", "Do kiểm tra bố cục ở desktop, tablet và điện thoại."],
+    "donts": ["Don't hiển thị Indigo và Emerald như hai màu chính cạnh tranh trong cùng một khu vực.", "Don't dùng chữ xám nhạt cho nội dung cần đọc hoặc trạng thái chỉ biểu đạt bằng màu.", "Don't thêm bóng nặng vào mọi thẻ.", "Don't dùng chuyển động lặp liên tục khi không truyền đạt trạng thái hoặc phản hồi."]
+  }
+}

@@ -3,7 +3,6 @@
  * @author nat
  */
 import { AccountSecurity } from '../auth/AccountSecurity';
-import { PasskeySettings } from '../auth/DeviceLogin';
 /**
  * [Giao diện dùng chung] Khung giao diện chính của hệ thống nội bộ gồm thanh menu bên trái (Sidebar), thanh trên cùng, thông báo và Trợ lý AI nổi.
  */
@@ -155,7 +154,6 @@ export const AppLayout: React.FC = () => {
   const swipe = useRef<{x:number; y:number} | null>(null);
   const [compact, setCompact] = useState(() => localStorage.getItem('pi-compact') === '1');
   const [securityOpen, setSecurityOpen] = useState(false);
-  const [passkeyOpen, setPasskeyOpen] = useState(false);
   const { user, refreshUser, logout, hasRole } = useAuth();
   const { isInstalled } = usePWAInstall();
   const navigate = useNavigate();
@@ -451,12 +449,13 @@ export const AppLayout: React.FC = () => {
                       <KeyRound className="w-4 h-4 text-accent" strokeWidth={2} />
                       Đổi mật khẩu
                     </button>
-                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-xs font-bold hover:bg-surface-2" onClick={() => { setUserDropdownOpen(false); setPasskeyOpen(true); }}><KeyRound size={16} />Passkey</button>
-                    <button className="w-full p-3 text-left text-xs font-bold hover:bg-surface-2" aria-pressed={compact}
+                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-bold hover:bg-surface-2 transition-colors" aria-pressed={compact}
                       onClick={()=>{localStorage.setItem('pi-compact',compact?'0':'1');setCompact(!compact);}}>
-                      {compact?'Bố cục thoáng':'Bố cục gọn'}
+                      <SlidersHorizontal className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                      <span className="flex-1">Bố cục gọn</span>
+                      <span className="text-[10px] font-medium text-muted">{compact ? 'Đang bật' : 'Đang tắt'}</span>
                     </button>
-                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-xs font-bold hover:bg-surface-2" onClick={() => { setUserDropdownOpen(false); setSecurityOpen(true); }}><KeyRound size={16} />Bảo mật tài khoản</button>
+                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-xs font-bold hover:bg-surface-2 transition-colors" onClick={() => { setUserDropdownOpen(false); setSecurityOpen(true); }}><ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />Bảo mật tài khoản</button>
                     <div className="my-1 border-t border-line/20" />
                     <button
                       onClick={() => {
@@ -611,7 +610,6 @@ export const AppLayout: React.FC = () => {
 
       {/* Modal Đổi Mật Khẩu */}
       {securityOpen && <AccountSecurity close={() => setSecurityOpen(false)} />}
-      {passkeyOpen && <PasskeySettings close={() => setPasskeyOpen(false)} />}
       <ChangePasswordModal
         isOpen={changePasswordModalOpen}
         onClose={() => setChangePasswordModalOpen(false)}

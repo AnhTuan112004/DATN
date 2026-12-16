@@ -122,10 +122,14 @@ export const getEmployeeAttritionRisk = async (req, res, next) => {
 
     const joinDate = targetUser.contracts?.[0]?.signedDate || targetUser.hireDate || now;
     const yearsAtCompany = Math.max(0.1, parseFloat(((now - new Date(joinDate)) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1)));
-    const monthlyIncome = targetUser.salaryConfig?.baseSalary ? targetUser.salaryConfig.baseSalary / 1000 : 5000;
-    const totalWorkingYears = targetUser.totalWorkingYears || Math.max(1, Math.round(yearsAtCompany + 1));
+    // Giữ cùng cách quy đổi với báo cáo tổng quan để không tạo điểm số khác nhau.
+    const monthlyIncome = targetUser.salaryConfig?.baseSalary
+      ? Math.min(20000, Math.max(1000, Math.round(targetUser.salaryConfig.baseSalary / 2500)))
+      : 5000;
+    const totalWorkingYears = targetUser.totalWorkingYears || yearsAtCompany;
     const numCompaniesWorked = targetUser.numCompaniesWorked || 1;
-    const distanceFromHome = 8;
+    // Ứng dụng chưa thu thập khoảng cách đi lại; dùng cùng giá trị mặc định của tổng quan.
+    const distanceFromHome = 5;
 
     const prediction = calculateAttritionRisk({
       overTime,
@@ -173,6 +177,7 @@ export const getEmployeeAttritionRisk = async (req, res, next) => {
           distanceFromHome,
         },
         prediction,
+        disclaimer: 'Mô hình thử nghiệm chưa được hiệu chỉnh cho doanh nghiệp này. Một số đầu vào đang dùng giá trị mặc định vì hồ sơ chưa lưu. Không dùng điểm số này làm căn cứ quyết định nhân sự.',
       },
     });
   } catch (err) {

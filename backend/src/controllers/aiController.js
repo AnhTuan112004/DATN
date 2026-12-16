@@ -22,7 +22,7 @@ export const sendChatMessage = async (req, res, next) => {
     const result = await handleChatMessage({
       user,
       message: req.body.message,
-      history: req.body.history || [],
+      history: req.body.history,
       model: req.body.model,
       req,
     });
@@ -61,6 +61,16 @@ export const sendChatMessage = async (req, res, next) => {
  */
 export const analyzeDocument = async (req, res, next) => {
   try {
+    const externalProcessingConsent = req.file
+      ? req.body?.externalProcessingConsent === 'true'
+      : req.body?.externalProcessingConsent === true;
+    if (!externalProcessingConsent) {
+      return res.status(400).json({
+        success: false,
+        error: 'Cần xác nhận trước khi gửi nội dung tài liệu tới Gemini để xử lý.',
+      });
+    }
+
     const user = {
       userId: req.user._id || req.user.id || req.user.userId,
       companyId: req.user.companyId,
