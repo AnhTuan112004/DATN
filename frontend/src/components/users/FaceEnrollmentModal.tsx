@@ -53,16 +53,21 @@ const inspectFaceFrame = (
   if (!video.videoWidth || !video.videoHeight) return { acceptable: false, guidance: 'Đang chờ hình ảnh từ camera.' };
   if (box.height / video.videoHeight < 0.22) return { acceptable: false, guidance: 'Hãy tiến gần camera hơn để khuôn mặt rõ hơn.' };
 
-  const cropSize = Math.max(box.width, box.height) * 1.15;
-  const sourceX = Math.max(0, Math.min(video.videoWidth - cropSize, box.x + box.width / 2 - cropSize / 2));
-  const sourceY = Math.max(0, Math.min(video.videoHeight - cropSize, box.y + box.height / 2 - cropSize / 2));
+  // Measure the detected face itself. Including the dark room behind it made
+  // the average brightness too low on front cameras, especially on phones.
+  const insetX = box.width * 0.06;
+  const insetY = box.height * 0.04;
+  const sourceWidth = Math.max(1, Math.min(video.videoWidth - box.x - insetX, box.width - insetX * 2));
+  const sourceHeight = Math.max(1, Math.min(video.videoHeight - box.y - insetY, box.height - insetY * 2));
+  const sourceX = Math.max(0, Math.min(video.videoWidth - sourceWidth, box.x + insetX));
+  const sourceY = Math.max(0, Math.min(video.videoHeight - sourceHeight, box.y + insetY));
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 64;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return { acceptable: false, guidance: 'Không kiểm tra được chất lượng hình. Hãy thử lại camera.' };
 
-  context.drawImage(video, sourceX, sourceY, cropSize, cropSize, 0, 0, 64, 64);
+  context.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, 64, 64);
   const { data } = context.getImageData(0, 0, 64, 64);
   const luminance = new Float32Array(64 * 64);
   let totalLight = 0;
@@ -73,8 +78,8 @@ const inspectFaceFrame = (
     totalLight += value;
   }
   const averageLight = totalLight / luminance.length;
-  if (averageLight < 62) return { acceptable: false, guidance: 'Ảnh hơi tối. Hãy bật thêm đèn hoặc quay mặt về phía nguồn sáng.' };
-  if (averageLight > 222) return { acceptable: false, guidance: 'Ảnh bị ngược sáng. Hãy đổi hướng camera hoặc giảm ánh sáng phía sau.' };
+  if (averageLight < 48) return { acceptable: false, guidance: 'Khuôn mặt còn tối. Hãy quay mặt về phía đèn hoặc cửa sổ rồi chờ camera tự điều chỉnh.' };
+  if (averageLight > 245) return { acceptable: false, guidance: 'Khuôn mặt bị lóa. Hãy tránh để đèn chiếu thẳng vào camera.' };
 
   let laplacianTotal = 0;
   let laplacianSquaredTotal = 0;
@@ -219,7 +224,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         video: {
           width: { ideal: 1280 },
           height: { ideal: 720 },
-          facingMode: 'user',
+          facingMode: { ideal: 'user' },
         },
         audio: false,
       });
@@ -468,19 +473,19 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     >
       <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-surface shadow-md text-fg flex flex-col max-h-[92vh]">
         {/* Phần đầu hộp thoại */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-surface shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg shadow-sm">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-4 bg-surface shrink-0 sm:px-6">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg shadow-sm sm:h-11 sm:w-11">
               <Camera className="w-5 h-5" />
             </div>
-            <div>
-              <h2 id="face-enrollment-dialog-title" className="text-base font-black text-fg flex items-center gap-2 font-display">
+            <div className="min-w-0">
+              <h2 id="face-enrollment-dialog-title" className="flex flex-col items-start gap-1 text-sm font-black text-fg font-display sm:flex-row sm:items-center sm:gap-2 sm:text-base">
                 Đăng Ký Sinh Trắc Học Khuôn Mặt (FaceID)
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-primary text-white border border-line font-bold uppercase tracking-wider">
+                <span className="text-[9px] px-2 py-0.5 rounded-full bg-primary text-white border border-line font-bold uppercase tracking-wider sm:text-[11px] sm:px-2.5">
                   Luật BVDLCN 91/2025
                 </span>
               </h2>
-              <p className="text-xs text-muted font-medium mt-0.5">
+              <p className="mt-1 text-xs leading-relaxed text-muted font-medium">
                 Nhân sự: <span className="text-fg font-bold">{user.fullName}</span> ({user.employeeCode}) • Giám sát trực tiếp bởi HR
               </p>
             </div>
@@ -499,8 +504,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         </div>
 
         {/* Stepper Progress Bar */}
-        <div className="px-6 py-3 bg-surface-2 border-b border-line flex items-center justify-between text-xs font-bold shrink-0">
-          <div className="flex items-center gap-2">
+        <div className="grid grid-cols-3 items-center gap-2 border-b border-line bg-surface-2 px-3 py-3 text-[10px] font-bold sm:flex sm:justify-between sm:px-6 sm:text-xs">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <span
               className={`flex items-center justify-center w-6 h-6 rounded-lg font-black text-xs border border-line ${
                 step === 'CONSENT'
@@ -510,12 +515,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             >
               1
             </span>
-            <span className={step === 'CONSENT' ? 'font-black text-fg' : 'text-muted'}>
-              Chấp thuận BVDLCN
+            <span className={`leading-tight ${step === 'CONSENT' ? 'font-black text-fg' : 'text-muted'}`}>
+              <span className="sm:hidden">Đồng ý</span>
+              <span className="hidden sm:inline">Chấp thuận BVDLCN</span>
             </span>
           </div>
-          <ArrowRight className="w-4 h-4 text-muted" />
-          <div className="flex items-center gap-2">
+          <ArrowRight className="hidden h-4 w-4 justify-self-center text-muted sm:block" />
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <span
               className={`flex items-center justify-center w-6 h-6 rounded-lg font-black text-xs border border-line ${
                 step === 'CAPTURE'
@@ -527,12 +533,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             >
               2
             </span>
-            <span className={step === 'CAPTURE' ? 'font-black text-fg' : 'text-muted'}>
-              Thu thập 3 mẫu có HR
+            <span className={`leading-tight ${step === 'CAPTURE' ? 'font-black text-fg' : 'text-muted'}`}>
+              <span className="sm:hidden">Chụp 3 mẫu</span>
+              <span className="hidden sm:inline">Thu thập 3 mẫu có HR</span>
             </span>
           </div>
-          <ArrowRight className="w-4 h-4 text-muted" />
-          <div className="flex items-center gap-2">
+          <ArrowRight className="hidden h-4 w-4 justify-self-center text-muted sm:block" />
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <span
               className={`flex items-center justify-center w-6 h-6 rounded-lg font-black text-xs border border-line ${
                 step === 'SUCCESS'
@@ -542,8 +549,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             >
               3
             </span>
-            <span className={step === 'SUCCESS' ? 'font-black text-fg' : 'text-muted'}>
-              Mã hóa & Lưu trữ
+            <span className={`leading-tight ${step === 'SUCCESS' ? 'font-black text-fg' : 'text-muted'}`}>
+              <span className="sm:hidden">Lưu mẫu</span>
+              <span className="hidden sm:inline">Mã hóa & Lưu trữ</span>
             </span>
           </div>
         </div>
@@ -733,7 +741,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                     {facesCount === 1 ? (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-white border border-line text-xs font-black shadow-sm">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      {poseReady ? 'Đúng tư thế · có thể lấy mẫu' : 'Đang căn chỉnh tư thế'}
+                      {!faceQuality.acceptable ? 'Đang kiểm tra ánh sáng' : poseReady ? 'Đúng tư thế · có thể lấy mẫu' : 'Đang căn chỉnh tư thế'}
                     </span>
                   ) : facesCount > 1 ? (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white border border-line text-xs font-black shadow-sm">
@@ -765,9 +773,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
               {samples.length < targetSampleCount && (
                 <div className="space-y-1" role="status" aria-live="polite">
-                  <div className="flex justify-between text-xs text-muted">
+                  <div className="flex flex-wrap justify-between gap-x-2 text-xs text-muted">
                     <span>{facesCount !== 1 || !faceQuality.acceptable ? faceQuality.guidance : poseReady ? 'Tư thế phù hợp · đang giữ ổn định' : 'Điều chỉnh nhẹ theo hướng dẫn'}</span>
-                    <span>{poseProgress}%</span>
+                    <span className="shrink-0">{facesCount !== 1 ? 'Chờ khuôn mặt' : !faceQuality.acceptable ? 'Chờ đủ sáng' : `${poseProgress}%`}</span>
                   </div>
                   <div className="h-2 rounded-full bg-surface-2 overflow-hidden" role="progressbar" aria-valuenow={poseProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Độ ổn định tư thế khuôn mặt">
                     <div className="h-full bg-primary transition-[width] duration-150" style={{ width: `${poseProgress}%` }} />
