@@ -5,7 +5,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 const loadFaceApi = () => import('@vladmandic/face-api');
-const isPersonalMobileDevice = () => typeof window !== 'undefined' && (
+const isMobileKioskDevice = () => typeof window !== 'undefined' && (
   window.matchMedia('(max-width: 639px)').matches || /iPhone|iPod|Android/i.test(navigator.userAgent)
 );
 import axios from 'axios';
@@ -31,7 +31,6 @@ import {
   Activity,
   Radio,
   Fingerprint,
-  MapPin,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -42,7 +41,6 @@ import { attendanceApi } from '../api/attendance';
 export const KioskPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
-  const [redirectingToGps, setRedirectingToGps] = useState(isPersonalMobileDevice);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -140,7 +138,7 @@ export const KioskPage: React.FC = () => {
 
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof attendanceApi.getCompanyTodaySummary>>['data'] | null>(null);
   useEffect(() => {
-    if (user?.role !== 'CEO' || isPersonalMobileDevice()) return;
+    if (user?.role !== 'CEO') return;
     let active = true;
     let pending = false;
     const refresh = async () => {
@@ -190,7 +188,6 @@ export const KioskPage: React.FC = () => {
 
   // 1.5. Đồng bộ thông tin Kiosk & Địa điểm hiện tại từ máy chủ
   useEffect(() => {
-    if (isPersonalMobileDevice()) return;
     setActiveLocation(null);
     setConnection('checking');
     if (!kioskToken) {
@@ -265,7 +262,6 @@ export const KioskPage: React.FC = () => {
 
   // 3. Tải model nhận diện khuôn mặt cục bộ từ /models
   useEffect(() => {
-    if (isPersonalMobileDevice()) return;
     const loadModels = async () => {
       try {
         setStatusMessage('Đang nạp mô hình nhận diện khuôn mặt...');
@@ -320,14 +316,6 @@ export const KioskPage: React.FC = () => {
     setLiveInstruction('');
     setCameraActive(false);
   }, []);
-
-  // Điện thoại cá nhân dùng GPS; kiosk FaceID dành cho camera chung tại văn phòng.
-  useEffect(() => {
-    if (!isPersonalMobileDevice()) return;
-    setRedirectingToGps(true);
-    stopCamera();
-    navigate('/attendance', { replace: true });
-  }, [navigate, stopCamera]);
 
   useEffect(() => {
     if (connection === 'denied') stopCamera();
@@ -730,7 +718,7 @@ export const KioskPage: React.FC = () => {
   const hasAutoStartedRef = useRef<boolean>(false);
   useEffect(() => {
     if (modelsLoaded && !hasAutoStartedRef.current) {
-      if (isPersonalMobileDevice() || !isConnected) return;
+      if (isMobileKioskDevice() || !isConnected) return;
       hasAutoStartedRef.current = true;
       startCamera();
     }
@@ -747,19 +735,6 @@ export const KioskPage: React.FC = () => {
       : 'Chưa nhập mã thiết bị Kiosk. Bạn có thể dùng chấm công GPS.');
     setIsSettingsOpen(false);
   };
-
-  if (redirectingToGps) {
-    return (
-      <main className="min-h-screen bg-slate-950 px-5 py-10 text-white flex items-center justify-center">
-        <section className="w-full max-w-md rounded-3xl border border-emerald-800 bg-emerald-950/60 p-6 text-center shadow-2xl">
-          <MapPin className="mx-auto h-10 w-10 text-emerald-300" aria-hidden="true" />
-          <h1 className="mt-4 text-xl font-bold">Điện thoại chấm công bằng GPS</h1>
-          <p className="mt-2 text-sm leading-6 text-emerald-50/80">Kiosk FaceID chỉ dành cho camera dùng chung tại văn phòng. Đang mở trang chấm công GPS cho bạn.</p>
-          <button type="button" onClick={() => navigate('/attendance', { replace: true })} className="mt-5 min-h-12 w-full rounded-xl bg-emerald-600 px-4 font-bold text-white">Mở chấm công GPS</button>
-        </section>
-      </main>
-    );
-  }
 
   return (
     <div
@@ -867,9 +842,9 @@ export const KioskPage: React.FC = () => {
       {/* Main Kiosk Body */}
       <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 max-w-5xl mx-auto w-full gap-4 relative z-10">
         <div className="sm:hidden w-full rounded-2xl border border-emerald-700 bg-emerald-950/70 p-4 text-sm leading-relaxed text-emerald-50">
-          <p className="font-bold">Đang dùng điện thoại cá nhân?</p>
-          <p className="mt-1 text-emerald-100/80">Kiosk FaceID dành cho camera chung tại văn phòng. Nhân viên chấm công trên điện thoại bằng GPS.</p>
-          <button type="button" onClick={() => navigate('/attendance')} className="mt-3 min-h-11 w-full rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white">Chuyển sang chấm công GPS</button>
+          <p className="font-bold">Bạn đang ở trang Kiosk FaceID</p>
+          <p className="mt-1 text-emerald-100/80">Đây là trang riêng cho camera dùng chung tại văn phòng. Nếu muốn chấm công cá nhân bằng vị trí, hãy mở trang GPS bên dưới.</p>
+          <button type="button" onClick={() => navigate('/attendance')} className="mt-3 min-h-11 w-full rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white">Mở trang chấm công GPS</button>
         </div>
 
         {/* Status ticker pill */}
