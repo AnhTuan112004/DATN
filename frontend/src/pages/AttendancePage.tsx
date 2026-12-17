@@ -148,7 +148,8 @@ export const AttendancePage: React.FC = () => {
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000,
+        // Mobile GPS can need longer than 10 seconds after the user enables it.
+        timeout: 20000,
         maximumAge: 0,
       }
     );
@@ -300,7 +301,7 @@ export const AttendancePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Chấm công định vị GPS (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="rounded-2xl bg-surface border border-line p-6 sm:p-7 shadow-sm relative overflow-hidden space-y-6">
+                  <div className="rounded-2xl bg-surface border border-line p-4 sm:p-7 shadow-sm relative overflow-hidden space-y-5 sm:space-y-6">
             {/* Header inside Radar Card */}
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-muted">
@@ -427,7 +428,7 @@ export const AttendancePage: React.FC = () => {
                   {gpsDenied && (
                     <details className="mt-2">
                       <summary className="cursor-pointer font-semibold underline">Cách bật quyền vị trí</summary>
-                      <p>Mở cài đặt trang web, chọn Cho phép ở mục Vị trí, bật định vị trên thiết bị rồi chọn Thử lại vị trí.</p>
+                      <p className="mt-1">Mở trang bằng Safari hoặc Chrome đầy đủ, không dùng cửa sổ xem nhanh trong ứng dụng. Trong cài đặt trang web, cho phép Vị trí; trên iPhone hãy bật Vị trí chính xác. Bật định vị của máy rồi chọn Thử lại vị trí.</p>
                     </details>
                   )}
                 </div>

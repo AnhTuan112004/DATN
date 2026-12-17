@@ -206,9 +206,40 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   const startCameraAndModels = useCallback(async () => {
     setLoadingModels(true);
     setCameraError(null);
+    let acquiredStream: MediaStream | null = null;
 
     try {
-      // 1. Nạp models nếu chưa tải
+      if (!window.isSecureContext) {
+        throw new Error('INSECURE_CONTEXT');
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('CAMERA_UNAVAILABLE');
+      }
+
+      // Ask for camera permission immediately from the employee's tap. Loading
+      // the face models first can make mobile browsers lose the permission flow.
+      const cameraPromise = navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          facingMode: { ideal: 'user' },
+        },
+        audio: false,
+      }).then((stream) => {
+        acquiredStream = stream;
+        return stream;
+      });
+
+      const stream = await cameraPromise;
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+        setCameraActive(true);
+      }
+
+      // Start model downloads only after the permission prompt has been shown
+      // and the live preview is available to the employee.
       if (!modelsLoaded) {
         const faceapi = await loadFaceApi();
         await Promise.all([
@@ -218,35 +249,29 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         ]);
         setModelsLoaded(true);
       }
-
-      // 2. Yêu cầu quyền truy cập Camera với độ phân giải HD
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          facingMode: { ideal: 'user' },
-        },
-        audio: false,
-      });
-
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        setCameraActive(true);
-      }
     } catch (err: unknown) {
       console.error('Lỗi khởi động camera hoặc nạp model FaceAPI:', err);
-      const errMsg = err instanceof Error ? err.message : 'Không thể kết nối camera';
-      setCameraError(
-        errMsg.includes('Permission')
-          ? 'Quyền truy cập Camera bị từ chối trên trình duyệt. Vui lòng cấp quyền trong cài đặt trình duyệt để HR tiếp tục lấy mẫu.'
-          : 'Lỗi khởi động camera thiết bị: ' + errMsg
-      );
+      if (streamRef.current || acquiredStream) stopCamera();
+      const errorName = err instanceof Error ? err.name : '';
+      const errorMessage = err instanceof Error ? err.message : '';
+      const friendlyMessage = errorMessage === 'INSECURE_CONTEXT'
+        ? 'Trang hiện không chạy bằng HTTPS nên trình duyệt chặn camera. Hãy mở liên kết HTTPS của hệ thống.'
+        : errorMessage === 'CAMERA_UNAVAILABLE'
+          ? 'Trình duyệt này chưa hỗ trợ camera. Hãy mở trang bằng Safari hoặc Chrome đầy đủ, không mở trong trình duyệt bên trong ứng dụng.'
+          : errorName === 'NotAllowedError' || errorName === 'PermissionDeniedError'
+            ? 'Camera chưa được cho phép. Hãy mở trang bằng Safari hoặc Chrome, vào Cài đặt trang web và cho phép Camera rồi bấm Thử lại.'
+            : errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError'
+              ? 'Không tìm thấy camera trước trên thiết bị này. Hãy kiểm tra camera hoặc dùng máy tính tại văn phòng.'
+              : errorName === 'NotReadableError' || errorName === 'TrackStartError'
+                ? 'Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng gọi video rồi thử lại.'
+                : errorName === 'OverconstrainedError'
+                  ? 'Camera không hỗ trợ độ phân giải yêu cầu. Hãy thử lại hoặc dùng thiết bị khác.'
+                  : 'Chưa mở được camera. Hãy thử Safari hoặc Chrome, kiểm tra quyền Camera và đóng ứng dụng khác đang dùng camera.';
+      setCameraError(friendlyMessage);
     } finally {
       setLoadingModels(false);
     }
-  }, [modelsLoaded]);
+  }, [modelsLoaded, stopCamera]);
 
   const recordSample = useCallback((descriptor: Float32Array, sampleIndex: number, faceBox: { x: number; y: number; width: number; height: number }) => {
     poseStableFramesRef.current = 0;
@@ -470,14 +495,14 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   if (!isOpen || !user) return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+      <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm animate-fadeIn sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="face-enrollment-dialog-title"
       ref={dialogRef}
     >
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-line bg-surface shadow-md text-fg flex flex-col max-h-[92vh]">
+      <div className="relative flex max-h-[100dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-line bg-surface pb-[env(safe-area-inset-bottom)] text-fg shadow-md sm:max-h-[92vh] sm:rounded-3xl sm:pb-0 max-w-3xl">
         {/* Phần đầu hộp thoại */}
         <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-4 bg-surface shrink-0 sm:px-6">
           <div className="flex min-w-0 items-start gap-3">
@@ -563,7 +588,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         </div>
 
         {/* Nội dung chính hộp thoại */}
-        <div className="p-6 overflow-y-auto space-y-4">
+        <div className="min-h-0 overflow-y-auto space-y-4 p-4 pb-5 sm:p-6">
           {/* ===================== STEP 1: CONSENT VIEW ===================== */}
           {step === 'CONSENT' && (
             <div className="space-y-4">
@@ -644,6 +669,10 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   <input type="checkbox" checked={hasHrWitnessedConsent} onChange={(event) => setHasHrWitnessedConsent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-lime" />
                   <span className="text-sm leading-relaxed text-fg">Tôi, {currentUser?.fullName || 'cán bộ nhân sự'}, xác nhận đã giải thích mục đích và trực tiếp chứng kiến nhân viên xác nhận.</span>
                 </label>
+              </div>
+
+              <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-sky-950" role="note">
+                <strong>Dùng điện thoại?</strong> Hãy mở trang bằng Safari trên iPhone hoặc Chrome trên Android. Tránh mở từ cửa sổ xem nhanh bên trong Zalo, Facebook hay ứng dụng khác; khi được hỏi, chọn <strong>Cho phép Camera</strong>.
               </div>
 
               {/* Action Button */}
@@ -790,7 +819,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               )}
 
               {/* Danh sách 3 mẫu đã chụp & nút Chụp */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
                 {[0, 1, 2].map((idx) => {
                   const sample = samples[idx];
                   return (
