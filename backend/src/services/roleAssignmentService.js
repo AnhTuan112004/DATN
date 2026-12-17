@@ -45,7 +45,7 @@ export async function grantRoleAssignment(targetUserId, companyId, actor, input,
 
   const departmentIds = parsed.departmentIds.map((id) => new mongoose.Types.ObjectId(id));
   if (departmentIds.length) {
-    const found = await Department.countDocuments({ companyId, _id: { $in: departmentIds } });
+    const found = await Department.countDocuments({ companyId, _id: mongoose.trusted({ $in: departmentIds }) });
     if (found !== departmentIds.length) throw Object.assign(new Error('Danh sách phòng ban có dữ liệu ngoài công ty hoặc không tồn tại.'), { statusCode: 400 });
   }
 
