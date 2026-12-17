@@ -78,6 +78,14 @@ const ProfilePrivacySchema = new Schema({
   showWorkAnniversaryInHub: { type: Boolean, default: false },
 }, { _id: false });
 
+const BankAccountSchema = new Schema({
+  bankName: { type: String, required: true, trim: true, maxlength: 80 },
+  accountNumberCipher: { type: String, required: true },
+  accountHolderCipher: { type: String, required: true },
+  last4: { type: String, required: true, match: /^\d{4}$/ },
+  updatedAt: { type: Date, default: Date.now },
+}, { _id: false });
+
 const UserSchema = new Schema({
   companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true, immutable: true },
   departmentId: { type: Schema.Types.ObjectId, ref: 'Department', default: null, index: true },
@@ -94,6 +102,7 @@ const UserSchema = new Schema({
   hireDate: { type: Date, default: Date.now },
   dateOfBirth: { type: Date, default: null, select: false },
   profilePrivacy: { type: ProfilePrivacySchema, default: () => ({}), select: false },
+  bankAccount: { type: BankAccountSchema, default: undefined, select: false },
   isActive: { type: Boolean, default: true },
 
   // Embedded Subdocuments - Projection bảo vệ dữ liệu nhạy cảm

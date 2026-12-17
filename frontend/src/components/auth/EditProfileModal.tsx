@@ -4,7 +4,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { UserCheck, X, CheckCircle2, AlertCircle, Loader2, Phone, User as UserIcon } from 'lucide-react';
+import { UserCheck, X, CheckCircle2, AlertCircle, Loader2, Phone, User as UserIcon, Landmark, Eye, EyeOff } from 'lucide-react';
 import { usersApi } from '../../api/users';
 import { useAuth } from '../../context/AuthContext';
 import { User } from '../../types/auth';
@@ -34,6 +34,15 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const [showBirthdayInHub, setShowBirthdayInHub] = useState(false);
   const [showWorkAnniversaryInHub, setShowWorkAnniversaryInHub] = useState(false);
   const [privacyLoaded, setPrivacyLoaded] = useState(false);
+  const [bankName, setBankName] = useState('');
+  const [bankAccountHolder, setBankAccountHolder] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [bankAccountLast4, setBankAccountLast4] = useState('');
+  const [bankLoading, setBankLoading] = useState(false);
+  const [bankSaving, setBankSaving] = useState(false);
+  const [bankError, setBankError] = useState<string | null>(null);
+  const [bankSuccess, setBankSuccess] = useState<string | null>(null);
+  const [showBankAccountNumber, setShowBankAccountNumber] = useState(false);
 
   useEffect(() => {
     if (user && isOpen) {
@@ -42,6 +51,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       setErrorMsg(null);
       setSuccessMsg(null);
       setPrivacyLoaded(false);
+      setBankError(null);
+      setBankSuccess(null);
+      setBankLoading(true);
       let active = true;
       void usersApi.getCelebrationPreferences().then((preferences) => {
         if (!active) return;
@@ -51,6 +63,15 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       }).catch(() => {
         if (active) setErrorMsg('Không tải được tùy chọn quyền riêng tư. Hãy đóng và mở lại hồ sơ.');
       }).finally(() => { if (active) setPrivacyLoaded(true); });
+      void usersApi.getMyBankAccount().then((account) => {
+        if (!active) return;
+        setBankName(account.bankName || '');
+        setBankAccountHolder(account.accountHolderName || user.fullName || '');
+        setBankAccountNumber(account.accountNumber || '');
+        setBankAccountLast4(account.last4 || '');
+      }).catch(() => {
+        if (active) setBankError('Chưa tải được thông tin ngân hàng. Bạn vẫn có thể nhập và lưu thông tin mới.');
+      }).finally(() => { if (active) setBankLoading(false); });
       return () => { active = false; };
     }
   }, [user, isOpen]);
@@ -107,6 +128,32 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
     }
   };
 
+  const handleSaveBankAccount = async () => {
+    setBankError(null);
+    setBankSuccess(null);
+    const normalizedNumber = bankAccountNumber.replace(/\s/g, '');
+    if (!user?._id || !bankName.trim() || !bankAccountHolder.trim() || !/^\d{6,20}$/.test(normalizedNumber)) {
+      setBankError('Vui lòng nhập tên ngân hàng, tên chủ tài khoản và số tài khoản gồm 6–20 chữ số.');
+      return;
+    }
+    setBankSaving(true);
+    try {
+      const saved = await usersApi.saveMyBankAccount({
+        bankName: bankName.trim(),
+        accountHolderName: bankAccountHolder.trim(),
+        accountNumber: normalizedNumber,
+      });
+      setBankAccountNumber(saved.accountNumber);
+      setBankAccountLast4(saved.last4);
+      setBankSuccess('Đã lưu thông tin nhận lương. HR có thể xem để chuẩn bị chi trả.');
+      setShowBankAccountNumber(false);
+    } catch (err: any) {
+      setBankError(err.response?.data?.details?.[0]?.message || err.response?.data?.error || 'Không lưu được thông tin ngân hàng. Vui lòng thử lại.');
+    } finally {
+      setBankSaving(false);
+    }
+  };
+
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
@@ -123,8 +170,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <UserCheck className="w-4 h-4 text-current stroke-[2.5]" />
             </div>
             <div>
-              <h3 id="edit-profile-dialog-title" className="text-base font-black text-fg font-display">Cập Nhật Số Điện Thoại</h3>
-              <p className="text-[11px] text-muted font-medium">Cập nhật số điện thoại liên hệ và tùy chọn ngày kỷ niệm</p>
+              <h3 id="edit-profile-dialog-title" className="text-base font-black text-fg font-display">Cập Nhật Hồ Sơ Cá Nhân</h3>
+              <p className="text-[11px] text-muted font-medium">Thông tin liên hệ, quyền riêng tư và tài khoản nhận lương</p>
             </div>
           </div>
           <button
@@ -183,6 +230,41 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             />
             <p className="mt-1 text-[11px] text-muted">Họ và tên theo hợp đồng lao động không thể tự thay đổi; vui lòng liên hệ HR nếu cần điều chỉnh.</p>
           </div>
+
+          <section className="space-y-3 rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="bank-account-title">
+            <div className="flex items-start gap-3">
+              <Landmark className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <h4 id="bank-account-title" className="text-sm font-bold">Tài khoản nhận lương</h4>
+                <p className="mt-1 text-xs leading-5 text-muted">Số tài khoản được mã hóa khi lưu. Chỉ bạn và HR/CEO được xem đầy đủ; quản lý trực tiếp không có quyền truy cập.</p>
+              </div>
+            </div>
+            {bankLoading ? (
+              <p className="flex items-center gap-2 text-xs text-muted"><Loader2 className="h-4 w-4 animate-spin" />Đang tải thông tin đã lưu…</p>
+            ) : (
+              <>
+                <label className="block text-xs font-semibold">Ngân hàng
+                  <input value={bankName} onChange={(event) => setBankName(event.target.value)} maxLength={80} autoComplete="organization" placeholder="Ví dụ: Vietcombank" className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
+                </label>
+                <label className="block text-xs font-semibold">Tên chủ tài khoản
+                  <input value={bankAccountHolder} onChange={(event) => setBankAccountHolder(event.target.value)} maxLength={120} autoComplete="name" placeholder="Nhập đúng tên trên tài khoản ngân hàng" className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
+                </label>
+                <label className="block text-xs font-semibold">Số tài khoản
+                  <span className="mt-1 flex min-h-11 items-center rounded-xl border border-line bg-surface pr-2 focus-within:border-primary">
+                    <input value={bankAccountNumber} onChange={(event) => setBankAccountNumber(event.target.value.replace(/[^\d\s]/g, ''))} inputMode="numeric" autoComplete="off" maxLength={24} type={showBankAccountNumber ? 'text' : 'password'} placeholder={bankAccountLast4 ? `Đã lưu tài khoản •••• ${bankAccountLast4}` : 'Nhập 6–20 chữ số'} className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none" />
+                    <button type="button" onClick={() => setShowBankAccountNumber((shown) => !shown)} aria-label={showBankAccountNumber ? 'Ẩn số tài khoản' : 'Hiện số tài khoản'} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                      {showBankAccountNumber ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </span>
+                </label>
+                {bankError && <p role="alert" className="text-xs font-semibold text-status-rose">{bankError}</p>}
+                {bankSuccess && <p role="status" className="text-xs font-semibold text-status-emerald">{bankSuccess}</p>}
+                <button type="button" onClick={() => void handleSaveBankAccount()} disabled={bankSaving} className="min-h-11 w-full rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
+                  {bankSaving ? 'Đang lưu…' : 'Lưu tài khoản nhận lương'}
+                </button>
+              </>
+            )}
+          </section>
 
           <section className="space-y-3 rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="celebration-privacy-title">
             <div><h4 id="celebration-privacy-title" className="text-sm font-bold">Ngày kỷ niệm &amp; quyền riêng tư</h4><p className="mt-1 text-xs leading-5 text-muted">Ngày sinh chỉ lưu trong hồ sơ của bạn. Tên và ngày kỷ niệm chỉ xuất hiện trong Employee Hub khi bạn bật lựa chọn tương ứng; không hiển thị năm sinh.</p></div>

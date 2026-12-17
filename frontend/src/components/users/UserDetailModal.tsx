@@ -10,6 +10,9 @@ import {
   Briefcase,
   Calendar,
   CreditCard,
+  Landmark,
+  Eye,
+  EyeOff,
   Shield,
   ShieldAlert,
   Plus,
@@ -102,6 +105,10 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     isResident: true,
     contractDurationMonths: 12,
   });
+  const [employeeBankAccount, setEmployeeBankAccount] = useState<Awaited<ReturnType<typeof usersApi.getEmployeeBankAccount>> | null>(null);
+  const [bankAccountLoading, setBankAccountLoading] = useState(false);
+  const [bankAccountError, setBankAccountError] = useState<string | null>(null);
+  const [showEmployeeBankAccount, setShowEmployeeBankAccount] = useState(false);
 
   // Contract form state
   const [showAddContract, setShowAddContract] = useState(false);
@@ -172,6 +179,16 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
       setSalaryLoading(true);
       setSalaryError(null);
+      if (hasRole(['CEO', 'HR_MANAGER']) && currentUser?._id !== user._id) {
+        setBankAccountLoading(true);
+        setBankAccountError(null);
+        setEmployeeBankAccount(null);
+        setShowEmployeeBankAccount(false);
+        void usersApi.getEmployeeBankAccount(user._id)
+          .then(setEmployeeBankAccount)
+          .catch((err) => setBankAccountError(err.response?.data?.error || 'Không tải được thông tin tài khoản nhận lương.'))
+          .finally(() => setBankAccountLoading(false));
+      }
       usersApi
         .getUserSalary(user._id)
         .then((res) => {
@@ -924,6 +941,37 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           {/* TAB 3: SALARY CONFIG */}
           {activeTab === 'salary' && (
             <div className="space-y-4">
+              {isCeoOrHr && !isSelf && (
+                <section className="rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="employee-bank-title">
+                  <div className="flex items-start gap-3">
+                    <Landmark className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <h4 id="employee-bank-title" className="text-sm font-bold">Tài khoản nhận lương</h4>
+                      <p className="mt-1 text-xs leading-5 text-muted">Chỉ HR và CEO được xem. Lần truy cập này được ghi vào nhật ký kiểm toán.</p>
+                      {bankAccountLoading ? (
+                        <p className="mt-3 flex items-center gap-2 text-xs text-muted"><Loader2 className="h-4 w-4 animate-spin" />Đang tải…</p>
+                      ) : bankAccountError ? (
+                        <p role="alert" className="mt-3 text-xs font-semibold text-status-rose">{bankAccountError}</p>
+                      ) : employeeBankAccount?.exists ? (
+                        <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                          <p><span className="text-muted">Ngân hàng: </span><strong>{employeeBankAccount.bankName}</strong></p>
+                          <p><span className="text-muted">Chủ tài khoản: </span><strong>{employeeBankAccount.accountHolderName}</strong></p>
+                          <div className="flex items-center gap-2 sm:col-span-2">
+                            <span className="text-muted">Số tài khoản:</span>
+                            <code className="font-semibold">{showEmployeeBankAccount ? employeeBankAccount.accountNumber : `•••• •••• ${employeeBankAccount.last4}`}</code>
+                            <button type="button" onClick={() => setShowEmployeeBankAccount((shown) => !shown)} aria-label={showEmployeeBankAccount ? 'Ẩn số tài khoản nhân viên' : 'Hiện số tài khoản nhân viên'} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                              {showEmployeeBankAccount ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                            </button>
+                          </div>
+                          <p className="text-xs text-muted sm:col-span-2">Nhân viên cập nhật gần nhất: {employeeBankAccount.updatedAt ? formatDate(employeeBankAccount.updatedAt) : '—'}</p>
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs text-muted">Nhân viên chưa khai báo tài khoản nhận lương.</p>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              )}
               {/* Thông báo giới hạn quyền xem lương đối với Quản lý */}
               {isManager && (
                 <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-start space-x-3 text-xs text-rose-300">

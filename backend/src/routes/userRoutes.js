@@ -7,6 +7,11 @@ import { authenticate } from '../middleware/auth.js';
 import { authorize, requireRoles, RESOURCES, ACTIONS } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
 import { User } from '../models/User.js';
+import {
+  getEmployeeBankAccountHandler,
+  getMyBankAccountHandler,
+  updateMyBankAccountHandler,
+} from '../controllers/bankAccountController.js';
 import { uploadAvatarMiddleware } from '../middleware/upload.js';
 import {
   getUsers,
@@ -49,6 +54,9 @@ router.put('/me/workspace-preferences', updateMyWorkspacePreferences);
 router.get('/me/celebration-preferences', getMyCelebrationPreferences);
 // [nat] API PUT /me/celebration-preferences
 router.put('/me/celebration-preferences', updateMyCelebrationPreferences);
+router.get('/me/bank-account', getMyBankAccountHandler);
+router.put('/me/bank-account', updateMyBankAccountHandler);
+router.get('/:id/bank-account', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getEmployeeBankAccountHandler);
 
 // Chi tiết nhân sự theo ID
 router.get(

@@ -35,7 +35,25 @@ export interface CelebrationPreferences {
   showWorkAnniversaryInHub: boolean;
 }
 
+export interface BankAccountDetails {
+  exists: boolean;
+  bankName: string;
+  accountHolderName: string;
+  accountNumber: string;
+  last4: string;
+  updatedAt: string | null;
+}
+
 export const usersApi = {
+  getMyBankAccount: async (): Promise<BankAccountDetails> => (
+    await apiClient.get<{ success: boolean; data: BankAccountDetails }>('/users/me/bank-account')
+  ).data.data,
+  saveMyBankAccount: async (details: Pick<BankAccountDetails, 'bankName' | 'accountHolderName' | 'accountNumber'>): Promise<BankAccountDetails> => (
+    await apiClient.put<{ success: boolean; data: BankAccountDetails }>('/users/me/bank-account', details)
+  ).data.data,
+  getEmployeeBankAccount: async (id: string): Promise<BankAccountDetails> => (
+    await apiClient.get<{ success: boolean; data: BankAccountDetails }>(`/users/${id}/bank-account`)
+  ).data.data,
   getWorkspacePreferences: async (): Promise<WorkspacePreferences> => (
     await apiClient.get<{ success: boolean; data: WorkspacePreferences }>('/users/me/workspace-preferences')
   ).data.data,
