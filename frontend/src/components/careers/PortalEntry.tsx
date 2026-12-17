@@ -52,7 +52,8 @@ export function PortalEntry({ loading, initialError, initialMessage }: {loading:
       setCode(''); setSent(true); notify(result.message);
     } catch (err) {
       const status = (err as {response?:{status:number}}).response?.status;
-      setError(status === 429 ? (verify ? "Bạn đã thử quá nhiều lần. Hãy yêu cầu mã mới." : "Vui lòng chờ 15 phút trước khi gửi lại.")
+      setError(status === 503 ? "Hệ thống email chưa sẵn sàng nên mã hoặc liên kết chưa được gửi. Vui lòng liên hệ bộ phận tuyển dụng."
+        : status === 429 ? (verify ? "Bạn đã thử quá nhiều lần. Hãy yêu cầu mã mới." : "Bạn đã yêu cầu nhiều lần. Vui lòng chờ 15 phút rồi thử lại.")
         : verify && status === 401 ? "Mã không đúng, đã dùng hoặc hết hạn. Hãy kiểm tra email mới nhất."
         : "Không thể kết nối. Vui lòng thử lại.");
     } finally { setBusy(false); }

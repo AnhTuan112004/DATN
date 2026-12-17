@@ -69,6 +69,10 @@ const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleIn
 };
 
 export class EmailService {
+  static isCandidatePortalDeliveryConfigured() {
+    return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+  }
+
   static async sendCareerAlert(to, subject, text) {
     if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
     const delivery = await sendMailHelper({ to, subject, text });
@@ -76,7 +80,7 @@ export class EmailService {
   }
 
   static async sendCandidatePortalAccessEmail({ candidateEmail, candidateName, portalUrl, code, companyName = 'PeopleInsight AI' }) {
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    if (!this.isCandidatePortalDeliveryConfigured()) {
       return { success: false, sentRealEmail: false, reason: 'SMTP_UNAVAILABLE' };
     }
     const safeName = escapeHtml(candidateName);

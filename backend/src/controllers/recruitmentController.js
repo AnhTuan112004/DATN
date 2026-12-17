@@ -7,6 +7,7 @@ import { randomBytes as portalRandomBytes } from 'node:crypto';
  * [Tuyển dụng & Cổng công khai] Xử lý toàn bộ API tuyển dụng nội bộ, công khai (/careers, /newsroom), Smart Fill CV và trợ lý PeopleAI Career.
  */
 import { RecruitmentService } from '../services/recruitmentService.js';
+import { EmailService } from '../services/emailService.js';
 import { z } from 'zod';
 import { config } from '../config/env.js';
 
@@ -134,12 +135,20 @@ export const getPublicCareerContent = async (req, res, next) => {
 export const requestCandidatePortalAccess = async (req, res, next) => {
   try {
     const { email, method } = portalAccessSchema.parse(req.body);
+    // Keep candidate existence private, but do not show a fake OTP form when
+    // this deployment has no SMTP credentials at all.
+    if (!EmailService.isCandidatePortalDeliveryConfigured()) {
+      return res.status(503).json({
+        success: false,
+        error: 'Hệ thống gửi email chưa được cấu hình nên hiện chưa thể gửi mã hoặc liên kết đăng nhập. Vui lòng liên hệ bộ phận tuyển dụng.',
+      });
+    }
     const challenge = method === 'otp' ? portalRandomBytes(24).toString('hex') : null;
     await RecruitmentService.requestCandidatePortalAccess(email, challenge);
-    if (challenge) return res.json({ success: true, challenge, message: 'Nếu email khớp hồ sơ, mã đăng nhập sẽ được gửi. Hãy kiểm tra cả thư rác.' });
+    if (challenge) return res.json({ success: true, challenge, message: 'Yêu cầu đã được tiếp nhận. Nếu email khớp hồ sơ và hệ thống gửi thư hoạt động, mã sẽ đến trong vài phút. Hãy kiểm tra Thư rác hoặc Quảng cáo; nếu vẫn chưa nhận được, vui lòng xác nhận với bộ phận tuyển dụng email bạn đã dùng khi ứng tuyển.' });
     res.status(200).json({
       success: true,
-      message: 'Nếu email khớp hồ sơ, liên kết truy cập sẽ được gửi. Hãy kiểm tra cả thư mục spam.',
+      message: 'Yêu cầu đã được tiếp nhận. Nếu email khớp hồ sơ và hệ thống gửi thư hoạt động, liên kết sẽ đến trong vài phút. Hãy kiểm tra Thư rác hoặc Quảng cáo; nếu vẫn chưa nhận được, vui lòng xác nhận với bộ phận tuyển dụng email bạn đã dùng khi ứng tuyển.',
     });
   } catch (error) {
     if (error.name === 'ZodError') return res.status(400).json({ success: false, error: 'Email không hợp lệ' });

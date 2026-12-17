@@ -72,39 +72,63 @@ export function Practice({ title, skills }: { title: string; skills: string[] })
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
-  const skill = skills[0] || ('kỹ năng chính của bạn');
+  const skill = skills[0] || 'kỹ năng chính trong mô tả công việc';
+  const dataRole = /data|machine learning|phân tích dữ liệu|dữ liệu/i.test(title + ' ' + skills.join(' '));
   const questions = [
-    'Trải nghiệm nào giúp bạn sẵn sàng nhất cho vị trí ' + title + '?',
-    'Kể về một vấn đề bạn từng giải quyết bằng ' + skill + '. Bạn trực tiếp làm phần nào?',
-    'Bạn đã kiểm chứng kết quả thế nào? Nếu làm lại, bạn sẽ thay đổi điều gì?',
+    'Hãy chọn một đồ án, bài tập hoặc công việc liên quan đến vị trí ' + title + '. Mục tiêu là gì và bạn trực tiếp phụ trách phần nào?',
+    'Kể về một vấn đề cụ thể bạn gặp khi dùng ' + skill + '. Bạn đã thử cách nào, vì sao chọn cách đó và điều gì đã xảy ra?',
+    dataRole
+      ? 'Với một bài toán dữ liệu bạn từng làm, bạn kiểm tra dữ liệu và đánh giá kết quả như thế nào? Nêu giới hạn bạn nhận ra.'
+      : 'Bạn đã biết cách nào để kiểm tra kết quả công việc của mình? Nếu làm lại, bạn sẽ thay đổi điều gì?',
   ];
   async function review() {
     const model = (window as VoiceWindow).LanguageModel;
     setBusy(true);
+    let modelTip = '';
     try {
       if (model && await model.availability() === 'available') {
         const session = await model.create();
         try {
-          const tip = await session.prompt('Give two short coaching suggestions in ' + ('Vietnamese') + ' on clarity and evidence only. Do not score the candidate. Question: ' + questions[step] + '\nAnswer: ' + answer);
-          if (tip.trim()) { setFeedback('AI · ' + tip); return; }
+          modelTip = await session.prompt('Hãy góp ý ngắn bằng tiếng Việt cho câu trả lời phỏng vấn sau. Nêu một điểm đã rõ và một điều cần bổ sung. Không chấm điểm, không bịa thành tích hoặc số liệu. Câu hỏi: ' + questions[step] + '\nCâu trả lời: ' + answer);
         } finally { session.destroy(); }
       }
     } catch { /* The browser model is optional. */ }
     finally { setBusy(false); }
-    const advice = [];
-    if (answer.trim().split(/\s+/).length < 20) advice.push('Hãy nêu hoàn cảnh cụ thể và phần việc của bạn.');
-    if (!/tôi|mình|\bi\b|\bmy\b/i.test(answer)) advice.push('Phân biệt việc bạn trực tiếp làm với việc của nhóm.');
-    if (!/\d|kết quả|phản hồi|result|feedback/i.test(answer)) advice.push('Bổ sung kết quả đo được hoặc phản hồi thực tế.');
-    if (skills.length && !skills.some(s => answer.toLowerCase().includes(s.toLowerCase()))) advice.push(('Liên hệ ví dụ với ' + skill + ' nếu phù hợp.'));
-    setFeedback(('Gợi ý theo tiêu chí · ') + (advice.join(' ') || ('Thử bổ sung một quyết định khó và bài học rút ra.')));
+    const text = answer.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    const hasContext = /đồ án|dự án|bài tập|thực tập|công việc|khi|trong lúc|mục tiêu/i.test(text);
+    const hasContribution = /\b(tôi|mình|em)\b|phụ trách|trực tiếp|tự làm|đảm nhiệm/i.test(text);
+    const hasMethod = /dùng|sử dụng|phân tích|thiết kế|xây dựng|thử nghiệm|kiểm tra|triển khai|tối ưu|python|sql|excel|machine learning/i.test(text)
+      || skills.some(item => item && text.toLowerCase().includes(item.toLowerCase()));
+    const hasEvidence = /\d|kết quả|hoàn thành|cải thiện|phản hồi|đạt được|giảm|tăng|độ chính xác|kiểm chứng/i.test(text);
+    const hasReflection = /bài học|nếu làm lại|lần sau|cải thiện|rút ra/i.test(text);
+    const line = (ok: boolean, label: string, tip: string) => `${ok ? '✓ Đã có' : '○ Nên bổ sung'} · ${label}${ok ? '' : ' — ' + tip}`;
+    const checklist = [
+      line(hasContext, 'Bối cảnh và mục tiêu', 'Nêu bạn đang làm đồ án, bài tập hay công việc nào và cần giải quyết việc gì.'),
+      line(hasContribution, 'Phần việc của riêng bạn', 'Dùng “em/tôi đã…” rồi kể rõ hành động của bạn, tách biệt phần làm chung của nhóm.'),
+      line(hasMethod, 'Cách làm và kỹ năng', `Nêu các bước bạn thực hiện và chỉ nhắc ${skill} nếu thật sự đã dùng.`),
+      line(hasEvidence, 'Kết quả hoặc cách kiểm tra', 'Cho biết điều gì thay đổi hoặc bạn kiểm tra kết quả ra sao. Không cần bịa số liệu.'),
+      line(hasReflection, 'Bài học rút ra', 'Kết thúc bằng điều bạn học được hoặc điều sẽ làm khác đi.'),
+    ];
+    const shortAnswer = words < 8
+      ? 'Câu trả lời hiện quá ngắn để người phỏng vấn hiểu kinh nghiệm của bạn. Hãy chọn một ví dụ thật; nếu chưa có kinh nghiệm, có thể dùng bài tập hoặc đồ án.'
+      : words < 20 ? 'Bạn mới nêu ý chính. Thêm vài câu về bối cảnh, hành động của bạn và kết quả để câu trả lời có ích hơn.' : '';
+    const template = 'Khung tham khảo: Bối cảnh… / Mục tiêu… / Em trực tiếp… / Kết quả hoặc cách kiểm tra… / Bài học…';
+    setFeedback([
+      shortAnswer,
+      modelTip.trim() ? `Gợi ý trên thiết bị: ${modelTip.trim()}` : 'Góp ý theo tiêu chí · Được xử lý trên trình duyệt',
+      ...checklist,
+      dataRole && 'Với câu hỏi dữ liệu, nếu đúng với trải nghiệm của bạn, hãy nói thêm dữ liệu đầu vào, cách kiểm chứng và giới hạn của kết quả.',
+      template,
+    ].filter(Boolean).join('\n'));
   }
   return <details id="practice" className="scroll-mt-24 mt-5 rounded-2xl bg-bg p-5">
     <summary className="cursor-pointer text-lg font-semibold">Luyện phỏng vấn với PeopleAI</summary>
-    <p className="mt-3 text-sm text-muted">Luyện tập riêng trên trình duyệt. Dùng AI trên thiết bị nếu có, hoặc góp ý theo tiêu chí. Câu trả lời không gửi cho nhà tuyển dụng.</p>
+    <p className="mt-3 text-sm text-muted">Luyện với câu hỏi gắn với vị trí này. Câu trả lời được góp ý theo bối cảnh, phần việc của bạn, cách làm, kết quả và bài học; không chấm điểm và không gửi cho nhà tuyển dụng.</p>
     <h3 className="mt-4 font-semibold">{step + 1}/3 · {questions[step]}</h3>
     <VoiceControls read={feedback || questions[step]} write={value => { setAnswer(value); setFeedback(''); }}/>
     <textarea className="app-input min-h-32 w-full" aria-label={questions[step]} value={answer} maxLength={3000} onChange={e => { setAnswer(e.target.value); setFeedback(''); }} disabled={busy} />
-    <p className="my-3 text-sm leading-6" role="status">{feedback}</p>
+    <p className="my-3 whitespace-pre-line text-sm leading-6" role="status">{feedback}</p>
     <div className="flex flex-wrap gap-4">
       <button disabled={!answer.trim() || busy} className="rounded-xl bg-primary px-4 py-3 text-white disabled:opacity-50" onClick={review}>{busy ? '…' : 'Nhận góp ý'}</button>
       <button disabled={busy} onClick={() => { setStep((step + 1) % 3); setAnswer(''); setFeedback(''); }}>{step === 2 ? ('Luyện lại') : ('Câu tiếp theo')}</button>

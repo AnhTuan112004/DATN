@@ -422,6 +422,7 @@ describe('Candidate Career Passport', () => {
 
   it('allows one portal session by code or link and rejects replay', async () => {
     const find = jest.spyOn(Company, 'findOne').mockImplementation(() => Company.find({ _id: company._id }).findOne());
+    const smtpReady = jest.spyOn(EmailService, 'isCandidatePortalDeliveryConfigured').mockReturnValue(true);
     const mail = jest.spyOn(EmailService, 'sendCandidatePortalAccessEmail').mockResolvedValue({sentRealEmail:true});
     const post = (path, data) => request(app).post('/api/recruitment/public/portal/'+path).send(data);
     try {
@@ -452,7 +453,7 @@ describe('Candidate Career Passport', () => {
       const unknown = await post('request-access',{email:'unknown@example.invalid',method:'otp'}).expect(200);
       expect(unknown.body.message).toEqual(fresh.body.message);
       expect(mail).toHaveBeenCalledTimes(4);
-    } finally { find.mockRestore(); mail.mockRestore(); }
+    } finally { find.mockRestore(); smtpReady.mockRestore(); mail.mockRestore(); }
   });
 
   it('limits the live presentation to tenant-level HR and CEO counts', async()=>{
