@@ -5,6 +5,9 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 const loadFaceApi = () => import('@vladmandic/face-api');
+const isPersonalMobileDevice = () => typeof window !== 'undefined' && (
+  window.matchMedia('(max-width: 639px)').matches || /iPhone|iPod|Android/i.test(navigator.userAgent)
+);
 import axios from 'axios';
 import {
   AlertTriangle,
@@ -28,6 +31,7 @@ import {
   Activity,
   Radio,
   Fingerprint,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -38,6 +42,7 @@ import { attendanceApi } from '../api/attendance';
 export const KioskPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
+  const [redirectingToGps, setRedirectingToGps] = useState(isPersonalMobileDevice);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -135,7 +140,7 @@ export const KioskPage: React.FC = () => {
 
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof attendanceApi.getCompanyTodaySummary>>['data'] | null>(null);
   useEffect(() => {
-    if (user?.role !== 'CEO') return;
+    if (user?.role !== 'CEO' || isPersonalMobileDevice()) return;
     let active = true;
     let pending = false;
     const refresh = async () => {
@@ -185,9 +190,14 @@ export const KioskPage: React.FC = () => {
 
   // 1.5. Đồng bộ thông tin Kiosk & Địa điểm hiện tại từ máy chủ
   useEffect(() => {
+    if (isPersonalMobileDevice()) return;
     setActiveLocation(null);
     setConnection('checking');
-    if (!kioskToken) return;
+    if (!kioskToken) {
+      setConnection('denied');
+      setStatusMessage('Thiết bị Kiosk chưa được cấu hình. Hãy cài mã thiết bị hoặc dùng chấm công GPS.');
+      return;
+    }
     const controller = new AbortController();
     const fetchKioskInfo = async () => {
       try {
@@ -205,6 +215,9 @@ export const KioskPage: React.FC = () => {
         const status = axios.isAxiosError(error) ? error.response?.status : undefined;
         setActiveLocation(null);
         setConnection(status === 401 || status === 403 ? 'denied' : 'offline');
+        setStatusMessage(status === 401 || status === 403
+          ? 'Mã thiết bị Kiosk không hợp lệ. Hãy nhờ quản trị viên kiểm tra cấu hình.'
+          : 'Chưa kết nối được máy chủ Kiosk. Hãy kiểm tra mạng rồi thử lại.');
       }
     };
     void fetchKioskInfo();
@@ -252,6 +265,7 @@ export const KioskPage: React.FC = () => {
 
   // 3. Tải model nhận diện khuôn mặt cục bộ từ /models
   useEffect(() => {
+    if (isPersonalMobileDevice()) return;
     const loadModels = async () => {
       try {
         setStatusMessage('Đang nạp mô hình nhận diện khuôn mặt...');
@@ -306,6 +320,18 @@ export const KioskPage: React.FC = () => {
     setLiveInstruction('');
     setCameraActive(false);
   }, []);
+
+  // Điện thoại cá nhân dùng GPS; kiosk FaceID dành cho camera chung tại văn phòng.
+  useEffect(() => {
+    if (!isPersonalMobileDevice()) return;
+    setRedirectingToGps(true);
+    stopCamera();
+    navigate('/attendance', { replace: true });
+  }, [navigate, stopCamera]);
+
+  useEffect(() => {
+    if (connection === 'denied') stopCamera();
+  }, [connection, stopCamera]);
 
   // Tự động tắt Camera khi rời khỏi trang Kiosk
   useEffect(() => {
@@ -363,6 +389,13 @@ export const KioskPage: React.FC = () => {
 
   // 4.5. Bật / Tắt Camera thủ công
   const toggleCamera = useCallback(() => {
+    if (!isConnected) {
+      setIsSettingsOpen(true);
+      setStatusMessage(!kioskToken
+        ? 'Hãy nhập mã thiết bị Kiosk do quản trị viên cung cấp.'
+        : 'Đang kiểm tra kết nối thiết bị Kiosk.');
+      return;
+    }
     if (cameraActive) {
       stopCamera();
       setStatusMessage('Camera đang tạm tắt');
@@ -370,7 +403,7 @@ export const KioskPage: React.FC = () => {
       startCamera(selectedDeviceId, resolution.width, resolution.height);
       setStatusMessage('Hệ thống camera sẵn sàng nhận diện!');
     }
-  }, [cameraActive, stopCamera, startCamera, selectedDeviceId, resolution]);
+  }, [cameraActive, stopCamera, startCamera, selectedDeviceId, resolution, isConnected, kioskToken]);
 
   // Phím tắt C trên bàn phím để bật / tắt Camera nhanh
   useEffect(() => {
@@ -390,7 +423,18 @@ export const KioskPage: React.FC = () => {
   // 5. Hàm Chấm công Trực tiếp theo Khuôn mặt (Tự động nhận diện khi người đứng trước cam)
   const performDirectCheckIn = useCallback(
     async (nonce: string, vStart: number[], descriptor: Float32Array, faceBox: { x: number; y: number; width: number; height: number }, detectedFaceCount: number) => {
-      if (!isConnected || isVerifying || attendanceResult || checkInError) return;
+      if (!isConnected) {
+        setCheckInError({
+          message: !kioskToken
+            ? 'Thiết bị này chưa được cài mã Kiosk nên chưa thể ghi công bằng FaceID.'
+            : connection === 'denied'
+              ? 'Mã Kiosk không được máy chủ chấp nhận. Hãy nhờ quản trị viên kiểm tra thiết bị.'
+              : 'Kiosk chưa kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.',
+        });
+        setStatusMessage('Chưa thể chấm công bằng Kiosk. Hãy cấu hình thiết bị hoặc chuyển sang GPS.');
+        return;
+      }
+      if (isVerifying || attendanceResult || checkInError) return;
 
       try {
         setIsVerifying(true);
@@ -489,7 +533,7 @@ export const KioskPage: React.FC = () => {
         // Giữ lỗi cho đến khi nhân viên chủ động thử lại hoặc chọn GPS.
       }
     },
-    [isConnected, isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode]
+    [isConnected, isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode, connection]
   );
 
   const reportIncorrectMatch = async () => {
@@ -686,21 +730,36 @@ export const KioskPage: React.FC = () => {
   const hasAutoStartedRef = useRef<boolean>(false);
   useEffect(() => {
     if (modelsLoaded && !hasAutoStartedRef.current) {
+      if (isPersonalMobileDevice() || !isConnected) return;
       hasAutoStartedRef.current = true;
-      // On a phone, let the person choose when to request camera permission.
-      // Shared kiosk displays can continue opening the camera automatically.
-      if (window.matchMedia('(max-width: 639px)').matches) return;
       startCamera();
     }
-  }, [modelsLoaded, startCamera]);
+  }, [modelsLoaded, startCamera, isConnected]);
 
   // Lưu cấu hình Camera
   const handleSaveCameraConfig = () => {
-    localStorage.setItem('kiosk_token', tokenInput.trim());
-    setKioskToken(tokenInput.trim());
-    startCamera(selectedDeviceId, resolution.width, resolution.height);
+    const nextToken = tokenInput.trim();
+    localStorage.setItem('kiosk_token', nextToken);
+    setKioskToken(nextToken);
+    setConnection(nextToken ? 'checking' : 'denied');
+    setStatusMessage(nextToken
+      ? 'Đang kiểm tra mã thiết bị với máy chủ…'
+      : 'Chưa nhập mã thiết bị Kiosk. Bạn có thể dùng chấm công GPS.');
     setIsSettingsOpen(false);
   };
+
+  if (redirectingToGps) {
+    return (
+      <main className="min-h-screen bg-slate-950 px-5 py-10 text-white flex items-center justify-center">
+        <section className="w-full max-w-md rounded-3xl border border-emerald-800 bg-emerald-950/60 p-6 text-center shadow-2xl">
+          <MapPin className="mx-auto h-10 w-10 text-emerald-300" aria-hidden="true" />
+          <h1 className="mt-4 text-xl font-bold">Điện thoại chấm công bằng GPS</h1>
+          <p className="mt-2 text-sm leading-6 text-emerald-50/80">Kiosk FaceID chỉ dành cho camera dùng chung tại văn phòng. Đang mở trang chấm công GPS cho bạn.</p>
+          <button type="button" onClick={() => navigate('/attendance', { replace: true })} className="mt-5 min-h-12 w-full rounded-xl bg-emerald-600 px-4 font-bold text-white">Mở chấm công GPS</button>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <div
