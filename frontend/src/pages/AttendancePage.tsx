@@ -19,7 +19,6 @@ import {
   ScanFace,
   QrCode,
   ArrowUpRight,
-  Sparkles,
   Activity,
   History,
 } from 'lucide-react';
@@ -297,27 +296,67 @@ export const AttendancePage: React.FC = () => {
         </div>
       </div>
 
+      <div className="sm:hidden rounded-xl border border-primary/20 bg-primary/5 px-3 py-3 text-sm leading-relaxed text-fg">
+        <strong>Điểm danh trên điện thoại bằng GPS.</strong> Bấm nút bên dưới để lấy vị trí; Kiosk FaceID chỉ dùng trên camera chung tại văn phòng.
+      </div>
+
       {/* 2. Khu vực tương tác chấm công chính */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Chấm công định vị GPS (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
-                  <div className="rounded-2xl bg-surface border border-line p-4 sm:p-7 shadow-sm relative overflow-hidden space-y-5 sm:space-y-6">
+          <div className="rounded-2xl bg-surface border border-line p-4 sm:p-7 shadow-sm relative overflow-hidden space-y-5 sm:space-y-6">
             {/* Header inside Radar Card */}
             <div className="flex items-center justify-between border-b border-line pb-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-muted">
                 <Navigation className="w-4 h-4 text-emerald-400" />
-                <span>Trạng Thái Định Vị Vệ Tinh (GPS)</span>
+                <span>Vị trí để chấm công</span>
               </div>
               <button
                 type="button"
                 onClick={acquireDeviceGps}
                 disabled={gpsLoading}
-                className="px-3 py-1.5 text-xs text-fg hover:text-fg bg-surface-2 hover:bg-line/40 border border-line rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 text-xs text-fg shadow-sm transition hover:bg-line/40"
                 title="Lấy lại tọa độ GPS hiện tại"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${gpsLoading ? 'animate-spin text-emerald-400' : ''}`} />
                 <span>{gpsLoading ? 'Đang định vị...' : 'Làm mới vị trí'}</span>
               </button>
+            </div>
+
+            {/* Nút chính được đặt lên đầu để không phải cuộn mới chấm công */}
+            <div className="flex flex-col items-center gap-2">
+              <button
+                type="button"
+                disabled={blocked}
+                onClick={coords ? handleGpsCheckIn : acquireDeviceGps}
+                className={`min-h-12 w-full rounded-xl px-5 py-3.5 text-sm font-bold flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${!blocked
+                  ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
+                  : 'bg-surface-2 text-muted border border-line cursor-not-allowed'
+                  }`}
+              >
+                {submittingGps ? (
+                  <><Loader2 className="w-5 h-5 animate-spin" /><span>Đang ghi nhận chấm công…</span></>
+                ) : loadingData ? (
+                  <span>Đang kiểm tra ca làm…</span>
+                ) : attendanceDataError || !todayData ? (
+                  <span>Chưa tải được ca làm</span>
+                ) : isCheckedOut ? (
+                  <span>Đã kết thúc ca hôm nay</span>
+                ) : !coords && !gpsLoading ? (
+                  <span>{gpsError ? 'Thử lại vị trí' : 'Cho phép vị trí để chấm công'}</span>
+                ) : !coords ? (
+                  <><RefreshCw className="w-5 h-5 animate-spin" /><span>Đang xác định vị trí…</span></>
+                ) : !isWithinGeofence ? (
+                  <><AlertTriangle className="w-5 h-5" /><span>Chưa ở trong phạm vi văn phòng</span></>
+                ) : isCheckedIn && !isCheckedOut ? (
+                  <><Clock className="w-5 h-5" /><span>Tan ca</span></>
+                ) : (
+                  <><Check className="w-5 h-5" /><span>Vào ca</span></>
+                )}
+              </button>
+              <p className="text-center text-xs leading-relaxed text-muted">
+                Chỉ ghi nhận khi bạn ở trong phạm vi văn phòng đã đăng ký.
+              </p>
             </div>
 
             {/* Radar Animation & Distance Badge */}
@@ -391,14 +430,14 @@ export const AttendancePage: React.FC = () => {
             </div>
 
             {/* GPS Metrics Bar */}
-            <div className="p-3.5 rounded-2xl border border-line bg-surface-2 text-xs grid grid-cols-3 gap-3 text-center">
-              <div>
+            <div className="p-3.5 rounded-2xl border border-line bg-surface-2 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div className="hidden sm:block">
                 <span className="text-[11px] text-muted font-medium">Vĩ độ (Latitude)</span>
                 <p className="font-mono text-fg font-semibold mt-0.5 truncate">
                   {coords ? coords.lat.toFixed(5) : '—'}
                 </p>
               </div>
-              <div>
+              <div className="hidden sm:block">
                 <span className="text-[11px] text-muted font-medium">Kinh độ (Longitude)</span>
                 <p className="font-mono text-fg font-semibold mt-0.5 truncate">
                   {coords ? coords.lng.toFixed(5) : '—'}
@@ -454,58 +493,6 @@ export const AttendancePage: React.FC = () => {
               </div>
             )}
 
-            {/* Nút bấm xác nhận chấm công */}
-            <div className="pt-2 flex flex-col items-center">
-              <button
-                type="button"
-                disabled={blocked}
-                onClick={coords ? handleGpsCheckIn : acquireDeviceGps}
-                className={`w-full py-3.5 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition shadow-sm cursor-pointer ${!blocked
-                  ? 'bg-primary hover:bg-blue-700 text-white active:scale-[0.99]'
-                  : 'bg-surface-2 text-muted border border-line cursor-not-allowed'
-                  }`}
-              >
-                {submittingGps ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Đang gửi tọa độ xác thực vào hệ thống...</span>
-                  </>
-                ) : loadingData ? (
-                  <span>Đang kiểm tra ca làm…</span>
-                ) : attendanceDataError || !todayData ? (
-                  <span>Chưa xác định được ca làm</span>
-                ) : isCheckedOut ? (
-                  <span>Đã kết thúc ca hôm nay</span>
-                ) : !coords && !gpsLoading ? (
-                  <span>{gpsError ? 'Thử lại vị trí' : 'Cho phép vị trí để chấm công'}</span>
-                ) : !coords ? (
-                  <>
-                    <RefreshCw className="w-5 h-5 animate-spin text-muted" />
-                    <span>Đang tìm kiếm vệ tinh GPS...</span>
-                  </>
-                ) : !isWithinGeofence ? (
-                  <>
-                    <AlertTriangle className="w-5 h-5 text-rose-400" />
-                    <span>Chưa ở trong vùng bán kính văn phòng</span>
-                  </>
-                ) : isCheckedIn && !isCheckedOut ? (
-                  <>
-                    <Clock className="w-5 h-5" />
-                    <span>Tan ca</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-5 h-5" />
-                    <span>Vào ca</span>
-                  </>
-                )}
-              </button>
-
-              <p className="text-[11px] text-muted mt-2.5 text-center flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                Tọa độ được đối chiếu tức thì với bản đồ số doanh nghiệp và lưu vết chống gian lận.
-              </p>
-            </div>
           </div>
         </div>
 

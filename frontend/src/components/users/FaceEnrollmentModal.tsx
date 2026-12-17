@@ -528,7 +528,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               onClose();
             }}
             aria-label="Đóng đăng ký FaceID"
-            className="p-2 text-fg hover:bg-surface-2 border border-line rounded-xl transition cursor-pointer shadow-sm"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line p-2 text-fg shadow-sm transition hover:bg-surface-2"
           >
             <X className="w-5 h-5" />
           </button>
@@ -661,12 +661,12 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
               <div className="rounded-2xl border border-line bg-surface-2 p-4 space-y-3">
                 <p className="text-sm font-bold text-fg">{user?.fullName || 'Nhân viên'} vui lòng đọc và tự xác nhận trên màn hình này.</p>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={hasSubjectConsent} onChange={(event) => setHasSubjectConsent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-lime" />
+                <label className="flex min-h-11 items-start gap-3 cursor-pointer py-1">
+                  <input type="checkbox" checked={hasSubjectConsent} onChange={(event) => setHasSubjectConsent(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime" />
                   <span className="text-sm leading-relaxed text-fg">Tôi đồng ý cho PeopleInsight AI sử dụng dữ liệu đặc trưng khuôn mặt để xác minh chấm công theo nội dung ở trên. Tôi có thể yêu cầu rút lại sự đồng ý.</span>
                 </label>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" checked={hasHrWitnessedConsent} onChange={(event) => setHasHrWitnessedConsent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-lime" />
+                <label className="flex min-h-11 items-start gap-3 cursor-pointer py-1">
+                  <input type="checkbox" checked={hasHrWitnessedConsent} onChange={(event) => setHasHrWitnessedConsent(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime" />
                   <span className="text-sm leading-relaxed text-fg">Tôi, {currentUser?.fullName || 'cán bộ nhân sự'}, xác nhận đã giải thích mục đích và trực tiếp chứng kiến nhân viên xác nhận.</span>
                 </label>
               </div>
@@ -676,11 +676,11 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               </div>
 
               {/* Action Button */}
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="grid grid-cols-1 gap-2 pt-2 sm:flex sm:justify-end sm:gap-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition cursor-pointer shadow-sm"
+                  className="min-h-11 w-full px-4 py-2 text-sm font-bold text-fg border border-line rounded-xl hover:bg-surface-2 transition cursor-pointer shadow-sm sm:w-auto"
                 >
                   Hủy bỏ
                 </button>
@@ -688,7 +688,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   type="button"
                   disabled={!hasAgreedConsent}
                   onClick={handleProceedToCapture}
-                  className={`px-5 py-2.5 text-xs font-black rounded-xl border border-line flex items-center gap-2 transition cursor-pointer uppercase tracking-wider ${
+                  className={`min-h-12 w-full px-5 py-2.5 text-sm font-black rounded-xl border border-line flex items-center justify-center gap-2 transition cursor-pointer uppercase tracking-wider sm:w-auto ${
                     hasAgreedConsent
                       ? 'bg-primary text-white shadow-sm'
                       : 'bg-surface-2 text-muted border-line/50 cursor-not-allowed opacity-50'
@@ -719,12 +719,12 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
               {/* Lỗi Camera */}
               {cameraError && (
-                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-line text-rose-700 text-xs flex items-center gap-2 font-bold">
+                <div role="alert" className="p-3.5 rounded-2xl bg-rose-500/10 border border-line text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center gap-2 font-bold">
                   <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
                   <span>{cameraError}</span>
                   <button
                     onClick={startCameraAndModels}
-                    className="ml-auto underline font-bold hover:text-rose-900 cursor-pointer"
+                    className="ml-auto inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 underline font-bold hover:text-rose-900 cursor-pointer"
                   >
                     Thử lại
                   </button>

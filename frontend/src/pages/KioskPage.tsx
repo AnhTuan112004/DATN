@@ -57,6 +57,7 @@ export const KioskPage: React.FC = () => {
   // Camera & Model States
   const [modelsLoaded, setModelsLoaded] = useState<boolean>(false);
   const [cameraActive, setCameraActive] = useState<boolean>(false);
+  const [cameraAccessError, setCameraAccessError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('Đang khởi tạo máy chấm công...');
 
   // Camera Customization Settings (Dành riêng cho CEO & HR Manager)
@@ -317,6 +318,9 @@ export const KioskPage: React.FC = () => {
   const startCamera = useCallback(
     async (deviceId?: string, width = resolution.width, height = resolution.height) => {
       try {
+        setCameraAccessError(null);
+        if (!window.isSecureContext) throw new Error('INSECURE_CONTEXT');
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('CAMERA_UNAVAILABLE');
         stopCamera();
 
         const videoConstraints: MediaTrackConstraints = {
@@ -340,7 +344,18 @@ export const KioskPage: React.FC = () => {
         }
       } catch (err: any) {
         console.error('Lỗi mở camera:', err);
-        alert(`Không thể truy cập Camera: ${err.message}`);
+        const message = err?.message === 'INSECURE_CONTEXT'
+          ? 'Camera cần trang HTTPS. Hãy mở đường dẫn bảo mật của hệ thống.'
+          : err?.message === 'CAMERA_UNAVAILABLE'
+            ? 'Trình duyệt này không hỗ trợ camera. Hãy dùng Safari hoặc Chrome đầy đủ.'
+            : err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError'
+              ? 'Camera chưa được cấp quyền. Hãy mở bằng Safari hoặc Chrome, cho phép Camera trong cài đặt trang web rồi thử lại.'
+              : err?.name === 'NotFoundError'
+                ? 'Không tìm thấy camera trên thiết bị này.'
+                : err?.name === 'NotReadableError'
+                  ? 'Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng gọi video rồi thử lại.'
+                  : 'Chưa mở được camera. Hãy kiểm tra quyền camera hoặc thử bằng trình duyệt Safari/Chrome.';
+        setCameraAccessError(message);
       }
     },
     [resolution, enumerateCameras, stopCamera]
@@ -672,6 +687,9 @@ export const KioskPage: React.FC = () => {
   useEffect(() => {
     if (modelsLoaded && !hasAutoStartedRef.current) {
       hasAutoStartedRef.current = true;
+      // On a phone, let the person choose when to request camera permission.
+      // Shared kiosk displays can continue opening the camera automatically.
+      if (window.matchMedia('(max-width: 639px)').matches) return;
       startCamera();
     }
   }, [modelsLoaded, startCamera]);
@@ -733,7 +751,7 @@ export const KioskPage: React.FC = () => {
           <button
             onClick={toggleFullscreen}
             title={isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
-            className="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-800 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition cursor-pointer flex items-center gap-1.5"
+            className="hidden min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-800/80 p-2 text-xs font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white sm:flex sm:px-3 sm:py-2"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span className="hidden md:inline">{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
@@ -743,7 +761,7 @@ export const KioskPage: React.FC = () => {
           <button
             onClick={toggleCamera}
             title="Bấm để Bật hoặc Tắt Camera (Phím tắt: C)"
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md cursor-pointer border ${
+            className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-2 text-xs font-bold transition shadow-md cursor-pointer border ${
               cameraActive
                 ? 'bg-rose-500/20 hover:bg-rose-600 hover:text-white text-rose-300 border-rose-500/40'
                 : 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow-emerald-600/30 animate-pulse'
@@ -768,7 +786,7 @@ export const KioskPage: React.FC = () => {
               type="button"
               aria-label="Cài đặt camera Kiosk"
               onClick={() => setIsSettingsOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-xs text-white font-semibold transition shadow-md shadow-teal-700/20 cursor-pointer"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-md shadow-teal-700/20 transition hover:bg-teal-800"
             >
               <Settings className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Cài đặt cam</span>
@@ -779,7 +797,7 @@ export const KioskPage: React.FC = () => {
             type="button"
             aria-label="Về hệ thống"
             onClick={() => navigate('/attendance')}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-xs text-slate-200 font-semibold transition shadow-sm cursor-pointer"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm transition hover:bg-slate-700"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Về Hệ Thống</span>
@@ -789,6 +807,12 @@ export const KioskPage: React.FC = () => {
 
       {/* Main Kiosk Body */}
       <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 max-w-5xl mx-auto w-full gap-4 relative z-10">
+        <div className="sm:hidden w-full rounded-2xl border border-emerald-700 bg-emerald-950/70 p-4 text-sm leading-relaxed text-emerald-50">
+          <p className="font-bold">Đang dùng điện thoại cá nhân?</p>
+          <p className="mt-1 text-emerald-100/80">Kiosk FaceID dành cho camera chung tại văn phòng. Nhân viên chấm công trên điện thoại bằng GPS.</p>
+          <button type="button" onClick={() => navigate('/attendance')} className="mt-3 min-h-11 w-full rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white">Chuyển sang chấm công GPS</button>
+        </div>
+
         {/* Status ticker pill */}
         <div className="w-full max-w-4xl flex items-center justify-between text-xs px-2">
           <div className="flex items-center gap-2 text-slate-400">
@@ -871,10 +895,11 @@ export const KioskPage: React.FC = () => {
               <p className="text-xs text-slate-400 max-w-sm mb-5 leading-relaxed">
                 Máy chấm công đã tạm dừng truyền hình ảnh camera. Bấm nút bên dưới (hoặc phím C) để mở lại camera và bắt đầu điểm danh.
               </p>
+              {cameraAccessError && <p role="alert" className="mb-4 max-w-sm rounded-xl border border-rose-700 bg-rose-950/70 p-3 text-left text-xs leading-relaxed text-rose-100">{cameraAccessError}</p>}
               <button
                 type="button"
                 onClick={toggleCamera}
-                className="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-bold shadow-xl shadow-emerald-600/30 transition flex items-center gap-2.5 cursor-pointer ring-4 ring-emerald-500/20 animate-pulse"
+                className="min-h-12 rounded-2xl bg-emerald-600 px-6 py-3 text-white text-sm font-bold shadow-xl shadow-emerald-600/30 transition flex items-center gap-2.5 cursor-pointer ring-4 ring-emerald-500/20"
               >
                 <Camera className="w-5 h-5" />
                 Bật Camera Ngay (Phím C)
@@ -882,7 +907,7 @@ export const KioskPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/attendance')}
-                className="mt-3 px-5 py-2.5 rounded-xl border border-slate-600 text-slate-200 hover:bg-slate-800 text-sm font-semibold transition"
+                className="mt-3 min-h-12 px-5 rounded-xl border border-slate-600 text-slate-200 hover:bg-slate-800 text-sm font-semibold transition"
               >
                 Chuyển sang chấm công GPS
               </button>

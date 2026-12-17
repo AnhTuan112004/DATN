@@ -593,7 +593,7 @@ export const UsersPage: React.FC = () => {
                             }}
                             title="Lấy mẫu FaceID trực tiếp có HR giám sát (Luật BVDLCN)"
                             aria-label={`Lấy mẫu FaceID cho ${u.fullName}`}
-                            className="p-1.5 text-muted hover:text-fg hover:bg-surface-2 rounded-lg border border-transparent hover:border-line transition cursor-pointer"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-transparent p-1.5 text-muted transition hover:border-line hover:bg-surface-2 hover:text-fg"
                           >
                             <ShieldCheck className="w-4 h-4" />
                           </button>

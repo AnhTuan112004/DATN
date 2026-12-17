@@ -1607,7 +1607,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setEnrollModalOpen(true)}
-                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-fg bg-surface-2 hover:bg-surface border border-line rounded-xl shadow-xs transition cursor-pointer"
+                            className="min-h-11 flex-1 sm:flex-none px-4 py-2 text-sm font-bold text-fg bg-surface-2 hover:bg-surface border border-line rounded-xl shadow-xs transition cursor-pointer"
                           >
                             Lấy mẫu lại
                           </button>
@@ -1616,7 +1616,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setRevokeConfirmOpen(true)}
-                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="min-h-11 flex-1 sm:flex-none px-4 py-2 text-sm font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Rút đồng ý và xóa dữ liệu</span>
@@ -1678,7 +1678,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setEnrollModalOpen(true)}
-                      className="px-6 py-2.5 text-xs font-black text-white bg-primary border border-line rounded-xl shadow-sm hover:translate-x-0.5 hover:translate-y-0.5 transition inline-flex items-center gap-2 cursor-pointer uppercase tracking-wider"
+                      className="min-h-12 w-full justify-center px-4 py-2.5 text-sm font-black text-white bg-primary border border-line rounded-xl shadow-sm transition inline-flex items-center gap-2 cursor-pointer uppercase tracking-wider sm:w-auto sm:px-6"
                     >
                       <UserCheck className="w-4 h-4 stroke-[2.5]" />
                       <span>Bắt đầu Lấy mẫu có HR giám sát (BVDLCN)</span>
