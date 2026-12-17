@@ -1,7 +1,7 @@
 import request from 'supertest';
 import mongoose from 'mongoose';
 import express from 'express';
-import { canAccess, authorize, RESOURCES, ACTIONS } from '../../src/middleware/rbac.js';
+import { canAccess, authorize, hasPermission, RESOURCES, ACTIONS, PERMISSIONS } from '../../src/middleware/rbac.js';
 import { ROLES, AUDIT_ACTIONS } from '../../src/config/constants.js';
 import { AuditLog, Company } from '../../src/models/index.js';
 import { config } from '../../src/config/env.js';
@@ -71,6 +71,28 @@ describe('RBAC 4 Cấp & Bảo vệ IDOR Lương (v6.1 FINAL FREEZE)', () => {
   // 1. UNIT TEST HÀM PHÂN QUYỀN TẬP TRUNG canAccess()
   // =========================================================================
   describe('1. Kiểm thử Logic canAccess()', () => {
+    it('Quyền chuyên trách áp dụng theo phạm vi phòng ban và hết hạn đúng hạn', () => {
+      const departmentId = new mongoose.Types.ObjectId().toString();
+      const otherDepartmentId = new mongoose.Types.ObjectId().toString();
+      const hrbp = {
+        ...mockEmployee1,
+        roleAssignments: [{ role: 'HR_BUSINESS_PARTNER', scopeType: 'DEPARTMENT', departmentIds: [departmentId], active: true }],
+      };
+      expect(hasPermission(hrbp, PERMISSIONS.USER_READ_SCOPED, { targetDepartmentId: departmentId, companyId: testCompanyId })).toBe(true);
+      expect(hasPermission(hrbp, PERMISSIONS.USER_READ_SCOPED, { targetDepartmentId: otherDepartmentId, companyId: testCompanyId })).toBe(false);
+      expect(hasPermission(hrbp, PERMISSIONS.USER_READ_SCOPED, { companyWide: true, companyId: testCompanyId })).toBe(false);
+
+      hrbp.roleAssignments[0].expiresAt = new Date(Date.now() - 1000);
+      expect(hasPermission(hrbp, PERMISSIONS.USER_READ_SCOPED, { targetDepartmentId: departmentId, companyId: testCompanyId })).toBe(false);
+    });
+
+    it('Tách chuẩn bị và duyệt lương; quyền tài khoản ngân hàng không cấp cho CEO', () => {
+      expect(hasPermission(mockHr, PERMISSIONS.PAYROLL_PREPARE, { companyWide: true })).toBe(true);
+      expect(hasPermission(mockCeo, PERMISSIONS.PAYROLL_PREPARE, { companyWide: true })).toBe(false);
+      expect(hasPermission(mockCeo, PERMISSIONS.PAYROLL_APPROVE, { companyWide: true })).toBe(true);
+      expect(hasPermission(mockCeo, PERMISSIONS.BANK_ACCOUNT_UPDATE, { companyWide: true })).toBe(false);
+    });
+
     it('Nhật ký kiểm toán chỉ dành cho CEO, đồng nhất với API và giao diện', () => {
       expect(canAccess(mockCeo, RESOURCES.AUDIT_LOG, ACTIONS.READ)).toBe(true);
       expect(canAccess(mockHr, RESOURCES.AUDIT_LOG, ACTIONS.READ)).toBe(false);

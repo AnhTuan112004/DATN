@@ -11,7 +11,15 @@ import {
   SalaryConfig,
   Contract,
 } from '../types/user';
-import { Role } from '../types/auth';
+import { EnterpriseRole, Role, RoleAssignment } from '../types/auth';
+
+export interface RoleAssignmentInput {
+  role: EnterpriseRole;
+  scopeType: 'COMPANY' | 'DEPARTMENT';
+  departmentIds: string[];
+  reason: string;
+  expiresAt?: string | null;
+}
 
 export interface GetUsersParams {
   page?: number;
@@ -45,6 +53,15 @@ export interface BankAccountDetails {
 }
 
 export const usersApi = {
+  getRoleAssignments: async (id: string): Promise<RoleAssignment[]> => (
+    await apiClient.get<{ success: boolean; data: RoleAssignment[] }>(`/users/${id}/role-assignments`, { headers: { 'Cache-Control': 'no-store' } })
+  ).data.data,
+  grantRoleAssignment: async (id: string, assignment: RoleAssignmentInput): Promise<RoleAssignment> => (
+    await apiClient.post<{ success: boolean; data: RoleAssignment }>(`/users/${id}/role-assignments`, assignment)
+  ).data.data,
+  revokeRoleAssignment: async (id: string, assignmentId: string): Promise<void> => {
+    await apiClient.delete(`/users/${id}/role-assignments/${assignmentId}`);
+  },
   getEmployeeBankAccount: async (id: string): Promise<BankAccountDetails> => (
     await apiClient.get<{ success: boolean; data: BankAccountDetails }>(`/users/${id}/bank-account`)
   ).data.data,

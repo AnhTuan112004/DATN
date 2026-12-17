@@ -430,7 +430,15 @@ export const getPayslip = async ({
         throw error;
       }
 
-      // HR_MANAGER và CEO được phép xem, nhưng BẮT BUỘC ghi AuditLog
+      const canReadCompanyPayroll = [ROLES.CEO, ROLES.HR_MANAGER].includes(requestUser.role) ||
+        requestUser.permissions?.includes('PAYROLL_READ');
+      if (!canReadCompanyPayroll) {
+        const error = new Error('FORBIDDEN_IDOR: Bạn không có quyền xem phiếu lương của người khác.');
+        error.statusCode = 403;
+        throw error;
+      }
+
+      // Người được giao quyền xem lương chỉ truy cập sau khi phân quyền được kiểm tra ở middleware.
       await AuditLog.create({
         companyId: cId,
         userId: requesterUId,
@@ -468,8 +476,9 @@ export const getCompanyPayrolls = async ({
   query = {},
 }) => {
   return runWithTenant(companyId, async () => {
-    // Chỉ CEO và HR_MANAGER được xem bảng lương tổng hợp toàn công ty
-    if (![ROLES.CEO, ROLES.HR_MANAGER, ROLES.ADMIN].includes(requestUser.role)) {
+    // Chỉ người có quyền xem bảng lương doanh nghiệp mới được truy cập dữ liệu tổng hợp.
+    if (![ROLES.CEO, ROLES.HR_MANAGER, ROLES.ADMIN].includes(requestUser.role) &&
+        !requestUser.permissions?.includes('PAYROLL_READ')) {
       const error = new Error('FORBIDDEN: Chỉ CEO và HR Manager mới có quyền truy cập bảng lương toàn công ty!');
       error.statusCode = 403;
       throw error;

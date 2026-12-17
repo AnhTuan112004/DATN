@@ -111,7 +111,7 @@ export const App: React.FC = () => {
                 <Route
                   path="users"
                   element={
-                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER', 'MANAGER']}>
+                  <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER', 'MANAGER']} allowedPermissions={['USER_READ_SCOPED']}>
                       <UsersPage />
                     </ProtectedRoute>
                   }
@@ -124,7 +124,7 @@ export const App: React.FC = () => {
                 <Route
                   path="locations"
                   element={
-                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                  <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
                       <LocationsPage />
                     </ProtectedRoute>
                   }
@@ -146,7 +146,7 @@ export const App: React.FC = () => {
                 <Route
                   path="retention"
                   element={
-                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                  <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
                       <AttritionAnalyticsPage />
                     </ProtectedRoute>
                   }
@@ -157,7 +157,7 @@ export const App: React.FC = () => {
                 <Route
                   path="recruitment"
                   element={
-                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']} allowedPermissions={['RECRUITMENT_READ']}>
                       <RecruitmentPage />
                     </ProtectedRoute>
                   }
@@ -165,7 +165,7 @@ export const App: React.FC = () => {
                 <Route
                   path="recruitment-cms"
                   element={
-                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']}>
+                    <ProtectedRoute allowedRoles={['CEO', 'HR_MANAGER']} allowedPermissions={['RECRUITMENT_MANAGE']}>
                       <RecruitmentCmsPage />
                     </ProtectedRoute>
                   }
@@ -200,7 +200,7 @@ export const App: React.FC = () => {
                 <Route
                   path="audit-logs"
                   element={
-                    <ProtectedRoute allowedRoles={['CEO']}>
+                  <ProtectedRoute allowedRoles={['CEO']} allowedPermissions={['AUDIT_READ']}>
                       <AuditLogsPage />
                     </ProtectedRoute>
                   }

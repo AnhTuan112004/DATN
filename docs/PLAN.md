@@ -84,7 +84,7 @@
 > **Quy tắc 9 tuần:** Hội đồng chấm dựa trên **chiều sâu kỹ thuật, tính chính xác nghiệp vụ và khả năng giải thích**, không chấm số lượng tính năng chưa hoàn thiện.
 
 ### P0 — BẮT BUỘC LÀM SÂU (9 tuần cốt lõi)
-1. **Xác thực & RBAC 4 cấp:** CEO / HR Manager / Manager / Employee. `companyId` sẵn sàng multi-tenant.
+1. **Xác thực & RBAC:** Bốn vai trò nền CEO / HR Manager / Manager / Employee; quyền chuyên trách theo nhiệm vụ và phạm vi được mô tả tại mục 4.1. `companyId` cô lập dữ liệu giữa các doanh nghiệp.
 2. **Hồ sơ nhân viên & Sơ đồ tổ chức:** Cây phòng ban 2 cấp, hợp đồng lao động dạng mảng, cảnh báo hết hạn hợp đồng.
 3. **Chấm công Đa phương thức:**
    - **FaceID Kiosk:** MediaPipe Liveness Blendshapes + Face Embedding (model xác định sau spike, so khớp Server, ngưỡng hiệu chỉnh theo ROC).
@@ -213,7 +213,7 @@ Ghi log: auditLogs (userId, tool, input, latencyMs)
 ### 4.1 Xác thực & Phân quyền (Auth & RBAC)
 - Token kép: Access 15p + Refresh 7 ngày (HttpOnly Cookie, SameSite=Lax/Strict).
 - Tối đa 5 phiên đồng thời, phát hiện tái sử dụng Refresh Token → Thu hồi toàn bộ.
-- RBAC 4 cấp: CEO → HR Manager → Manager → Employee. `companyId` cô lập dữ liệu.
+- Bốn vai trò nền tương thích ngược: CEO → HR Manager → Manager → Employee. Với doanh nghiệp cần phân công chuyên sâu, CEO có thể gán quyền theo nhiệm vụ như HRBP, chuyên viên tính lương, người duyệt lương, tuyển dụng hoặc kiểm toán. Các quyền này được nhúng trong hồ sơ người dùng, giới hạn theo công ty/phòng ban, có thời hạn tùy chọn và ghi audit khi cấp/thu hồi; không tạo collection mới. API phải kiểm tra quyền và phạm vi ở máy chủ trong mỗi request.
 
 ### 4.2 Hồ sơ Nhân viên & Cơ cấu Tổ chức
 - CRUD nhân viên, ảnh Cloudinary, cây phòng ban 2 cấp (`parentId`).

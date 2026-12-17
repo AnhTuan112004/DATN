@@ -36,10 +36,11 @@ const formatPeriodVN = (periodStr: string) => {
 
 // [nat] Component giao diện PayrollPage (bảng lương trang giao diện)
 export const PayrollPage: React.FC = () => {
-  const { hasRole } = useAuth();
-  const isManagerOrAdmin = hasRole(['CEO', 'HR_MANAGER']);
-  const canPreparePayroll = hasRole('HR_MANAGER');
-  const canApprovePayroll = hasRole('CEO');
+  const { hasPermission } = useAuth();
+  const isManagerOrAdmin = hasPermission('PAYROLL_READ');
+  const canPreparePayroll = hasPermission('PAYROLL_PREPARE');
+  const canApprovePayroll = hasPermission('PAYROLL_APPROVE');
+  const canUnlockPayroll = hasPermission('PAYROLL_UNLOCK');
 
   // Định dạng kỳ lương YYYY-MM
   const getInitialPeriod = () => {
@@ -357,7 +358,7 @@ export const PayrollPage: React.FC = () => {
                 </button>}
 
                 {/* Chỉ CEO được mở lại kỳ đã chốt */}
-                {canApprovePayroll && isPeriodLocked && (
+                {canUnlockPayroll && isPeriodLocked && (
                   <button
                     onClick={() => setConfirmUnlockOpen(true)}
                     disabled={saving || loading}

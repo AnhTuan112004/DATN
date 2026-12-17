@@ -113,6 +113,24 @@ export const getUsers = async ({
     ];
     if (currentUser.departmentId) visibleTeam.push({ departmentId: currentUser.departmentId });
     query.$or = visibleTeam;
+  } else if (currentUser?.role === ROLES.EMPLOYEE && !(currentUser.roleAssignments || []).some((assignment) =>
+    assignment.role === 'HR_BUSINESS_PARTNER' && assignment.active !== false &&
+    (!assignment.expiresAt || new Date(assignment.expiresAt).getTime() > Date.now())
+  )) {
+    // Nhân viên thông thường chỉ đọc hồ sơ của mình; danh bạ nội bộ không đồng nghĩa quyền đọc API nhân sự.
+    query._id = currentUser.id;
+  }
+
+  const activeHrScopes = (currentUser?.roleAssignments || []).filter((assignment) =>
+    assignment.role === 'HR_BUSINESS_PARTNER' && assignment.active !== false &&
+    (!assignment.expiresAt || new Date(assignment.expiresAt).getTime() > Date.now())
+  );
+  const hasCompanyHrScope = activeHrScopes.some((assignment) => assignment.scopeType === 'COMPANY');
+  const scopedDepartmentIds = [...new Set(activeHrScopes
+    .filter((assignment) => assignment.scopeType === 'DEPARTMENT')
+    .flatMap((assignment) => (assignment.departmentIds || []).map((id) => id.toString())))];
+  if (scopedDepartmentIds.length && !hasCompanyHrScope && ![ROLES.CEO, ROLES.HR_MANAGER].includes(currentUser?.role)) {
+    query.$and = [...(query.$and || []), { departmentId: { $in: scopedDepartmentIds } }];
   }
 
   if (search?.trim()) {
@@ -150,9 +168,9 @@ export const getUsers = async ({
       .limit(parsedLimit)
       .lean(),
     User.countDocuments(query),
-    User.countDocuments({ isActive: true }),
-    User.countDocuments({ role: mongoose.trusted({ $in: [ROLES.CEO, ROLES.HR_MANAGER, ROLES.MANAGER] }) }),
-    User.countDocuments({ departmentId: null }),
+    User.countDocuments({ $and: [query, { isActive: true }] }),
+    User.countDocuments({ $and: [query, { role: mongoose.trusted({ $in: [ROLES.CEO, ROLES.HR_MANAGER, ROLES.MANAGER] }) }] }),
+    User.countDocuments({ $and: [query, { departmentId: null }] }),
   ]);
 
   return {
@@ -298,6 +316,19 @@ export const updateUser = async (id, data, actor) => {
   const actorId = (actor?.userId || actor?.id || actor?._id)?.toString();
   const isSelfUpdate = actorId && actorId === oldUser._id.toString();
   const isPrivilegedEditor = [ROLES.CEO, ROLES.HR_MANAGER].includes(actor?.role);
+  const hasScopedHrAssignment = (actor?.roleAssignments || []).some((assignment) =>
+    assignment.role === 'HR_BUSINESS_PARTNER' && assignment.active !== false &&
+    (!assignment.expiresAt || new Date(assignment.expiresAt).getTime() > Date.now())
+  );
+  if (hasScopedHrAssignment && !isPrivilegedEditor && !isSelfUpdate) {
+    const allowedScopedFields = new Set(['phone', 'avatarUrl']);
+    const forbiddenField = Object.keys(data).find((field) => !allowedScopedFields.has(field));
+    if (forbiddenField) {
+      const error = new Error('Quyền đối tác nhân sự chỉ cho phép cập nhật số điện thoại hoặc ảnh đại diện trong phạm vi được giao.');
+      error.statusCode = 403;
+      throw error;
+    }
+  }
   if (isSelfUpdate && !isPrivilegedEditor) {
     const allowedSelfFields = new Set(['phone', 'avatarUrl']);
     const forbiddenField = Object.keys(data).find((field) => !allowedSelfFields.has(field));

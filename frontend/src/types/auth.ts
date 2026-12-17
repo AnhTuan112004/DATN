@@ -3,6 +3,25 @@
  * @author nat
  */
 export type Role = 'CEO' | 'HR_MANAGER' | 'MANAGER' | 'EMPLOYEE';
+export type EnterpriseRole = 'HR_BUSINESS_PARTNER' | 'PAYROLL_SPECIALIST' | 'PAYROLL_APPROVER' | 'RECRUITER' | 'AUDITOR';
+export type Permission =
+  | 'USER_READ_SCOPED' | 'USER_UPDATE_SCOPED' | 'SALARY_READ'
+  | 'PAYROLL_READ' | 'PAYROLL_PREPARE' | 'PAYROLL_APPROVE' | 'PAYROLL_UNLOCK'
+  | 'BANK_ACCOUNT_READ' | 'BANK_ACCOUNT_UPDATE'
+  | 'RECRUITMENT_READ' | 'RECRUITMENT_MANAGE' | 'AUDIT_READ'
+  | 'ATTENDANCE_READ_SCOPED' | 'LEAVE_REVIEW';
+
+export interface RoleAssignment {
+  _id: string;
+  role: EnterpriseRole;
+  scopeType: 'COMPANY' | 'DEPARTMENT';
+  departmentIds: string[];
+  reason: string;
+  grantedAt: string;
+  expiresAt: string | null;
+  active: boolean;
+  revokedAt?: string | null;
+}
 
 export interface User {
   _id: string;
@@ -10,6 +29,8 @@ export interface User {
   fullName: string;
   email: string;
   role: Role;
+  permissions?: Permission[];
+  roleAssignments?: RoleAssignment[];
   companyId: string;
   departmentId?: {
     _id: string;

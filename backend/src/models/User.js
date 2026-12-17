@@ -3,7 +3,7 @@
  * @author nat
  */
 import mongoose from 'mongoose';
-import { ROLES } from '../config/constants.js';
+import { ENTERPRISE_ROLES, ROLES } from '../config/constants.js';
 import { tenantPlugin } from '../plugins/tenantPlugin.js';
 
 const { Schema } = mongoose;
@@ -59,6 +59,19 @@ const RoleProposalSchema = new Schema({
   decidedAt: { type: Date, default: null },
   comment: { type: String, default: '' },
 }, { _id: false });
+
+const RoleAssignmentSchema = new Schema({
+  role: { type: String, enum: Object.values(ENTERPRISE_ROLES), required: true },
+  scopeType: { type: String, enum: ['COMPANY', 'DEPARTMENT'], required: true },
+  departmentIds: [{ type: Schema.Types.ObjectId, ref: 'Department' }],
+  reason: { type: String, required: true, trim: true, maxlength: 300 },
+  grantedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  grantedAt: { type: Date, default: Date.now },
+  expiresAt: { type: Date, default: null },
+  active: { type: Boolean, default: true },
+  revokedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  revokedAt: { type: Date, default: null },
+}, { _id: true });
 
 const PasswordResetSchema = new Schema({
   linkHash: String,
@@ -122,6 +135,7 @@ const UserSchema = new Schema({
   workspacePreferences: { type: WorkspacePreferencesSchema, default: () => ({}), select: false },
   completedLearningItems: { type: [String], default: [], select: false },
   roleProposal: { type: RoleProposalSchema, default: null },
+  roleAssignments: { type: [RoleAssignmentSchema], default: [], select: false },
 
   // ML Retention Feature Support
   totalWorkingYears: { type: Number, default: 1 },

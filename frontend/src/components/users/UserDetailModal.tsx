@@ -40,7 +40,7 @@ import { formatVND, formatDate } from '../../utils/formatters';
 import { faceApi } from '../../api/face';
 import { UserItem, Contract, SalaryConfig, ContractType } from '../../types/user';
 import { FaceStatusResponse } from '../../types/face';
-import { Role } from '../../types/auth';
+import { EnterpriseRole, Role, RoleAssignment } from '../../types/auth';
 import { LazyFaceEnrollmentModal } from './LazyFaceEnrollmentModal';
 import { EmployeeJourneyTimeline } from './EmployeeJourneyTimeline';
 import { EditProfileModal } from '../auth/EditProfileModal';
@@ -65,7 +65,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   departments = [],
   managers = [],
 }) => {
-  const { user: currentUser, hasRole } = useAuth();
+  const { user: currentUser, hasRole, hasPermission } = useAuth();
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
   const [activeTab, setActiveTab] = useState<'overview' | 'contracts' | 'salary' | 'admin' | 'biometrics'>('overview');
 
@@ -145,6 +145,73 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const [proposingRole, setProposingRole] = useState(false);
   const [reviewingProposal, setReviewingProposal] = useState(false);
   const [proposalMsg, setProposalMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [roleAssignments, setRoleAssignments] = useState<RoleAssignment[]>([]);
+  const [assignmentsLoading, setAssignmentsLoading] = useState(false);
+  const [assignmentSaving, setAssignmentSaving] = useState(false);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  const [assignmentSuccess, setAssignmentSuccess] = useState<string | null>(null);
+  const [assignmentRole, setAssignmentRole] = useState<EnterpriseRole>('HR_BUSINESS_PARTNER');
+  const [assignmentScope, setAssignmentScope] = useState<'COMPANY' | 'DEPARTMENT'>('DEPARTMENT');
+  const [assignmentDepartments, setAssignmentDepartments] = useState<string[]>([]);
+  const [assignmentReason, setAssignmentReason] = useState('');
+  const [assignmentExpiry, setAssignmentExpiry] = useState('');
+
+  const loadRoleAssignments = React.useCallback(async () => {
+    if (!user || currentUser?.role !== 'CEO') return;
+    setAssignmentsLoading(true);
+    try {
+      setRoleAssignments(await usersApi.getRoleAssignments(user._id));
+      setAssignmentError(null);
+    } catch (error: any) {
+      setAssignmentError(error.response?.data?.error || 'Không tải được danh sách quyền chuyên biệt.');
+    } finally {
+      setAssignmentsLoading(false);
+    }
+  }, [user, currentUser?.role]);
+
+  useEffect(() => {
+    if (activeTab === 'admin') void loadRoleAssignments();
+  }, [activeTab, loadRoleAssignments]);
+
+  const handleGrantEnterpriseRole = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user) return;
+    setAssignmentSaving(true);
+    setAssignmentError(null);
+    setAssignmentSuccess(null);
+    try {
+      await usersApi.grantRoleAssignment(user._id, {
+        role: assignmentRole,
+        scopeType: assignmentScope,
+        departmentIds: assignmentScope === 'DEPARTMENT' ? assignmentDepartments : [],
+        reason: assignmentReason.trim(),
+        ...(assignmentExpiry ? { expiresAt: new Date(assignmentExpiry).toISOString() } : {}),
+      });
+      setAssignmentReason('');
+      setAssignmentExpiry('');
+      setAssignmentSuccess('Đã cấp quyền. Thao tác được ghi vào nhật ký kiểm toán.');
+      await loadRoleAssignments();
+    } catch (error: any) {
+      setAssignmentError(error.response?.data?.details?.[0]?.message || error.response?.data?.error || 'Không thể cấp quyền.');
+    } finally {
+      setAssignmentSaving(false);
+    }
+  };
+
+  const handleRevokeEnterpriseRole = async (assignmentId: string) => {
+    if (!user) return;
+    setAssignmentSaving(true);
+    setAssignmentError(null);
+    try {
+      await usersApi.revokeRoleAssignment(user._id, assignmentId);
+      setAssignmentSuccess('Đã thu hồi quyền và ghi nhật ký kiểm toán.');
+      await loadRoleAssignments();
+    } catch (error: any) {
+      setAssignmentError(error.response?.data?.error || 'Không thể thu hồi quyền.');
+    } finally {
+      setAssignmentSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -175,7 +242,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     if (activeTab === 'salary' && user) {
       // Nếu là Manager xem nhân viên khác: Chặn lập tức ở frontend (bảo vệ IDOR)
       const isSelf = currentUser?._id === user._id;
-      const canView = hasRole(['CEO', 'HR_MANAGER']) || isSelf;
+      const canView = hasRole(['CEO', 'HR_MANAGER']) || isSelf || hasPermission('SALARY_READ');
 
       if (!canView) {
         setSalaryError('Giới hạn quyền truy cập: Quản lý phòng ban không có quyền xem cấu hình lương của nhân sự.');
@@ -184,7 +251,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
       setSalaryLoading(true);
       setSalaryError(null);
-      if (hasRole(['CEO', 'HR_MANAGER']) && currentUser?._id !== user._id) {
+      if (currentUser?._id !== user._id && hasPermission('BANK_ACCOUNT_READ')) {
         setBankAccountLoading(true);
         setBankAccountError(null);
         setBankAccountSuccess(null);
@@ -214,7 +281,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           setSalaryLoading(false);
         });
     }
-  }, [activeTab, user, currentUser, hasRole]);
+  }, [activeTab, user, currentUser, hasRole, hasPermission]);
 
   // Tải trạng thái khuôn mặt khi mở tab Sinh trắc học
   const loadFaceStatus = React.useCallback(async () => {
@@ -264,6 +331,9 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const isCeoOrHr = hasRole(['CEO', 'HR_MANAGER']);
   const isCeo = currentUser?.role === 'CEO' || hasRole('CEO');
   const isHr = currentUser?.role === 'HR_MANAGER' || hasRole('HR_MANAGER');
+  const canReadBankAccount = hasPermission('BANK_ACCOUNT_READ');
+  const canUpdateBankAccount = hasPermission('BANK_ACCOUNT_UPDATE');
+  const canReadSalary = hasPermission('SALARY_READ');
   const isManager = currentUser?.role === 'MANAGER' && !isSelf;
 
   const handleSaveEmployeeBankAccount = async (event: React.FormEvent) => {
@@ -628,7 +698,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               <CreditCard className="w-4 h-4" />
               <span>Lương & Thuế</span>
             </button>
-            {isCeoOrHr && (
+            {(isCeoOrHr || canReadSalary) && (
               <button
                 onClick={() => setActiveTab('admin')}
                 className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${
@@ -979,7 +1049,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           {/* TAB 3: SALARY CONFIG */}
           {activeTab === 'salary' && (
             <div className="space-y-4">
-              {isCeoOrHr && !isSelf && (
+              {canReadBankAccount && !isSelf && (
                 <section className="rounded-2xl border border-line bg-surface-2 p-4" aria-labelledby="employee-bank-title">
                   <div className="flex items-start gap-3">
                     <Landmark className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -991,7 +1061,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                       ) : (
                         <>
                           {bankAccountError && <p role="alert" className="mt-3 text-xs font-semibold text-status-rose">{bankAccountError}</p>}
-                          {isHr ? (
+                          {canUpdateBankAccount ? (
                             <form onSubmit={(event) => void handleSaveEmployeeBankAccount(event)} className="mt-3 grid gap-3 sm:grid-cols-2">
                               <label className="text-xs font-semibold">Ngân hàng
                                 <input value={bankName} onChange={(event) => setBankName(event.target.value)} maxLength={80} placeholder="Ví dụ: Vietcombank" className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
@@ -1245,6 +1315,68 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
           {/* TAB 4: ADMIN */}
           {activeTab === 'admin' && isCeoOrHr && (
             <div className="space-y-6">
+              {isCeo && (
+                <section className="rounded-2xl border border-line bg-surface p-5 space-y-4" aria-labelledby="enterprise-roles-title">
+                  <div>
+                    <h3 id="enterprise-roles-title" className="text-sm font-bold">Quyền chuyên trách theo nhiệm vụ</h3>
+                    <p className="mt-1 text-xs leading-5 text-muted">Cấp riêng nhiệm vụ, giới hạn phạm vi và thời hạn khi cần. Mọi thay đổi đều có lý do và lưu nhật ký.{isSelf ? ' Bạn không thể tự cấp quyền cho tài khoản của mình.' : ''}</p>
+                  </div>
+                  <form onSubmit={(event) => void handleGrantEnterpriseRole(event)} className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <label className="text-xs font-semibold">Nhiệm vụ
+                      <select value={assignmentRole} onChange={(event) => { const nextRole = event.target.value as EnterpriseRole; setAssignmentRole(nextRole); if (nextRole !== 'HR_BUSINESS_PARTNER') setAssignmentScope('COMPANY'); }} className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-sm">
+                        <option value="HR_BUSINESS_PARTNER">Đối tác nhân sự theo phòng ban</option>
+                        <option value="PAYROLL_SPECIALIST">Chuyên viên tính lương</option>
+                        <option value="PAYROLL_APPROVER">Người duyệt bảng lương</option>
+                        <option value="RECRUITER">Chuyên viên tuyển dụng</option>
+                        <option value="AUDITOR">Kiểm toán viên</option>
+                      </select>
+                    </label>
+                    <label className="text-xs font-semibold">Phạm vi
+                      <select value={assignmentScope} onChange={(event) => { setAssignmentScope(event.target.value as 'COMPANY' | 'DEPARTMENT'); setAssignmentDepartments([]); }} className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-sm">
+                        <option value="DEPARTMENT" disabled={assignmentRole !== 'HR_BUSINESS_PARTNER'}>Phòng ban được chọn</option>
+                        <option value="COMPANY">Toàn công ty</option>
+                      </select>
+                    </label>
+                    {assignmentScope === 'DEPARTMENT' && (
+                      <fieldset className="rounded-xl border border-line bg-surface-2 p-3 md:col-span-2">
+                        <legend className="px-1 text-xs font-semibold">Phòng ban được quản lý</legend>
+                        <div className="mt-1 grid max-h-40 grid-cols-1 gap-1 overflow-y-auto sm:grid-cols-2">
+                          {departments.map((department) => <label key={department._id} className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs hover:bg-surface">
+                            <input type="checkbox" checked={assignmentDepartments.includes(department._id)} onChange={(event) => setAssignmentDepartments((current) => event.target.checked ? [...current, department._id] : current.filter((id) => id !== department._id))} className="h-4 w-4 accent-primary" />
+                            <span>{department.name} <span className="text-muted">({department.code})</span></span>
+                          </label>)}
+                        </div>
+                      </fieldset>
+                    )}
+                    <label className="text-xs font-semibold">Lý do cấp quyền
+                      <input required minLength={8} maxLength={300} value={assignmentReason} onChange={(event) => setAssignmentReason(event.target.value)} placeholder="Ví dụ: phụ trách tính lương từ kỳ 01/2027" className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-sm" />
+                    </label>
+                    <label className="text-xs font-semibold">Ngày hết hạn <span className="font-normal text-muted">không bắt buộc</span>
+                      <input type="date" value={assignmentExpiry} onChange={(event) => setAssignmentExpiry(event.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-sm" />
+                    </label>
+                    <button type="submit" disabled={assignmentSaving || isSelf || (assignmentScope === 'DEPARTMENT' && assignmentDepartments.length === 0)} className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50 md:col-span-2">
+                      {assignmentSaving ? 'Đang lưu…' : isSelf ? 'Không thể tự cấp quyền' : 'Cấp quyền chuyên trách'}
+                    </button>
+                  </form>
+                  {assignmentError && <p role="alert" className="text-xs font-semibold text-status-rose">{assignmentError}</p>}
+                  {assignmentSuccess && <p role="status" className="text-xs font-semibold text-status-emerald">{assignmentSuccess}</p>}
+                  <div className="space-y-2 border-t border-line pt-4">
+                    <h4 className="text-xs font-bold">Quyền đã cấp</h4>
+                    {assignmentsLoading ? <p className="text-xs text-muted">Đang tải…</p> : roleAssignments.filter((assignment) => assignment.active && (!assignment.expiresAt || new Date(assignment.expiresAt) > new Date())).length === 0 ? (
+                      <p className="text-xs text-muted">Chưa có quyền chuyên trách đang hiệu lực.</p>
+                    ) : roleAssignments.filter((assignment) => assignment.active && (!assignment.expiresAt || new Date(assignment.expiresAt) > new Date())).map((assignment) => (
+                      <div key={assignment._id} className="flex flex-col gap-2 rounded-xl border border-line bg-surface-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0 text-xs">
+                          <p className="font-bold">{{ HR_BUSINESS_PARTNER: 'Đối tác nhân sự', PAYROLL_SPECIALIST: 'Chuyên viên tính lương', PAYROLL_APPROVER: 'Người duyệt lương', RECRUITER: 'Chuyên viên tuyển dụng', AUDITOR: 'Kiểm toán viên' }[assignment.role]}</p>
+                          <p className="mt-1 text-muted">{assignment.scopeType === 'COMPANY' ? 'Toàn công ty' : `${assignment.departmentIds.length} phòng ban`}{assignment.expiresAt ? ` · Hết hạn ${formatDate(assignment.expiresAt)}` : ' · Không thời hạn'}</p>
+                          <p className="mt-1 text-muted">Lý do: {assignment.reason}</p>
+                        </div>
+                        <button type="button" onClick={() => void handleRevokeEnterpriseRole(assignment._id)} disabled={assignmentSaving} className="min-h-10 rounded-lg border border-status-rose/40 px-3 text-xs font-bold text-status-rose hover:bg-status-rose/10 disabled:opacity-50">Thu hồi quyền</button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
               {/* KHỐI 1: TỜ TRÌNH / ĐỀ XUẤT ĐANG CHỜ DUYỆT (NẾU CÓ) */}
               {user.roleProposal?.status === 'PENDING' && (
                 <div className="p-5 bg-amber-950/20 border border-amber-500/40 rounded-2xl space-y-4 shadow-sm relative overflow-hidden">

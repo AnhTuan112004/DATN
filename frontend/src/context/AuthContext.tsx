@@ -3,7 +3,7 @@
  * @author nat
  */
 import React, { useContext, useState, useEffect, useCallback } from 'react';
-import { User, Role } from '../types/auth';
+import { User, Role, Permission } from '../types/auth';
 import { authApi, setAccessToken, getAccessToken } from '../api/client';
 
 import { AuthContext, type AuthContextType } from './authState';
@@ -88,6 +88,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [user]
   );
 
+  const hasPermission = useCallback(
+    (permission: Permission): boolean => Boolean(user?.permissions?.includes(permission)),
+    [user]
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -99,6 +104,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logout,
         refreshUser,
         hasRole,
+        hasPermission,
       }}
     >
       {children}

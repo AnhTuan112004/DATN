@@ -4,7 +4,7 @@
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
-import { authorize, requireRoles, RESOURCES, ACTIONS } from '../middleware/rbac.js';
+import { authorize, requireRoles, requirePermission, resolveTargetUserScope, PERMISSIONS, RESOURCES, ACTIONS } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
 import { User } from '../models/User.js';
 import {
@@ -37,6 +37,11 @@ import {
   enrollFaceHandler,
   revokeFaceConsentHandler,
 } from '../controllers/faceEnrollmentController.js';
+import {
+  grantRoleAssignmentHandler,
+  listRoleAssignmentsHandler,
+  revokeRoleAssignmentHandler,
+} from '../controllers/roleAssignmentController.js';
 
 const router = express.Router();
 
@@ -53,8 +58,12 @@ router.put('/me/workspace-preferences', updateMyWorkspacePreferences);
 router.get('/me/celebration-preferences', getMyCelebrationPreferences);
 // [nat] API PUT /me/celebration-preferences
 router.put('/me/celebration-preferences', updateMyCelebrationPreferences);
-router.get('/:id/bank-account', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getEmployeeBankAccountHandler);
-router.put('/:id/bank-account', requireRoles(ROLES.HR_MANAGER), updateEmployeeBankAccountHandler);
+router.get('/:id/bank-account', requirePermission(PERMISSIONS.BANK_ACCOUNT_READ, resolveTargetUserScope), getEmployeeBankAccountHandler);
+router.put('/:id/bank-account', requirePermission(PERMISSIONS.BANK_ACCOUNT_UPDATE, resolveTargetUserScope), updateEmployeeBankAccountHandler);
+// Quản trị quyền chuyên biệt theo phạm vi. Chỉ CEO có thể cấp/thu hồi để tránh tự nâng quyền.
+router.get('/:id/role-assignments', requireRoles(ROLES.CEO), listRoleAssignmentsHandler);
+router.post('/:id/role-assignments', requireRoles(ROLES.CEO), grantRoleAssignmentHandler);
+router.delete('/:id/role-assignments/:assignmentId', requireRoles(ROLES.CEO), revokeRoleAssignmentHandler);
 
 // Chi tiết nhân sự theo ID
 router.get(
@@ -66,6 +75,7 @@ router.get(
       companyId: req.user.companyId,
       managerId: target?.managerId?.toString(),
       departmentId: target?.departmentId?.toString(),
+      targetDepartmentId: target?.departmentId?.toString(),
     };
   }),
   getUserById
@@ -77,22 +87,30 @@ router.post('/', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createUser);
 // Cập nhật thông tin nhân viên
 router.patch(
   '/:id',
-  authorize(RESOURCES.USER, ACTIONS.UPDATE, (req) => ({
-    targetUserId: req.params.id,
-    companyId: req.user.companyId,
-    isSelfBasicUpdate: (req.user.userId || req.user.id).toString() === req.params.id,
-  })),
+  authorize(RESOURCES.USER, ACTIONS.UPDATE, async (req) => {
+    const target = await User.findOne({ _id: req.params.id, companyId: req.user.companyId }).select('_id departmentId').lean();
+    return {
+      targetUserId: req.params.id,
+      companyId: req.user.companyId,
+      departmentId: target?.departmentId?.toString(),
+      isSelfBasicUpdate: (req.user.userId || req.user.id).toString() === req.params.id,
+    };
+  }),
   updateUser
 );
 
 // Upload ảnh đại diện Cloudinary (tối đa 2MB, định dạng an toàn JPG/PNG/WEBP)
 router.post(
   '/:id/avatar',
-  authorize(RESOURCES.USER, ACTIONS.UPDATE, (req) => ({
-    targetUserId: req.params.id,
-    companyId: req.user.companyId,
-    isSelfBasicUpdate: (req.user.userId || req.user.id).toString() === req.params.id,
-  })),
+  authorize(RESOURCES.USER, ACTIONS.UPDATE, async (req) => {
+    const target = await User.findOne({ _id: req.params.id, companyId: req.user.companyId }).select('_id departmentId').lean();
+    return {
+      targetUserId: req.params.id,
+      companyId: req.user.companyId,
+      departmentId: target?.departmentId?.toString(),
+      isSelfBasicUpdate: (req.user.userId || req.user.id).toString() === req.params.id,
+    };
+  }),
   uploadAvatarMiddleware,
   uploadAvatar
 );
@@ -115,10 +133,10 @@ router.post('/:id/propose-transfer', requireRoles(ROLES.HR_MANAGER, ROLES.CEO), 
 // Xem cấu hình lương - Endpoint quản trị riêng (Manager cấm xem, tự xem được, CEO/HR xem có ghi AuditLog)
 router.get(
   '/:id/salary',
-  authorize(RESOURCES.SALARY, ACTIONS.READ, (req) => ({
-    targetUserId: req.params.id,
-    companyId: req.user.companyId,
-  })),
+  authorize(RESOURCES.SALARY, ACTIONS.READ, async (req) => {
+    const target = await User.findOne({ _id: req.params.id, companyId: req.user.companyId }).select('_id departmentId').lean();
+    return { targetUserId: req.params.id, companyId: req.user.companyId, targetDepartmentId: target?.departmentId?.toString() };
+  }),
   getUserSalary
 );
 

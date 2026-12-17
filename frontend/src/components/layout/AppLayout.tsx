@@ -41,7 +41,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePWAInstall } from '../../context/PWAInstallContext';
-import { Role } from '../../types/auth';
+import { Permission, Role } from '../../types/auth';
 import { UserItem } from '../../types/user';
 import { usersApi } from '../../api/users';
 import { UserDetailModal } from '../users/UserDetailModal';
@@ -59,6 +59,7 @@ interface NavItem {
   path: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   roles?: Role[];
+  permissions?: Permission[];
 }
 
 interface NavGroup {
@@ -76,10 +77,10 @@ const navGroups: NavGroup[] = [
   {
     label: 'NHÂN SỰ & TỔ CHỨC',
     items: [
-      { name: 'Hồ sơ nhân sự', path: '/users', icon: Users, roles: ['CEO', 'HR_MANAGER', 'MANAGER'] },
+      { name: 'Hồ sơ nhân sự', path: '/users', icon: Users, roles: ['CEO', 'HR_MANAGER', 'MANAGER'], permissions: ['USER_READ_SCOPED'] },
       { name: 'Phòng ban', path: '/departments', icon: Building2 },
-      { name: 'Tuyển dụng AI', path: '/recruitment', icon: BriefcaseBusiness, roles: ['CEO', 'HR_MANAGER'] },
-      { name: 'Nội dung Web & Tin tức', path: '/recruitment-cms', icon: Newspaper, roles: ['CEO', 'HR_MANAGER'] },
+      { name: 'Tuyển dụng AI', path: '/recruitment', icon: BriefcaseBusiness, roles: ['CEO', 'HR_MANAGER'], permissions: ['RECRUITMENT_READ'] },
+      { name: 'Nội dung Web & Tin tức', path: '/recruitment-cms', icon: Newspaper, roles: ['CEO', 'HR_MANAGER'], permissions: ['RECRUITMENT_MANAGE'] },
       { name: 'Nội dung Cổng nhân viên', path: '/employee-hub-cms', icon: CalendarDays, roles: ['CEO', 'HR_MANAGER'] },
     ],
   },
@@ -105,7 +106,7 @@ const navGroups: NavGroup[] = [
     items: [
       { name: 'Cấu hình Tham số', path: '/settings', icon: SlidersHorizontal, roles: ['CEO', 'HR_MANAGER'] },
       { name: 'Kho Tri thức AI (RAG)', path: '/rag-knowledge', icon: BookOpen, roles: ['CEO', 'HR_MANAGER'] },
-      { name: 'Nhật ký Kiểm toán', path: '/audit-logs', icon: ShieldCheck, roles: ['CEO'] },
+      { name: 'Nhật ký Kiểm toán', path: '/audit-logs', icon: ShieldCheck, roles: ['CEO'], permissions: ['AUDIT_READ'] },
     ],
   },
 ];
@@ -154,7 +155,7 @@ export const AppLayout: React.FC = () => {
   const swipe = useRef<{x:number; y:number} | null>(null);
   const [compact, setCompact] = useState(() => localStorage.getItem('pi-compact') === '1');
   const [securityOpen, setSecurityOpen] = useState(false);
-  const { user, refreshUser, logout, hasRole } = useAuth();
+  const { user, refreshUser, logout, hasRole, hasPermission } = useAuth();
   const { isInstalled } = usePWAInstall();
   const navigate = useNavigate();
   const location = useLocation();
@@ -210,7 +211,7 @@ export const AppLayout: React.FC = () => {
   const filteredGroups = navGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !item.roles || hasRole(item.roles)),
+      items: group.items.filter((item) => (!item.roles || hasRole(item.roles)) || item.permissions?.some(hasPermission)),
     }))
     .filter((group) => group.items.length > 0);
 
@@ -236,7 +237,7 @@ export const AppLayout: React.FC = () => {
     requestAnimationFrame(() => mobileMoreTriggerRef.current?.focus());
   };
 
-  const isPersonalPayrollOnly = user?.role === 'EMPLOYEE' || user?.role === 'MANAGER';
+  const isPersonalPayrollOnly = !hasPermission('PAYROLL_READ');
   const roleMeta = user?.role ? ROLE_META[user.role] : ROLE_META.EMPLOYEE;
   const currentTitle =
     location.pathname === '/payrolls' && isPersonalPayrollOnly

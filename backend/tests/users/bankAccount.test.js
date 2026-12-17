@@ -125,7 +125,7 @@ describe('Thông tin tài khoản nhận lương theo quyền', () => {
       await tenantStore.run({ companyId: company._id }, async () => {
         await updateEmployeeBankAccount(ceo._id, company._id, {
           bankName: 'Techcombank', accountHolderName: 'CEO Bank Test', accountNumber: '998877665544',
-        }, ceo);
+        }, hr);
         const decrypted = await getEmployeeBankAccount(ceo._id, company._id, hr);
         expect(decrypted.accountNumber).toBe('998877665544');
       });

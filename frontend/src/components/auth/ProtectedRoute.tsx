@@ -5,16 +5,17 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Role } from '../../types/auth';
+import { Role, Permission } from '../../types/auth';
 
 interface ProtectedRouteProps {
   children?: React.ReactNode;
   allowedRoles?: Role[];
+  allowedPermissions?: Permission[];
 }
 
 // [nat] Component giao diện ProtectedRoute (Protected Route)
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
-  const { isAuthenticated, isLoading, user } = useAuth();
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles, allowedPermissions }) => {
+  const { isAuthenticated, isLoading, user, hasPermission } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -36,7 +37,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+  const hasAllowedRole = Boolean(allowedRoles && user && allowedRoles.includes(user.role));
+  const hasAllowedPermission = Boolean(allowedPermissions?.some(hasPermission));
+  if ((allowedRoles || allowedPermissions) && !hasAllowedRole && !hasAllowedPermission) {
     return <Navigate to="/unauthorized" replace />;
   }
 

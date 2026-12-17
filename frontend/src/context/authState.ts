@@ -3,7 +3,7 @@
  * @author nat
  */
 import { createContext } from 'react';
-import type { User, Role } from '../types/auth';
+import type { User, Role, Permission } from '../types/auth';
 
 export interface AuthContextType {
   user: User | null;
@@ -14,6 +14,7 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   hasRole: (roles: Role | Role[]) => boolean;
+  hasPermission: (permission: Permission) => boolean;
 }
 
 // Tách ngữ cảnh xác thực độc lập để tránh mất trạng thái khi Vite tải nóng (HMR).

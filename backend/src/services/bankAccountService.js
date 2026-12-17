@@ -4,6 +4,12 @@ import { User } from '../models/User.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { AUDIT_ACTIONS } from '../config/constants.js';
 
+const hasPermission = (actor, permission) =>
+  [actor?.role, ...(actor?.roleAssignments || []).filter((grant) => grant.active !== false && (!grant.expiresAt || new Date(grant.expiresAt).getTime() > Date.now())).map((grant) => grant.role)]
+    .some((role) => permission === 'BANK_ACCOUNT_READ'
+      ? ['CEO', 'HR_MANAGER', 'PAYROLL_SPECIALIST'].includes(role)
+      : ['HR_MANAGER', 'PAYROLL_SPECIALIST'].includes(role));
+
 const bankAccountInput = z.object({
   bankName: z.string().trim().min(2).max(80),
   accountHolderName: z.string().trim().min(2).max(120),
@@ -67,6 +73,7 @@ function toResponse(user) {
 }
 
 export async function updateEmployeeBankAccount(userId, companyId, input, actor, requestInfo = {}) {
+  if (!hasPermission(actor, 'BANK_ACCOUNT_UPDATE')) throw Object.assign(new Error('Bạn không có quyền cập nhật tài khoản nhận lương.'), { statusCode: 403 });
   const parsed = bankAccountInput.parse(input);
   const user = await loadBankAccount(userId, companyId);
   const last4 = parsed.accountNumber.slice(-4);
@@ -91,6 +98,7 @@ export async function updateEmployeeBankAccount(userId, companyId, input, actor,
 }
 
 export async function getEmployeeBankAccount(userId, companyId, actor, requestInfo = {}) {
+  if (!hasPermission(actor, 'BANK_ACCOUNT_READ')) throw Object.assign(new Error('Bạn không có quyền xem tài khoản nhận lương.'), { statusCode: 403 });
   const user = await loadBankAccount(userId, companyId);
   const data = toResponse(user);
   if (data.exists) {

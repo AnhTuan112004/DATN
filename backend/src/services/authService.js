@@ -16,6 +16,7 @@ import { AUDIT_ACTIONS } from '../config/constants.js';
 import { config } from '../config/env.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 import { EmailService } from './emailService.js';
+import { getPermissionsForUser } from '../middleware/rbac.js';
 
 // Grace Window chống logout oan đa tab (20 giây)
 const REFRESH_GRACE_WINDOW_MS = 20 * 1000;
@@ -47,7 +48,7 @@ export const generateAccessToken = (user, sessionId) => {
 export const login = async ({ email, password, factorCode, deviceId = 'web', userAgent = null, ip = null }) => {
   // 1. Tra cứu user (bỏ qua tenant filter ban đầu để định danh tenant)
   const user = await User.findOne({ email })
-    .select('+passwordHash +refreshTokens +factor')
+    .select('+passwordHash +refreshTokens +factor +roleAssignments')
     .setOptions({ skipTenant: true });
 
   if (!user) {
@@ -144,6 +145,7 @@ export async function issueSession(user, { deviceId, userAgent, ip }) {
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      permissions: getPermissionsForUser(user),
       companyId: user.companyId,
       departmentId: user.departmentId,
       avatarUrl: user.avatarUrl,
@@ -319,6 +321,7 @@ export const logout = async ({ userId, refreshToken, ip = null, userAgent = null
 export const getMe = async (userId, companyId) => {
   return await tenantStore.run({ companyId }, async () => {
     const user = await User.findById(userId)
+      .select('+roleAssignments')
       .populate('departmentId', 'name code')
       .populate('managerId', 'fullName employeeCode');
 

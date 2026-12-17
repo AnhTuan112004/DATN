@@ -10,6 +10,7 @@ import { User } from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
+import { getPermissionsForUser } from './rbac.js';
 
 /**
  * Middleware xác thực bắt buộc bằng JWT (Access Token)
@@ -37,22 +38,28 @@ export const authenticate = (req, res, next) => {
 
     // Xác minh chữ ký JWT và trích xuất thông tin định danh nhân sự
     const decoded = jwt.verify(token, config.jwt.accessSecret);
-    req.user = {
-      sessionId: decoded.sessionId,
-      id: decoded.userId,
-      userId: decoded.userId,
-      companyId: decoded.companyId,
-      role: decoded.role,
-      employeeCode: decoded.employeeCode,
-      departmentId: decoded.departmentId || null,
-    };
-
+    // Access token đời trước không có sessionId. Cho phép chúng hết hạn tự nhiên để tránh ngắt phiên đang chạy;
+    // token mới luôn có sessionId và được đối chiếu user/phiên/grants trực tiếp trong DB.
+    if (!decoded.sessionId) {
+      return tenantStore.run({ companyId: decoded.companyId }, () => {
+        req.user = {
+          id: decoded.userId,
+          userId: decoded.userId,
+          companyId: decoded.companyId,
+          role: decoded.role,
+          employeeCode: decoded.employeeCode,
+          departmentId: decoded.departmentId || null,
+          managerId: decoded.managerId || null,
+          roleAssignments: [],
+        };
+        req.user.permissions = getPermissionsForUser(req.user);
+        next();
+      });
+    }
     // Tự động kích hoạt ngữ cảnh công ty (Multi-tenant Fail-Closed) cho mọi truy vấn DB phía sau
     return tenantStore.run({ companyId: decoded.companyId }, async () => {
       try {
-        if (decoded.sessionId && !await User.exists({
-          _id: decoded.userId,
-          isActive: true,
+        const sessionFilter = decoded.sessionId ? {
           refreshTokens: mongoose.trusted({
             $elemMatch: {
               family: decoded.sessionId,
@@ -60,7 +67,25 @@ export const authenticate = (req, res, next) => {
               expiresAt: { $gt: new Date() },
             },
           }),
-        })) return res.status(401).json({ success: false, error: 'Phiên đã kết thúc.' });
+        } : {};
+        const currentUser = await User.findOne({
+          _id: decoded.userId,
+          isActive: true,
+          ...sessionFilter,
+        }).select('+roleAssignments companyId role employeeCode departmentId managerId');
+        if (!currentUser) return res.status(401).json({ success: false, error: 'Phiên đã kết thúc.' });
+        req.user = {
+          sessionId: decoded.sessionId,
+          id: currentUser._id.toString(),
+          userId: currentUser._id.toString(),
+          companyId: currentUser.companyId.toString(),
+          role: currentUser.role,
+          employeeCode: currentUser.employeeCode,
+          departmentId: currentUser.departmentId?.toString() || null,
+          managerId: currentUser.managerId?.toString() || null,
+          roleAssignments: currentUser.roleAssignments || [],
+        };
+        req.user.permissions = getPermissionsForUser(req.user);
         next();
       } catch (error) { next(error); }
     });

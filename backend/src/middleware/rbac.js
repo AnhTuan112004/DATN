@@ -2,8 +2,115 @@
  * [Bảo mật & Multi-tenant] Kiểm soát phân quyền theo vai trò (CEO, HR_MANAGER, MANAGER, EMPLOYEE) và hàm canAccess() chống lỗ hổng IDOR.
  * @author nat
  */
-import { ROLES, AUDIT_ACTIONS } from '../config/constants.js';
+import { ENTERPRISE_ROLES, ROLES, AUDIT_ACTIONS } from '../config/constants.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { User } from '../models/User.js';
+
+export const PERMISSIONS = Object.freeze({
+  USER_READ_SCOPED: 'USER_READ_SCOPED',
+  USER_UPDATE_SCOPED: 'USER_UPDATE_SCOPED',
+  SALARY_READ: 'SALARY_READ',
+  PAYROLL_READ: 'PAYROLL_READ',
+  PAYROLL_PREPARE: 'PAYROLL_PREPARE',
+  PAYROLL_APPROVE: 'PAYROLL_APPROVE',
+  PAYROLL_UNLOCK: 'PAYROLL_UNLOCK',
+  BANK_ACCOUNT_READ: 'BANK_ACCOUNT_READ',
+  BANK_ACCOUNT_UPDATE: 'BANK_ACCOUNT_UPDATE',
+  RECRUITMENT_READ: 'RECRUITMENT_READ',
+  RECRUITMENT_MANAGE: 'RECRUITMENT_MANAGE',
+  AUDIT_READ: 'AUDIT_READ',
+  ATTENDANCE_READ_SCOPED: 'ATTENDANCE_READ_SCOPED',
+  LEAVE_REVIEW: 'LEAVE_REVIEW',
+});
+
+const LEGACY_PERMISSIONS = Object.freeze({
+  CEO: Object.values(PERMISSIONS).filter((permission) => permission !== PERMISSIONS.PAYROLL_PREPARE),
+  HR_MANAGER: [
+    PERMISSIONS.USER_READ_SCOPED, PERMISSIONS.USER_UPDATE_SCOPED,
+    PERMISSIONS.SALARY_READ, PERMISSIONS.PAYROLL_READ, PERMISSIONS.PAYROLL_PREPARE,
+    PERMISSIONS.BANK_ACCOUNT_READ, PERMISSIONS.BANK_ACCOUNT_UPDATE,
+    PERMISSIONS.RECRUITMENT_READ, PERMISSIONS.RECRUITMENT_MANAGE,
+    PERMISSIONS.ATTENDANCE_READ_SCOPED, PERMISSIONS.LEAVE_REVIEW,
+  ],
+  MANAGER: [PERMISSIONS.USER_READ_SCOPED, PERMISSIONS.ATTENDANCE_READ_SCOPED],
+  EMPLOYEE: [],
+});
+
+const ENTERPRISE_ROLE_PERMISSIONS = Object.freeze({
+  [ENTERPRISE_ROLES.HR_BUSINESS_PARTNER]: [
+    PERMISSIONS.USER_READ_SCOPED, PERMISSIONS.USER_UPDATE_SCOPED,
+    PERMISSIONS.ATTENDANCE_READ_SCOPED, PERMISSIONS.LEAVE_REVIEW,
+  ],
+  [ENTERPRISE_ROLES.PAYROLL_SPECIALIST]: [
+    PERMISSIONS.SALARY_READ, PERMISSIONS.PAYROLL_READ, PERMISSIONS.PAYROLL_PREPARE,
+    PERMISSIONS.BANK_ACCOUNT_READ, PERMISSIONS.BANK_ACCOUNT_UPDATE,
+  ],
+  [ENTERPRISE_ROLES.PAYROLL_APPROVER]: [
+    PERMISSIONS.PAYROLL_READ, PERMISSIONS.PAYROLL_APPROVE,
+  ],
+  [ENTERPRISE_ROLES.RECRUITER]: [PERMISSIONS.RECRUITMENT_READ, PERMISSIONS.RECRUITMENT_MANAGE],
+  [ENTERPRISE_ROLES.AUDITOR]: [PERMISSIONS.PAYROLL_READ, PERMISSIONS.AUDIT_READ],
+});
+
+const assignmentIsActive = (assignment) => assignment?.active !== false &&
+  (!assignment?.expiresAt || new Date(assignment.expiresAt).getTime() > Date.now());
+
+function assignmentCovers(assignment, context = {}) {
+  if (context.companyWide) return assignment.scopeType === 'COMPANY';
+  if (context.targetDepartmentId) {
+    if (assignment.scopeType === 'COMPANY') return true;
+    return (assignment.departmentIds || []).some((id) => id.toString() === context.targetDepartmentId.toString());
+  }
+  return assignment.scopeType === 'COMPANY';
+}
+
+export function hasPermission(user, permission, context = {}) {
+  if (!user?.role || !permission) return false;
+  if (context.companyId && user.companyId && context.companyId.toString() !== user.companyId.toString()) return false;
+  // Tài khoản ngân hàng chỉ do HR/Payroll cập nhật theo quy trình PeopleInsight.
+  if (user.role === ROLES.CEO && permission === PERMISSIONS.BANK_ACCOUNT_UPDATE) return false;
+  if ((LEGACY_PERMISSIONS[user.role] || []).includes(permission)) return true;
+
+  return (user.roleAssignments || []).some((assignment) =>
+    assignmentIsActive(assignment) &&
+    (ENTERPRISE_ROLE_PERMISSIONS[assignment.role] || []).includes(permission) &&
+    assignmentCovers(assignment, context)
+  );
+}
+
+export function getPermissionsForUser(user) {
+  const permissions = new Set(LEGACY_PERMISSIONS[user?.role] || []);
+  if (user?.role === ROLES.CEO) permissions.delete(PERMISSIONS.BANK_ACCOUNT_UPDATE);
+  for (const assignment of user?.roleAssignments || []) {
+    if (!assignmentIsActive(assignment)) continue;
+    for (const permission of ENTERPRISE_ROLE_PERMISSIONS[assignment.role] || []) permissions.add(permission);
+  }
+  return [...permissions];
+}
+
+/** Permission middleware for specialized roles. Context is explicit and scope checks fail closed. */
+export const requirePermission = (permission, getContext = () => ({ companyWide: true })) => async (req, res, next) => {
+  try {
+    if (!req.user) return res.status(401).json({ success: false, error: 'Unauthorized: User context missing' });
+    const context = await getContext(req);
+    if (!context || (context.companyId && context.companyId.toString() !== req.user.companyId?.toString())) {
+      return res.status(403).json({ success: false, error: 'Forbidden: Phạm vi dữ liệu không hợp lệ' });
+    }
+    if (!hasPermission(req.user, permission, { ...context, companyId: req.user.companyId })) {
+      return res.status(403).json({ success: false, error: `Forbidden: Thiếu quyền ${permission} hoặc phạm vi không bao gồm dữ liệu này` });
+    }
+    req.permissionContext = context;
+    next();
+  } catch (error) { next(error); }
+};
+
+export const resolveTargetUserScope = async (req) => {
+  const targetId = req.params.id || req.params.userId || req.params.targetUserId;
+  if (!targetId) return null;
+  const target = await User.findOne({ _id: targetId, companyId: req.user.companyId }).select('_id departmentId').lean();
+  if (!target) return null;
+  return { targetUserId: target._id.toString(), targetDepartmentId: target.departmentId?.toString(), companyId: req.user.companyId };
+};
 
 export const RESOURCES = {
   USER: 'USER',
@@ -64,6 +171,7 @@ export const canAccess = (user, resource, action, context = {}) => {
       if (role === ROLES.CEO || role === ROLES.HR_MANAGER) {
         return true;
       }
+      if (hasPermission(user, PERMISSIONS.SALARY_READ, { targetDepartmentId: context.targetDepartmentId, companyId: context.companyId })) return true;
       return false;
     }
 
@@ -82,6 +190,7 @@ export const canAccess = (user, resource, action, context = {}) => {
     if (action === ACTIONS.READ) {
       if (role === ROLES.CEO || role === ROLES.HR_MANAGER) return true;
       if (targetUserId === currentUserId) return true;
+      if (hasPermission(user, PERMISSIONS.USER_READ_SCOPED, { targetDepartmentId: context.departmentId, companyId: context.companyId })) return true;
       if (role === ROLES.MANAGER) {
         // Manager được xem hồ sơ nhân viên cấp dưới trực tiếp
         if (context.isDirectReport || (context.managerId && context.managerId.toString() === currentUserId)) {
@@ -100,6 +209,7 @@ export const canAccess = (user, resource, action, context = {}) => {
     if (action === ACTIONS.UPDATE) {
       // Cập nhật thông tin cơ bản của chính mình
       if (targetUserId === currentUserId && context.isSelfBasicUpdate) return true;
+      if (hasPermission(user, PERMISSIONS.USER_UPDATE_SCOPED, { targetDepartmentId: context.departmentId, companyId: context.companyId })) return true;
       // HR và CEO quản lý hồ sơ nhân viên
       return role === ROLES.HR_MANAGER || role === ROLES.CEO;
     }
@@ -153,6 +263,7 @@ export const canAccess = (user, resource, action, context = {}) => {
     if (action === ACTIONS.READ) {
       if (role === ROLES.CEO || role === ROLES.HR_MANAGER) return true;
       if (targetUserId === currentUserId) return true;
+      if (hasPermission(user, PERMISSIONS.ATTENDANCE_READ_SCOPED, { targetDepartmentId: context.departmentId, companyId: context.companyId })) return true;
       if (role === ROLES.MANAGER) {
         return context.isDirectReport || (context.managerId && context.managerId.toString() === currentUserId);
       }

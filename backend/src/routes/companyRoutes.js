@@ -4,7 +4,7 @@
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
-import { requireRoles } from '../middleware/rbac.js';
+import { requirePermission, requireRoles, PERMISSIONS } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
 import { anonymousFeedbackLimiter } from '../middleware/rateLimiter.js';
 import { careerAssetUpload } from '../middleware/careerAssetUpload.js';
@@ -74,7 +74,7 @@ router.get('/employee-hub/content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), g
 router.put('/employee-hub/content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateEmployeeHubContent);
 
 // Nhật ký kiểm toán hệ thống (Chỉ Tổng Giám Đốc - CEO)
-router.get('/audit-logs', requireRoles(ROLES.CEO), getAuditLogs);
+router.get('/audit-logs', requirePermission(PERMISSIONS.AUDIT_READ, () => ({ companyWide: true })), getAuditLogs);
 
 // Xem danh sách địa điểm (Tất cả nhân viên để phục vụ chấm công GPS Geofencing)
 router.get('/locations', getLocations);

@@ -33,7 +33,7 @@ import {
   deleteJobPosting,
 } from '../controllers/recruitmentController.js';
 import { authenticate } from '../middleware/auth.js';
-import { requireRoles } from '../middleware/rbac.js';
+import { requirePermission, requireRoles, PERMISSIONS } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
 import { cvUpload } from '../middleware/cvUpload.js';
 import { candidatePortalAuth } from '../middleware/candidatePortalAuth.js';
@@ -145,32 +145,32 @@ router.get('/presentation', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), async (re
 });
 
 // Lấy danh sách tin tuyển dụng nội bộ
-router.get('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getJobPostings);
+router.get('/jobs', requirePermission(PERMISSIONS.RECRUITMENT_READ, () => ({ companyWide: true })), getJobPostings);
 // [nat] API GET /jobs/:id/interview-suggestions
-router.get('/jobs/:id/interview-suggestions', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getInterviewSuggestions);
+router.get('/jobs/:id/interview-suggestions', requirePermission(PERMISSIONS.RECRUITMENT_READ, () => ({ companyWide: true })), getInterviewSuggestions);
 // [nat] API GET /jobs/:jobId/candidates/:candidateId/cv-highlights
-router.get('/jobs/:jobId/candidates/:candidateId/cv-highlights', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCandidateCvHighlights);
+router.get('/jobs/:jobId/candidates/:candidateId/cv-highlights', requirePermission(PERMISSIONS.RECRUITMENT_READ, () => ({ companyWide: true })), getCandidateCvHighlights);
 // [nat] API GET /jobs/:jobId/candidates/:candidateId/cv
-router.get('/jobs/:jobId/candidates/:candidateId/cv', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), downloadCandidateCv);
+router.get('/jobs/:jobId/candidates/:candidateId/cv', requirePermission(PERMISSIONS.RECRUITMENT_READ, () => ({ companyWide: true })), downloadCandidateCv);
 
 // Tạo tin tuyển dụng (CEO, HR_MANAGER)
-router.post('/jobs', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), createJobPosting);
+router.post('/jobs', requirePermission(PERMISSIONS.RECRUITMENT_MANAGE, () => ({ companyWide: true })), createJobPosting);
 // [nat] API PATCH /jobs/:id/work-details
-router.patch('/jobs/:id/work-details', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateWorkDetails);
+router.patch('/jobs/:id/work-details', requirePermission(PERMISSIONS.RECRUITMENT_MANAGE, () => ({ companyWide: true })), updateWorkDetails);
 
 // Nộp hồ sơ ứng tuyển nội bộ
 router.post('/jobs/:id/apply', applyJob);
 
 // Đổi trạng thái ứng viên & Lên lịch gửi email phỏng vấn (CEO, HR_MANAGER)
-router.patch('/jobs/:id/candidates/:candidateId/status', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateCandidateStatus);
+router.patch('/jobs/:id/candidates/:candidateId/status', requirePermission(PERMISSIONS.RECRUITMENT_MANAGE, () => ({ companyWide: true })), updateCandidateStatus);
 
 // Xóa ứng viên (CEO, HR_MANAGER)
-router.delete('/jobs/:id/candidates/:candidateId', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), deleteCandidate);
+router.delete('/jobs/:id/candidates/:candidateId', requirePermission(PERMISSIONS.RECRUITMENT_MANAGE, () => ({ companyWide: true })), deleteCandidate);
 
 // Đổi trạng thái tin tuyển dụng (Đóng / Mở lại tuyển dụng) (CEO, HR_MANAGER)
-router.patch('/jobs/:id/status', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), toggleJobStatus);
+router.patch('/jobs/:id/status', requirePermission(PERMISSIONS.RECRUITMENT_MANAGE, () => ({ companyWide: true })), toggleJobStatus);
 
 // Gỡ bỏ / Xóa tin tuyển dụng hoàn toàn (CEO, HR_MANAGER)
-router.delete('/jobs/:id', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), deleteJobPosting);
+router.delete('/jobs/:id', requirePermission(PERMISSIONS.RECRUITMENT_MANAGE, () => ({ companyWide: true })), deleteJobPosting);
 
 export default router;

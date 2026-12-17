@@ -10,6 +10,7 @@ import {
   resetPasswordSchema,
 } from '../validations/authValidation.js';
 import * as authService from '../services/authService.js';
+import { getPermissionsForUser } from '../middleware/rbac.js';
 import { config } from '../config/env.js';
 
 export const REFRESH_COOKIE_NAME = 'refreshToken';
@@ -161,9 +162,12 @@ export const logout = async (req, res, next) => {
 export const getMe = async (req, res, next) => {
   try {
     const user = await authService.getMe(req.user.id, req.user.companyId);
+    const data = user.toObject ? user.toObject() : { ...user };
+    delete data.roleAssignments;
+    data.permissions = getPermissionsForUser(req.user);
     res.status(200).json({
       success: true,
-      data: user,
+      data,
     });
   } catch (error) {
     next(error);
