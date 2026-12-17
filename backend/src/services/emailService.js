@@ -14,11 +14,11 @@ let transporter = null;
 const getTransporter = () => {
   if (transporter) return transporter;
 
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
-  const port = parseInt(process.env.SMTP_PORT || '465', 10);
+  const host = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+  const port = Number.parseInt(process.env.SMTP_PORT || '465', 10);
   const secure = port === 465;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
 
   if (user && pass) {
     transporter = nodemailer.createTransport({
@@ -29,55 +29,77 @@ const getTransporter = () => {
       greetingTimeout: 10000,
       socketTimeout: 20000,
       auth: { user, pass },
-      tls: {
-        rejectUnauthorized: false,
-      },
     });
-    console.log(`[EmailService] Khởi tạo SMTP Transporter thành công cho tài khoản: ${user}`);
+    console.info(`[EmailService] SMTP transport initialized (${host}:${port}).`);
   }
   return transporter;
 };
 
 const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleInsight AI' }) => {
   if (process.env.NODE_ENV === 'test') {
-    return { success: true, sentRealEmail: false, messageId: null, sentTo: to, subject, sentAt: new Date() };
+    return { success: false, sentRealEmail: false, reason: 'TEST_MODE', messageId: null, sentAt: new Date() };
   }
 
   const client = getTransporter();
-  let sentRealEmail = false;
-  let messageId = null;
-
-  if (client && process.env.SMTP_USER && to) {
-    try {
-      const fromAddress = process.env.SMTP_FROM || `"${companyName}" <${process.env.SMTP_USER}>`;
-      const info = await client.sendMail({
-        from: fromAddress,
-        to,
-        subject,
-        text,
-        html,
-      });
-      sentRealEmail = true;
-      messageId = info.messageId;
-      console.log(`\x1b[32m[EmailService] Đã gửi EMAIL THẬT qua SMTP tới: ${to} (MessageId: ${messageId})\x1b[0m`);
-    } catch (sendError) {
-      console.error(`\x1b[31m[EmailService] Lỗi khi gửi SMTP tới ${to}:\x1b[0m`, sendError.message);
-    }
-  } else {
-    console.log('\x1b[33m%s\x1b[0m', `ℹ️ [EmailService] Ghi log thông báo tới ${to} (Chủ đề: ${subject}):`);
-    console.log('\x1b[36m%s\x1b[0m', text);
+  if (!client || !process.env.SMTP_USER?.trim() || !process.env.SMTP_PASS?.trim() || !to) {
+    console.error('[EmailService] Email not sent: SMTP configuration or recipient is missing.');
+    return { success: false, sentRealEmail: false, reason: 'SMTP_UNAVAILABLE', messageId: null, sentAt: new Date() };
   }
 
-  return { success: true, sentRealEmail, messageId, sentTo: to, subject, sentAt: new Date() };
+  try {
+    const fromAddress = process.env.SMTP_FROM?.trim() || `"${companyName}" <${process.env.SMTP_USER.trim()}>`;
+    const info = await client.sendMail({ from: fromAddress, to, subject, text, html });
+    const sentRealEmail = Array.isArray(info.accepted) && info.accepted.length > 0;
+    if (!sentRealEmail) {
+      console.error('[EmailService] SMTP rejected the message recipient.', { responseCode: info.responseCode || null });
+      return { success: false, sentRealEmail: false, reason: 'RECIPIENT_REJECTED', messageId: null, sentAt: new Date() };
+    }
+    console.info('[EmailService] SMTP accepted an email message.', { messageId: info.messageId || null });
+    return { success: true, sentRealEmail: true, messageId: info.messageId || null, sentAt: new Date() };
+  } catch (sendError) {
+    const reason = typeof sendError?.code === 'string' ? sendError.code : 'SMTP_SEND_FAILED';
+    console.error('[EmailService] SMTP send failed.', {
+      reason,
+      responseCode: Number.isInteger(sendError?.responseCode) ? sendError.responseCode : null,
+      timeoutType: typeof sendError?.timeoutType === 'string' ? sendError.timeoutType : null,
+    });
+    return { success: false, sentRealEmail: false, reason, messageId: null, sentAt: new Date() };
+  }
 };
 
 export class EmailService {
   static isCandidatePortalDeliveryConfigured() {
-    return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+    const port = Number.parseInt(process.env.SMTP_PORT || '465', 10);
+    return Boolean(
+      (process.env.SMTP_HOST?.trim() || 'smtp.gmail.com') &&
+      process.env.SMTP_USER?.trim() &&
+      process.env.SMTP_PASS?.trim() &&
+      Number.isInteger(port) && port > 0 && port <= 65535
+    );
+  }
+
+  static async verifyTransport() {
+    if (!this.isCandidatePortalDeliveryConfigured()) return { ok: false, reason: 'SMTP_UNAVAILABLE' };
+    try {
+      await getTransporter().verify();
+      return { ok: true };
+    } catch (error) {
+      const reason = typeof error?.code === 'string' ? error.code : 'SMTP_VERIFY_FAILED';
+      console.error('[EmailService] SMTP verification failed.', {
+        reason,
+        causeCode: typeof error?.cause?.code === 'string' ? error.cause.code : null,
+        responseCode: Number.isInteger(error?.responseCode) ? error.responseCode : null,
+        timeoutType: typeof error?.timeoutType === 'string' ? error.timeoutType : null,
+      });
+      return { ok: false, reason };
+    }
   }
 
   static async sendCareerAlert(to, subject, text) {
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return false;
+    if (!this.isCandidatePortalDeliveryConfigured()) {
+      console.error('[EmailService] Email not sent: SMTP configuration is missing or invalid.');
+      return false;
+    }
     const delivery = await sendMailHelper({ to, subject, text });
     return delivery.sentRealEmail;
   }
@@ -594,7 +616,6 @@ ${companyName}
     otp, resetUrl,
     companyName = 'Tập Đoàn Công Nghệ PeopleInsight Việt Nam',
   }) {
-    if (process.env.NODE_ENV !== 'test' && (!process.env.SMTP_USER || !process.env.SMTP_PASS)) return { sentRealEmail: false };
     const subject = 'PeopleInsight AI · Đặt lại mật khẩu';
 
     const textContent = `

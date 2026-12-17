@@ -421,9 +421,10 @@ export const forgotPassword = async ({ email, ip = null, userAgent = null }) => 
 
   const resetUrl = config.clientUrl.replace(/\/$/, '') + '/login#reset=' + token + '&email=' + encodeURIComponent(normalizedEmail);
   try {
-    await EmailService.sendPasswordResetOtpEmail({ to: normalizedEmail, employeeName: user.fullName, otp, resetUrl });
-  } catch {
-    console.warn('Password reset delivery unavailable');
+    const delivery = await EmailService.sendPasswordResetOtpEmail({ to: normalizedEmail, employeeName: user.fullName, otp, resetUrl });
+    if (!delivery?.sentRealEmail) console.warn('[AuthService] Password reset email was not accepted by SMTP.', delivery?.reason || 'UNKNOWN');
+  } catch (error) {
+    console.warn('[AuthService] Password reset email delivery failed.', typeof error?.code === 'string' ? error.code : 'UNKNOWN');
   }
   await AuditLog.create({
     companyId: user.companyId, userId: user._id, action: AUDIT_ACTIONS.FORGOT_PASSWORD_REQUEST,
