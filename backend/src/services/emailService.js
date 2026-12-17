@@ -11,6 +11,17 @@ const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (character)
 
 let transporter = null;
 
+const getEmailProvider = () => (
+  process.env.EMAIL_PROVIDER?.trim().toLowerCase() || (process.env.NODE_ENV === 'production' ? 'resend' : 'smtp')
+);
+
+const getSenderAddress = (companyName = 'PeopleInsight AI') => {
+  const configuredFrom = process.env.EMAIL_FROM?.trim() || process.env.SMTP_FROM?.trim();
+  if (configuredFrom) return configuredFrom;
+  const smtpUser = process.env.SMTP_USER?.trim();
+  return smtpUser ? `"${companyName}" <${smtpUser}>` : '';
+};
+
 const getTransporter = () => {
   if (transporter) return transporter;
 
@@ -40,14 +51,71 @@ const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleIn
     return { success: false, sentRealEmail: false, reason: 'TEST_MODE', messageId: null, sentAt: new Date() };
   }
 
+  if (!to) {
+    console.error('[EmailService] Email not sent: recipient is missing.');
+    return { success: false, sentRealEmail: false, reason: 'RECIPIENT_MISSING', messageId: null, sentAt: new Date() };
+  }
+
+  if (getEmailProvider() === 'resend') {
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const from = process.env.EMAIL_FROM?.trim();
+    if (!apiKey || !from) {
+      console.error('[EmailService] Email not sent: Resend configuration is missing.');
+      return { success: false, sentRealEmail: false, reason: 'RESEND_UNAVAILABLE', messageId: null, sentAt: new Date() };
+    }
+
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, text, html }),
+        signal: AbortSignal.timeout(10000),
+      });
+      let result = {};
+      try {
+        const parsed = await response.json();
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) result = parsed;
+      } catch { /* Provider returned no JSON body. */ }
+
+      if (!response.ok || typeof result.id !== 'string' || !result.id) {
+        const providerName = typeof result?.name === 'string' ? result.name : '';
+        const safeProviderName = providerName.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 48);
+        const reason = safeProviderName ? `RESEND_${safeProviderName}` : `RESEND_HTTP_${response.status}`;
+        console.error('[EmailService] Resend API rejected an email message.', {
+          reason,
+          responseCode: response.status,
+        });
+        return { success: false, sentRealEmail: false, reason, messageId: null, sentAt: new Date() };
+      }
+
+      console.info('[EmailService] Email provider accepted a message.', { provider: 'resend', messageId: result.id });
+      return { success: true, sentRealEmail: true, messageId: result.id, sentAt: new Date() };
+    } catch (sendError) {
+      const causeCode = typeof sendError?.cause?.code === 'string' ? sendError.cause.code : null;
+      const reason = sendError?.name === 'TimeoutError' || sendError?.name === 'AbortError'
+        ? 'RESEND_TIMEOUT'
+        : 'RESEND_NETWORK_ERROR';
+      console.error('[EmailService] Resend API request failed.', { reason, causeCode });
+      return { success: false, sentRealEmail: false, reason, messageId: null, sentAt: new Date() };
+    }
+  }
+
+  if (getEmailProvider() !== 'smtp') {
+    console.error('[EmailService] Email not sent: unsupported provider.');
+    return { success: false, sentRealEmail: false, reason: 'EMAIL_PROVIDER_UNSUPPORTED', messageId: null, sentAt: new Date() };
+  }
+
   const client = getTransporter();
-  if (!client || !process.env.SMTP_USER?.trim() || !process.env.SMTP_PASS?.trim() || !to) {
-    console.error('[EmailService] Email not sent: SMTP configuration or recipient is missing.');
+  if (!client || !process.env.SMTP_USER?.trim() || !process.env.SMTP_PASS?.trim()) {
+    console.error('[EmailService] Email not sent: SMTP configuration is missing.');
     return { success: false, sentRealEmail: false, reason: 'SMTP_UNAVAILABLE', messageId: null, sentAt: new Date() };
   }
 
   try {
-    const fromAddress = process.env.SMTP_FROM?.trim() || `"${companyName}" <${process.env.SMTP_USER.trim()}>`;
+    const fromAddress = getSenderAddress(companyName);
     const info = await client.sendMail({ from: fromAddress, to, subject, text, html });
     const sentRealEmail = Array.isArray(info.accepted) && info.accepted.length > 0;
     if (!sentRealEmail) {
@@ -69,6 +137,12 @@ const sendMailHelper = async ({ to, subject, text, html, companyName = 'PeopleIn
 
 export class EmailService {
   static isCandidatePortalDeliveryConfigured() {
+    const provider = getEmailProvider();
+    if (provider === 'resend') {
+      return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
+    }
+    if (provider !== 'smtp') return false;
+
     const port = Number.parseInt(process.env.SMTP_PORT || '465', 10);
     return Boolean(
       (process.env.SMTP_HOST?.trim() || 'smtp.gmail.com') &&
@@ -79,7 +153,11 @@ export class EmailService {
   }
 
   static async verifyTransport() {
-    if (!this.isCandidatePortalDeliveryConfigured()) return { ok: false, reason: 'SMTP_UNAVAILABLE' };
+    if (!this.isCandidatePortalDeliveryConfigured()) return { ok: false, reason: 'EMAIL_DELIVERY_UNAVAILABLE' };
+    if (getEmailProvider() === 'resend') {
+      // Do not send a real email or require a full-access API key just to check local configuration.
+      return { ok: true, provider: 'resend', reason: 'CONFIG_PRESENT_NOT_VERIFIED' };
+    }
     try {
       await getTransporter().verify();
       return { ok: true };
