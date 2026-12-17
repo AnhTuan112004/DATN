@@ -279,11 +279,13 @@ body:has(dialog[open]) { overflow: hidden; }
 [data-workspace] tbody tr:hover { background-color: color-mix(in srgb,var(--primary) 5%,transparent) }
 [data-workspace] [data-dashboard-widget][draggable=true] { cursor:grab }
 [data-workspace] [data-dashboard-widget][draggable=true]:active { cursor:grabbing }
-@media(min-width:768px){
-  [data-workspace][data-density=compact] { padding:1rem 1.25rem 6rem }
-  [data-workspace][data-density=compact] :is(td,th) { padding-block:.45rem }
-  [data-workspace][data-density=compact] [data-dashboard-widget] { padding:1rem }
-}
+[data-workspace][data-density=compact] { padding-top:.75rem !important; padding-right:.875rem !important; padding-left:.875rem !important; }
+[data-workspace][data-density=compact] [class*="space-y-5"] > :not([hidden]) ~ :not([hidden]) { margin-top:.75rem !important; }
+[data-workspace][data-density=compact] [class*="space-y-6"] > :not([hidden]) ~ :not([hidden]) { margin-top:1rem !important; }
+[data-workspace][data-density=compact] [class*="gap-6"] { gap:1rem !important; }
+[data-workspace][data-density=compact] [class*="rounded-2xl"][class*="bg-surface"] { padding:.75rem !important; }
+[data-workspace][data-density=compact] :is(td,th) { padding-block:.45rem !important; }
+[data-workspace][data-density=compact] [data-dashboard-widget] { padding:1rem !important; }
 @media(prefers-reduced-motion:no-preference){
   [data-workspace] > :first-child { animation:pi-in .23s ease-out }
   @keyframes pi-in { from { opacity:.7; translate:0 4px } }

@@ -127,6 +127,20 @@ try {
       throw new Error(`${role} dashboard requested or exposed internal recruitment data.`);
     }
     if (await page.evaluate(() => window.__qaGeoCalls) !== 0) throw new Error(`${role} geolocation permission was requested before entering attendance.`);
+    if (role === 'CEO') {
+      const workspace = page.locator('[data-workspace]');
+      const comfortablePadding = await workspace.evaluate((element) => getComputedStyle(element).paddingTop);
+      await page.getByRole('button', { name: 'Menu tài khoản', exact: true }).click();
+      const compactToggle = page.getByRole('button', { name: /Bố cục gọn/ });
+      await compactToggle.click();
+      await page.waitForFunction(() => document.querySelector('[data-workspace]')?.getAttribute('data-density') === 'compact');
+      const compactPadding = await workspace.evaluate((element) => getComputedStyle(element).paddingTop);
+      if (comfortablePadding === compactPadding) throw new Error('Compact layout toggle changed its state but did not change visible workspace density.');
+      await compactToggle.click();
+      await page.waitForFunction(() => document.querySelector('[data-workspace]')?.getAttribute('data-density') === 'comfortable');
+      await page.getByRole('button', { name: 'Đóng menu tài khoản' }).click();
+      console.log(`CEO: compact layout visibly changes workspace padding (${comfortablePadding} → ${compactPadding}) PASS.`);
+    }
     const mobileNavigation = page.getByRole('navigation', { name: 'Điều hướng nhanh trên điện thoại' });
     await mobileNavigation.waitFor({ state: 'visible' });
     await mobileNavigation.getByRole('button', { name: 'Mở rộng' }).click();

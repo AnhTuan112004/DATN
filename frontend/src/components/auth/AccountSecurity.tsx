@@ -88,8 +88,9 @@ export function AccountSecurity({ close }: { close: () => void }) {
     className="m-auto max-h-[88dvh] w-[94vw] max-w-lg overflow-auto rounded-3xl bg-surface p-5 text-sm text-fg backdrop:bg-black/50">
     <header className="flex items-center justify-between">
       <h2 id="security-heading" className="text-xl font-bold">Bảo mật tài khoản</h2>
-      <button aria-label="Đóng" onClick={close} className="p-2"><X size={20}/></button>
+      <button aria-label="Đóng" onClick={close} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl hover:bg-surface-2"><X size={20}/></button>
     </header>
+    <p className="mt-1 text-sm leading-relaxed text-muted">Quản lý mã xác minh khi đăng nhập, thiết bị còn đăng nhập và lịch sử truy cập gần đây.</p>
     <p role="status" className="my-3">{message || (!info && 'Đang tải…')}</p>
     {info && <>
       {!!codes.length && <section className="mb-4 rounded-xl border border-line p-4">
@@ -100,17 +101,17 @@ export function AccountSecurity({ close }: { close: () => void }) {
       </section>}
       {info.enabled && <p className="mb-2">Còn {info.remaining} mã dự phòng. Tắt rồi bật lại để cấp bộ mã mới.</p>}
       <form className="space-y-3 rounded-2xl bg-surface-2 p-4" onSubmit={e => { e.preventDefault(); void perform(); }}>
-        <h3 className="font-bold">Authenticator · {info.enabled ? 'Đang bật' : 'Đang tắt'}</h3>
-        <p>Yêu cầu mã khi đăng nhập bằng mật khẩu. Khi bật, các thiết bị khác sẽ đăng xuất. Hãy sao lưu trong ứng dụng xác thực để tránh mất quyền truy cập.</p>
+        <h3 className="font-bold">Xác minh hai bước · {info.enabled ? 'Đang bật' : 'Đang tắt'}</h3>
+        <p>Khi bật, ngoài mật khẩu bạn cần nhập mã 6 số từ ứng dụng xác thực. Các phiên đăng nhập khác sẽ bị đăng xuất. Hãy cất mã dự phòng để không mất quyền truy cập nếu đổi điện thoại.</p>
         <input type="password" className={input} autoComplete="current-password" required placeholder="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại"
           value={password} onChange={e => setPassword(e.target.value)} />
         {qr && <><img className="mx-auto" src={qr} alt="Mã thiết lập Authenticator"/>
-          <p>Quét bằng ứng dụng Authenticator trong 5 phút. Giữ kín mã QR này.</p>
+          <p role="note">Mã này chỉ để liên kết ứng dụng Authenticator trong 5 phút, không phải cách đăng nhập bằng QR. Không gửi mã này cho người khác.</p>
           <button type="button" className="underline" onClick={() => { setQr(''); setCode(''); }}>Tạo lại từ đầu</button></>}
         {(qr || info.enabled) && <input className={input} autoComplete="one-time-code" pattern={info.enabled ? "[0-9]{6}|[a-f0-9]{20}" : "[0-9]{6}"} required
           aria-label="Mã Authenticator" placeholder={info.enabled ? "Mã xác thực hoặc dự phòng" : "Mã 6 chữ số"} value={code} onChange={e => setCode(e.target.value)} />}
-        <button disabled={busy} className="rounded-xl bg-accent px-4 py-3 font-bold text-white disabled:opacity-50">
-          {info.enabled ? 'Tắt Authenticator' : qr ? 'Xác nhận bật' : 'Tạo mã QR'}</button>
+        <button type="submit" disabled={busy} className="min-h-11 rounded-xl bg-accent px-4 py-3 font-bold text-white hover:brightness-95 disabled:opacity-50">
+          {busy ? 'Đang cập nhật…' : info.enabled ? 'Tắt xác minh hai bước' : qr ? 'Xác nhận và bật' : 'Thiết lập ứng dụng xác thực'}</button>
       </form>
       {info.pushKey && 'PushManager' in window && <button className="mt-4 min-h-11 underline" disabled={busy} onClick={togglePush}>{info.subscribed?'Tắt':'Bật'} thông báo đẩy cho phiên này</button>}
       {info.subscribed && <button className="block min-h-11 underline" disabled={busy} onClick={async()=>{
@@ -123,7 +124,8 @@ export function AccountSecurity({ close }: { close: () => void }) {
           await reload().catch(()=>{});
         }finally{setBusy(false)}
       }}>Gửi thông báo thử đến thiết bị này</button>}
-      <h3 className="mt-5 font-bold">Phiên đang hoạt động</h3>
+      <h3 className="mt-5 font-bold">Thiết bị đang đăng nhập</h3>
+      <p className="mt-1 text-xs leading-relaxed text-muted">Bạn có thể đăng xuất thiết bị lạ. “Phiên này” là thiết bị bạn đang dùng.</p>
       {info.sessions.map(s => <div key={s.id} className="flex items-center justify-between gap-2 border-b border-line py-3">
         <div>{browser(s.browser)} · {s.device}<br/>{date(s.at)}</div>
         {s.current ? 'Phiên này' : <button disabled={busy} onClick={() => perform(s.id)} className="p-2 underline">Đăng xuất</button>}
