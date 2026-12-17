@@ -11,6 +11,7 @@ import { Notification } from '../models/Notification.js';
 import { createAndSendNotification } from './notificationService.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { EmailService } from './emailService.js';
+import { hasPermission, PERMISSIONS } from '../middleware/rbac.js';
 import {
   ROLES,
   LEAVE_REQUEST_TYPES,
@@ -19,6 +20,16 @@ import {
   ATTENDANCE_METHODS,
   ATTENDANCE_STATUS,
 } from '../config/constants.js';
+
+const getLeaveReviewScope = (user) => {
+  const assignments = (user?.roleAssignments || []).filter((assignment) =>
+    assignment.active !== false && (!assignment.expiresAt || new Date(assignment.expiresAt).getTime() > Date.now()) &&
+    assignment.role === 'HR_BUSINESS_PARTNER'
+  );
+  if (assignments.some((assignment) => assignment.scopeType === 'COMPANY')) return { companyWide: true };
+  const departmentIds = [...new Set(assignments.flatMap((assignment) => (assignment.departmentIds || []).map((id) => id.toString())))];
+  return departmentIds.length ? { departmentIds } : null;
+};
 /**
  * Khởi tạo session transaction an toàn:
  * Chỉ kích hoạt multi-document transaction khi MongoDB chạy Replica Set hoặc Sharded Cluster (như Mongo Atlas).
@@ -367,8 +378,13 @@ export const approveStage2 = async (requestId, approverUser, { decision, comment
     throw error;
   }
 
-  // Kiểm tra quyền hạn HR Manager / CEO
-  if (approverUser.role !== ROLES.HR_MANAGER && approverUser.role !== ROLES.CEO) {
+  const applicant = await User.findOne({ _id: leaveRequest.userId, companyId }).select('departmentId');
+  const isScopedHrPartner = approverUser.role !== ROLES.HR_MANAGER && approverUser.role !== ROLES.CEO &&
+    applicant?.departmentId && hasPermission(approverUser, PERMISSIONS.LEAVE_REVIEW, {
+      targetDepartmentId: applicant.departmentId.toString(), companyId,
+    });
+  // HRBP can complete HR review only for applicants in their assigned department.
+  if (approverUser.role !== ROLES.HR_MANAGER && approverUser.role !== ROLES.CEO && !isScopedHrPartner) {
     const error = new Error('Chỉ HR Manager hoặc CEO mới có thẩm quyền phê duyệt cấp cuối');
     error.statusCode = 403;
     throw error;
@@ -376,7 +392,7 @@ export const approveStage2 = async (requestId, approverUser, { decision, comment
 
   // Chống tự duyệt: Nếu người nộp đơn là chính HR Manager này, phải do CEO duyệt
   if (leaveRequest.userId.toString() === approverId.toString() && approverUser.role !== ROLES.CEO) {
-    const error = new Error('Đơn của HR Manager phải do CEO trực tiếp phê duyệt');
+    const error = new Error('Không thể tự duyệt đơn của chính mình; hãy chuyển cho người có thẩm quyền khác');
     error.statusCode = 403;
     throw error;
   }
@@ -712,7 +728,8 @@ export const getLeaveRequests = async (currentUser, {
   const filter = { companyId };
 
   // Phân quyền xem đơn
-  if (currentUser.role === ROLES.EMPLOYEE || scope === 'my') {
+  const leaveReviewScope = getLeaveReviewScope(currentUser);
+  if (scope === 'my' || (currentUser.role === ROLES.EMPLOYEE && !leaveReviewScope)) {
     filter.userId = currentUserId;
   } else if (currentUser.role === ROLES.MANAGER) {
     if (scope === 'pending_stage1') {
@@ -751,7 +768,16 @@ export const getLeaveRequests = async (currentUser, {
       teamUserIds.push(currentUserId);
       filter.userId = mongoose.trusted({ $in: teamUserIds });
     }
-  } else {
+  } else if (leaveReviewScope?.companyWide) {
+    // HRBP được gán phạm vi toàn công ty.
+  } else if (leaveReviewScope?.departmentIds) {
+    const scopedUsers = await User.find({
+      companyId,
+      departmentId: mongoose.trusted({ $in: leaveReviewScope.departmentIds }),
+    }).select('_id').lean();
+    filter.userId = mongoose.trusted({ $in: scopedUsers.map((user) => user._id) });
+    if (scope === 'stage2') filter.status = APPROVAL_STATUS.MANAGER_APPROVED;
+  } else if (currentUser.role === ROLES.HR_MANAGER || currentUser.role === ROLES.CEO) {
     // HR Manager & CEO xem toàn công ty (trừ khi họ chủ động lọc scope='my' hoặc scope='stage2')
     if (scope === 'my') {
       filter.userId = currentUserId;
@@ -759,6 +785,9 @@ export const getLeaveRequests = async (currentUser, {
       // Đơn đã qua Trưởng phòng duyệt (Cấp 1), đang chờ HR/CEO duyệt chính thức (Cấp 2)
       filter.status = APPROVAL_STATUS.MANAGER_APPROVED;
     }
+  } else {
+    // Vai trò chuyên trách không được thừa hưởng quyền xem toàn bộ đơn từ.
+    filter.userId = currentUserId;
   }
 
   if (status) filter.status = status;
@@ -828,7 +857,8 @@ export const getLeaveRequestById = async (requestId, currentUser) => {
   }
 
   // Kiểm tra quyền xem
-  if (currentUser.role === ROLES.EMPLOYEE) {
+  const reviewScope = getLeaveReviewScope(currentUser);
+  if (currentUser.role === ROLES.EMPLOYEE && !reviewScope) {
     if (leaveRequest.userId._id.toString() !== currentUserId) {
       const error = new Error('Bạn không có quyền truy cập đơn của nhân viên khác');
       error.statusCode = 403;
@@ -842,6 +872,15 @@ export const getLeaveRequestById = async (requestId, currentUser) => {
 
     if (!isOwner && !isDirectReport && !isSameDept) {
       const error = new Error('Quản lý chỉ có quyền xem đơn của nhân sự thuộc bộ phận phụ trách');
+      error.statusCode = 403;
+      throw error;
+    }
+  } else if (currentUser.role !== ROLES.HR_MANAGER && currentUser.role !== ROLES.CEO) {
+    const isOwner = leaveRequest.userId._id.toString() === currentUserId;
+    const departmentId = leaveRequest.userId.departmentId?.toString();
+    const allowedByHrScope = reviewScope?.companyWide || reviewScope?.departmentIds?.includes(departmentId);
+    if (!isOwner && !allowedByHrScope) {
+      const error = new Error('Bạn không có quyền truy cập đơn ngoài phạm vi được giao');
       error.statusCode = 403;
       throw error;
     }

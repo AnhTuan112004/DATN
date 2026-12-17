@@ -4,8 +4,7 @@
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
-import { requireRoles } from '../middleware/rbac.js';
-import { ROLES } from '../config/constants.js';
+import { requireScopedPermission, PERMISSIONS } from '../middleware/rbac.js';
 import {
   gpsCheckInHandler,
   getTodayAttendanceHandler,
@@ -33,7 +32,7 @@ router.post('/qr-scan', qrScanAttendanceHandler);
 router.get('/today', getTodayAttendanceHandler);
 
 // Tổng quan điểm danh toàn công ty chỉ dành cho CEO.
-router.get('/company-today', requireRoles(ROLES.CEO), getCompanyTodayAttendanceSummaryHandler);
+router.get('/company-today', requireScopedPermission(PERMISSIONS.ATTENDANCE_READ_SCOPED), getCompanyTodayAttendanceSummaryHandler);
 
 // 5. Lịch sử điểm danh của cá nhân
 router.get('/my-history', getMyAttendanceHistoryHandler);

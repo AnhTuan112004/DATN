@@ -104,6 +104,35 @@ export const requirePermission = (permission, getContext = () => ({ companyWide:
   } catch (error) { next(error); }
 };
 
+/** Resolve a read scope for summary endpoints that aggregate records across users. */
+export const requireScopedPermission = (permission, { companyRoles = [ROLES.CEO] } = {}) => (req, res, next) => {
+  if (!req.user) return res.status(401).json({ success: false, error: 'Unauthorized: User context missing' });
+  if (companyRoles.includes(req.user.role)) {
+    req.permissionContext = { companyWide: true, companyId: req.user.companyId };
+    return next();
+  }
+
+  const activeAssignments = (req.user.roleAssignments || []).filter((assignment) =>
+    assignmentIsActive(assignment) && (ENTERPRISE_ROLE_PERMISSIONS[assignment.role] || []).includes(permission)
+  );
+  if (activeAssignments.some((assignment) => assignment.scopeType === 'COMPANY')) {
+    req.permissionContext = { companyWide: true, companyId: req.user.companyId };
+    return next();
+  }
+
+  const departmentIds = [...new Set([
+    ...(req.user.role === ROLES.MANAGER && req.user.departmentId ? [req.user.departmentId] : []),
+    ...activeAssignments.flatMap((assignment) => (assignment.departmentIds || []).map((id) => id.toString())),
+  ])];
+  if (!departmentIds.length || !departmentIds.some((targetDepartmentId) =>
+    hasPermission(req.user, permission, { targetDepartmentId, companyId: req.user.companyId })
+  )) {
+    return res.status(403).json({ success: false, error: `Forbidden: Thiếu quyền ${permission} hoặc phạm vi không bao gồm dữ liệu này` });
+  }
+  req.permissionContext = { departmentIds, companyId: req.user.companyId };
+  return next();
+};
+
 export const resolveTargetUserScope = async (req) => {
   const targetId = req.params.id || req.params.userId || req.params.targetUserId;
   if (!targetId) return null;

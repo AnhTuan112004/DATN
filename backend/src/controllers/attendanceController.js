@@ -53,7 +53,9 @@ export const getTodayAttendanceHandler = async (req, res, next) => {
 // [nat] Lấy dữ liệu công ty today chấm công tóm tắt handler (getCompanyTodayAttendanceSummaryHandler)
 export const getCompanyTodayAttendanceSummaryHandler = async (req, res, next) => {
   try {
-    const data = await getCompanyTodayAttendanceSummary(req.user.companyId);
+    const data = await getCompanyTodayAttendanceSummary(req.user.companyId, {
+      departmentIds: req.permissionContext?.departmentIds || null,
+    });
     return res.status(200).json({ success: true, data });
   } catch (error) {
     return next(error);

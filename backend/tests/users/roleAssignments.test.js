@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { createApp } from '../../src/app.js';
 import { config } from '../../src/config/env.js';
 import { ROLES } from '../../src/config/constants.js';
-import { AuditLog, Company, Department, User } from '../../src/models/index.js';
+import { AuditLog, AttendanceLog, Company, Department, LeaveRequest, User } from '../../src/models/index.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
 
 describe('Quyền chuyên trách theo nhiệm vụ và phạm vi', () => {
@@ -72,6 +72,8 @@ describe('Quyền chuyên trách theo nhiệm vụ và phạm vi', () => {
     if (company) {
       await tenantStore.run({ companyId: company._id }, async () => {
         await AuditLog.deleteMany({ companyId: company._id });
+        await AttendanceLog.deleteMany({ companyId: company._id });
+        await LeaveRequest.deleteMany({ companyId: company._id });
         await User.deleteMany({ companyId: company._id });
         await Department.deleteMany({ companyId: company._id });
       });
@@ -100,6 +102,31 @@ describe('Quyền chuyên trách theo nhiệm vụ và phạm vi', () => {
     expect(visible.status).toBe(200);
     expect(visible.body.users).toHaveLength(1);
     expect(visible.body.users[0]._id).toBe(people[0]._id.toString());
+  });
+
+  test('HRBP chỉ xem đơn từ trong phòng ban được giao và bị chặn khi mở đơn ngoài phạm vi', async () => {
+    const scopedRequest = await tenantStore.run({ companyId: company._id }, () => LeaveRequest.create({
+      companyId: company._id, userId: people[0]._id, type: 'ANNUAL', status: 'PENDING',
+      startDate: new Date('2026-12-21'), endDate: new Date('2026-12-21'), durationDays: 1, reason: 'Bản ghi kiểm thử phạm vi HRBP',
+    }));
+    const outsideRequest = await tenantStore.run({ companyId: company._id }, () => LeaveRequest.create({
+      companyId: company._id, userId: people[2]._id, type: 'ANNUAL', status: 'PENDING',
+      startDate: new Date('2026-12-22'), endDate: new Date('2026-12-22'), durationDays: 1, reason: 'Bản ghi kiểm thử ngoài phạm vi',
+    }));
+
+    const list = await request(app).get('/api/leave-requests').set('Authorization', `Bearer ${hrbpToken}`);
+    expect(list.status).toBe(200);
+    expect(list.body.items.map((item) => item._id)).toContain(scopedRequest._id.toString());
+    expect(list.body.items.map((item) => item._id)).not.toContain(outsideRequest._id.toString());
+
+    const outsideDetail = await request(app).get(`/api/leave-requests/${outsideRequest._id}`).set('Authorization', `Bearer ${hrbpToken}`);
+    expect(outsideDetail.status).toBe(403);
+  });
+
+  test('HRBP xem tổng hợp chấm công giới hạn đúng phòng ban, không phải toàn công ty', async () => {
+    const summary = await request(app).get('/api/attendance/company-today').set('Authorization', `Bearer ${hrbpToken}`);
+    expect(summary.status).toBe(200);
+    expect(summary.body.data.activeEmployees).toBe(2);
   });
 
   test('Từ chối cấp quyền không đúng phạm vi, tự cấp quyền và cấp quyền bởi HR', async () => {

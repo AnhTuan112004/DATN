@@ -4,8 +4,10 @@
  */
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
-import { requireRoles } from '../middleware/rbac.js';
+import { requirePermission, requireRoles, PERMISSIONS } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
+import { LeaveRequest } from '../models/LeaveRequest.js';
+import { User } from '../models/User.js';
 import {
   createLeaveRequest,
   approveStage1,
@@ -18,6 +20,17 @@ import {
 import { documentUpload } from '../middleware/documentUpload.js';
 
 const router = express.Router();
+
+const requireHrLeaveReview = (req, res, next) => {
+  if ([ROLES.HR_MANAGER, ROLES.CEO].includes(req.user?.role)) return next();
+  return requirePermission(PERMISSIONS.LEAVE_REVIEW, async (request) => {
+    const leaveRequest = await LeaveRequest.findOne({ _id: request.params.id, companyId: request.user.companyId }).select('userId');
+    if (!leaveRequest) return null;
+    const applicant = await User.findOne({ _id: leaveRequest.userId, companyId: request.user.companyId }).select('departmentId');
+    if (!applicant?.departmentId) return null;
+    return { targetDepartmentId: applicant.departmentId.toString(), companyId: request.user.companyId };
+  })(req, res, next);
+};
 
 // Tất cả endpoints đều yêu cầu đăng nhập & inject Tenant context
 router.use(authenticate);
@@ -41,10 +54,10 @@ router.post(
   approveStage1
 );
 
-// 5. Phê duyệt Cấp 2 (Chỉ HR Manager & CEO)
+// 5. Phê duyệt Cấp 2 (HR/CEO toàn công ty hoặc HRBP trong phạm vi được giao)
 router.post(
   '/:id/approve-hr',
-  requireRoles(ROLES.HR_MANAGER, ROLES.CEO),
+  requireHrLeaveReview,
   approveStage2
 );
 

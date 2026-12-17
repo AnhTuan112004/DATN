@@ -16,12 +16,18 @@ const runWithTenant = (companyId, fn) => {
 };
 
 // [nat] Lấy dữ liệu công ty today chấm công tóm tắt (getCompanyTodayAttendanceSummary)
-export const getCompanyTodayAttendanceSummary = async (companyId) => runWithTenant(companyId, async () => {
+export const getCompanyTodayAttendanceSummary = async (companyId, { departmentIds = null } = {}) => runWithTenant(companyId, async () => {
   const date = attendanceDay();
+  const departmentFilter = Array.isArray(departmentIds) ? { departmentId: mongoose.trusted({ $in: departmentIds }) } : {};
+  const scopedUsers = Array.isArray(departmentIds)
+    ? await User.find({ isActive: true, ...departmentFilter }).select('_id').lean()
+    : null;
+  const userIds = scopedUsers?.map((user) => user._id);
+  const userFilter = userIds ? { userId: mongoose.trusted({ $in: userIds }) } : {};
   const [activeEmployees, aggregates] = await Promise.all([
-    User.countDocuments({ isActive: true }),
+    scopedUsers ? Promise.resolve(scopedUsers.length) : User.countDocuments({ isActive: true }),
     AttendanceLog.aggregate([
-      { $match: { date, status: 'VALID', checkInTime: mongoose.trusted({ $ne: null }) } },
+      { $match: { date, status: 'VALID', checkInTime: mongoose.trusted({ $ne: null }), ...userFilter } },
       {
         $group: {
           _id: null,

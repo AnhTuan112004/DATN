@@ -130,7 +130,7 @@ export const getUsers = async ({
     .filter((assignment) => assignment.scopeType === 'DEPARTMENT')
     .flatMap((assignment) => (assignment.departmentIds || []).map((id) => id.toString())))];
   if (scopedDepartmentIds.length && !hasCompanyHrScope && ![ROLES.CEO, ROLES.HR_MANAGER].includes(currentUser?.role)) {
-    query.$and = [...(query.$and || []), { departmentId: { $in: scopedDepartmentIds } }];
+    query.$and = [...(query.$and || []), { departmentId: mongoose.trusted({ $in: scopedDepartmentIds }) }];
   }
 
   if (search?.trim()) {
