@@ -52,7 +52,12 @@ export function PortalEntry({ loading, initialError, initialMessage }: {loading:
       setCode(''); setSent(true); notify(result.message);
     } catch (err) {
       const status = (err as {response?:{status:number}}).response?.status;
-      setError(status === 503 ? "Hệ thống email chưa sẵn sàng nên mã hoặc liên kết chưa được gửi. Vui lòng liên hệ bộ phận tuyển dụng."
+      const code = (err as {code?:string}).code;
+      setError(code === 'ECONNABORTED' || code === 'ETIMEDOUT' || status === 504
+        ? (verify
+          ? "Máy chủ phản hồi quá chậm. Tải lại trang để kiểm tra xem bạn đã đăng nhập chưa; nếu chưa, hãy thử lại sau."
+          : "Máy chủ phản hồi quá chậm nên chưa xác nhận được yêu cầu. Mã có thể đã được gửi; đừng bấm gửi liên tục. Hãy chờ vài phút và kiểm tra email, kể cả Thư rác.")
+        : status === 503 ? "Hệ thống email chưa sẵn sàng nên mã hoặc liên kết chưa được gửi. Vui lòng liên hệ bộ phận tuyển dụng."
         : status === 429 ? (verify ? "Bạn đã thử quá nhiều lần. Hãy yêu cầu mã mới." : "Bạn đã yêu cầu nhiều lần. Vui lòng chờ 15 phút rồi thử lại.")
         : verify && status === 401 ? "Mã không đúng, đã dùng hoặc hết hạn. Hãy kiểm tra email mới nhất."
         : "Không thể kết nối. Vui lòng thử lại.");
@@ -115,7 +120,7 @@ export function PortalEntry({ loading, initialError, initialMessage }: {loading:
             {problem && <p role="alert" className="mt-3 text-sm font-medium text-status-rose">{problem}</p>}
             {(notice ?? initialMessage) && <p role="status" className="mt-3 text-sm leading-6">{notice ?? initialMessage}</p>}
             <button type="submit" className="portal-submit mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-[var(--on-primary)] disabled:opacity-60">
-              {busy?"Đang xử lý…":challenge?"Xác nhận đăng nhập":otp?"Gửi mã OTP":sent?"Gửi lại liên kết":"Gửi liên kết"} <ArrowRight size={18}/>
+              {busy?"Đang chờ máy chủ…":challenge?"Xác nhận đăng nhập":otp?"Gửi mã OTP":sent?"Gửi lại liên kết":"Gửi liên kết"} <ArrowRight size={18}/>
             </button>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs leading-5 text-muted">
               <ShieldCheck size={15}/>{otp?"Mã dùng một lần trong 5 phút":"Liên kết dùng một lần trong 15 phút"}

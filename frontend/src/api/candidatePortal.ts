@@ -55,9 +55,9 @@ export const candidatePortalApi = {
     return response.data.data;
   },
   requestAccess: async (email: string, method: 'otp' | 'link' = 'link') =>
-    (await client.post<{ challenge?: string; message: string }>('/request-access', { email, method })).data,
+    (await client.post<{ challenge?: string; message: string }>('/request-access', { email, method }, { timeout: 20000 })).data,
   verifyCode: async (email:string, challenge:string, code:string) =>
-    client.post('/session', { email, challenge, code }),
+    client.post('/session', { email, challenge, code }, { timeout: 20000 }),
   exchange: async (token: string) => (await client.post('/session', { token })).data,
   getApplications: async () => (await client.get<{ success: boolean; data: CandidatePortalApplication[] }>('/applications')).data.data,
   updateProfile: async (jobId: string, candidateId: string, payload: {
