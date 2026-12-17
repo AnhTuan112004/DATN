@@ -213,10 +213,10 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
       expect(ceoPayroll.bhxhEmployee).toBe(3744000);
     });
 
-    it('1.3 CEO chạy tính lương thành công cho kỳ Giai đoạn 2 (2026-07: trần BHXH 50.6M, ăn ca 1.2M)', async () => {
+    it('1.3 HR chạy tính lương cho kỳ Giai đoạn 2 (2026-07: trần BHXH 50.6M, ăn ca 1.2M)', async () => {
       const res = await request(app)
         .post('/api/payrolls/calculate')
-        .set('Authorization', `Bearer ${ceoToken}`)
+        .set('Authorization', `Bearer ${hrToken}`)
         .send({ period: '2026-07' });
 
       expect(res.status).toBe(200);
@@ -228,13 +228,29 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
       // BHXH tối đa kỳ mới: 50.6M * 8% = 4.048.000đ
       expect(ceoPayroll.bhxhEmployee).toBe(4048000);
     });
+
+    it('1.4 CEO không chạy bước tính lương thay HR (HTTP 403)', async () => {
+      const res = await request(app)
+        .post('/api/payrolls/calculate')
+        .set('Authorization', `Bearer ${ceoToken}`)
+        .send({ period: '2026-08' });
+      expect(res.status).toBe(403);
+    });
   });
 
   describe('2. Khóa Kỳ Lương Nguyên Tử (POST /api/payrolls/lock)', () => {
-    it('2.1 HR Manager khóa kỳ lương 2026-05 thành công, đặt periodLockedAt và gửi thông báo', async () => {
+    it('2.1 HR không thể tự duyệt và chốt kỳ lương (HTTP 403)', async () => {
       const res = await request(app)
         .post('/api/payrolls/lock')
         .set('Authorization', `Bearer ${hrToken}`)
+        .send({ period: '2026-05' });
+      expect(res.status).toBe(403);
+    });
+
+    it('2.2 CEO duyệt và khóa kỳ lương 2026-05 sau bước chuẩn bị của HR', async () => {
+      const res = await request(app)
+        .post('/api/payrolls/lock')
+        .set('Authorization', `Bearer ${ceoToken}`)
         .send({ period: '2026-05' });
 
       expect(res.status).toBe(200);
@@ -261,7 +277,7 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
       });
     });
 
-    it('2.2 Chặn tính lại kỳ lương đã khóa (HTTP 409 Conflict)', async () => {
+    it('2.3 Chặn tính lại kỳ lương đã khóa (HTTP 409 Conflict)', async () => {
       const res = await request(app)
         .post('/api/payrolls/calculate')
         .set('Authorization', `Bearer ${hrToken}`)
@@ -271,10 +287,10 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
       expect(res.body.error).toContain('đã được khóa');
     });
 
-    it('2.3 Chặn khóa lại kỳ lương đã được khóa (HTTP 409 Conflict)', async () => {
+    it('2.4 Chặn CEO khóa lại kỳ lương đã được khóa (HTTP 409 Conflict)', async () => {
       const res = await request(app)
         .post('/api/payrolls/lock')
-        .set('Authorization', `Bearer ${hrToken}`)
+        .set('Authorization', `Bearer ${ceoToken}`)
         .send({ period: '2026-05' });
 
       expect(res.status).toBe(409);
@@ -355,6 +371,32 @@ describe('Phân hệ Tính Lương Tự Động (Payroll Engine 2026) — Workfl
         .get('/api/payrolls/period/2026-05')
         .set('Authorization', `Bearer ${employeeToken1}`);
       expect(resEmp.status).toBe(403);
+    });
+  });
+
+  describe('4. Tách quyền mở khóa kỳ lương', () => {
+    it('HR không thể mở kỳ đã chốt; CEO có thể mở khi ghi rõ lý do', async () => {
+      const denied = await request(app)
+        .post('/api/payrolls/unlock')
+        .set('Authorization', `Bearer ${hrToken}`)
+        .send({ period: '2026-05', reason: 'HR không được tự duyệt mở khóa' });
+      expect(denied.status).toBe(403);
+
+      const approved = await request(app)
+        .post('/api/payrolls/unlock')
+        .set('Authorization', `Bearer ${ceoToken}`)
+        .send({ period: '2026-05', reason: 'Điều chỉnh dữ liệu sau khi kiểm tra' });
+      expect(approved.status).toBe(200);
+
+      await tenantStore.run({ companyId: company._id.toString() }, async () => {
+        const audit = await AuditLog.findOne({
+          companyId: company._id,
+          action: AUDIT_ACTIONS.UNLOCK_PAYROLL,
+          userId: ceoUser._id,
+          'details.period': '2026-05',
+        });
+        expect(audit?.details?.reason).toBe('Điều chỉnh dữ liệu sau khi kiểm tra');
+      });
     });
   });
 });

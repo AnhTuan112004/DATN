@@ -60,7 +60,7 @@ export const payrollApi = {
   },
 
   /**
-   * Mở khóa kỳ lương (CEO / HR Manager)
+   * Mở khóa kỳ lương (CEO)
    */
   unlockPayroll: async (
     payload: { period: string; reason?: string }

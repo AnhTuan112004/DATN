@@ -69,7 +69,7 @@ const PayrollSchema = new Schema({
 
 PayrollSchema.index({ companyId: 1, userId: 1, period: 1 }, { unique: true });
 
-// Chặn đứng mọi hành vi cập nhật nếu kỳ lương đã khóa (ngoại trừ thao tác mở khóa do CEO / HR Manager thực hiện)
+// Chặn cập nhật kỳ đã khóa; API mở khóa chỉ dành cho CEO và buộc ghi lý do kiểm toán.
 PayrollSchema.pre(['findOneAndUpdate', 'updateOne', 'updateMany'], function () {
   if (this.getOptions()?.allowUnlock) {
     return;

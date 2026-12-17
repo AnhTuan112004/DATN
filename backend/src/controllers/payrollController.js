@@ -68,7 +68,7 @@ export const lockPayroll = async (req, res, next) => {
 };
 
 /**
- * Mở khóa kỳ lương (Chỉ CEO và HR Manager)
+ * Mở khóa kỳ lương (Chỉ CEO)
  */
 export const unlockPayroll = async (req, res, next) => {
   try {

@@ -333,7 +333,7 @@ export const lockCompanyPayroll = async ({
 };
 
 /**
- * 2b. Mở khóa kỳ lương (Chỉ CEO và HR Manager)
+ * 2b. Mở khóa kỳ lương (chỉ CEO qua API; ghi lý do vào nhật ký kiểm toán)
  * Cho phép hủy trạng thái khóa kỳ để tính toán lại hoặc điều chỉnh số liệu lương
  */
 export const unlockCompanyPayroll = async ({

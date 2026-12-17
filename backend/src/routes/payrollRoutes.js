@@ -13,24 +13,24 @@ const router = express.Router();
 // Yêu cầu xác thực JWT cho mọi endpoint tính lương
 router.use(authenticate);
 
-// Chạy tính lương toàn công ty (Chỉ CEO và HR Manager)
+// HR chuẩn bị dữ liệu và chạy tính lương; CEO không trực tiếp sửa bước chuẩn bị.
 router.post(
   '/calculate',
-  requireRoles(ROLES.CEO, ROLES.HR_MANAGER),
+  requireRoles(ROLES.HR_MANAGER),
   payrollController.calculatePayroll
 );
 
-// Khóa kỳ lương nguyên tử (Chỉ CEO và HR Manager)
+// CEO duyệt và chốt kỳ sau khi HR kiểm tra bảng lương.
 router.post(
   '/lock',
-  requireRoles(ROLES.CEO, ROLES.HR_MANAGER),
+  requireRoles(ROLES.CEO),
   payrollController.lockPayroll
 );
 
-// Mở khóa kỳ lương (Chỉ CEO và HR Manager)
+// Chỉ CEO mở khóa kỳ đã chốt; lý do được ghi vào audit log ở service.
 router.post(
   '/unlock',
-  requireRoles(ROLES.CEO, ROLES.HR_MANAGER),
+  requireRoles(ROLES.CEO),
   payrollController.unlockPayroll
 );
 

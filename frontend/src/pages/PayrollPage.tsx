@@ -38,6 +38,8 @@ const formatPeriodVN = (periodStr: string) => {
 export const PayrollPage: React.FC = () => {
   const { hasRole } = useAuth();
   const isManagerOrAdmin = hasRole(['CEO', 'HR_MANAGER']);
+  const canPreparePayroll = hasRole('HR_MANAGER');
+  const canApprovePayroll = hasRole('CEO');
 
   // Định dạng kỳ lương YYYY-MM
   const getInitialPeriod = () => {
@@ -171,7 +173,7 @@ export const PayrollPage: React.FC = () => {
     }
   };
 
-  // Mở khóa kỳ lương (CEO / HR Manager)
+  // Mở khóa kỳ lương (CEO)
   const handleUnlockPayroll = async () => {
     setUnlocking(true);
     setError(null);
@@ -340,11 +342,11 @@ export const PayrollPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Quick Actions (CEO & HR Manager) */}
+            {/* HR lập bảng; CEO duyệt và chốt kỳ để tách người chuẩn bị khỏi người phê duyệt. */}
             {isManagerOrAdmin && (
               <div className="flex flex-wrap items-center gap-2.5 shrink-0 pt-2 lg:pt-0">
                 {/* Nút Tính Lương Toàn Bộ */}
-                <button
+                {canPreparePayroll && <button
                   onClick={handleCalculatePayroll}
                   disabled={saving || loading || isPeriodLocked}
                   className="px-4 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-semibold border border-transparent shadow-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
@@ -352,10 +354,10 @@ export const PayrollPage: React.FC = () => {
                 >
                   <RefreshCw className={`w-4 h-4 ${calculating ? 'animate-spin' : ''}`} />
                   <span>{calculating ? 'Đang tính toán...' : 'Tính Lương Toàn Bộ'}</span>
-                </button>
+                </button>}
 
-                {/* Khi ĐÃ KHÓA: Hiển thị Nút Mở Khóa Kỳ Lương cho CEO / HR */}
-                {isPeriodLocked && (
+                {/* Chỉ CEO được mở lại kỳ đã chốt */}
+                {canApprovePayroll && isPeriodLocked && (
                   <button
                     onClick={() => setConfirmUnlockOpen(true)}
                     disabled={saving || loading}
@@ -367,8 +369,8 @@ export const PayrollPage: React.FC = () => {
                   </button>
                 )}
 
-                {/* Khi CHƯA KHÓA: Hiển thị Nút Khóa Kỳ Lương */}
-                {!isPeriodLocked && safePayrolls.length > 0 && (
+                {/* CEO duyệt và khóa kỳ sau khi HR đã chuẩn bị bảng */}
+                {canApprovePayroll && !isPeriodLocked && safePayrolls.length > 0 && (
                   <button
                     onClick={() => setConfirmLockOpen(true)}
                     disabled={saving || loading}
@@ -377,6 +379,9 @@ export const PayrollPage: React.FC = () => {
                     <Lock className="w-4 h-4 text-white" />
                     <span>Khóa Kỳ Lương</span>
                   </button>
+                )}
+                {canPreparePayroll && !isPeriodLocked && safePayrolls.length > 0 && (
+                  <span className="text-xs font-medium text-muted">Đã lập bảng · Chờ CEO duyệt chốt kỳ</span>
                 )}
               </div>
             )}
@@ -739,7 +744,7 @@ export const PayrollPage: React.FC = () => {
 
             <h3 id="lock-payroll-title" className="text-lg font-black text-fg font-display">Khóa Nguyên Tử Kỳ Lương?</h3>
             <p className="text-xs text-muted leading-relaxed font-medium">
-              Khi kỳ lương <strong>{formatPeriodVN(period)}</strong> được khóa, toàn bộ số liệu công, OT, bảo hiểm và tiền lương của {safePayrolls.length} nhân sự sẽ đóng băng bất biến.
+              HR đã lập bảng cho {safePayrolls.length} nhân sự. Khi bạn duyệt chốt kỳ <strong>{formatPeriodVN(period)}</strong>, số liệu công, OT, bảo hiểm và tiền lương sẽ đóng băng. Việc chốt kỳ được ghi tên người duyệt vào nhật ký.
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
@@ -775,7 +780,7 @@ export const PayrollPage: React.FC = () => {
 
             <h3 id="unlock-payroll-title" className="text-lg font-black text-fg font-display">Mở Khóa Kỳ Lương {formatPeriodVN(period)}?</h3>
             <p className="text-xs text-muted leading-relaxed font-medium">
-              Thao tác này dành riêng cho <strong>Ban Giám Đốc (CEO)</strong> và <strong>Trưởng phòng HR</strong> để cho phép tính toán lại hoặc điều chỉnh số liệu lương. Mọi thao tác mở khóa sẽ được ghi lại vào nhật ký kiểm toán (AuditLog).
+              Chỉ CEO được mở lại kỳ đã chốt. Hãy ghi rõ lý do để lưu dấu vết kiểm toán; HR sẽ thực hiện điều chỉnh và tính lại sau khi mở khóa.
             </p>
 
             <div className="space-y-1">
