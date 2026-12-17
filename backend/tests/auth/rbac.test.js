@@ -71,6 +71,13 @@ describe('RBAC 4 Cấp & Bảo vệ IDOR Lương (v6.1 FINAL FREEZE)', () => {
   // 1. UNIT TEST HÀM PHÂN QUYỀN TẬP TRUNG canAccess()
   // =========================================================================
   describe('1. Kiểm thử Logic canAccess()', () => {
+    it('Nhật ký kiểm toán chỉ dành cho CEO, đồng nhất với API và giao diện', () => {
+      expect(canAccess(mockCeo, RESOURCES.AUDIT_LOG, ACTIONS.READ)).toBe(true);
+      expect(canAccess(mockHr, RESOURCES.AUDIT_LOG, ACTIONS.READ)).toBe(false);
+      expect(canAccess(mockManager, RESOURCES.AUDIT_LOG, ACTIONS.READ)).toBe(false);
+      expect(canAccess(mockEmployee1, RESOURCES.AUDIT_LOG, ACTIONS.READ)).toBe(false);
+    });
+
     it('Employee chỉ được xem lương của chính mình, bị từ chối khi xem lương người khác', () => {
       // Xem chính mình
       const canViewSelf = canAccess(mockEmployee1, RESOURCES.SALARY, ACTIONS.READ, {

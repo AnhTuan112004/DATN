@@ -176,7 +176,8 @@ export const canAccess = (user, resource, action, context = {}) => {
   // 6. NHẬT KÝ KIỂM TOÁN (AUDIT_LOG)
   // =========================================================================
   if (resource === RESOURCES.AUDIT_LOG) {
-    return role === ROLES.HR_MANAGER || role === ROLES.CEO;
+    // Khớp với API và giao diện hiện hành: chỉ CEO xem nhật ký kiểm toán toàn công ty.
+    return role === ROLES.CEO;
   }
 
   return false;
