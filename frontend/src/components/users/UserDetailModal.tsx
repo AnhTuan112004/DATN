@@ -109,6 +109,11 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const [bankAccountLoading, setBankAccountLoading] = useState(false);
   const [bankAccountError, setBankAccountError] = useState<string | null>(null);
   const [showEmployeeBankAccount, setShowEmployeeBankAccount] = useState(false);
+  const [bankName, setBankName] = useState('');
+  const [bankAccountHolder, setBankAccountHolder] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [bankAccountSaving, setBankAccountSaving] = useState(false);
+  const [bankAccountSuccess, setBankAccountSuccess] = useState<string | null>(null);
 
   // Contract form state
   const [showAddContract, setShowAddContract] = useState(false);
@@ -182,10 +187,16 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
       if (hasRole(['CEO', 'HR_MANAGER']) && currentUser?._id !== user._id) {
         setBankAccountLoading(true);
         setBankAccountError(null);
+        setBankAccountSuccess(null);
         setEmployeeBankAccount(null);
         setShowEmployeeBankAccount(false);
         void usersApi.getEmployeeBankAccount(user._id)
-          .then(setEmployeeBankAccount)
+          .then((account) => {
+            setEmployeeBankAccount(account);
+            setBankName(account.bankName || '');
+            setBankAccountHolder(account.accountHolderName || user.fullName || '');
+            setBankAccountNumber(account.accountNumber || '');
+          })
           .catch((err) => setBankAccountError(err.response?.data?.error || 'Không tải được thông tin tài khoản nhận lương.'))
           .finally(() => setBankAccountLoading(false));
       }
@@ -254,6 +265,33 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const isCeo = currentUser?.role === 'CEO' || hasRole('CEO');
   const isHr = currentUser?.role === 'HR_MANAGER' || hasRole('HR_MANAGER');
   const isManager = currentUser?.role === 'MANAGER' && !isSelf;
+
+  const handleSaveEmployeeBankAccount = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const normalizedNumber = bankAccountNumber.replace(/\s/g, '');
+    if (!user || !bankName.trim() || !bankAccountHolder.trim() || !/^\d{6,20}$/.test(normalizedNumber)) {
+      setBankAccountError('Nhập ngân hàng, tên chủ tài khoản và số tài khoản gồm 6–20 chữ số.');
+      return;
+    }
+    setBankAccountSaving(true);
+    setBankAccountError(null);
+    setBankAccountSuccess(null);
+    try {
+      const saved = await usersApi.updateEmployeeBankAccount(user._id, {
+        bankName: bankName.trim(),
+        accountHolderName: bankAccountHolder.trim(),
+        accountNumber: normalizedNumber,
+      });
+      setEmployeeBankAccount(saved);
+      setBankAccountNumber(saved.accountNumber);
+      setShowEmployeeBankAccount(false);
+      setBankAccountSuccess('Đã cập nhật tài khoản nhận lương. Thao tác đã được ghi nhật ký.');
+    } catch (error: any) {
+      setBankAccountError(error.response?.data?.details?.[0]?.message || error.response?.data?.error || 'Không lưu được thông tin ngân hàng. Vui lòng thử lại.');
+    } finally {
+      setBankAccountSaving(false);
+    }
+  };
 
   // Gửi yêu cầu cập nhật cấu hình lương
   const handleUpdateSalary = async (e: React.FormEvent) => {
@@ -947,26 +985,50 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <Landmark className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <h4 id="employee-bank-title" className="text-sm font-bold">Tài khoản nhận lương</h4>
-                      <p className="mt-1 text-xs leading-5 text-muted">Chỉ HR và CEO được xem. Lần truy cập này được ghi vào nhật ký kiểm toán.</p>
+                      <p className="mt-1 text-xs leading-5 text-muted">HR tiếp nhận thông tin và cập nhật hồ sơ. Mọi lần xem hoặc sửa đều được ghi vào nhật ký kiểm toán.</p>
                       {bankAccountLoading ? (
                         <p className="mt-3 flex items-center gap-2 text-xs text-muted"><Loader2 className="h-4 w-4 animate-spin" />Đang tải…</p>
-                      ) : bankAccountError ? (
-                        <p role="alert" className="mt-3 text-xs font-semibold text-status-rose">{bankAccountError}</p>
-                      ) : employeeBankAccount?.exists ? (
-                        <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                          <p><span className="text-muted">Ngân hàng: </span><strong>{employeeBankAccount.bankName}</strong></p>
-                          <p><span className="text-muted">Chủ tài khoản: </span><strong>{employeeBankAccount.accountHolderName}</strong></p>
-                          <div className="flex items-center gap-2 sm:col-span-2">
-                            <span className="text-muted">Số tài khoản:</span>
-                            <code className="font-semibold">{showEmployeeBankAccount ? employeeBankAccount.accountNumber : `•••• •••• ${employeeBankAccount.last4}`}</code>
-                            <button type="button" onClick={() => setShowEmployeeBankAccount((shown) => !shown)} aria-label={showEmployeeBankAccount ? 'Ẩn số tài khoản nhân viên' : 'Hiện số tài khoản nhân viên'} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                              {showEmployeeBankAccount ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                            </button>
-                          </div>
-                          <p className="text-xs text-muted sm:col-span-2">Nhân viên cập nhật gần nhất: {employeeBankAccount.updatedAt ? formatDate(employeeBankAccount.updatedAt) : '—'}</p>
-                        </div>
                       ) : (
-                        <p className="mt-3 text-xs text-muted">Nhân viên chưa khai báo tài khoản nhận lương.</p>
+                        <>
+                          {bankAccountError && <p role="alert" className="mt-3 text-xs font-semibold text-status-rose">{bankAccountError}</p>}
+                          {isHr ? (
+                            <form onSubmit={(event) => void handleSaveEmployeeBankAccount(event)} className="mt-3 grid gap-3 sm:grid-cols-2">
+                              <label className="text-xs font-semibold">Ngân hàng
+                                <input value={bankName} onChange={(event) => setBankName(event.target.value)} maxLength={80} placeholder="Ví dụ: Vietcombank" className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
+                              </label>
+                              <label className="text-xs font-semibold">Tên chủ tài khoản
+                                <input value={bankAccountHolder} onChange={(event) => setBankAccountHolder(event.target.value)} maxLength={120} placeholder="Tên in trên tài khoản" className="mt-1 min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm" />
+                              </label>
+                              <label className="text-xs font-semibold sm:col-span-2">Số tài khoản
+                                <span className="mt-1 flex min-h-11 items-center rounded-xl border border-line bg-surface pr-2 focus-within:border-primary">
+                                  <input value={bankAccountNumber} onChange={(event) => setBankAccountNumber(event.target.value.replace(/[^\d\s]/g, ''))} inputMode="numeric" autoComplete="off" maxLength={24} type={showEmployeeBankAccount ? 'text' : 'password'} placeholder={employeeBankAccount?.last4 ? `Đã lưu tài khoản •••• ${employeeBankAccount.last4}` : 'Nhập 6–20 chữ số'} className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none" />
+                                  <button type="button" onClick={() => setShowEmployeeBankAccount((shown) => !shown)} aria-label={showEmployeeBankAccount ? 'Ẩn số tài khoản nhân viên' : 'Hiện số tài khoản nhân viên'} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                                    {showEmployeeBankAccount ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                  </button>
+                                </span>
+                              </label>
+                              {bankAccountError && <p role="alert" className="text-xs font-semibold text-status-rose sm:col-span-2">{bankAccountError}</p>}
+                              {bankAccountSuccess && <p role="status" className="text-xs font-semibold text-status-emerald sm:col-span-2">{bankAccountSuccess}</p>}
+                              <button type="submit" disabled={bankAccountSaving} className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-60 sm:col-span-2">
+                                {bankAccountSaving ? 'Đang lưu…' : employeeBankAccount?.exists ? 'Cập nhật tài khoản nhận lương' : 'Lưu tài khoản nhận lương'}
+                              </button>
+                              <p className="text-xs leading-5 text-muted sm:col-span-2">Xác nhận lại với nhân viên rằng tên chủ tài khoản và số tài khoản chính xác trước khi lưu.</p>
+                            </form>
+                          ) : employeeBankAccount?.exists ? (
+                            <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                              <p><span className="text-muted">Ngân hàng: </span><strong>{employeeBankAccount.bankName}</strong></p>
+                              <p><span className="text-muted">Chủ tài khoản: </span><strong>{employeeBankAccount.accountHolderName}</strong></p>
+                              <div className="flex items-center gap-2 sm:col-span-2">
+                                <span className="text-muted">Số tài khoản:</span>
+                                <code className="font-semibold">{showEmployeeBankAccount ? employeeBankAccount.accountNumber : `•••• •••• ${employeeBankAccount.last4}`}</code>
+                                <button type="button" onClick={() => setShowEmployeeBankAccount((shown) => !shown)} aria-label={showEmployeeBankAccount ? 'Ẩn số tài khoản nhân viên' : 'Hiện số tài khoản nhân viên'} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                                  {showEmployeeBankAccount ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
+                              </div>
+                              <p className="text-xs text-muted sm:col-span-2">Cập nhật gần nhất: {employeeBankAccount.updatedAt ? formatDate(employeeBankAccount.updatedAt) : '—'}</p>
+                            </div>
+                          ) : <p className="mt-3 text-xs text-muted">Chưa có thông tin tài khoản nhận lương.</p>}
+                        </>
                       )}
                     </div>
                   </div>

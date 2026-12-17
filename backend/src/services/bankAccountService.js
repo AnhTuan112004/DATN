@@ -66,11 +66,7 @@ function toResponse(user) {
   };
 }
 
-export async function getMyBankAccount(userId, companyId) {
-  return toResponse(await loadBankAccount(userId, companyId));
-}
-
-export async function updateMyBankAccount(userId, companyId, input, actor, requestInfo = {}) {
+export async function updateEmployeeBankAccount(userId, companyId, input, actor, requestInfo = {}) {
   const parsed = bankAccountInput.parse(input);
   const user = await loadBankAccount(userId, companyId);
   const last4 = parsed.accountNumber.slice(-4);
@@ -89,7 +85,7 @@ export async function updateMyBankAccount(userId, companyId, input, actor, reque
     action: AUDIT_ACTIONS.UPDATE_BANK_ACCOUNT,
     ipAddress: requestInfo.ipAddress || null,
     userAgent: requestInfo.userAgent || null,
-    details: { bankName: parsed.bankName, accountLast4: last4 },
+    details: { bankName: parsed.bankName, accountLast4: last4, updatedByRole: actor?.role || null },
   });
   return { exists: true, bankName: parsed.bankName, accountHolderName: parsed.accountHolderName, accountNumber: parsed.accountNumber, last4, updatedAt: bankAccount.updatedAt };
 }

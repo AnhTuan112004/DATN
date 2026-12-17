@@ -9,8 +9,7 @@ import { ROLES } from '../config/constants.js';
 import { User } from '../models/User.js';
 import {
   getEmployeeBankAccountHandler,
-  getMyBankAccountHandler,
-  updateMyBankAccountHandler,
+  updateEmployeeBankAccountHandler,
 } from '../controllers/bankAccountController.js';
 import { uploadAvatarMiddleware } from '../middleware/upload.js';
 import {
@@ -54,9 +53,8 @@ router.put('/me/workspace-preferences', updateMyWorkspacePreferences);
 router.get('/me/celebration-preferences', getMyCelebrationPreferences);
 // [nat] API PUT /me/celebration-preferences
 router.put('/me/celebration-preferences', updateMyCelebrationPreferences);
-router.get('/me/bank-account', getMyBankAccountHandler);
-router.put('/me/bank-account', updateMyBankAccountHandler);
 router.get('/:id/bank-account', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getEmployeeBankAccountHandler);
+router.put('/:id/bank-account', requireRoles(ROLES.HR_MANAGER), updateEmployeeBankAccountHandler);
 
 // Chi tiết nhân sự theo ID
 router.get(

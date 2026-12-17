@@ -45,14 +45,11 @@ export interface BankAccountDetails {
 }
 
 export const usersApi = {
-  getMyBankAccount: async (): Promise<BankAccountDetails> => (
-    await apiClient.get<{ success: boolean; data: BankAccountDetails }>('/users/me/bank-account')
-  ).data.data,
-  saveMyBankAccount: async (details: Pick<BankAccountDetails, 'bankName' | 'accountHolderName' | 'accountNumber'>): Promise<BankAccountDetails> => (
-    await apiClient.put<{ success: boolean; data: BankAccountDetails }>('/users/me/bank-account', details)
-  ).data.data,
   getEmployeeBankAccount: async (id: string): Promise<BankAccountDetails> => (
     await apiClient.get<{ success: boolean; data: BankAccountDetails }>(`/users/${id}/bank-account`)
+  ).data.data,
+  updateEmployeeBankAccount: async (id: string, details: Pick<BankAccountDetails, 'bankName' | 'accountHolderName' | 'accountNumber'>): Promise<BankAccountDetails> => (
+    await apiClient.put<{ success: boolean; data: BankAccountDetails }>(`/users/${id}/bank-account`, details)
   ).data.data,
   getWorkspacePreferences: async (): Promise<WorkspacePreferences> => (
     await apiClient.get<{ success: boolean; data: WorkspacePreferences }>('/users/me/workspace-preferences')

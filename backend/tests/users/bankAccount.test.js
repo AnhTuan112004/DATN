@@ -6,13 +6,13 @@ import { config } from '../../src/config/env.js';
 import { ROLES } from '../../src/config/constants.js';
 import { Company, User, AuditLog } from '../../src/models/index.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
-import { getMyBankAccount, updateMyBankAccount } from '../../src/services/bankAccountService.js';
+import { getEmployeeBankAccount, updateEmployeeBankAccount } from '../../src/services/bankAccountService.js';
 
 describe('Thông tin tài khoản nhận lương theo quyền', () => {
   let app;
   let company;
   let ceo, hr, manager, employee;
-  let employeeToken, managerToken, hrToken;
+  let employeeToken, managerToken, hrToken, ceoToken;
   let openedDatabase = false;
   const originalKey = process.env.BANK_ACCOUNT_ENCRYPTION_KEY;
   const originalRefreshSecret = process.env.JWT_REFRESH_SECRET;
@@ -43,6 +43,7 @@ describe('Thông tin tài khoản nhận lương theo quyền', () => {
     employeeToken = tokenFor(employee);
     managerToken = tokenFor(manager);
     hrToken = tokenFor(hr);
+    ceoToken = tokenFor(ceo);
   });
 
   afterAll(async () => {
@@ -58,22 +59,22 @@ describe('Thông tin tài khoản nhận lương theo quyền', () => {
     if (openedDatabase) await mongoose.connection.close();
   });
 
-  test('Nhân viên tự lưu và đọc thông tin của mình; dữ liệu lưu ở DB đã mã hóa', async () => {
+  test('HR cập nhật tài khoản cho nhân viên; dữ liệu lưu ở DB đã mã hóa', async () => {
     const accountNumber = '001234567890';
     const saved = await request(app)
-      .put('/api/users/me/bank-account')
-      .set('Authorization', `Bearer ${employeeToken}`)
+      .put(`/api/users/${employee._id}/bank-account`)
+      .set('Authorization', `Bearer ${hrToken}`)
       .send({ bankName: 'Vietcombank', accountHolderName: 'Employee Bank Test', accountNumber });
 
     expect(saved.status).toBe(200);
     expect(saved.body.data.accountNumber).toBe(accountNumber);
     expect(saved.body.data.last4).toBe('7890');
 
-    const ownRead = await request(app)
-      .get('/api/users/me/bank-account')
-      .set('Authorization', `Bearer ${employeeToken}`);
-    expect(ownRead.status).toBe(200);
-    expect(ownRead.body.data.accountNumber).toBe(accountNumber);
+    const selfWrite = await request(app)
+      .put(`/api/users/${employee._id}/bank-account`)
+      .set('Authorization', `Bearer ${employeeToken}`)
+      .send({ bankName: 'Other Bank', accountHolderName: 'Employee Bank Test', accountNumber: '111122223333' });
+    expect(selfWrite.status).toBe(403);
 
     await tenantStore.run({ companyId: company._id }, async () => {
       const raw = await User.findById(employee._id).select('+bankAccount');
@@ -84,11 +85,17 @@ describe('Thông tin tài khoản nhận lương theo quyền', () => {
     });
   });
 
-  test('Quản lý bị chặn; HR xem được đầy đủ và lần xem được ghi audit', async () => {
+  test('Quản lý và CEO không thể cập nhật; HR xem được và lần xem được ghi audit', async () => {
     const denied = await request(app)
       .get(`/api/users/${employee._id}/bank-account`)
       .set('Authorization', `Bearer ${managerToken}`);
     expect(denied.status).toBe(403);
+
+    const ceoWrite = await request(app)
+      .put(`/api/users/${employee._id}/bank-account`)
+      .set('Authorization', `Bearer ${ceoToken}`)
+      .send({ bankName: 'Other Bank', accountHolderName: 'Employee Bank Test', accountNumber: '111122223333' });
+    expect(ceoWrite.status).toBe(403);
 
     const allowed = await request(app)
       .get(`/api/users/${employee._id}/bank-account`)
@@ -105,8 +112,8 @@ describe('Thông tin tài khoản nhận lương theo quyền', () => {
 
   test('Từ chối số tài khoản sai định dạng', async () => {
     const res = await request(app)
-      .put('/api/users/me/bank-account')
-      .set('Authorization', `Bearer ${employeeToken}`)
+      .put(`/api/users/${employee._id}/bank-account`)
+      .set('Authorization', `Bearer ${hrToken}`)
       .send({ bankName: 'Vietcombank', accountHolderName: 'Employee Bank Test', accountNumber: '12-ABC' });
     expect(res.status).toBe(400);
   });
@@ -116,10 +123,10 @@ describe('Thông tin tài khoản nhận lương theo quyền', () => {
     process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-used-only-for-key-derivation-123456';
     try {
       await tenantStore.run({ companyId: company._id }, async () => {
-        await updateMyBankAccount(ceo._id, company._id, {
+        await updateEmployeeBankAccount(ceo._id, company._id, {
           bankName: 'Techcombank', accountHolderName: 'CEO Bank Test', accountNumber: '998877665544',
         }, ceo);
-        const decrypted = await getMyBankAccount(ceo._id, company._id);
+        const decrypted = await getEmployeeBankAccount(ceo._id, company._id, hr);
         expect(decrypted.accountNumber).toBe('998877665544');
       });
     } finally {
