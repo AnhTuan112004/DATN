@@ -19,6 +19,7 @@ export const getAccessToken = (): string | null => {
 
 export const apiClient = axios.create({
   baseURL: '/api',
+  timeout: 30000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -121,7 +122,7 @@ export const authApi = {
   },
 
   refresh: (): Promise<string> => {
-    const requestRefresh = () => axios.post<RefreshResponse>('/api/auth/refresh', {}, { withCredentials: true })
+    const requestRefresh = () => axios.post<RefreshResponse>('/api/auth/refresh', {}, { withCredentials: true, timeout: 15000 })
       .then(({ data }) => {
         setAccessToken(data.data.accessToken);
         return data.data.accessToken;

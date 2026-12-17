@@ -433,10 +433,13 @@ export const RecruitmentPage: React.FC = () => {
 
       if (res?.success) {
         setActionSuccessMessage(res.message || 'Đã lưu lịch phỏng vấn.');
-        await fetchJobs();
+        void fetchJobs();
       }
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Lỗi khi gửi thư mời phỏng vấn.');
+      const timedOut = err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT';
+      alert(err.response?.data?.message || (timedOut
+        ? 'Máy chủ phản hồi quá chậm. Lịch có thể đã được lưu; hãy tải lại danh sách trước khi gửi lại để tránh gửi trùng thư.'
+        : 'Lỗi khi lưu lịch hoặc gửi thư mời phỏng vấn.'));
     } finally {
       setIsSendingEmail(false);
     }

@@ -38,6 +38,7 @@ export interface CandidatePortalApplication {
 
 const client = axios.create({
   baseURL: '/api/recruitment/public/portal',
+  timeout: 30000,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });

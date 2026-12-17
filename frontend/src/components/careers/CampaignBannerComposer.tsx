@@ -125,7 +125,7 @@ export const CampaignBannerComposer: React.FC = () => {
   };
 
   const buildSvg = async () => {
-    const response = await fetch(templateUrl);
+    const response = await fetch(templateUrl, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('Không tải được mẫu banner.');
     const source = await response.text();
     const tag = escapeXml(campaignName.trim() || selectedTemplate[1].toLocaleUpperCase('vi'));

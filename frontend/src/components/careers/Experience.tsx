@@ -76,13 +76,17 @@ export function JobContext({ job, company }: { job: JobPosting; company: string 
   const [roles, setRoles] = useState<JobPosting[]>([]);
   useEffect(() => {
     const abort = new AbortController();
-    fetch('/api/recruitment/public/jobs', { signal: abort.signal }).then(r => r.json()).then(({ data }) => {
+    const timeout = window.setTimeout(() => abort.abort(), 15000);
+    fetch('/api/recruitment/public/jobs', { signal: abort.signal }).then(r => {
+      if (!r.ok) throw new Error('Không tải được danh sách việc làm.');
+      return r.json();
+    }).then(({ data }) => {
       if (!Array.isArray(data)) return;
       const skills = new Set(job.requirements?.skills?.map(s => s.toLowerCase()));
       const score = (other: JobPosting) => (other.departmentId?._id && other.departmentId._id === job.departmentId?._id ? 2 : 0)
         + (other.requirements?.skills?.filter(s => skills.has(s.toLowerCase())).length || 0);
       setRoles(data.filter(j => j._id !== job._id && score(j) > 0).sort((a,b) => score(b) - score(a)).slice(0,3));
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => window.clearTimeout(timeout));
     const script = document.createElement('script');
     script.type = 'application/ld+json';
     script.textContent = JSON.stringify({
@@ -102,7 +106,7 @@ export function JobContext({ job, company }: { job: JobPosting; company: string 
     canonical.rel = 'canonical';
     canonical.href = location.origin + '/careers/' + buildJobSlug(job);
     document.head.append(script, description, canonical);
-    return () => { abort.abort(); script.remove(); canonical.remove(); description.remove(); document.title = title; };
+    return () => { window.clearTimeout(timeout); abort.abort(); script.remove(); canonical.remove(); description.remove(); document.title = title; };
   }, [job, company]);
   return roles.length ? <section className="mt-8">
     <h2 className="text-xl font-semibold">Vị trí cùng nhóm hoặc kỹ năng</h2>

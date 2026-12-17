@@ -156,20 +156,22 @@ export const GlbModelPreviewModal: React.FC<{ model: ModelSelection; onClose: ()
   useEffect(() => {
     if (!model || !canvasRef.current) return undefined;
     const canvas = canvasRef.current; const controller = new AbortController(); let resizeObserver: ResizeObserver | null = null;
+    let disposed = false; let timedOut = false;
+    const timeout = window.setTimeout(() => { timedOut = true; controller.abort(); }, 20000);
     setStatus('loading'); setMessage('Đang tải mô hình 3D…'); rotationRef.current = { yaw: -0.48, pitch: -0.18 };
     fetch(model.url, { signal: controller.signal }).then((response) => {
       if (!response.ok) throw new Error('Không tải được mô hình 3D.');
       return response.arrayBuffer();
     }).then((data) => {
-      if (controller.signal.aborted) return;
+      if (disposed) return;
       rendererRef.current?.dispose(); rendererRef.current = createGlbRenderer(canvas,data,rotationRef.current);
       resizeObserver = new ResizeObserver(() => rendererRef.current?.draw()); resizeObserver.observe(canvas);
       setStatus('ready'); setMessage('Dùng chuột hoặc phím mũi tên để xoay mô hình.');
     }).catch((error: unknown) => {
-      if (controller.signal.aborted) return;
-      setStatus('error'); setMessage(error instanceof Error ? error.message : 'Không thể hiển thị mô hình 3D.');
-    });
-    return () => { controller.abort(); resizeObserver?.disconnect(); rendererRef.current?.dispose(); rendererRef.current = null; };
+      if (disposed) return;
+      setStatus('error'); setMessage(timedOut ? 'Tải mô hình quá lâu. Đóng rồi mở lại để thử lại.' : error instanceof Error ? error.message : 'Không thể hiển thị mô hình 3D.');
+    }).finally(() => window.clearTimeout(timeout));
+    return () => { disposed = true; window.clearTimeout(timeout); controller.abort(); resizeObserver?.disconnect(); rendererRef.current?.dispose(); rendererRef.current = null; };
   }, [model]);
 
   const rotate = (yaw: number, pitch = 0) => {
