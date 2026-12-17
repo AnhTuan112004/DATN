@@ -105,26 +105,44 @@ export const getUsers = async ({
   if (role) query.role = role;
   if (isActive !== undefined) query.isActive = isActive === 'true' || isActive === true;
 
-  if (search) {
-    const regex = new RegExp(search.trim(), 'i');
-    query.$or = [{ fullName: regex }, { employeeCode: regex }, { email: regex }];
-  }
-
   // Quản lý xem cấp dưới hoặc thành viên cùng phòng ban
   if (currentUser && currentUser.role === ROLES.MANAGER) {
-    query.$or = [
+    const visibleTeam = [
       { managerId: currentUser.id },
-      { departmentId: currentUser.departmentId },
       { _id: currentUser.id },
     ];
+    if (currentUser.departmentId) visibleTeam.push({ departmentId: currentUser.departmentId });
+    query.$or = visibleTeam;
+  }
+
+  if (search?.trim()) {
+    const safeSearch = search.trim().slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(safeSearch, 'i');
+    const searchFilter = { $or: [{ fullName: regex }, { employeeCode: regex }, { email: regex }] };
+    query.$and = [...(query.$and || []), searchFilter];
+  }
+
+  // Danh bạ nhân viên chỉ hiển thị người đang làm việc cho các vai trò không quản trị.
+  if (currentUser && ![ROLES.CEO, ROLES.HR_MANAGER].includes(currentUser.role)) {
+    query.isActive = true;
   }
 
   const skip = (Math.max(1, parseInt(page, 10)) - 1) * Math.max(1, parseInt(limit, 10));
   const parsedLimit = Math.min(100, Math.max(1, parseInt(limit, 10)));
 
   // BẢO VỆ PROJECTION: Tuyệt đối không chọn salaryConfig, passwordHash, refreshTokens
+  const isPrivilegedListViewer = [ROLES.CEO, ROLES.HR_MANAGER].includes(currentUser?.role);
+  const usersQuery = User.find(query);
+  if (!isPrivilegedListViewer) {
+    // Danh bạ và danh sách nhóm không được trả số dư phép, hợp đồng hay thông tin hồ sơ riêng.
+    usersQuery.select('_id fullName email employeeCode phone role departmentId managerId avatarUrl isActive');
+  } else {
+    // Danh sách chỉ phục vụ tổng quan; hợp đồng có lương chỉ trả qua hồ sơ chi tiết có audit log.
+    usersQuery.select('-contracts');
+  }
+
   const [users, total, activeCount, leadershipCount, unassignedDeptCount] = await Promise.all([
-    User.find(query)
+    usersQuery
       .populate('departmentId', 'name code')
       .populate('managerId', 'fullName employeeCode')
       .sort({ createdAt: -1 })
@@ -275,6 +293,19 @@ export const updateUser = async (id, data, actor) => {
     const error = new Error('Nhân viên không tồn tại');
     error.statusCode = 404;
     throw error;
+  }
+
+  const actorId = (actor?.userId || actor?.id || actor?._id)?.toString();
+  const isSelfUpdate = actorId && actorId === oldUser._id.toString();
+  const isPrivilegedEditor = [ROLES.CEO, ROLES.HR_MANAGER].includes(actor?.role);
+  if (isSelfUpdate && !isPrivilegedEditor) {
+    const allowedSelfFields = new Set(['phone', 'avatarUrl']);
+    const forbiddenField = Object.keys(data).find((field) => !allowedSelfFields.has(field));
+    if (forbiddenField) {
+      const error = new Error('Bạn chỉ có thể tự cập nhật số điện thoại hoặc ảnh đại diện. Vui lòng liên hệ HR để thay đổi thông tin hồ sơ khác.');
+      error.statusCode = 403;
+      throw error;
+    }
   }
 
   // Bảo vệ họ tên pháp lý: chỉ CEO / HR Manager mới được phép thay đổi họ tên nhân sự

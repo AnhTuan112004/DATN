@@ -6,6 +6,7 @@ import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { authorize, requireRoles, RESOURCES, ACTIONS } from '../middleware/rbac.js';
 import { ROLES } from '../config/constants.js';
+import { User } from '../models/User.js';
 import { uploadAvatarMiddleware } from '../middleware/upload.js';
 import {
   getUsers,
@@ -52,10 +53,15 @@ router.put('/me/celebration-preferences', updateMyCelebrationPreferences);
 // Chi tiết nhân sự theo ID
 router.get(
   '/:id',
-  authorize(RESOURCES.USER, ACTIONS.READ, (req) => ({
-    targetUserId: req.params.id,
-    companyId: req.user.companyId,
-  })),
+  authorize(RESOURCES.USER, ACTIONS.READ, async (req) => {
+    const target = await User.findById(req.params.id).select('managerId departmentId').lean();
+    return {
+      targetUserId: req.params.id,
+      companyId: req.user.companyId,
+      managerId: target?.managerId?.toString(),
+      departmentId: target?.departmentId?.toString(),
+    };
+  }),
   getUserById
 );
 

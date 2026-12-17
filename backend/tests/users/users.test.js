@@ -281,6 +281,22 @@ describe('Quản trị Cây Phòng Ban & CRUD Nhân sự (v6.1 FINAL FREEZE)', (
         expect(u.salaryConfig).toBeUndefined();
         expect(u.refreshTokens).toBeUndefined();
         expect(u.passwordHash).toBeUndefined();
+        expect(u.contracts).toBeUndefined();
+        expect(u.leaveBalance).toBeUndefined();
+        expect(u.dateOfBirth).toBeUndefined();
+      });
+    });
+
+    it('Nhân viên không thể tự vô hiệu hóa tài khoản qua PATCH hồ sơ', async () => {
+      const res = await request(app)
+        .patch(`/api/users/${employeeUser._id}`)
+        .set('Authorization', `Bearer ${employeeToken}`)
+        .send({ isActive: false });
+
+      expect(res.status).toBe(403);
+      await tenantStore.run({ companyId }, async () => {
+        const unchanged = await User.findById(employeeUser._id);
+        expect(unchanged.isActive).toBe(true);
       });
     });
 

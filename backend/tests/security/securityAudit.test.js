@@ -11,7 +11,7 @@ import jwt from 'jsonwebtoken';
 import { createApp } from '../../src/app.js';
 import { config } from '../../src/config/env.js';
 import { ROLES } from '../../src/config/constants.js';
-import { Company, User, FaceTemplate, Department, LeaveRequest, AttendanceLog } from '../../src/models/index.js';
+import { Company, User, FaceTemplate, Department, LeaveRequest, AttendanceLog, AuditLog } from '../../src/models/index.js';
 import { tenantStore } from '../../src/plugins/tenantPlugin.js';
 
 describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Closed & NoSQL Injection', () => {
@@ -98,7 +98,12 @@ describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Clos
         email: `emp_a1_${TS}@sec.vn`,
         passwordHash: '$2b$10$abcdefghijklmnopqrstuvwxyz1234567890',
         role: ROLES.EMPLOYEE,
+        managerId: managerA._id,
         salaryConfig: { baseSalary: 20000000 },
+        contracts: [{
+          contractNumber: `HD_${TS}_A1`, contractType: 'DEFINITE',
+          effectiveFrom: new Date('2026-01-01'), baseSalary: 20000000,
+        }],
         refreshTokens: [{ token: 'sensitive_refresh_token_a1', family: 'family_123', expiresAt: new Date(Date.now() + 86400000) }],
       });
 
@@ -205,6 +210,7 @@ describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Clos
         expect(u.passwordHash).toBeUndefined();
         expect(u.refreshTokens).toBeUndefined();
         expect(u.salaryConfig).toBeUndefined();
+        expect(u.contracts).toBeUndefined();
       }
     });
 
@@ -227,6 +233,17 @@ describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Clos
       expect(res.status).toBe(403);
     });
 
+    test('1.3a. Quản lý xem được hồ sơ nhân viên báo cáo trực tiếp', async () => {
+      const res = await request(app)
+        .get(`/api/users/${employeeA1._id}`)
+        .set('Authorization', `Bearer ${tokenManagerA}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data._id.toString()).toBe(employeeA1._id.toString());
+      expect(res.body.data.contracts).toBeUndefined();
+      expect(res.body.data.leaveBalance).toBeUndefined();
+    });
+
     test('1.4. Trưởng phòng Nhân sự (HR_MANAGER) xem hồ sơ chi tiết không bị lộ salaryConfig', async () => {
       const res = await request(app)
         .get(`/api/users/${employeeA1._id}`)
@@ -237,6 +254,16 @@ describe('BẢO MẬT HỆ THỐNG: Projection API, IDOR, Multi-tenant Fail-Clos
       expect(user.salaryConfig).toBeUndefined();
       expect(user.passwordHash).toBeUndefined();
       expect(user.refreshTokens).toBeUndefined();
+      expect(user.contracts[0].baseSalary).toBe(20000000);
+
+      await tenantStore.run({ companyId: companyA._id.toString() }, async () => {
+        const audit = await AuditLog.findOne({
+          userId: hrA._id,
+          action: 'VIEW_SALARY_OTHER',
+          'details.targetUserId': employeeA1._id,
+        });
+        expect(audit).toBeDefined();
+      });
     });
   });
 

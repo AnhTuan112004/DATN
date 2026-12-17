@@ -4,6 +4,8 @@
  */
 import * as userService from '../services/userService.js';
 import { z } from 'zod';
+import { AuditLog } from '../models/AuditLog.js';
+import { AUDIT_ACTIONS, ROLES } from '../config/constants.js';
 import {
   createUserSchema,
   updateUserSchema,
@@ -105,7 +107,31 @@ export const updateMyCelebrationPreferences = async (req, res, next) => {
 export const getUserById = async (req, res, next) => {
   try {
     const user = await userService.getUserById(req.params.id);
-    res.status(200).json({ success: true, data: user });
+    const data = user.toObject ? user.toObject() : { ...user };
+    const actorId = (req.user.userId || req.user.id).toString();
+    const isSelf = actorId === req.params.id.toString();
+    const isPrivileged = [ROLES.CEO, ROLES.HR_MANAGER].includes(req.user.role);
+
+    if (!isSelf && !isPrivileged) {
+      // Hồ sơ cấp dưới có thể xem thông tin công việc, nhưng không xem hợp đồng, lương hoặc số dư phép.
+      delete data.contracts;
+      delete data.leaveBalance;
+      delete data.salaryConfig;
+      delete data.dateOfBirth;
+      delete data.profilePrivacy;
+    } else if (!isSelf && isPrivileged && Array.isArray(data.contracts) && data.contracts.length) {
+      // Hợp đồng nhúng có lương cơ bản, vì vậy phải ghi vết như các lần xem lương khác.
+      await AuditLog.create({
+        companyId: req.user.companyId,
+        userId: actorId,
+        action: AUDIT_ACTIONS.VIEW_SALARY_OTHER,
+        ipAddress: req.ip || req.socket.remoteAddress,
+        userAgent: req.headers['user-agent'],
+        details: { targetUserId: req.params.id, reason: 'Xem hợp đồng có thông tin lương' },
+      });
+    }
+
+    res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
   }

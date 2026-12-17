@@ -25,11 +25,11 @@ const authenticateJobCaller = (req, res, next) => {
     req.query.secret ||
     req.query.key;
 
-  const validSecret = config.security.cronJobApiKey || process.env.CRON_SECRET || 'default_cron_job_api_key_secret';
+  const validSecret = config.security.cronJobApiKey || process.env.CRON_SECRET || '';
 
   // 1. Nếu có cung cấp cron-key hoặc cron-secret
   if (cronKey) {
-    if (cronKey === validSecret) {
+    if (validSecret && cronKey === validSecret) {
       req.jobTriggerSource = 'CRON_KEY';
       return next();
     }
@@ -41,7 +41,7 @@ const authenticateJobCaller = (req, res, next) => {
   }
 
   if (cronSecret) {
-    if (cronSecret === validSecret) {
+    if (validSecret && cronSecret === validSecret) {
       req.jobTriggerSource = 'CRON_SECRET';
       return next();
     }

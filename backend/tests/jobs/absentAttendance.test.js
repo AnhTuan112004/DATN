@@ -251,6 +251,25 @@ describe('Job: Chốt ABSENT Lúc 23:59 & Endpoint /api/jobs/run (Tuần 2)', ()
     expect(res2.status).toBe(401);
   });
 
+  test('5.1. Từ chối khóa cron mặc định khi chưa cấu hình secret', async () => {
+    const configuredKey = config.security.cronJobApiKey;
+    const configuredFallback = process.env.CRON_SECRET;
+    config.security.cronJobApiKey = '';
+    delete process.env.CRON_SECRET;
+
+    try {
+      const res = await request(app)
+        .post('/api/jobs/run')
+        .set('x-cron-secret', 'default_cron_job_api_key_secret')
+        .send({ jobType: 'absent_check' });
+
+      expect(res.status).toBe(401);
+    } finally {
+      config.security.cronJobApiKey = configuredKey;
+      if (configuredFallback !== undefined) process.env.CRON_SECRET = configuredFallback;
+    }
+  });
+
   test('6. ENDPOINT /api/jobs/run - THÀNH CÔNG: Chạy với Header x-cron-secret của cron-job.org', async () => {
     const validSecret = config.security.cronJobApiKey;
 
