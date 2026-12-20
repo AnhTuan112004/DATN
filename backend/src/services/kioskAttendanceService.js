@@ -244,6 +244,15 @@ export const processKioskFaceCheckIn = async ({
     second: '2-digit',
     hour12: false,
   });
+  const formatAttendanceClock = (value) => value
+    ? new Date(value).toLocaleTimeString('vi-VN', {
+        timeZone: ATTENDANCE_ZONE,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      })
+    : null;
 
   const lateMinutes = isLate ? Math.max(0, currentMinutes - shiftStartMinutes) : 0;
 
@@ -261,6 +270,8 @@ export const processKioskFaceCheckIn = async ({
     attendance: {
       date: todayStr,
       time: formattedTime,
+      checkInTime: formatAttendanceClock(attendanceLog.checkInTime),
+      checkOutTime: formatAttendanceClock(attendanceLog.checkOutTime),
       isLate: actionType === 'CHECK_IN' ? isLate : attendanceLog.isLate,
       lateMinutes: actionType === 'CHECK_IN' ? lateMinutes : (attendanceLog.lateMinutes || 0),
       workDurationMinutes,

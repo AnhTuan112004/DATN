@@ -118,6 +118,8 @@ export const KioskPage: React.FC = () => {
     attendance: {
       date: string;
       time: string;
+      checkInTime?: string | null;
+      checkOutTime?: string | null;
       isLate?: boolean;
       lateMinutes?: number;
       workDurationMinutes?: number;
@@ -1240,7 +1242,12 @@ export const KioskPage: React.FC = () => {
             >
               <span className="font-bold text-emerald-300">{attendanceResult.employee.fullName}</span>
               {attendanceResult.employee.role && <span className="text-slate-300"> · {attendanceResult.employee.role === 'CEO' ? 'Tổng Giám đốc' : attendanceResult.employee.role === 'HR_MANAGER' ? 'Trưởng phòng Nhân sự' : attendanceResult.employee.role === 'MANAGER' ? 'Quản lý' : 'Nhân viên'}</span>}
-              <span className="text-slate-300"> · {attendanceResult.actionType === 'CHECK_IN' ? (attendanceResult.attendance.isLate ? `Vào ca muộn ${attendanceResult.attendance.lateMinutes || 0} phút` : 'Đã vào ca đúng giờ') : 'Đã tan ca'} · {attendanceResult.attendance.time || currentTime}</span>
+              <span className="text-slate-300">
+                {' · '}{attendanceResult.actionType === 'CHECK_IN'
+                  ? `${attendanceResult.attendance.isLate ? 'Vào ca muộn' : 'Vào ca'} ${attendanceResult.attendance.checkInTime || attendanceResult.attendance.time || currentTime}`
+                  : `Vào ${attendanceResult.attendance.checkInTime || '—'} · Ra ${attendanceResult.attendance.checkOutTime || attendanceResult.attendance.time || currentTime}`}
+                {attendanceResult.actionType === 'CHECK_IN' && attendanceResult.attendance.isLate && ` (${attendanceResult.attendance.lateMinutes || 0} phút)`}
+              </span>
               <div className="mt-0.5">
                 {mismatchFeedback === 'sent' ? <span className="text-emerald-300">Đã gửi cho quản trị viên kiểm tra</span> : <button type="button" onClick={reportIncorrectMatch} disabled={mismatchFeedback === 'sending'} className="min-h-6 text-amber-200 underline underline-offset-2 disabled:opacity-60">{mismatchFeedback === 'sending' ? 'Đang gửi…' : mismatchFeedback === 'failed' ? 'Gửi lại báo cáo sai người' : 'Sai người? Báo quản trị viên'}</button>}
               </div>
