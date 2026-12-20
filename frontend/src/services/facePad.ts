@@ -55,10 +55,20 @@ const makeInput = (
   const cropHeight = face.height * boundedScale;
   const centerX = face.x + face.width / 2;
   const centerY = face.y + face.height / 2;
-  const left = Math.max(0, Math.min(sourceWidth - 1, centerX - cropWidth / 2));
-  const top = Math.max(0, Math.min(sourceHeight - 1, centerY - cropHeight / 2));
-  const right = Math.max(left + 1, Math.min(sourceWidth, centerX + cropWidth / 2));
-  const bottom = Math.max(top + 1, Math.min(sourceHeight, centerY + cropHeight / 2));
+  // Giống bộ cắt tham chiếu: nếu crop chạm mép, dịch cả vùng vào trong thay vì
+  // làm hẹp vùng crop. Việc này giữ khuôn mặt ở cùng tỷ lệ với dữ liệu huấn luyện.
+  let left = centerX - cropWidth / 2;
+  let top = centerY - cropHeight / 2;
+  let right = centerX + cropWidth / 2;
+  let bottom = centerY + cropHeight / 2;
+  if (left < 0) { right -= left; left = 0; }
+  if (top < 0) { bottom -= top; top = 0; }
+  if (right > sourceWidth - 1) { left -= right - sourceWidth + 1; right = sourceWidth - 1; }
+  if (bottom > sourceHeight - 1) { top -= bottom - sourceHeight + 1; bottom = sourceHeight - 1; }
+  left = Math.max(0, Math.floor(left));
+  top = Math.max(0, Math.floor(top));
+  right = Math.min(sourceWidth, Math.ceil(right) + 1);
+  bottom = Math.min(sourceHeight, Math.ceil(bottom) + 1);
 
   const canvas = document.createElement('canvas');
   canvas.width = IMAGE_SIZE;
@@ -74,12 +84,11 @@ const makeInput = (
 
   for (let index = 0; index < planeSize; index += 1) {
     const rgbaIndex = index * 4;
-    // Mô hình được huấn luyện với BGR từ OpenCV, không phải RGB.
-    // MiniFASNet nhận ảnh BGR dạng float trong khoảng 0..1, giống pipeline OpenCV.
-    // Nếu để nguyên 0..255, logits bị bão hòa và camera thật thường bị báo không chắc chắn.
-    tensorData[index] = pixels[rgbaIndex + 2] / 255;
-    tensorData[planeSize + index] = pixels[rgbaIndex + 1] / 255;
-    tensorData[planeSize * 2 + index] = pixels[rgbaIndex] / 255;
+    // Bộ ONNX MiniFASNet được dùng ở đây nhận BGR float32 giữ dải pixel 0..255.
+    // Không chia 255: mã kiểm thử ONNX tham chiếu chuyển trực tiếp ảnh OpenCV sang float32.
+    tensorData[index] = pixels[rgbaIndex + 2];
+    tensorData[planeSize + index] = pixels[rgbaIndex + 1];
+    tensorData[planeSize * 2 + index] = pixels[rgbaIndex];
   }
   return new ort.Tensor('float32', tensorData, [1, 3, IMAGE_SIZE, IMAGE_SIZE]);
 };
