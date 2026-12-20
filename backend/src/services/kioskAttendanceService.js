@@ -39,7 +39,8 @@ export const processKioskFaceCheckIn = async ({
   }
   verifyAndConsumeNonce(nonce, companyId, deviceId);
 
-  // Kiểm tra cả hai mẫu; thử thách chớp mắt được xác minh ở phía kiosk trước khi gửi.
+  // Chỉ nhận hai vector 128 chiều; luồng này không nhận/lưu tệp ảnh camera.
+  // Kiosk tự lấy mẫu liên tiếp; máy chủ kiểm tra nonce dùng một lần và độ liên tục vector.
   if (!Array.isArray(vStart) || !Array.isArray(vEnd) || vStart.length !== 128 || vEnd.length !== 128) {
     const error = new Error('Cần gửi hai vector khuôn mặt hợp lệ cho thử thách.');
     error.statusCode = 422;
@@ -81,7 +82,7 @@ export const processKioskFaceCheckIn = async ({
 
   // 5. Lấy thông tin chi tiết nhân sự được nhận diện
   const user = await User.findById(matchResult.userId).select(
-    '_id fullName employeeCode departmentId avatarUrl isActive'
+    '_id fullName employeeCode departmentId avatarUrl role isActive'
   );
 
   if (!user || !user.isActive) {
@@ -201,6 +202,7 @@ export const processKioskFaceCheckIn = async ({
       fullName: user.fullName,
       employeeCode: user.employeeCode,
       departmentName,
+      role: user.role,
       avatarUrl: user.avatarUrl,
     },
     attendance: {

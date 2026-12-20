@@ -90,7 +90,7 @@ export const KioskPage: React.FC = () => {
   const [mismatchFeedback, setMismatchFeedback] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [scanProgress, setScanProgress] = useState<number>(0);
   const [liveInstruction, setLiveInstruction] = useState('');
-  const challengeRef = useRef<{ nonce: string; startVector: number[]; sawClosedEyes: boolean; expiresAt: number } | null>(null);
+  const challengeRef = useRef<{ nonce: string; startVector: number[]; framesObserved: number; expiresAt: number } | null>(null);
   const requestingChallengeRef = useRef(false);
 
   // Trạng thái Điểm danh (Server-side 1:N Matching & AttendanceLog)
@@ -101,6 +101,7 @@ export const KioskPage: React.FC = () => {
       employeeCode: string;
       fullName: string;
       departmentName?: string;
+      role?: string;
       avatarUrl?: string;
     };
     attendance: {
@@ -662,12 +663,11 @@ export const KioskPage: React.FC = () => {
                   challengeRef.current = {
                     nonce: challenge.nonce,
                     startVector: Array.from(targetDetection.descriptor),
-                    sawClosedEyes: false,
+                    framesObserved: 0,
                     expiresAt: Date.now() + 55_000,
                   };
                   challengeFaceBoxRef.current = targetBox;
-                  // Liveness được kiểm tra thụ động từ lần chớp mắt tự nhiên; không yêu cầu
-                  // nhân viên làm theo một thử thách hiển thị trên màn hình.
+                  // Không bắt nhân viên chớp mắt theo yêu cầu; tự lấy mẫu ổn định tiếp theo.
                   setLiveInstruction('');
                   setStatusMessage('Đang tự xác minh khuôn mặt…');
                 })
@@ -687,13 +687,10 @@ export const KioskPage: React.FC = () => {
                 setLiveInstruction('');
                 setStatusMessage('Thử thách đã hết hạn. Đang chuẩn bị lượt mới...');
               } else {
-              const points = targetDetection.landmarks.positions;
-              const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
-              const leftEyeRatio = (distance(points[37], points[41]) + distance(points[38], points[40])) / (2 * distance(points[36], points[39]));
-              const rightEyeRatio = (distance(points[43], points[47]) + distance(points[44], points[46])) / (2 * distance(points[42], points[45]));
-              const eyeRatio = (leftEyeRatio + rightEyeRatio) / 2;
-              if (eyeRatio < 0.19) challenge.sawClosedEyes = true;
-              if (challenge.sawClosedEyes && eyeRatio > 0.24) {
+              // Chờ ba mẫu bổ sung để máy chủ kiểm tra cùng một khuôn mặt xuyên suốt.
+              // Không yêu cầu thao tác chớp mắt vì xử lý từng khung hình có thể bỏ lỡ chớp mắt.
+              challenge.framesObserved += 1;
+              if (challenge.framesObserved >= 3) {
                 challengeRef.current = null;
                 performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count);
               }
@@ -1048,7 +1045,7 @@ export const KioskPage: React.FC = () => {
             <div className="absolute top-18 inset-x-0 mx-auto w-fit z-20 pointer-events-none animate-fade-in">
               <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emerald-950/90 backdrop-blur-md border border-emerald-500/50 text-emerald-300 text-xs font-semibold shadow-xl">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                <span>Đang phân tích khuôn mặt... {scanProgress}%</span>
+                <span>{isVerifying ? 'Đang ghi nhận chấm công' : challengeRef.current ? 'Đang đối chiếu danh tính' : 'Đang nhận diện khuôn mặt'}... {scanProgress}%</span>
               </div>
             </div>
           )}
@@ -1101,8 +1098,15 @@ export const KioskPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
+                    {attendanceResult.employee.role && (
+                      <span className="font-semibold text-teal-300">
+                        {attendanceResult.employee.role === 'CEO' ? 'Tổng Giám đốc' :
+                          attendanceResult.employee.role === 'HR_MANAGER' ? 'Trưởng phòng Nhân sự' :
+                            attendanceResult.employee.role === 'MANAGER' ? 'Quản lý' : 'Nhân viên'}
+                      </span>
+                    )}
                     {attendanceResult.employee.departmentName && (
-                      <span className="text-slate-400">{attendanceResult.employee.departmentName} •</span>
+                      <span className="text-slate-400">• {attendanceResult.employee.departmentName}</span>
                     )}
                     {attendanceResult.actionType === 'CHECK_IN' ? (
                       attendanceResult.attendance.isLate ? (
