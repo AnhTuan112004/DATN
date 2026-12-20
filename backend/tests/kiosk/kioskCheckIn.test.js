@@ -138,6 +138,19 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     expect(logCount).toBe(0);
   });
 
+  it('Kiosk từ chối ghi công nếu khung hình có nhiều khuôn mặt', async () => {
+    const challenge = createKioskChallenge(testCompany._id, deviceId, 'PASSIVE_PAD');
+    const res = await request(app)
+      .post('/api/kiosk/check-in')
+      .set('x-kiosk-token', rawKioskToken)
+      .send({ nonce: challenge.nonce, vStart: baseVectorUser1, vEnd: baseVectorUser1, faceCount: 2 });
+
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('MULTIPLE_FACES_DETECTED');
+    const logCount = await AttendanceLog.collection.countDocuments({ companyId: testCompany._id });
+    expect(logCount).toBe(0);
+  });
+
   it('1. Điểm danh lần đầu trong ngày: Nhận diện đúng User 1 và ghi nhận CHECK_IN vào AttendanceLog', async () => {
     // Lấy Nonce thử thách
     const challenge = createKioskChallenge(testCompany._id, deviceId, 'BLINK');
@@ -290,7 +303,7 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
         nonce: challenge.nonce,
         vStart: strangerVector,
         vEnd: strangerVector,
-        faceCount: 2,
+        faceCount: 1,
       });
 
     expect(res.status).toBe(422);
@@ -302,7 +315,7 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
       'details.outcome': 'NO_MATCH',
     }).setOptions({ skipTenant: true });
     expect(failedMatchLog).toBeTruthy();
-    expect(failedMatchLog.details.faceCount).toBe(2);
+    expect(failedMatchLog.details.faceCount).toBe(1);
   });
 
   it('6. Kiểm soát FAR: Fallback sang xác thực 1:1 khi biên an toàn phân tách giữa 2 ứng viên quá nhỏ (margin < 0.15)', async () => {

@@ -86,6 +86,8 @@ export const KioskPage: React.FC = () => {
   const challengeFaceBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const stableFramesRef = useRef<number>(0);
   const [faceCount, setFaceCount] = useState<number>(0);
+  const faceCountRef = useRef<number>(0);
+  const faceScanEpochRef = useRef<number>(0);
   const [selectedFaceRect, setSelectedFaceRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [mismatchFeedback, setMismatchFeedback] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [scanProgress, setScanProgress] = useState<number>(0);
@@ -613,7 +615,22 @@ export const KioskPage: React.FC = () => {
 
         if (stopped) return;
         const count = detections.length;
+        faceCountRef.current = count;
         setFaceCount(count);
+
+        // Không tự chọn mặt lớn nhất trong khung hình đông người: đó có thể là
+        // người lạ đứng gần camera, khiến kết quả của nhân viên bị ghim sai.
+        if (!waitingForExit && count > 1) {
+          faceScanEpochRef.current += 1;
+          challengeRef.current = null;
+          challengeFaceBoxRef.current = null;
+          requestingChallengeRef.current = false;
+          stableFramesRef.current = 0;
+          setScanProgress(0);
+          setSelectedFaceRect(null);
+          setFaceNotice(null);
+          setStatusMessage('Có nhiều khuôn mặt trong khung hình. Mỗi lượt vui lòng để một người đứng trước camera.');
+        }
 
         let targetDetection: (typeof detections)[number] | undefined;
         if (waitingForExit && completedFaceBoxRef.current) {
@@ -638,9 +655,9 @@ export const KioskPage: React.FC = () => {
             completedFaceDescriptorRef.current = null;
             completedFaceMissingFramesRef.current = 0;
             setWaitingForExit(false);
-            targetDetection = detections.sort((a, b) => b.detection.box.width * b.detection.box.height - a.detection.box.width * a.detection.box.height)[0];
+            if (count === 1) targetDetection = detections[0];
           }
-        } else if (!waitingForExit && count > 0) {
+        } else if (!waitingForExit && count === 1) {
           targetDetection = [...detections].sort((a, b) => b.detection.box.width * b.detection.box.height - a.detection.box.width * a.detection.box.height)[0];
         }
 
@@ -697,6 +714,7 @@ export const KioskPage: React.FC = () => {
 
             if (stableFramesRef.current >= 6 && !challengeRef.current && !requestingChallengeRef.current) {
               requestingChallengeRef.current = true;
+              const scanEpoch = faceScanEpochRef.current;
               const startVector = Array.from(targetDetection.descriptor);
               setStatusMessage('Đang kiểm tra khuôn mặt đã đăng ký…');
               axios.post('/api/kiosk/identify', { descriptor: startVector }, {
@@ -704,6 +722,11 @@ export const KioskPage: React.FC = () => {
                 timeout: 10000,
               })
                 .then(({ data: identityData }) => {
+                  if (scanEpoch !== faceScanEpochRef.current || faceCountRef.current !== 1) {
+                    const cancelled = new Error('Kiosk đã hủy lượt vì có nhiều khuôn mặt trong khung hình.');
+                    (cancelled as Error & { code?: string }).code = 'FACE_SCAN_CANCELLED';
+                    throw cancelled;
+                  }
                   const matchedEmployee = identityData?.data?.employee;
                   if (!identityData?.success || !matchedEmployee?.userId) {
                     throw new Error('Khuôn mặt này chưa được đăng ký FaceID.');
@@ -732,6 +755,7 @@ export const KioskPage: React.FC = () => {
                   setStatusMessage(`Đang kiểm tra người thật của ${matchedEmployee.fullName}…`);
                 })
                 .catch((error) => {
+                  if ((error as Error & { code?: string }).code === 'FACE_SCAN_CANCELLED' || scanEpoch !== faceScanEpochRef.current) return;
                   requestingChallengeRef.current = false;
                   stableFramesRef.current = 0;
                   const errorCode = error.response?.data?.code;
@@ -1267,10 +1291,10 @@ export const KioskPage: React.FC = () => {
                     <span>{faceCount} người trong khung hình</span>
                   </div>
                   <p className="text-xs text-white font-medium mt-0.5">
-                    Kiosk đang xác minh người đứng gần camera nhất.
+                    Kiosk tạm dừng quét để tránh nhận nhầm người.
                   </p>
                   <p className="text-[10px] text-slate-300 mt-0.5">
-                    Những người còn lại vui lòng chờ sau vạch để hệ thống ghi nhận lần lượt.
+                    Vui lòng để từng người đứng trước camera; hệ thống sẽ tự quét lại khi chỉ còn một khuôn mặt.
                   </p>
                 </div>
               </div>

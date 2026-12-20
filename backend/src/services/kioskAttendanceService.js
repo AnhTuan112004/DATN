@@ -71,9 +71,16 @@ export const processKioskFaceCheckIn = async ({
   nonce,
   vStart,
   vEnd,
+  faceCount = 1,
   referenceDate = new Date(),
   mode = 'AUTO',
 }) => {
+  if (Number.isFinite(faceCount) && faceCount > 1) {
+    const error = new Error('Có nhiều khuôn mặt trong khung hình. Mỗi lượt chỉ được xác minh một người.');
+    error.statusCode = 409;
+    error.code = 'MULTIPLE_FACES_DETECTED';
+    throw error;
+  }
   const checkTime = new Date(referenceDate);
 
   // 1. Xác thực Nonce một lần; chỉ luồng direct/simulated cũ mới được bỏ qua challenge.

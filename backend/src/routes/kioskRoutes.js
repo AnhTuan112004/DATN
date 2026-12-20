@@ -110,6 +110,13 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
   try {
     const validatedData = kioskCheckInSchema.parse(req.body);
     detectedFaceCount = validatedData.faceCount ?? null;
+    if (detectedFaceCount !== null && detectedFaceCount > 1) {
+      return res.status(409).json({
+        success: false,
+        code: 'MULTIPLE_FACES_DETECTED',
+        message: 'Có nhiều khuôn mặt trong khung hình. Mỗi lượt chỉ được xác minh một người.',
+      });
+    }
 
     const result = await processKioskFaceCheckIn({
       companyId: req.kiosk.companyId,
@@ -117,6 +124,7 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
       nonce: validatedData.nonce,
       vStart: validatedData.vStart,
       vEnd: validatedData.vEnd,
+      faceCount: validatedData.faceCount ?? 1,
       referenceDate: validatedData.referenceDate ? new Date(validatedData.referenceDate) : new Date(),
       mode: validatedData.mode || 'AUTO',
     });
