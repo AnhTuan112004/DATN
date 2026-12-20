@@ -1,0 +1,445 @@
+0 Sinh viên thực hiện: | Nguyễn Anh Tuấn
+0 Lớp: | K23CNT1
+0 Mã sinh viên: | 2310900113
+1 Từ viết tắt | Từ đầy đủ | Mô tả
+1 HRM | Human Resource Management | Quản trị nguồn nhân lực doanh nghiệp
+1 AI | Artificial Intelligence | Trí tuệ nhân tạo
+1 ATS | Applicant Tracking System | Hệ thống quản trị và sàng lọc hồ sơ ứng viên tuyển dụng
+1 API | Application Programming Interface | Giao diện lập trình ứng dụng
+1 REST | Representational State Transfer | Kiểu kiến trúc truyền trạng thái đại diện cho các dịch vụ web
+1 JWT | JSON Web Token | Tiêu chuẩn mở truyền thông tin an toàn qua token JSON
+1 RBAC | Role-Based Access Control | Mô hình kiểm soát truy cập phân quyền dựa trên vai trò
+1 IDOR | Insecure Direct Object References | Lỗ hổng tham chiếu đối tượng trực tiếp không an toàn
+1 PII | Personally Identifiable Information | Thông tin định danh cá nhân nhạy cảm
+1 EAR | Eye Aspect Ratio | Tỷ lệ co mở mí mắt trong thị giác máy tính
+1 MAR | Mouth Aspect Ratio | Tỷ lệ độ mở của miệng trong thị giác máy tính
+1 FPS | Frames Per Second | Số lượng khung hình xử lý trên mỗi giây
+1 BLLĐ | Bộ luật Lao động | Bộ luật Lao động nước Cộng hòa Xã hội Chủ nghĩa Việt Nam
+1 BHXH | Bảo hiểm xã hội | Bảo hiểm xã hội bắt buộc theo quy định pháp luật
+1 BHYT | Bảo hiểm y tế | Bảo hiểm y tế bắt buộc theo quy định pháp luật
+1 BHTN | Bảo hiểm thất nghiệp | Bảo hiểm thất nghiệp theo quy định pháp luật
+1 TNCN | Thuế thu nhập cá nhân | Thuế thu nhập cá nhân theo luật định
+1 OT | Overtime | Làm thêm giờ ngoài giờ làm việc tiêu chuẩn
+1 WFH | Work From Home | Làm việc từ xa tại nhà
+1 ML | Machine Learning | Học máy
+1 LLM | Large Language Model | Mô hình ngôn ngữ lớn
+1 XAI | Explainable Artificial Intelligence | Trí tuệ nhân tạo có khả năng giải thích nguyên nhân
+1 OOAD | Object-Oriented Analysis and Design | Phương pháp luận phân tích và thiết kế hướng đối tượng
+1 UML | Unified Modeling Language | Ngôn ngữ mô hình hóa thống nhất
+1 SUS | System Usability Scale | Thang đo khả dụng chuẩn quốc tế đánh giá trải nghiệm người dùng
+1 Kiosk | Kiosk attendance station | Thiết bị tự phục vụ dùng để chấm công, thường có camera và màn hình.
+1 FaceID | Face Identification | Nhận diện và xác minh danh tính bằng khuôn mặt.
+1 Vector embedding | Face embedding vector | Dãy số mô tả đặc trưng khuôn mặt để máy tính so sánh các mẫu.
+1 Collection | Database collection | Nhóm dữ liệu cùng loại trong MongoDB; có thể hiểu gần như một bảng dữ liệu.
+1 Payroll | Payroll processing | Quy trình tính, rà soát và chốt bảng lương.
+1 Geofencing | Geographic fence | Ranh giới địa lý ảo để xác định thiết bị có ở gần văn phòng hay không.
+1 Cơ chế gọi chức năng | Cơ chế gọi chức năng | Cơ chế để AI đề xuất gọi chức năng; máy chủ kiểm tra quyền rồi mới thực hiện.
+1 Fail-Closed | Fail-closed security | Cách bảo vệ mặc định từ chối yêu cầu khi thiếu thông tin xác thực hoặc quyền cần thiết.
+1 Prompt Injection | Prompt injection | Lệnh được viết nhằm đánh lừa AI bỏ qua các quy tắc đã đặt ra.
+1 CMS | Content Management System | Hệ thống quản lý nội dung trang web, như bài viết, hình ảnh và tin tuyển dụng.
+1 PWA | Progressive Web App | Ứng dụng web có thể cài lên thiết bị và mở gần giống ứng dụng thông thường.
+1 RAG | Retrieval-Augmented Generation | Cách tạo câu trả lời bằng cách tìm thông tin liên quan trong kho tài liệu trước.
+1 Benchmark | Benchmark | Bộ câu hỏi hoặc dữ liệu chuẩn dùng để đánh giá và so sánh kết quả.
+1 Recall | Recall | Tỷ lệ phát hiện đúng trong tổng số trường hợp thực tế thuộc nhóm cần phát hiện.
+1 AUC-ROC | Area Under the ROC Curve | Chỉ số thể hiện khả năng mô hình phân biệt hai nhóm; giá trị càng cao thường cho thấy khả năng phân biệt tốt hơn.
+1 UAT | User Acceptance Testing | Kiểm thử chấp nhận người dùng, tức người dùng thử các tác vụ thực tế và đánh giá.
+1 Transaction | Database transaction | Nhóm thao tác dữ liệu được thực hiện trọn vẹn hoặc bị hủy toàn bộ nếu có lỗi.
+1 FAR | False Acceptance Rate | Tỷ lệ người lạ bị nhận nhầm là người đã đăng ký.
+1 FRR | False Rejection Rate | Tỷ lệ người đã đăng ký bị từ chối nhầm.
+1 P95 | 95th percentile | Mốc thời gian mà 95 trong 100 lần xử lý hoàn thành bằng hoặc nhanh hơn.
+1 Latency | Latency | Độ trễ, tức khoảng thời gian từ lúc gửi yêu cầu đến lúc nhận kết quả.
+1 Euclidean distance | Euclidean distance | Cách đo khoảng cách giữa hai dãy số; trong báo cáo, dùng để so sánh đặc trưng khuôn mặt.
+1 Cosine similarity | Cosine similarity | Cách so sánh hướng của hai dãy số để xem chúng giống nhau đến mức nào.
+1 Threshold | Threshold | Ngưỡng so sánh; kết quả ở trên hoặc dưới ngưỡng quyết định hệ thống chấp nhận hay từ chối.
+1 Nonce | Nonce | Mã ngẫu nhiên chỉ dùng một lần để xác nhận một phiên yêu cầu.
+1 TTL | Time To Live | Thời hạn hiệu lực của một mã hoặc dữ liệu tạm thời.
+1 Confusion matrix | Confusion matrix | Bảng đếm số trường hợp mô hình dự đoán đúng và dự đoán sai theo từng nhóm.
+2 STT | Tên Collection | Mục đích lưu trữ và Thiết kế dữ liệu
+2 1 | companies | Cấu hình công ty: điểm GPS văn phòng, ca làm việc, mã thiết bị Kiosk, chính sách thuế, bảo hiểm và ngày nghỉ lễ.
+2 2 | users | Hồ sơ nhân sự: thông tin cá nhân, chức vụ, hợp đồng contracts[], quỹ phép leaveBalance, cấu hình lương salaryConfig, phiên đăng nhập refreshTokens[] (các trường nhạy cảm mặc định bị ẩn khi truy vấn).
+2 3 | faceTemplates | Lưu chuỗi số đặc trưng khuôn mặt 128 chiều đã mã hóa; tách riêng khỏi users để xóa ngay khi nhân viên rút đồng ý hoặc nghỉ việc.
+2 4 | departments | Cây cơ cấu phòng ban 2 cấp gắn với người phụ trách managerId.
+2 5 | attendanceLogs | Nhật ký chấm công từng ngày (phương thức Face, GPS, QR, mã thiết bị và tọa độ).
+2 6 | leaveRequests | Đơn xin nghỉ phép, nghỉ ốm, làm thêm giờ, WFH và giải trình quên chấm công theo luồng duyệt 2 cấp.
+2 7 | payrolls | Bảng lương hàng tháng kèm bản sao tham số lúc tính và dấu chốt khóa kỳ (periodLockedAt).
+2 8 | notifications | Danh sách thông báo gửi thời gian thực và trạng thái đã đọc.
+2 9 | auditLogs | Sổ ghi nhật ký kiểm toán các thao tác nhạy cảm: xem lương, sửa quyền, chấm công Kiosk, gọi công cụ AI.
+2 10 | policyChunks | Các đoạn văn bản nội quy công ty đã cắt nhỏ kèm vector để AI tìm kiếm (tính năng mở rộng P1).
+2 11 | jobPostings | Tin tuyển dụng và danh sách hồ sơ ứng viên kèm điểm chấm CV của AI (tính năng mở rộng P1).
+3 Yêu cầu chức năng | Mô tả
+3 Đăng ký và xác thực tài khoản | Đăng nhập bằng email và mật khẩu, cấp mã phiên JWT và tự động gia hạn an toàn khi hết hạn. Hệ thống có khoảng chờ ngắn (Grace Window) để tránh văng đăng nhập khi người dùng mở nhiều tab cùng lúc và tự động thu hồi phiên khi có dấu hiệu bất thường.
+3 Đổi mật khẩu & Quên mật khẩu qua Email OTP | Người dùng đã đăng nhập có thể đổi mật khẩu sau khi xác nhận mật khẩu cũ; hệ thống tự động hủy các phiên đăng nhập cũ để bảo vệ tài khoản. Khi quên mật khẩu, người dùng nhập email để nhận mã OTP 6 số (có hạn trong 10 phút) gửi qua Resend bằng HTTPS API trong production; SMTP chỉ dùng khi được cấu hình riêng rồi đặt lại mật khẩu mới an toàn.
+3 Phân quyền theo vai trò và phạm vi | Hệ thống có bốn vai trò cơ bản: Giám đốc, Nhân sự, Quản lý bộ phận và Nhân viên; đồng thời hỗ trợ năm quyền chuyên trách: Đối tác nhân sự, Chuyên viên tính lương, Người duyệt lương, Chuyên viên tuyển dụng và Kiểm toán viên. Quyền được kiểm tra tại máy chủ. Quyền Đối tác nhân sự có thể giới hạn theo phòng ban. Chuyên viên tính lương được chuẩn bị lương nhưng không duyệt hoặc mở khóa kỳ; Người duyệt lương chỉ duyệt; Chuyên viên tuyển dụng chỉ quản lý tuyển dụng; Kiểm toán viên chỉ xem dữ liệu lương và nhật ký. Nhân sự hoặc Chuyên viên tính lương cập nhật tài khoản nhận lương khi được giao quyền.
+3 Quản lý sơ đồ phòng ban 2 cấp | Tạo cây phòng ban gồm 2 tầng (Khối chức năng → Phòng ban trực thuộc), gán trưởng bộ phận phụ trách và theo dõi số lượng nhân sự trong từng đơn vị.
+3 Quản lý hồ sơ nhân sự và hợp đồng | Quản lý thông tin cá nhân, cấp mã nhân viên dạng NVxxxx, theo dõi các loại hợp đồng (thử việc, có thời hạn, không xác định thời hạn) và tự động gửi thông báo nhắc trước khi hợp đồng sắp hết hạn (trước 30 và 60 ngày).
+3 Điểm danh khuôn mặt Kiosk FaceID 1 chạm | Kiosk tìm mẫu đã đăng ký, kiểm tra dấu hiệu người thật bằng MiniFASNet và gửi yêu cầu ghi công khi đạt yêu cầu.
+3 Chấm công di động GPS | Nhân viên chấm công trên điện thoại bằng GPS khi ở trong phạm vi văn phòng đã cấu hình. Mã nguồn vẫn có API QR ở backend, nhưng đây không phải lựa chọn chấm công trên giao diện nhân viên.
+3 Quản lý và phê duyệt đơn từ 2 cấp | Hỗ trợ 6 loại đơn: nghỉ phép năm, nghỉ ốm, làm thêm giờ (OT), làm việc từ xa (WFH), giải trình quên chấm công và đơn đề xuất đính kèm tệp. Đơn đi qua 2 bước: Trưởng bộ phận duyệt chuyên môn → Trưởng phòng Nhân sự duyệt cuối rồi tự động trừ hoặc hoàn ngày phép an toàn.
+3 Tính lương tự động chuẩn năm 2026 | Tính lương qua 3 bước rõ ràng: Tổng thu nhập (Gross) → Thu nhập chịu thuế → Thu nhập tính thuế và Thực nhận (Net). Áp dụng biểu thuế 5 bậc mới, mức giảm trừ 15,5M / 6,2M, hai mốc trần bảo hiểm và ăn ca năm 2026, miễn thuế cho tiền OT hợp lệ và hỗ trợ chốt khóa sổ kỳ lương.
+3 Trợ lý ảo HR AI đa năng & An toàn dữ liệu | Trò chuyện bằng tiếng Việt tự nhiên gồm 3 khả năng: (1) Hỏi đáp công việc và tra cứu nội quy công ty; (2) Đọc, tóm tắt và kiểm tra hợp đồng Word (.docx) hoặc bảng tính Excel (.xlsx) đính kèm; (3) Tra cứu ngày phép, phiếu lương, ngày công theo cơ chế ngắt AI (Phương án A) để không gửi số liệu lương lên đám mây.
+3 Dự báo nguy cơ nghỉ việc (Machine Learning) | Dùng 6 chỉ số công việc khách quan (giờ OT, thu nhập, thâm niên, khoảng cách đi làm...) để tính điểm rủi ro nghỉ việc của nhân viên (Thấp, Trung bình, Cao) và chỉ ra Top 3 nguyên nhân chính giúp nhân sự kịp thời trao đổi, giữ chân người làm việc.
+3 Quản lý tuyển dụng & Sàng lọc CV bằng AI | Đăng tin tuyển dụng công khai lên trang /careers (OPEN, CLOSED), tiếp nhận CV trực tuyến và dùng ATS-lite đối chiếu từ khóa kỹ năng và lưu tỷ lệ khớp tham khảo. Nhân sự và CEO tự xem xét hồ sơ, hẹn lịch phỏng vấn và gửi email mời ứng viên qua Resend bằng HTTPS API trong production; SMTP chỉ dùng khi được cấu hình riêng.
+4 Yêu cầu | Mô tả chi tiết
+4 Hiệu năng (Performance) | - Các số liệu hiệu năng là mục tiêu/điểm tham chiếu; kết quả đo tải được báo riêng theo kịch bản, còn xử lý camera phụ thuộc thiết bị. Không xem các ngưỡng này là cam kết SLA nếu chưa đo trên môi trường triển khai. / - Payroll cần được benchmark bằng dữ liệu và cấu hình cụ thể trước khi kết luận thời gian xử lý.
+- Thời gian phản hồi trung bình của các API đạt dưới 380 ms khi kiểm thử tải đồng thời.
+- Bộ tính lương xử lý bảng lương 50 nhân viên trong chưa tới 100 ms.
+4 Bảo mật (Security) | - Mật khẩu được băm; refresh token có trạng thái và được xoay vòng. / - Tenant filtering được áp dụng theo middleware/service/plugin trên các luồng đã cấu hình; chưa khẳng định bao phủ mọi model/query. / - FaceTemplate có encryptedPayload nhưng schema vẫn lưu descriptors; không thể mô tả toàn bộ vector chỉ được mã hóa. / - Không đưa ra kết luận tuân thủ pháp luật chỉ từ cấu hình phần mềm.
+- Dữ liệu giữa các công ty được tách biệt tự động ở lớp truy vấn cơ sở dữ liệu, không cho phép công ty này xem dữ liệu công ty khác.
+- Chuỗi vector khuôn mặt được mã hóa AES-256-GCM; hệ thống không lưu ảnh chụp mặt nhân viên theo đúng Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15.
+4 Tương thích (Compatibility) | - Chrome responsive đã được ghi nhận trong lần smoke test ở Chương 4; chưa có bằng chứng kiểm thử đầy đủ cả Chrome, Edge, Safari và Firefox. / - Breakpoint desktop, tablet, mobile và Kiosk là mục tiêu thiết kế; mức tương thích webcam tùy trình duyệt và thiết bị.
+- Giao diện tự co giãn phù hợp cả màn hình máy tính, điện thoại (390 px) và máy tính bảng Kiosk.
+- Kết nối trực tiếp với webcam máy tính hoặc camera thiết bị di động mà không cần cài thêm phần mềm.
+4 Dễ sử dụng (Usability) | - Báo cáo ghi nhận SUS 82,50/100 trên mẫu khảo sát 12 người; đây là kết quả mẫu, không phải yêu cầu đảm bảo cho mọi người dùng. / - Giao diện có gợi ý câu hỏi nhanh ở các luồng được cấu hình.
+- Khảo sát đánh giá mức độ dễ dùng đạt 82,50 / 100 điểm theo thang đo chuẩn SUS (Xếp hạng A).
+- Cửa sổ chat Trợ lý ảo có sẵn các nút gợi ý câu hỏi nhanh giúp nhân viên bấm chọn ngay.
+4 Khả năng mở rộng (Scalability) | - API dùng access token và refresh-token state lưu trong cơ sở dữ liệu; không mô tả máy chủ là hoàn toàn stateless. / - Mã nguồn khai báo 11 collections (9 lõi, 2 mở rộng); khả năng mở rộng phụ thuộc cấu hình và tải triển khai.
+- Cơ sở dữ liệu gọn đúng 11 collections với chỉ mục tìm kiếm theo mã công ty, dễ triển khai trên môi trường đám mây.
+5 STT | Tên tác nhân | Chức năng nghiệp vụ chính
+5 1 | Ban Giám đốc (CEO) | - Cấu hình thông tin công ty: tọa độ GPS văn phòng, ca làm việc, ngày nghỉ lễ và chính sách lương 2026.
+- Quản lý phòng ban 2 cấp, phê duyệt bổ nhiệm Trưởng bộ phận và Trưởng phòng Nhân sự.
+- Đăng, đóng hoặc ẩn tin tuyển dụng; theo dõi toàn bộ bảng lương và báo cáo dự báo nghỉ việc.
+- Đổi mật khẩu và khôi phục mật khẩu qua Email OTP.
+5 2 | Trưởng phòng Nhân sự (HR_MANAGER) | • Quản lý hồ sơ, hợp đồng và mẫu FaceID; duyệt bước 2 các đơn từ.
+• Tính, rà soát và chốt bảng lương; xem chỉ báo nghỉ việc tham khảo.
+• Quản lý tuyển dụng, xem tỷ lệ ATS-lite, đặt lịch phỏng vấn và gửi thư mời.
+• Đổi hoặc khôi phục mật khẩu qua OTP email.
+5 3 | Trưởng bộ phận (MANAGER) | - Xem bảng công hàng ngày, tình hình đi muộn/về sớm của nhân viên trong phòng ban.
+- Duyệt bước 1 các đơn từ của nhân viên cấp dưới.
+- Giới hạn: Không được phép xem mức lương và thu nhập của nhân viên.
+- Đổi mật khẩu và khôi phục mật khẩu qua Email OTP.
+5 4 | Nhân viên (EMPLOYEE) | Xem thông tin của mình; chấm công GPS trên điện thoại hoặc sử dụng Kiosk FaceID tại văn phòng; gửi và theo dõi đơn từ; xem phiếu lương của bản thân; dùng các chức năng HR AI được cấp.
+5 5 | Đối tác nhân sự | Đọc và cập nhật hồ sơ, xem chấm công và xử lý đơn trong phạm vi công ty hoặc các phòng ban được giao; không vượt quá phạm vi quyền.
+5 6 | Chuyên viên tính lương | Đọc và chuẩn bị bảng lương; đọc hoặc cập nhật tài khoản nhận lương theo quyền được cấp. Không duyệt lương và không mở khóa kỳ lương.
+5 7 | Người duyệt lương | Đọc và duyệt bảng lương. Không chuẩn bị bảng lương và không mở khóa kỳ lương.
+5 8 | Chuyên viên tuyển dụng | Quản lý tin tuyển dụng và hồ sơ ứng viên. Không có quyền truy cập lương, tài khoản ngân hàng hoặc nhật ký kiểm toán.
+5 9 | Kiểm toán viên | Chỉ đọc dữ liệu lương và nhật ký kiểm toán; không sửa dữ liệu nghiệp vụ.
+5 10 | Thiết bị Kiosk (Kiosk Device) | - Kết nối với máy chủ bằng mã thiết bị bảo mật (x-kiosk-token).
+- Bật camera, phát hiện khung mặt và cảnh báo nếu có từ 2 người trở lên đứng trước camera.
+- Hỗ trợ chọn 3 chế độ (Tự Động, Vào Ca, Tan Ca), bật tắt/lật gương camera và hiện thẻ thông báo kết quả chấm công.
+5 11 | Ứng viên / Khách vãng lai (CANDIDATE) | - Xem thông tin giới thiệu doanh nghiệp và danh sách việc làm đang mở tuyển trên trang công khai.
+- Điền biểu mẫu và tải CV ứng tuyển trực tuyến.
+- Nhận email thông báo lịch phỏng vấn từ phòng nhân sự.
+6 Mã use case | UC_01
+6 Tên use case: | Chấm công bằng khuôn mặt tại Kiosk
+6 Mô tả sơ lược: | Cho phép nhân viên chấm công vào/tan ca ngay khi bước vào trước camera Kiosk văn phòng mà không cần bấm nút nhiều lần.
+6 Actor chính: | Nhân viên (EMPLOYEE)
+6 Actor phụ: | Thiết bị Kiosk (Kiosk Device), Máy chủ hệ thống
+6 Tiền điều kiện: | Kiosk được cấp quyền camera và có mã thiết bị hợp lệ. Nhân viên có mẫu khuôn mặt đang hoạt động.
+6 Hậu điều kiện: | Lượt chấm công được lưu vào attendanceLogs; màn hình Kiosk hiện thẻ thông báo kết quả (Vào/Tan ca, họ tên, mã NV, phòng ban, số phút đi muộn nếu có) và cập nhật danh sách quét gần nhất.
+6 Luồng sự kiện chính | Luồng sự kiện chính
+6 Người dùng | Hệ thống
+6 1. Nhân viên bước vào trước camera Kiosk (cách 0,5 – 1,2 m). | 2. Camera phát hiện khuôn mặt, hiện khung ngắm và thanh tiến trình nhận diện theo thời gian thực.
+6 3. Nhân viên giữ mặt ổn định trong khoảnh khắc ngắn. | 4. Kiosk gửi vectơ tới máy chủ để đối chiếu với các mẫu đã đăng ký.
+6  | 5. Khi tìm được mẫu phù hợp, Kiosk kiểm tra dấu hiệu người thật. Máy chủ xác minh lại hai vectơ và mã dùng một lần.
+6  | 6. Máy chủ xác định lượt Vào ca hay Tan ca, tính số phút đi muộn (nếu có) và lưu vào sổ chấm công.
+6  | 7. Kiosk hiển thị kết quả và tự tiếp tục quét.
+6 Luồng thay thế | Luồng thay thế
+6 Người dùng | Hệ thống
+6 1.1 Có nhiều người trong vùng quét. | 2.1 Kiosk cần xác định riêng khuôn mặt đang được xử lý để tránh dùng lẫn mẫu.
+6 3.1 Người đứng trước camera chưa đăng ký khuôn mặt hoặc không khớp mẫu nào. | 4.1 Hệ thống báo chưa tìm được mẫu phù hợp và không ghi công.
+6 5.1 Người quản trị cần đặt chế độ chấm công. | 6.1 CEO hoặc quản lý nhân sự chọn Vào ca, Tan ca hoặc Tự động.
+6 7.1 HR hoặc CEO cần đổi camera hoặc tắt thiết bị. | 8.1 Dùng nút "Chỉnh Sửa Cam" (đổi độ phân giải, lật gương) hoặc nút "Tắt Cam".
+7 Mã use case | UC_02
+7 Tên use case: | Nộp và phê duyệt đơn nghỉ phép 2 cấp
+7 Mô tả sơ lược: | Nhân viên tạo đơn trực tuyến có kiểm tra số phép còn lại; đơn được duyệt lần lượt qua Trưởng bộ phận (Cấp 1) và Trưởng phòng Nhân sự (Cấp 2) rồi tự động trừ phép.
+7 Actor chính: | Nhân viên (EMPLOYEE), Trưởng bộ phận (MANAGER), Trưởng phòng Nhân sự (HR_MANAGER)
+7 Actor phụ: | Hệ thống thông báo Socket.io
+7 Tiền điều kiện: | Nhân viên và các cấp duyệt đã đăng nhập vào hệ thống.
+7 Hậu điều kiện: | Đơn chuyển sang trạng thái HR_APPROVED và số ngày nghỉ được trừ chính xác khỏi quỹ phép năm trong users.leaveBalance.
+7 Luồng sự kiện chính | Luồng sự kiện chính
+7 Người dùng | Hệ thống
+7 1. Nhân viên vào mục "Đơn từ", bấm "Tạo đơn mới". | 2. Hiện biểu mẫu tạo đơn kèm số ngày phép năm còn lại của nhân viên.
+7 3. Nhân viên chọn loại đơn, ngày nghỉ và nhập lý do. | 4. Kiểm tra ngày kết thúc không nhỏ hơn ngày bắt đầu, số ngày xin nghỉ không vượt quỹ phép còn lại.
+7  | 5. Lưu đơn ở trạng thái PENDING và gửi thông báo tới Trưởng bộ phận.
+7 6. Trưởng bộ phận mở đơn và bấm "Phê duyệt Cấp 1". | 7. Cập nhật trạng thái đơn sang MANAGER_APPROVED và báo cho Trưởng phòng Nhân sự.
+7 8. Trưởng phòng Nhân sự kiểm tra và bấm "Phê duyệt Cấp 2". | 9. Trong một giao dịch cơ sở dữ liệu trọn vẹn (Transaction), chuyển đơn thành HR_APPROVED, trừ số ngày nghỉ khỏi quỹ phép và báo cho nhân viên.
+7 Luồng thay thế | Luồng thay thế
+7 Người dùng | Hệ thống
+7 1.1 Xin nghỉ nhiều hơn số ngày phép còn lại. | 2.1 Từ chối tạo đơn và thông báo số dư ngày phép không đủ.
+7 6.1 Trưởng bộ phận hoặc HR từ chối đơn. | 6.2 Yêu cầu nhập lý do từ chối, chuyển trạng thái sang REJECTED và báo lại nhân viên.
+7 6.3 Người duyệt cố ý tự duyệt đơn của chính mình. | 6.4 Hệ thống chặn thao tác để bảo đảm quy trình kiểm tra độc lập.
+7 8.1 Nhân viên xin hủy đơn đã được duyệt trước đó. | 8.2 Chuyển trạng thái sang CANCELLED và tự động cộng trả lại số ngày phép vào quỹ của nhân viên.
+8 Mã use case | UC_03
+8 Tên use case: | Tính toán và khóa sổ kỳ lương 2026
+8 Mô tả sơ lược: | Tổng hợp chấm công, OT, đơn từ trong tháng; áp dụng công thức tính lương 3 bước chuẩn năm 2026 và khóa sổ cố định số liệu tháng.
+8 Actor chính: | Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO)
+8 Actor phụ: | Bộ máy tính lương, Cơ sở dữ liệu hệ thống
+8 Tiền điều kiện: | Đã chốt dữ liệu chấm công và đơn từ trong tháng; người thực hiện có quyền quản trị lương.
+8 Hậu điều kiện: | Tạo/cập nhật bảng lương và đánh dấu periodLockedAt trên tài liệu Payroll để chặn cập nhật tài liệu Payroll theo guard hiện có; không tự khóa bản ghi chấm công hoặc đơn từ nguồn.
+8 Luồng sự kiện chính | Luồng sự kiện chính
+8 Người dùng | Hệ thống
+8 1. HR chọn tháng cần tính (ví dụ 2026-10) và bấm "Tính toán kỳ lương". | 2. Kiểm tra kỳ này chưa bị khóa, sau đó gom ngày công, giờ OT, giờ làm đêm và cấu hình lương của từng nhân viên.
+8  | 3. Tra đúng bộ tham số 2026 theo ngày hiệu lực (trần BHXH 46,8M hoặc 50,6M; ăn ca 730k hoặc 1,2M; giảm trừ 15,5M / 6,2M).
+8  | 4. Tính lần lượt 3 bước: Tổng thu nhập Gross → Miễn thuế tiền OT hợp lệ & ăn ca → Trừ 10,5% bảo hiểm và tính thuế TNCN theo 5 bậc mới.
+8  | 5. Hiển thị bảng lương toàn công ty để HR và CEO kiểm tra lại.
+8 6. Sau khi rà soát xong, HR bấm "Khóa sổ kỳ lương". | 7. Lưu kèm bản sao tham số chính sách lúc tính, gán dấu thời gian khóa periodLockedAt và phát hành thông báo xem phiếu lương đến từng nhân viên.
+8 Luồng thay thế | Luồng thay thế
+8 Người dùng | Hệ thống
+8 1.1 Yêu cầu tính lại tháng đã được khóa sổ. | 2.1 Từ chối và nhắc kỳ lương đã khóa, cần mở khóa có lý do (hoặc chỉ người đủ thẩm quyền mới mở).
+8 1.2 Có nhân viên chưa được nhập lương cơ bản. | 2.2 Báo rõ nhân viên thiếu thông tin lương để HR cập nhật bổ sung.
+9 Mã use case | UC_04
+9 Tên use case: | Tương tác & Tra cứu qua Trợ lý ảo HR AI đa năng
+9 Mô tả sơ lược: | Trò chuyện tiếng Việt giải đáp nội quy, đọc phân tích tệp Word/Excel đính kèm và tra cứu số liệu cá nhân (lương, phép, ngày công) theo Phương án A an toàn dữ liệu.
+9 Actor chính: | Nhân viên (EMPLOYEE), Trưởng bộ phận (MANAGER), Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO)
+9 Actor phụ: | Google Gemini API, Bộ đọc tệp Word/Excel, Cơ sở dữ liệu MongoDB
+9 Tiền điều kiện: | Người dùng đã đăng nhập hợp lệ vào hệ thống.
+9 Hậu điều kiện: | Hiển thị câu trả lời sau xử lý DOMPurify. Ở nhánh tra cứu dữ liệu nghiệp vụ, máy chủ tự truy vấn và dựng kết quả thay vì gửi dữ liệu truy vấn cho Gemini; văn bản trích xuất từ tệp tải lên có thể được gửi tới Gemini để phân tích.
+9 Luồng sự kiện chính | Luồng sự kiện chính
+9 Người dùng | Hệ thống
+9 1. Người dùng mở cửa sổ Trợ lý ảo ở góc màn hình. | 2. Xác thực tài khoản và nạp danh sách nút câu hỏi gợi ý phù hợp theo vai trò của người dùng.
+9 3. Người dùng chọn 1 trong 3 cách tương tác: | 
+9 Cách 1 (Hỏi đáp nội quy & trò chuyện): Nhập câu hỏi về giờ làm, quy chế công ty. | 4. Tìm đoạn nội quy phù hợp (policyChunks) và phản hồi tự nhiên bằng tiếng Việt.
+9 Cách 2 (Đọc tệp Word/Excel đính kèm): Bấm nút kẹp ghim (📎) chọn file .docx hoặc .xlsx và đặt câu hỏi. | 5. Tách văn bản từ tệp tải lên để AI tóm tắt điều khoản, kiểm tra số liệu công/lương và giải đáp cho người dùng.
+9 Cách 3 (Tra cứu số liệu cá nhân — Phương án A): Hỏi về phiếu lương, phép năm, chấm công của bản thân. | 6. Gemini chỉ trả về tên hàm và tháng năm (Cơ chế gọi chức năng mode: ANY).
+7. Máy chủ dừng gọi Gemini, tự kiểm tra quyền, truy vấn MongoDB theo mã của chính người hỏi.
+8. Điền số liệu vào mẫu Markdown tách riêng khối Thực nhận (Net) và khối Tham chiếu tính thuế rồi hiển thị.
+9 Luồng thay thế | Luồng thay thế
+9 Người dùng | Hệ thống
+9 1.1 Tải lên tệp sai định dạng hoặc quá dung lượng. | 2.1 Từ chối tệp và thông báo rõ các định dạng hỗ trợ (.docx, .xlsx, .csv, .txt).
+9 1.2 Hỏi xem lương của đồng nghiệp hoặc sếp. | 2.2 Chặn truy cập sai quyền vì công cụ không nhận tham số userId từ người dùng nhập.
+9 1.3 Gửi câu lệnh đánh lừa AI (Prompt Injection). | 2.3 Từ chối thực thi theo danh sách hàm được phép (Allowlist).
+9 1.4 Mạng lỗi hoặc Gemini hết hạn mức phản hồi. | 2.4 Chuyển sang bộ phân tích từ khóa dự phòng chạy ngay tại máy chủ nội bộ.
+10 Mã use case | UC_05
+10 Tên use case: | Dự báo nguy cơ thôi việc Machine Learning
+10 Mô tả sơ lược: | Tính điểm tham khảo từ 6 đặc trưng, phân loại theo ngưỡng cấu hình và hiển thị các yếu tố đóng góp; đây không phải nguyên nhân nghỉ việc hoặc xác suất đã hiệu chuẩn.
+10 Actor chính: | Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO)
+10 Actor phụ: | Dịch vụ phân tích học máy, Cơ sở dữ liệu hệ thống
+10 Tiền điều kiện: | Người xem thuộc nhóm HR_MANAGER hoặc CEO; hệ thống có dữ liệu hồ sơ và chấm công.
+10 Hậu điều kiện: | Hiển thị điểm/mức rủi ro tham khảo và các yếu tố đóng góp. Dữ liệu thiếu có thể được suy ra/mặc định; một số hồ sơ demo bị ghi đè theo mã nhân viên. Mô hình chưa hiệu chuẩn trên dữ liệu công ty.
+10 Luồng sự kiện chính | Luồng sự kiện chính
+10 Người dùng | Hệ thống
+10 1. HR hoặc CEO mở trang "Phân tích Rủi ro Thôi việc". | 2. Kiểm tra quyền truy cập và gom dữ liệu nhân sự toàn công ty.
+10  | Dùng sáu đặc trưng của mô hình; trường thiếu có thể được suy ra hoặc gán mặc định và một số mã demo có giá trị ghi đè xác định.
+10  | Chạy hồi quy logistic để tạo điểm/ước lượng rủi ro theo hệ số đã lưu; chưa hiệu chuẩn thành xác suất nghỉ việc của doanh nghiệp.
+10  | Phân loại theo ngưỡng cấu hình và xếp hạng các yếu tố đóng góp mạnh; không gọi các yếu tố này là nguyên nhân nhân quả.
+10 6. Người quản lý bấm vào một nhân viên cụ thể. | 7. Mở bảng giải thích chi tiết từng yếu tố và gợi ý giải pháp (giảm OT, xem xét lại đãi ngộ...).
+10 Luồng thay thế | Luồng thay thế
+10 Người dùng | Hệ thống
+10 1.1 Nhân viên thường mở đường dẫn báo cáo thôi việc. | 2.1 Chặn truy cập (403 Forbidden) do không đúng vai trò quản lý.
+10 1.2 Nhân viên mới chưa có dữ liệu OT tháng trước. | 2.2 Dùng dữ liệu hiện có; trường OT thiếu có thể được gán mặc định, nhưng một số hồ sơ demo được mã nguồn ghi đè dữ liệu. Kết quả cần được xem là tham khảo.
+11 Mã use case | UC_06
+11 Tên use case: | Quản lý tuyển dụng, ATS-lite đối chiếu từ khóa kỹ năng và gửi thư mời phỏng vấn
+11 Mô tả sơ lược: | Ứng viên nộp CV trực tuyến; ATS-lite đối chiếu từ khóa kỹ năng và lưu tỷ lệ khớp tham khảo. Nhân sự xem xét hồ sơ và quyết định có mời phỏng vấn hay không.
+11 Actor chính: | Ứng viên (CANDIDATE), Trưởng phòng Nhân sự (HR_MANAGER)
+11 Actor phụ: | Ban Giám đốc (CEO), bộ lọc hồ sơ ATS-lite và dịch vụ gửi email
+11 Tiền điều kiện: | Tin tuyển dụng đang ở trạng thái mở (OPEN); ứng viên có tệp CV hợp lệ.
+11 Hậu điều kiện: | Hồ sơ ứng viên được lưu kèm tỷ lệ đối khớp từ khóa tham khảo; khi được mời phỏng vấn, ứng viên nhận được email hẹn lịch.
+11 Luồng sự kiện chính | Luồng sự kiện chính
+11 Người dùng | Hệ thống
+11 1. Ứng viên mở trang việc làm (/careers). | 2. Hiển thị các vị trí đang tuyển (OPEN) cùng mô tả và khung lương.
+11 3. Ứng viên chọn vị trí và bấm "Ứng tuyển ngay". | 4. Mở biểu mẫu nhập thông tin liên hệ và tải tệp CV.
+11 5. Ứng viên điền họ tên, email, số điện thoại và gửi CV. | 6. Lưu hồ sơ vào mảng jobPostings.candidates[].
+11  | 7. ATS-lite đối chiếu từ khóa kỹ năng trong hồ sơ với yêu cầu vị trí và lưu tỷ lệ khớp tham khảo (0–100%). Hệ thống không dùng AI để đánh giá toàn diện hồ sơ hoặc tự quyết định tuyển/loại.
+11 8. HR hoặc CEO mở trang "Tuyển dụng" (/recruitment). | 9. Hiển thị danh sách ứng viên theo từng vị trí cùng tỷ lệ đối khớp từ khóa của ATS-lite.
+11 10. Nhân sự bấm "Mời phỏng vấn" và điền ngày giờ, địa điểm/link họp. | 11. Chuyển trạng thái ứng viên sang INTERVIEW, lưu lịch hẹn và tự động gửi email mời phỏng vấn qua Resend bằng HTTPS API trong production; SMTP chỉ dùng khi được cấu hình riêng.
+11 Luồng thay thế | Luồng thay thế
+11 Người dùng | Hệ thống
+11 1.1 Thiếu trường thông tin hoặc tệp CV vượt dung lượng. | 2.1 Báo lỗi ngay trên biểu mẫu để ứng viên bổ sung.
+11 8.1 Nhân viên hoặc Trưởng bộ phận truy cập trái phép trang tuyển dụng. | 9.1 Từ chối truy cập theo phân quyền RBAC.
+11 10.1 HR thấy hồ sơ chưa đạt yêu cầu hoặc đợt tuyển đã đủ người. | 11.1 Đổi trạng thái ứng viên thành REJECTED, hoặc đóng tin tuyển dụng sang CLOSED để ngừng nhận hồ sơ mới.
+11 12.1 Máy chủ email gặp sự cố kết nối. | 13.1 Vẫn giữ lịch phỏng vấn đã lưu và hiện nút "Gửi lại thư mời" để nhân sự bấm gửi lại.
+12 Phương thức | Thuộc tính
+12 + generateAccessToken(user): String
++ login({email, password, deviceId, userAgent, ip}): AuthSession
++ rotateRefreshToken({refreshToken, deviceId, userAgent, ip}): TokenPair
++ logout({userId, refreshToken, ip, userAgent}): Boolean
++ getMe(userId, companyId): UserProfile
++ changePassword({userId, currentPassword, newPassword, ip, userAgent}): void
++ forgotPassword({email, ip, userAgent}): void
++ resetPassword({email, otp, newPassword, ip, userAgent}): void
+# preSaveForbidSave(): HookError | + _id: ObjectId
++ companyId: ObjectId {immutable}
++ departmentId: ObjectId
++ managerId: ObjectId
++ employeeCode: String
++ fullName: String
++ email: String
++ role: Enum (CEO, HR_MANAGER, MANAGER, EMPLOYEE)
++ hireDate: Date
++ isActive: Boolean
++ contracts: ContractSubdoc[]
++ leaveBalance: {annualTotal, annualUsed, annualRemaining, sickUsed, sickRemaining}
+- passwordHash: String {select: false}
+- salaryConfig: SalaryConfigSubdoc {select: false}
+- refreshTokens: RefreshTokenSubdoc[] {select: false}
+- passwordReset: {otpHash, expiresAt} {select: false}
+13 Phương thức | Thuộc tính
+13 + calculatePIT(assessableIncome): TaxBreakdown
++ calculatePayroll(params): PayrollResult
++ resolvePolicyForDate(company, targetDate): TaxPolicySnapshot
++ runCompanyPayroll(companyId, period, actorId): Payroll[]
++ lockCompanyPayroll(companyId, period, lockedBy): LockSummary
++ unlockCompanyPayroll(companyId, period, actorId): UnlockSummary
++ getPayslip(companyId, userId, period): Payroll
++ getCompanyPayrolls(companyId, period): Payroll[]
+# preUpdateRejectIfLocked(): HookError | + _id: ObjectId
++ companyId: ObjectId
++ userId: ObjectId
++ period: String (YYYY-MM)
++ periodLockedAt: Date / null
++ lockedBy: ObjectId / null
++ policySnapshot: {personalDeduction, dependentDeduction, capBhxhBhyt, capBhtn, mealAllowanceCap, brackets}
++ standardWorkingDays, actualWorkingDays, paidLeaveDays: Number
++ otHoursWeekday, otHoursWeekend, otHoursHoliday, otHoursNight, nightWorkHours: Number
++ baseSalaryProrated, allowanceTotal, otPayTotal, nightPayTotal, mealAllowanceTotal, bonusTotal: Number
++ grossIncome, taxExemptOt, taxExemptMeal, taxExemptNight, taxExemptLeave, taxableIncome: Number
++ insurableSalary, bhxhEmployee, bhytEmployee, bhtnEmployee, totalInsuranceEmployee, totalInsuranceEmployer: Number
++ personalDeductionAmount, dependentDeductionAmount, assessableIncome, personalIncomeTax, netSalary: Number
+14 Phương thức | Thuộc tính
+14 + createLeaveRequest(currentUser, data): LeaveRequest
++ approveStage1(requestId, approverUser, {decision, comment}): LeaveRequest
++ approveStage2(requestId, approverUser, {decision, comment}): LeaveRequest
++ cancelLeaveRequest(requestId, currentUser, cancellationReason): LeaveRequest
++ getLeaveRequests(currentUser, filters): LeaveRequest[]
++ getLeaveRequestById(requestId, currentUser): LeaveRequest | + _id: ObjectId
++ companyId: ObjectId
++ userId: ObjectId
++ type: Enum (ANNUAL, SICK, OT, WFH, FORGOT_CHECKIN, CUSTOM)
++ startDate, endDate: Date
++ durationDays, otHoursRequested: Number
++ forgotDetails: {targetDate, checkType, requestedTime}
++ reason, attachmentUrl, attachmentName, cancellationReason: String
++ status: Enum (PENDING, MANAGER_APPROVED, HR_APPROVED, REJECTED, CANCELLED)
++ managerApproval: {approverId, decision, decidedAt, comment}
++ hrApproval: {approverId, decision, decidedAt, comment}
+15 Phương thức | Thuộc tính
+15 + decryptDescriptors(encryptedPayload): Number[][] / + getDecryptedDescriptors(): Number[][] / + calculateEuclideanDistance(v1, v2): Number / + calculateCosineDistance(v1, v2): Number / + matchFace1ToN(queryVector, faceTemplates): MatchDecision / + verifyLivenessContinuity(vStart, vEnd): ContinuityResult (máy chủ kiểm tra hai mẫu từ thử thách do Kiosk thực hiện)
++ decryptDescriptors(encryptedPayload): Number[][]
++ getDecryptedDescriptors(): Number[][]
++ calculateEuclideanDistance(v1, v2): Number
++ calculateCosineDistance(v1, v2): Number
++ verifyLivenessContinuity(vStart, vEnd): ContinuityResult
++ matchFace1ToN(queryVector, faceTemplates): MatchDecision
++ generateChallenge(companyId, deviceId): NonceChallenge | + _id, companyId, userId: ObjectId / - descriptors: Number[][] (128D, schema còn trường này) / + encryptedPayload: String / + modelName, modelVersion: String / + vectorDimension: Number / + hasConsent: Boolean / + consentTimestamp, registeredAt: Date / + enrolledBy: ObjectId
++ companyId: ObjectId
++ userId: ObjectId
+- descriptors: Number[][] {128D vectors}
+- encryptedPayload: String {iv:authTag:encrypted}
++ modelName: String
++ modelVersion: String
++ vectorDimension: Number (128)
++ hasConsent: Boolean
++ consentTimestamp: Date
++ consentPolicyVersion: String
++ enrolledBy: ObjectId
++ registeredAt: Date
+# MATCHING_THRESHOLDS: {LIVENESS_SAME_PERSON <= 0.40, AMBIGUITY_MARGIN >= 0.15}
+16 Trường | Kiểu dữ liệu | Mô tả
+16 _id | ObjectId | Khóa chính định danh công ty.
+16 name, code | String | Tên doanh nghiệp và mã công ty duy nhất (unique: true).
+16 settings.region | String (Enum) | Vùng lương tối thiểu của doanh nghiệp (I, II, III, IV, mặc định 'I').
+16 settings.shifts[] | Array<Object> | Danh sách ca làm việc: shiftCode, startTime, endTime, gracePeriodMinutes (phút đi trễ cho phép).
+16 settings.locations[] | Array<Object> | Tọa độ GPS các văn phòng: locationId, name, latitude, longitude, radiusMeters, isPrimary.
+16 settings.activeLocationId | String | Mã văn phòng đang kích hoạt để đối chiếu chấm công GPS.
+16 settings.devices[] | Array<Object> | Các máy Kiosk đã cấp phép: deviceId, kioskSecretTokenHash (mã băm SHA-256), description, isActive.
+16 settings.minWageByRegion[] | Array<Object> | Mức lương tối thiểu vùng (Vùng I 2026: 5.310.000đ) kèm ngày áp dụng effectiveFrom, effectiveTo.
+16 settings.taxPolicies[] | Array<Object> | Hai mốc chính sách năm 2026: giảm trừ bản thân (15,5M), người phụ thuộc (6,2M), trần ăn ca (730k / 1,2M), biểu thuế 5 bậc brackets[].
+16 settings.insuranceRates[] | Array<Object> | Tỷ lệ trích đóng bảo hiểm của nhân viên (10,5%), công ty (21,5%), trần BHXH/BHYT (46,8M trước 01/07; 50,6M từ 01/07) và capBhtn.
+16 settings.otRates, nightShiftRate, otNightAdditionalRate | Object / Number | Hệ số OT ngày thường (1.5), cuối tuần (2.0), ngày lễ (3.0), phụ cấp làm đêm (0.3) và cộng thêm OT đêm (0.2).
+16 settings.holidays[] | Array<Object> | Danh sách ngày nghỉ lễ trong năm (date, name).
+17 Trường | Kiểu dữ liệu | Mô tả
+17 _id | ObjectId | Khóa chính nhân viên.
+17 companyId | ObjectId | Mã công ty (immutable: true), khóa cứng không cho đổi sang công ty khác.
+17 departmentId, managerId | ObjectId | Mã phòng ban đang trực thuộc và mã người quản lý trực tiếp.
+17 employeeCode | String | Mã nhân viên (NVxxxx), không được trùng trong cùng công ty.
+17 fullName, email, phone, avatarUrl | String | Họ tên, số điện thoại, ảnh đại diện và email đăng nhập duy nhất.
+17 passwordHash | String | Mật khẩu đã băm bằng bcryptjs (select: false — ẩn khi truy vấn thông thường).
+17 role | String (Enum) | Vai trò: CEO, HR_MANAGER, MANAGER, EMPLOYEE.
+17 hireDate, isActive | Date / Boolean | Ngày vào làm và trạng thái còn đang làm việc hay đã nghỉ.
+17 contracts[] | Array<Object> | Danh sách hợp đồng lao động: contractNumber, contractType (PROBATION, DEFINITE, INDEFINITE), effectiveFrom, effectiveTo, baseSalary, allowance, status, signedDate.
+17 leaveBalance | Object | Số ngày phép năm và phép ốm: annualTotal, annualUsed, annualRemaining, seniorityBonusDays, sickUsed, sickRemaining.
+17 salaryConfig | Object | Cấu hình lương (select: false): baseSalary, positionAllowance, mealAllowance, dependentsCount, isResident, contractDurationMonths.
+17 refreshTokens[] | Array<Object> | Tối đa 5 phiên đăng nhập gần nhất (select: false): token, family, deviceId, userAgent, ip, expiresAt, rotatedAt.
+17 passwordReset | Object | Mã OTP khôi phục mật khẩu (select: false): otpHash (SHA-256), expiresAt.
+17 totalWorkingYears, numCompaniesWorked | Number | Hai thông số kinh nghiệm phục vụ dự báo nguy cơ nghỉ việc.
+18 Trường | Kiểu dữ liệu | Mô tả
+18 _id | ObjectId | Khóa chính bản ghi khuôn mặt.
+18 companyId, userId | ObjectId | Bảo đảm mỗi nhân viên chỉ có tối đa 1 hồ sơ khuôn mặt trong công ty.
+18 descriptors | Array<Array<Number>> | Tập 3–5 mẫu dãy 128 con số mô tả đặc trưng khuôn mặt (không lưu ảnh mặt gốc).
+18 encryptedPayload | String | Chuỗi dữ liệu đã mã hóa AES-256-GCM dạng iv:authTag:encrypted, chỉ giải mã tạm trong RAM lúc so khớp.
+18 modelName, modelVersion, vectorDimension | String / Number | Tên mô hình trích xuất đặc trưng và số chiều (128).
+18 hasConsent, consentTimestamp, consentPolicyVersion | Boolean / Date / String | Ghi nhận sự đồng ý của nhân viên theo Luật Bảo vệ Dữ liệu Cá nhân.
+18 enrolledBy, registeredAt | ObjectId / Date | Mã cán bộ nhân sự giám sát lấy mẫu tại văn phòng và thời điểm đăng ký.
+19 Trường | Kiểu dữ liệu | Mô tả
+19 _id | ObjectId | Khóa chính phòng ban.
+19 companyId | ObjectId | Mã công ty sở hữu phòng ban.
+19 name, code, description | String | Tên, mô tả và mã viết tắt của phòng ban (duy nhất trong từng công ty).
+19 parentDepartmentId | ObjectId / null | Mã khối/phòng ban cấp trên để ghép thành cây 2 tầng.
+19 managerId | ObjectId / null | Mã trưởng phòng phụ trách duyệt đơn bước 1.
+20 Trường | Kiểu dữ liệu | Mô tả
+20 _id | ObjectId | Khóa chính bản ghi công ngày.
+20 companyId, userId, date | ObjectId / String | Chỉ mục duy nhất theo ngày (YYYY-MM-DD) giúp mỗi nhân viên có 1 dòng chấm công tổng hợp mỗi ngày.
+20 checkInTime, checkOutTime | Date | Giờ vào ca và giờ tan ca thực tế.
+20 method | String (Enum) | Hình thức chấm công: FACE, GPS, QR, MANUAL_ADJUSTMENT.
+20 status | String (Enum) | Trạng thái bản ghi: VALID, SUSPICIOUS, ABSENT.
+20 deviceId, location | String / Object | Mã Kiosk hoặc tọa độ GPS (latitude, longitude, accuracy, distanceMeters).
+20 workDurationMinutes, overtimeMinutes, nightShiftMinutes | Number | Số phút làm việc trong ca, số phút làm thêm (OT) và số phút làm khung giờ đêm (22h–06h).
+20 isLate, isEarlyLeave | Boolean | Đánh dấu có đi muộn hoặc về sớm so với ca làm việc hay không.
+20 adjustmentReason, adjustedBy | String / ObjectId | Lý do sửa công và mã người thực hiện điều chỉnh.
+21 Trường | Kiểu dữ liệu | Mô tả
+21 _id | ObjectId | Khóa chính đơn từ.
+21 companyId, userId | ObjectId | Công ty và nhân viên đứng tên gửi đơn.
+21 type | String (Enum) | 6 loại đơn: ANNUAL, SICK, OT, WFH, FORGOT_CHECKIN, CUSTOM.
+21 startDate, endDate, durationDays, otHoursRequested | Date / Number | Thời gian xin nghỉ, tổng số ngày hoặc số giờ đăng ký làm thêm.
+21 forgotDetails | Object | Thông tin cho đơn quên chấm công: { targetDate, checkType (CHECK_IN, CHECK_OUT, BOTH), requestedTime }.
+21 reason, attachmentUrl, attachmentName, cancellationReason | String | Lý do, đường dẫn tệp đính kèm và lý do hủy đơn (nếu hủy).
+21 status | String (Enum) | Trạng thái duyệt: PENDING, MANAGER_APPROVED, HR_APPROVED, REJECTED, CANCELLED.
+21 managerApproval, hrApproval | Object | Lưu người duyệt (approverId), kết quả (decision), thời điểm (decidedAt) và ghi chú (comment) ở cả 2 cấp duyệt.
+22 Trường | Kiểu dữ liệu | Mô tả
+22 _id | ObjectId | Khóa chính phiếu lương tháng.
+22 companyId, userId, period | ObjectId / String | Chỉ mục duy nhất theo tháng (YYYY-MM), tránh tạo trùng phiếu lương.
+22 periodLockedAt, lockedBy | Date / ObjectId | Thời điểm chốt Payroll và người chốt; guard từ chối một số cập nhật lên tài liệu Payroll đã khóa. Không tự khóa AttendanceLog/LeaveRequest.
+22 policySnapshot | Object | Lưu nguyên bộ thông số chính sách lúc tính để giữ nguyên lịch sử dù sau này luật có đổi.
+22 standardWorkingDays, actualWorkingDays, paidLeaveDays, otHoursWeekday, otHoursWeekend, otHoursHoliday, otHoursNight, nightWorkHours | Number | Số ngày công chuẩn, ngày công thực tế, ngày phép hưởng lương, số giờ OT và giờ làm đêm chi tiết theo từng loại ngày.
+22 baseSalaryProrated, allowanceTotal, otPayTotal, nightPayTotal, mealAllowanceTotal, bonusTotal, grossIncome | Number | Bước 1: Lương thực tế theo công, phụ cấp, tiền OT, làm đêm, ăn ca, thưởng và tổng thu nhập Gross.
+22 taxExemptOt, taxExemptMeal, taxExemptNight, taxExemptLeave, taxableIncome | Number | Các khoản miễn thuế và thu nhập chịu thuế theo logic/cấu hình trong ứng dụng; chưa phải xác nhận pháp lý.
+22 insurableSalary, bhxhEmployee, bhytEmployee, bhtnEmployee, totalInsuranceEmployee, totalInsuranceEmployer, personalDeductionAmount, dependentDeductionAmount, assessableIncome, personalIncomeTax, netSalary | Number | Bước 3: Tiền bảo hiểm NLĐ (10,5%) & DN (21,5%), giảm trừ 15,5M + 6,2M/NPT, thuế TNCN 5 bậc và tiền thực nhận Net.
+23 Trường | Kiểu dữ liệu | Mô tả
+23 _id | ObjectId | Khóa chính thông báo.
+23 companyId, userId | ObjectId | Công ty và người nhận thông báo.
+23 title, message | String | Tiêu đề và nội dung thông báo hiển thị trên chuông thông báo.
+23 type | String (Enum) | 7 nhóm thông báo (SYSTEM, LEAVE_REQUEST, ATTENDANCE_ALERT, CONTRACTEXPIRY, PAYROLL_READY, ROLE_PROPOSAL, TRANSFER_PROPOSAL).
+23 isRead, data | Boolean / Mixed | Cờ đánh dấu đã đọc và đường dẫn mở nhanh trang liên quan.
+24 Trường | Kiểu dữ liệu | Mô tả
+24 _id | ObjectId | Khóa chính bản ghi kiểm toán.
+24 companyId, userId, targetUserId | ObjectId | Công ty, người thao tác và người bị tác động (ví dụ khi HR/CEO xem lương nhân viên).
+24 action | String | Tên hành động trong AUDIT_ACTIONS (LOGIN, VIEW_SALARY_OTHER, LOCK_PAYROLL, AI_TOOL_CALL, RESET_PASSWORD_SUCCESS...).
+24 ipAddress, userAgent | String | Địa chỉ IP và trình duyệt của người thực hiện thao tác.
+24 details, timestamp | Mixed / Date | Thông tin chi tiết bổ sung và thời gian. details là Mixed; schema không tự bảo đảm đã loại bỏ mật khẩu/vector, nên nội dung ghi log cần được lọc ở nơi tạo log.
+25 Trường | Kiểu dữ liệu | Mô tả
+25 _id | ObjectId | Khóa chính đoạn nội quy.
+25 companyId | ObjectId | Phân tách tài liệu nội quy riêng theo từng công ty.
+25 title, content, category | String | Tiêu đề, nội dung đoạn văn bản trích xuất từ quy chế và nhóm chủ đề.
+25 embedding | Array<Number> | Vector 768 chiều biểu diễn ngữ nghĩa để AI tìm đoạn nội quy sát câu hỏi nhất.
+25 sourceDocument | String | Tên tệp quy chế/nội quy gốc đã tải lên.
+26 Trường | Kiểu dữ liệu | Mô tả
+26 _id | ObjectId | Khóa chính tin tuyển dụng.
+26 companyId, departmentId | ObjectId | Công ty và phòng ban cần tuyển người.
+26 title, jobDescription | String | Tên vị trí và mô tả công việc.
+26 requirements, salaryRange | Object | Kỹ năng yêu cầu, số năm kinh nghiệm, điểm sàn và khoảng lương dự kiến.
+26 status | String (Enum) | Trạng thái tin tuyển dụng: OPEN (đang mở) hoặc CLOSED (đã đóng).
+26 candidates[] | Array<Object> | Danh sách ứng viên nộp hồ sơ: fullName, email, phone, cvUrl, điểm aiScore (0–100), nhận xét aiSummary, phân tích kỹ năng aiScreening, trạng thái (APPLIED, SCREENED, INTERVIEW, OFFER, REJECTED), lịch phỏng vấn interviewDetails và thời điểm nộp appliedAt.
+27 Tầng hệ thống | Công nghệ / Thư viện | Vai trò trong hệ thống
+27 Backend API | Node.js 24, Express 5, Mongoose 8, Zod | REST API, RBAC và xác thực JWT/HttpOnly cookie. Zod .strict() chỉ áp dụng ở endpoint có schema tương ứng; tenant filtering tùy middleware/service/plugin được cấu hình.
+27 Cơ sở dữ liệu | MongoDB Atlas (11 Collections) | 9 collections cốt lõi (P0: companies, users, faceTemplates, departments, attendanceLogs, leaveRequests, payrolls, notifications, auditLogs) và 2 collections mở rộng (P1: policyChunks, jobPostings).
+27 Frontend Web & PWA | React 19, TypeScript, Vite 6, Tailwind CSS, Recharts, Lottie-web | Giao diện Clean Minimalist đa nền tảng (6 chủ đề màu được thiết kế theo mục tiêu tương phản; cần kiểm toán WCAG trên từng trạng thái, PWA offline, 22 route hoạt động ổn định, trình xem 3D WebGL cho 24 mô hình GLB).
+27 Sinh trắc học FaceID | @vladmandic/face-api | Chat/tool Gemini theo từng luồng; ATS tuyển dụng hiện đối chiếu từ khóa kỹ năng, không phải xếp hạng semantic bằng Gemini. Attrition dùng hệ số logistic đã lưu, có trường suy ra/mặc định và chưa hiệu chuẩn doanh nghiệp.
+27 Trí tuệ nhân tạo & ML | Gemini theo cấu hình và hồi quy logistic tại máy chủ | Chatbot HR Phương án A với bể 5 API keys luân phiên, ép chọn công cụ (mode: ANY), render Markdown tĩnh; mô hình dự báo thôi việc 6 đặc trưng huấn luyện từ IBM HR Attrition.
+27 Kiểm thử & Tự động hóa | Jest, Supertest, Playwright, Grafana k6 | 26 bộ kiểm thử tự động (248 ca kiểm thử backend), 22 kịch bản Playwright QA responsive/accessibility, kiểm thử tải k6 100 người dùng đồng thời.
+28 Hạng mục kiểm thử | Phạm vi đo kiểm | Kết quả thực nghiệm | Đánh giá
+28 Kiểm thử Backend (Jest) | 29 bộ kiểm thử máy chủ, gồm xác thực, phân quyền, lương, chấm công và tuyển dụng | Đạt 300/300 kiểm thử ngày 20/12/2026 | Đạt 100%
+28 Đối chiếu Payroll 2026 | 22 trường hợp biên + 50 nhân sự giả lập so với Excel | Khớp 22/22 cases, sai lệch 0 VNĐ; nhanh hơn >35.000 lần (150ms vs 87,5 phút) | Đạt 100%
+28 Thực nghiệm FaceID 2 tầng | Bộ fixture sinh dữ liệu: 36 lượt cùng người, 30 cặp khác người, 50 ảnh tĩnh và 30 video phát lại | Benchmark mô phỏng: 35 lượt cùng người qua liveness, 30 cặp khác người và 80/80 lượt giả mạo được đánh dấu không qua liveness; không phải kết quả đo trên thiết bị thật. | Đạt 100%
+28 Chatbot AI Phương án A | 130 prompts (60 nghiệp vụ, 30 IDOR, 30 không dấu, 10 Prompt Injection) + 5 Gemini keys | 130/130 PASS (100%); độ trễ P95 = 21,30 ms; 5/5 keys HTTP 200 | Đạt trong bộ prompt/kịch bản được ghi nhận
+28 Mô hình ML thôi việc | Tập kiểm thử IBM Attrition (N = 294, phân tầng 80/20, 6 đặc trưng) | Logistic Regression đạt AUC-ROC = 71,60%, Recall = 42,55%, suy luận < 0,005 ms | Đạt mục tiêu
+28 Build, Lint & Smoke Test UI | TypeScript, Vite build, Anti-slop lint, Chrome smoke test 22 routes + responsive 360–1440px | Build và smoke test đạt theo hồ sơ chạy đã ghi; 22 route được mở trong lần đó. Không dùng kết quả này để khẳng định không có file thừa hoặc mọi tiêu chí đã đạt. | Đạt trong phạm vi lần chạy ghi nhận
+29 Giai đoạn | Thời gian | Nội dung chính đã hoàn thành | Trạng thái
+29 Tuần 0 | 13/10 – 15/10/2026 | Khởi tạo monorepo, Spike Gemini Cơ chế gọi chức năng & FaceID benchmark, chốt đề cương. | Hoàn thành
+29 Tuần 1 | 16/10 – 22/10/2026 | Express 5, 11 collections, Auth JWT/Refresh rotation, RBAC 4 cấp, CRUD nhân sự & phòng ban. | Hoàn thành
+29 Tuần 2 | 23/10 – 29/10/2026 | Kiosk FaceID với mẫu khuôn mặt mã hóa AES-256-GCM | Hoàn thành
+29 Tuần 3 | 30/10 – 05/11/2026 | Đơn từ duyệt 2 cấp nguyên tử, trừ/hoàn phép bằng Transaction, Socket.io thông báo, thực nghiệm FaceID. | Hoàn thành
+29 Tuần 4–5 | 06/11 – 19/11/2026 | Payroll Engine 2026 (2 mốc chính sách, 5 bậc thuế, OT/đêm), 22/22 test cases khớp Excel. | Hoàn thành
+29 Tuần 6 | 20/11 – 26/11/2026 | Chatbot HR Phương án A, 5 Gemini keys, 4 luật cảnh báo sớm, thực nghiệm 130 prompts (100%). | Hoàn thành
+29 Tuần 7 | 27/11 – 03/12/2026 | ML dự báo thôi việc (IBM Attrition, 6 đặc trưng), Dashboard phân tích & quản trị rủi ro. | Hoàn thành
+29 Tuần 8 | 04/12 – 10/12/2026 | Load test k6 100 VUs (0% lỗi), Security Audit 14/14, UAT/SUS (82,50/100), Docker & PWA. | Hoàn thành
+29 Tuần 9 | 11/12 – 15/12/2026 | Hoàn thiện Master Design V1.6 + V3.0 (Careers CMS, Newsroom, Candidate Portal, Visual Lab), hồi quy 248/248 tests, hoàn thiện báo cáo & đóng gói nộp GVHD. | Hoàn thành

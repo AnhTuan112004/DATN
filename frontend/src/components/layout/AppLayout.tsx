@@ -2,7 +2,6 @@
  * [Bố cục Hệ thống] Khung giao diện chính của khu vực nội bộ gồm thanh điều hướng trái (Sidebar), thanh trên cùng, thông báo và hộp thoại tài khoản.
  * @author nat
  */
-import { AccountSecurity } from '../auth/AccountSecurity';
 /**
  * [Giao diện dùng chung] Khung giao diện chính của hệ thống nội bộ gồm thanh menu bên trái (Sidebar), thanh trên cùng, thông báo và Trợ lý AI nổi.
  */
@@ -153,8 +152,6 @@ const pageTitleMap: Record<string, string> = {
 // [nat] Component giao diện AppLayout (App bố cục trang)
 export const AppLayout: React.FC = () => {
   const swipe = useRef<{x:number; y:number} | null>(null);
-  const [compact, setCompact] = useState(() => localStorage.getItem('pi-compact') === '1');
-  const [securityOpen, setSecurityOpen] = useState(false);
   const { user, refreshUser, logout, hasRole, hasPermission } = useAuth();
   const { isInstalled } = usePWAInstall();
   const navigate = useNavigate();
@@ -450,16 +447,6 @@ export const AppLayout: React.FC = () => {
                       <KeyRound className="w-4 h-4 text-accent" strokeWidth={2} />
                       Đổi mật khẩu
                     </button>
-                    <button type="button" className="flex min-h-11 w-full items-center gap-2 px-3.5 py-2.5 text-left text-xs font-bold hover:bg-surface-2 transition-colors" aria-pressed={compact}
-                      onClick={()=>setCompact(current=>{const next=!current;localStorage.setItem('pi-compact',next?'1':'0');return next;})}>
-                      <SlidersHorizontal className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                      <span className="flex-1">Bố cục gọn</span>
-                      <span className="text-[10px] font-medium text-muted">{compact ? 'Đang bật' : 'Đang tắt'}</span>
-                      <span aria-hidden="true" className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${compact?'bg-primary':'bg-line'}`}>
-                        <span className={`h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${compact?'translate-x-4':'translate-x-0'}`} />
-                      </span>
-                    </button>
-                    <button className="flex w-full items-center gap-2 px-3.5 py-2.5 text-xs font-bold hover:bg-surface-2 transition-colors" onClick={() => { setUserDropdownOpen(false); setSecurityOpen(true); }}><ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />Bảo mật tài khoản</button>
                     <div className="my-1 border-t border-line/20" />
                     <button
                       onClick={() => {
@@ -479,7 +466,7 @@ export const AppLayout: React.FC = () => {
         </header>
 
         {/* Nội dung trang */}
-        <main data-workspace data-density={compact?'compact':'comfortable'}
+        <main data-workspace data-density="comfortable"
           onTouchStart={event=>{
             const touch = event.touches[0];
             swipe.current = event.touches.length===1 && touch.clientX>28 && touch.clientX<innerWidth-28 &&
@@ -613,7 +600,6 @@ export const AppLayout: React.FC = () => {
       )}
 
       {/* Modal Đổi Mật Khẩu */}
-      {securityOpen && <AccountSecurity close={() => setSecurityOpen(false)} />}
       <ChangePasswordModal
         isOpen={changePasswordModalOpen}
         onClose={() => setChangePasswordModalOpen(false)}

@@ -21,8 +21,8 @@ let modelsPromise: Promise<PadModel[]> | null = null;
 
 const loadModels = (): Promise<PadModel[]> => {
   if (!modelsPromise) {
-    // Let Vite emit version-matched runtime files as assets. Pointing wasmPaths
-    // at /public makes Vite dev try to transform the .mjs worker and fail.
+    // Để Vite đóng gói các tệp runtime đúng phiên bản thành tài nguyên tĩnh.
+    // Trỏ wasmPaths vào /public khiến Vite dev cố biến đổi worker .mjs và gây lỗi.
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: wasmModuleUrl };
     modelsPromise = Promise.all(MODEL_PATHS.map(async ({ path, scale }) => ({
       session: await ort.InferenceSession.create(path, {

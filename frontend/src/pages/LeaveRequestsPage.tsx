@@ -43,6 +43,7 @@ export const LeaveRequestsPage: React.FC = () => {
   // - CEO & HR: Mở tab 'stage2' (Cần duyệt Cấp 2 - Đơn đã qua Trưởng phòng duyệt)
   // - Trưởng phòng: Mở tab 'pending_stage1' (Cần Trưởng phòng duyệt Cấp 1)
   // - Nhân viên: Mở tab 'my' (Đơn của tôi)
+  // Phạm vi mặc định phụ thuộc vai trò để mỗi người mở đúng hàng đợi công việc của mình.
   const defaultScope =
     user?.role === 'HR_MANAGER' || user?.role === 'CEO'
       ? 'stage2'
@@ -63,6 +64,7 @@ export const LeaveRequestsPage: React.FC = () => {
   const [tomorrow,setTomorrow]=useState(false);
   const route=useLocation();
   const navigate=useNavigate();
+  // Nhận bản nháp chuyển từ trợ lý, mở form tạo đơn rồi xóa state điều hướng để không mở lại.
   useEffect(()=>{
     if(route.state?.draftLeave){
       setTomorrow(!!route.state.tomorrow);
@@ -77,6 +79,7 @@ export const LeaveRequestsPage: React.FC = () => {
   const isHRorCEO = user?.role === 'HR_MANAGER' || user?.role === 'CEO';
   const isManager = user?.role === 'MANAGER';
 
+  // Tải một trang đơn theo phạm vi, loại và trạng thái đã chọn; backend áp dụng phân quyền.
   const fetchRequests = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -111,6 +114,7 @@ export const LeaveRequestsPage: React.FC = () => {
   }, [fetchRequests]);
 
   // Lọc tìm kiếm đơn từ tại giao diện theo tên hoặc mã nhân viên
+  // Tìm nhanh trong trang hiện tại theo tên, mã nhân viên hoặc lý do; phân trang vẫn do API xử lý.
   const filteredRequests = requests.filter((req) => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
@@ -125,6 +129,7 @@ export const LeaveRequestsPage: React.FC = () => {
   const managerApprovedCount = requests.filter((r) => r.status === 'MANAGER_APPROVED').length;
   const hrApprovedCount = requests.filter((r) => r.status === 'HR_APPROVED').length;
 
+  // Tạo tab theo quyền: CEO/HR duyệt cấp hai, quản lý duyệt cấp một, mọi nhân viên xem đơn mình.
   const tabItems: TabItem<string>[] = useMemo(() => {
     const items: TabItem<string>[] = [];
     if (isHRorCEO) {
@@ -158,6 +163,7 @@ export const LeaveRequestsPage: React.FC = () => {
     return items;
   }, [isHRorCEO, isManager, managerApprovedCount, pendingCount]);
 
+  // Lưu đơn được chọn trước khi mở hộp thoại phê duyệt hoặc xem chi tiết.
   const handleOpenApproval = (req: LeaveRequest) => {
     setSelectedRequest(req);
     setApprovalModalOpen(true);
@@ -168,6 +174,7 @@ export const LeaveRequestsPage: React.FC = () => {
     setDetailModalOpen(true);
   };
 
+  // Màn hình gồm KPI, tab phạm vi, bộ lọc, danh sách/lịch và các hộp thoại tạo/duyệt đơn.
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header */}

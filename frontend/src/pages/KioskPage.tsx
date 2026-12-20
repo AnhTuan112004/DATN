@@ -4,7 +4,9 @@
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+// Nạp thư viện nhận diện theo nhu cầu để trang thường không phải tải mô hình camera ngay từ đầu.
 const loadFaceApi = () => import('@vladmandic/face-api');
+// Nhận diện thiết bị nhỏ để đổi cách bố trí và cấu hình camera phù hợp với màn hình kiosk.
 const isMobileKioskDevice = () => typeof window !== 'undefined' && (
   window.matchMedia('(max-width: 639px)').matches || /iPhone|iPod|Android/i.test(navigator.userAgent)
 );
@@ -620,7 +622,7 @@ export const KioskPage: React.FC = () => {
     }
   };
 
-  // 6. Vòng lặp Detection Frame liên tục trên Camera
+  // Mỗi khung hình tìm khuôn mặt, áp dụng giới hạn một người và giữ lượt quét cho đến khi người cũ rời khung.
   useEffect(() => {
     if (!modelsLoaded || !cameraActive) return;
 
@@ -645,6 +647,7 @@ export const KioskPage: React.FC = () => {
 
         // Không tự chọn mặt lớn nhất trong khung hình đông người: đó có thể là
         // người lạ đứng gần camera, khiến kết quả của nhân viên bị ghim sai.
+        // Từ chối khung có nhiều mặt để không gán nhầm giờ công cho người đứng gần camera hơn.
         if (!waitingForExit && count > 1) {
           faceScanEpochRef.current += 1;
           challengeRef.current = null;
@@ -658,6 +661,7 @@ export const KioskPage: React.FC = () => {
         }
 
         let targetDetection: (typeof detections)[number] | undefined;
+        // Sau khi ghi nhận, đợi mặt cũ rời khung; chỉ bắt đầu lượt tiếp theo khi đã vắng vài frame.
         if (waitingForExit && completedFaceBoxRef.current) {
           const previous = completedFaceBoxRef.current;
           const samePersonStillVisible = detections.some(({ detection, descriptor }) => {
@@ -692,6 +696,7 @@ export const KioskPage: React.FC = () => {
         const ctx = canvas.getContext('2d');
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+        // Chuyển tọa độ khuôn mặt theo vùng video bị cắt để khung vẽ khớp hình người dùng thấy.
         if (targetDetection) {
           const targetBox = targetDetection.detection.box;
           const frameRect = canvas.getBoundingClientRect();

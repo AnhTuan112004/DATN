@@ -383,7 +383,7 @@ export const approveStage2 = async (requestId, approverUser, { decision, comment
     applicant?.departmentId && hasPermission(approverUser, PERMISSIONS.LEAVE_REVIEW, {
       targetDepartmentId: applicant.departmentId.toString(), companyId,
     });
-  // HRBP can complete HR review only for applicants in their assigned department.
+  // HRBP chỉ được hoàn tất bước xét duyệt nhân sự cho nhân viên thuộc phòng ban được giao.
   if (approverUser.role !== ROLES.HR_MANAGER && approverUser.role !== ROLES.CEO && !isScopedHrPartner) {
     const error = new Error('Chỉ HR Manager hoặc CEO mới có thẩm quyền phê duyệt cấp cuối');
     error.statusCode = 403;

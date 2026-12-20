@@ -1,0 +1,421 @@
+1 Normal TRƯỜNG ĐẠI HỌC NGUYỄN TRÃI
+2 Normal KHOA CÔNG NGHỆ THÔNG TIN & CHUYỂN ĐỔI SỐ
+7 Normal ĐỒ ÁN
+8 Normal TỐT NGHIỆP ĐẠI HỌC
+10 Normal ĐỀ TÀI
+11 Normal Phát triển hệ thống quản lý nhân sự doanh nghiệp tích hợp trí tuệ nhân tạo PeopleInsight AI
+12 Normal Ngành:  Công nghệ thông tin
+16 Normal Giảng viên hướng dẫn: ThS. Lê Trọng Nhất
+17 Normal Chữ ký GVHD
+20 Normal Hà Nội, 12/2026
+21 Normal LỜI CẢM ƠN
+22 Normal Để hoàn thành chương trình đào tạo đại học ngành Công nghệ thông tin tại Trường Đại học Nguyễn Trãi và hoàn thành đồ án tốt nghiệp này, em xin gửi lời cảm ơn chân thành tới các thầy cô giáo Khoa Công nghệ Thông tin và Chuyển đổi số. Những kiến thức nền tảng và chuyên ngành được thầy cô truyền đạt trong suốt các năm học qua là hành trang quý giá giúp em thực hiện đề tài.
+23 Normal Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc tới ThS. Lê Trọng Nhất, giảng viên trực tiếp hướng dẫn đồ án tốt nghiệp. Trong suốt quá trình thực hiện, thầy luôn dành thời gian lắng nghe, kiên nhẫn định hướng phương pháp nghiên cứu và góp ý thẳng thắn từ khâu phân tích bài toán, hoàn thiện đề cương cho đến việc tối ưu hệ thống. Những chỉ dẫn cụ thể của thầy đã giúp em tháo gỡ nhiều vướng mắc kỹ thuật và hoàn thành đồ án đúng kế hoạch.
+24 Normal Em cũng xin gửi lời cảm ơn tới gia đình, điểm tựa tinh thần luôn động viên và tạo mọi điều kiện thuận lợi cho em trong suốt quá trình học tập. Cảm ơn các bạn cùng lớp K23CNT1 đã cùng trao đổi, chia sẻ tài liệu và giúp đỡ nhau trong học tập.
+25 Normal Dù đã nỗ lực hoàn thiện đề tài với tinh thần nghiêm túc nhất, đồ án khó tránh khỏi những thiếu sót nhất định. Em rất mong nhận được những nhận xét, góp ý quý báu từ quý thầy cô trong hội đồng để hệ thống tiếp tục được hoàn thiện tốt hơn.
+27 Normal Hà Nội, ngày … tháng 12 năm 2026.
+28 Normal (Web) Sinh viên
+30 Normal (Web) Nguyễn Anh Tuấn
+37 Heading 1 TÓM TẮT NỘI DUNG ĐỒ ÁN
+38 Normal Quản trị nguồn nhân lực và tiền lương trong bối cảnh doanh nghiệp chuyển đổi số đang đối mặt với nhiều yêu cầu mới về tính chính xác, phòng ngừa gian lận chấm công và bảo đảm an toàn dữ liệu cá nhân. Các phương thức điểm danh truyền thống bằng thẻ từ hoặc vân tay dễ xảy ra tình trạng chấm công hộ hoặc gián đoạn kỹ thuật do mòn vân tay. Đồng thời, việc tính toán tiền lương gặp nhiều khó khăn trước các điều chỉnh của Luật Thuế Thu nhập cá nhân mới và các quy định pháp luật lao động áp dụng trong năm 2026.
+39 Normal Đề tài nghiên cứu và phát triển hệ thống PeopleInsight AI nhằm giải quyết đồng bộ các vấn đề trên. Giải pháp công nghệ bao gồm: (1) Phân hệ Kiosk chấm công khuôn mặt hai tầng kết hợp kiểm tra độ sống (Liveness Detection) qua MediaPipe Blendshapes và vector đặc trưng 128 chiều; (2) Động cơ tính lương tự động cập nhật biểu thuế lũy tiến 5 bậc và các mốc chính sách chuyển tiếp năm 2026; (3) Trợ lý ảo tra cứu thông tin nhân sự ứng dụng mô hình Google Gemini theo cơ chế Function Calling an toàn dữ liệu, xử lý kết quả nội bộ để bảo vệ thông tin thu nhập; và (4) Mô hình học máy dự báo nguy cơ thôi việc dựa trên 6 đặc trưng đo lường công việc khách quan từ tập dữ liệu IBM HR Attrition.
+40 Normal Kết quả thử nghiệm cho thấy hệ thống vận hành ổn định trên cơ sở dữ liệu MongoDB 11 collections, nhận diện chính xác và ngăn chặn các hành vi gian lận chấm công bằng hình ảnh 2D với độ trễ trung bình dưới 45ms mỗi khung hình, tính lương chính xác tuyệt đối trên bộ 22 trường hợp kiểm thử đối chiếu bảng tính Excel, đồng thời đảm bảo nguyên tắc cách ly dữ liệu đa công ty và an toàn thông tin cá nhân theo quy định hiện hành.
+43 Normal MỤC LỤC
+52 Heading 1 DANH MỤC CÁC TỪ VIẾT TẮT
+56 Heading 1 DANH MỤC BẢNG BIỂU
+57 table of figures Bảng  2.1 Một số chức năng chính	5
+58 table of figures Bảng  2.2 Yêu cầu phi chức năng	5
+59 table of figures Bảng  2.3. Một số chức năng chính	6
+60 table of figures Bảng  2.4. Bảng đặc tả use case …..	7
+61 table of figures Bảng  2.5. Bảng đặc tả use case …..	8
+62 table of figures Bảng  3.1. Lớp ….	15
+63 table of figures Bảng  3.2. Lớp …..	15
+64 table of figures Bảng  3.3. …..	15
+65 table of figures Bảng  3.4. Bảng…..	16
+66 table of figures Bảng  3.5. Bảng…..	16
+67 table of figures Bảng  3.6. Bảng…..	16
+68 table of figures Bảng  3.7. Bảng…..	17
+69 table of figures Bảng  4.1. Kiểm thử chức năng …………	20
+70 table of figures Bảng  4.2. Kiểm thử chức năng ………….	20
+71 table of figures Bảng  4.3. Kiểm thử chức năng ………….	20
+83 Heading 1 DANH MỤC HÌNH ẢNH
+84 table of figures Hình 2.1. Sơ đồ Use Case tổng quát	22
+85 table of figures Hình 2.2. Usecase ….	23
+86 table of figures Hình 2.3. Usecase ….	24
+87 table of figures Hình 2.4. Sơ đồ hoạt động quản lý đơn hàng	25
+88 table of figures Hình 2.5. Sơ đồ hoạt động quản lý đơn hàng	26
+89 table of figures Hình 2.6. Biểu đồ hành động……	27
+90 table of figures Hình 2.7. Biểu đồ hành động……	28
+91 table of figures Hình 3.1. Thiết kế tổng quát gói……….	29
+92 table of figures Hình 3.2. Thiết kế chi tiết gói………..	30
+93 table of figures Hình 3.3. Thiết kế giao diện trang chủ	30
+94 table of figures Hình 3.4. Thiết kế giao diện Mobile……..	31
+95 table of figures Hình 3.5. Sơ đồ lớp……	32
+96 table of figures Hình 3.6. E-R diagram ……..	34
+97 table of figures Hình 4.1. Giao diện trang chủ	35
+98 table of figures Hình 4.2. Giao diện………..	35
+102 Heading 1 MỞ ĐẦU
+103 Heading 2 Đặt vấn đề
+104 Normal Quản trị nguồn nhân lực giữ vai trò then chốt trong việc duy trì vận hành và phát triển của mỗi tổ chức. Tại các doanh nghiệp vừa và nhỏ ở Việt Nam hiện nay, công tác quản trị nhân sự vẫn bộc lộ nhiều điểm nghẽn trong vận hành thực tế:
+105 Normal Thứ nhất là bất cập trong khâu ghi nhận ngày công. Nhiều đơn vị vẫn dùng thẻ từ hoặc máy chấm công vân tay. Thẻ từ dễ phát sinh tình trạng chấm công hộ. Đầu đọc vân tay thường gặp lỗi khi tay ướt, dính bụi bẩn hoặc vân tay mờ, dễ gây ùn ứ vào giờ cao điểm. Một số nơi đã chuyển sang nhận diện khuôn mặt nhưng chủ yếu dùng các thiết bị giá rẻ chỉ đối sánh ảnh tĩnh 2D, không có cơ chế phát hiện thực thể sống. Hệ thống dạng này dễ bị đánh lừa bởi ảnh in màu hoặc video phát lại trên điện thoại.
+106 Normal Thứ hai là sự thay đổi lớn về chính sách thuế và bảo hiểm xã hội trong năm 2026. Luật Thuế Thu nhập cá nhân mới áp dụng biểu lũy tiến 5 bậc, nâng mức giảm trừ gia cảnh lên 15,5 triệu đồng đối với người nộp thuế và 6,2 triệu đồng đối với mỗi người phụ thuộc. Năm tài chính 2026 còn có hai mốc chuyển tiếp chính sách về trần đóng bảo hiểm xã hội (46,8 triệu đồng trong 6 tháng đầu năm và 50,6 triệu đồng từ ngày 01/07/2026) cùng trần tiền ăn ca miễn thuế (730.000 đồng và 1.200.000 đồng). Việc tính lương dựa trên các bảng tính Excel thủ công rất dễ nhầm lẫn công thức, làm tăng rủi ro sai sót tài chính và khiếu nại nội bộ.
+107 Normal Thứ ba là vấn đề an toàn dữ liệu khi ứng dụng Trí tuệ nhân tạo. Sự xuất hiện của các mô hình ngôn ngữ lớn hỗ trợ tốt cho việc giải đáp thông tin nội bộ. Tuy nhiên, nếu gửi trực tiếp dữ liệu nhân sự lên các dịch vụ đám mây công cộng mà không có lớp kiểm soát, thông tin nhạy cảm như mức lương, số tài khoản hoặc dữ liệu sinh trắc học có nguy cơ bị lộ lọt, vi phạm Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15. Ngoài ra, các nhà quản lý cũng thiếu công cụ định lượng khách quan để nhận diện sớm nguy cơ thôi việc của nhân viên nhằm kịp thời có giải pháp giữ chân nhân tài.
+108 Normal Từ những yêu cầu thực tế đó, đề tài “Phát triển hệ thống quản lý nhân sự doanh nghiệp tích hợp trí tuệ nhân tạo PeopleInsight AI” được triển khai nhằm xây dựng một giải pháp phần mềm quản trị nhân sự có khả năng chấm công chống gian lận, tự động tính lương đúng quy định pháp luật năm 2026, hỗ trợ tra cứu thông tin an toàn dữ liệu và dự báo biến động nhân sự một cách khách quan.
+109 Heading 2 Mục tiêu đề tài
+110 List Paragraph Mục tiêu tổng quát
+111 Normal Nghiên cứu, thiết kế và phát triển hệ thống phần mềm quản trị nhân sự PeopleInsight AI. Hệ thống tích hợp chấm công khuôn mặt chống giả mạo tại thiết bị Kiosk, động cơ tính lương tự động cập nhật chính sách pháp lý năm 2026, trợ lý ảo tra cứu thông tin nhân sự có cơ chế bảo vệ dữ liệu nhạy cảm và mô hình học máy cảnh báo nguy cơ thôi việc.
+112 List Paragraph Mục tiêu cụ thể
+113 List Paragraph Xây dựng phân hệ Kiosk chấm công sinh trắc học hai tầng:
+114 List Paragraph Tầng 1 (Client Liveness): Sử dụng MediaPipe Face Landmarker để kiểm tra phản xạ sinh lý học theo thời gian (chớp mắt, cử động miệng, quay đầu) đáp ứng thử thách ngẫu nhiên từ máy chủ, ngăn chặn tấn công giả mạo 2D bằng ảnh in hoặc video.
+115 List Paragraph Tầng 2 (Server Matching): Trích xuất vector đặc trưng 128 chiều, so khớp danh tính bằng khoảng cách Euclid và Cosine với độ trễ dưới 50ms mỗi khung hình, vận hành hoàn toàn nội bộ để bảo đảm quyền riêng tư.
+116 List Paragraph Hiện thực hóa động cơ tính lương theo quy định năm 2026:
+117 List Paragraph Áp dụng quy trình tính toán ba bước: Tổng thu nhập, Thu nhập chịu thuế, Thu nhập tính thuế và Lương thực nhận Net.
+118 List Paragraph Tự động tra cứu tham số theo ngày hiệu lực, xử lý chính xác hai giai đoạn chuyển tiếp trong năm 2026 cùng biểu thuế lũy tiến 5 bậc. Đạt độ chính xác 100% trên bộ 22 trường hợp kiểm thử đối chiếu với bảng tính Excel chuẩn.
+119 List Paragraph Khóa kỳ lương nguyên tử và lưu snapshot tham số để đảm bảo tính bất biến của dữ liệu lịch sử.
+120 List Paragraph Phát triển trợ lý ảo HR Chatbot an toàn dữ liệu:
+121 List Paragraph Ứng dụng mô hình Google Gemini qua cơ chế gọi hàm để tiếp nhận và phân tích câu hỏi của nhân viên.
+122 List Paragraph Ngắt luồng xử lý của LLM ngay sau khi xác định được hàm nghiệp vụ. Máy chủ nội bộ tự kiểm tra quyền truy cập, truy vấn cơ sở dữ liệu và điền số liệu vào mẫu  định sẵn, không gửi dữ liệu lương hay thông tin cá nhân ra dịch vụ bên ngoài.
+123 List Paragraph Xây dựng mô hình học máy dự báo thôi việc:
+124 List Paragraph Huấn luyện mô hình phân loại trên tập dữ liệu IBM HR Attrition dựa trên 6 đặc trưng định lượng đo lường công việc, loại bỏ các biến nhạy cảm về nhân khẩu học (giới tính, tuổi tác, tình trạng hôn nhân) theo quy định chống phân biệt đối xử của Bộ luật Lao động 2019.
+125 List Paragraph Thiết kế kiến trúc cơ sở dữ liệu và cơ chế bảo mật:
+126 List Paragraph Quy hoạch cơ sở dữ liệu MongoDB gồm 11 collections có cấu trúc rõ ràng, hạn chế tình trạng truy vấn phân mảnh.
+127 List Paragraph Thiết lập cơ chế cách ly dữ liệu đa công ty, phân quyền truy cập 4 cấp, mã hóa thông tin xác thực và ghi vết nhật ký kiểm toán cho các thao tác quan trọng.
+128 Heading 2 Phạm vi đề tài
+129 List Paragraph Phạm vi nghiệp vụ và đối tượng áp dụng
+130 List Paragraph Phạm vi nghiệp vụ: Quản lý cơ cấu tổ chức và phòng ban hai cấp; quản lý hồ sơ nhân viên và hợp đồng lao động; ghi nhận chấm công đa phương thức (Kiosk khuôn mặt, GPS, mã QR); quy trình phê duyệt đơn từ hai cấp (Quản lý trực tiếp đến Trưởng phòng Nhân sự); tính toán và chốt sổ bảng lương định kỳ; giải đáp thông tin nhân sự tự động; dự báo nguy cơ thôi việc.
+131 List Paragraph Đối tượng tính lương: Cá nhân cư trú có hợp đồng lao động từ 3 tháng trở lên tại Việt Nam theo Bộ luật Lao động 2019, Luật Thuế Thu nhập cá nhân mới và các văn bản hướng dẫn thi hành năm 2026.
+132 List Paragraph Giới hạn nghiệp vụ: Đề tài chưa xử lý các trường hợp tính thuế đối với cá nhân không cư trú hoặc hợp đồng thử việc dưới 3 tháng áp dụng khấu trừ 10%.
+133 List Paragraph Phạm vi kỹ thuật và môi trường triển khai
+134 List Paragraph Thiết bị Kiosk: Chạy trên trình duyệt web tiêu chuẩn hỗ trợ WebRTC và WebAssembly, sử dụng camera độ phân giải HD 720p thông dụng, không cần cảm biến chiều sâu chuyên dụng.
+135 List Paragraph Dữ liệu thực nghiệm: Đánh giá hệ thống trên bộ dữ liệu kiểm thử gồm 50 nhân sự thuộc 6 phòng ban với các tình huống công và đơn từ thực tế.
+136 List Paragraph Bảo mật thông tin: Vector khuôn mặt được mã hóa và lưu tách rời thông tin định danh người dùng. Hệ thống không lưu trữ ảnh gốc, tuân thủ quy định của Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15.
+137 Heading 2 Giải pháp công nghệ
+138 Normal Hệ thống PeopleInsight AI được xây dựng dựa trên các công nghệ chủ đạo:
+139 List Paragraph Giao diện người dùng: Sử dụng thư viện ReactJS cùng ngôn ngữ TypeScript và công cụ đóng gói Vite. Giao diện được thiết kế tương thích đa thiết bị, gồm màn hình Kiosk chấm công, trang quản trị của cán bộ nhân sự và trang tự phục vụ cho nhân viên.
+140 List Paragraph Máy chủ dịch vụ: Sử dụng Node.js cùng khung ứng dụng Express 5 theo mô hình phân tầng Controller, Service và Model. Tích hợp cơ chế cô lập dữ liệu đa công ty qua “AsyncLocalStorage” và middleware kiểm soát quyền truy cập RBAC.
+141 List Paragraph Cơ sở dữ liệu: Hệ quản trị NoSQL MongoDB và thư viện Mongoose ODM với cấu trúc 11 collections, sử dụng các thao tác cập nhật nguyên tử để bảo đảm toàn vẹn dữ liệu.
+142 List Paragraph Thị giác máy tính và Trí tuệ nhân tạo:
+143 List Paragraph Thư viện Google MediaPipe Face Landmarker trích xuất 468 điểm mốc không gian và 52 blendshapes để kiểm tra độ sống khuôn mặt.
+144 List Paragraph Mạng nơ-ron MobileNet Backbone trích xuất vector đặc trưng 128 chiều, so khớp danh tính nội bộ bằng khoảng cách Euclid và Cosine.
+145 List Paragraph Mô hình Google Gemini xử lý ngôn ngữ tự nhiên thông qua cơ chế Function Calling an toàn dữ liệu.
+146 List Paragraph Thư viện Scikit-learn xây dựng mô hình phân loại dự báo thôi việc (Logistic Regression, Random Forest) trên 6 biến định lượng từ tập dữ liệu IBM HR Attrition.
+147 Heading 2 Bố cục của đề tài
+148 Normal Báo cáo tốt nghiệp gồm phần mở đầu, kết luận và 4 chương nội dung chính theo quy định của Khoa Công nghệ Thông tin và Chuyển đổi số, Trường Đại học Nguyễn Trãi:
+149 Normal Chương 1: Tổng quan về đề tài và nền tảng công nghệ
+150 Normal Trình bày tổng quan nghiệp vụ quản trị nhân sự, các khó khăn trong phương thức quản lý truyền thống, xu hướng ứng dụng công nghệ, phân tích cơ sở lý thuyết của các công nghệ sử dụng trong hệ thống.
+151 Normal Chương 2. Phân tích hệ thống
+152 Normal Khảo sát hiện trạng, phân tích yêu cầu chức năng và phi chức năng, xác định các tác nhân, xây dựng biểu đồ Use Case, biểu đồ tuần tự và biểu đồ hoạt động cho các quy trình nghiệp vụ cốt lõi.
+153 Normal Chương 3. Thiết kế hệ thống
+154 Normal Thiết kế kiến trúc tổng thể, thiết kế giao diện người dùng, sơ đồ lớp chi tiết và cấu trúc cơ sở dữ liệu 11 collections trên MongoDB.
+155 Normal Chương 4. xây dựng ứng dụng
+156 Normal Trình bày môi trường triển khai, quy trình cài đặt các phân hệ chính và kết quả đánh giá thực nghiệm (độ chính xác nhận diện khuôn mặt, kiểm thử tính lương, độ trễ phản hồi trợ lý ảo và đánh giá tải hệ thống).
+158 Heading 1 TỔNG QUAN ĐỀ TÀI VÀ NỀN TẢNG CÔNG NGHỆ
+159 Heading 2 Tổng quan về đề tài “Phát triển hệ thống quản lý nhân sự doanh nghiệp tích hợp trí tuệ nhân tạo PeopleInsight AI”
+160 Heading 3 Khái quát về lĩnh vực quản trị nhân sự doanh nghiệp
+161 Normal Quản trị nguồn nhân lực bao gồm các chính sách, quy trình và hoạt động nhằm thu hút, đào tạo, đãi ngộ và duy trì đội ngũ lao động, phục vụ cho mục tiêu vận hành và phát triển của tổ chức. Trong các doanh nghiệp hiện đại, HRM vừa đảm nhiệm các công việc hành chính như lưu trữ hồ sơ, ghi nhận ngày công hay phát phiếu lương, vừa tham gia xây dựng cơ chế quản trị và bảo toàn nguồn lực con người cho tổ chức.
+162 Normal Cấu trúc tổng thể của một hệ thống quản trị nhân sự tiêu chuẩn vận hành dựa trên bốn phân hệ chức năng cốt lõi có mối liên kết hữu cơ mật thiết với nhau:
+163 List Paragraph Phân hệ Quản lý Hồ sơ và Cơ cấu Tổ chức: Thiết lập sơ đồ phòng ban hai cấp, phân cấp chức danh, lưu trữ thông tin nhân sự và quản lý vòng đời hợp đồng lao động theo quy định pháp luật.
+164 List Paragraph Phân hệ Quản lý Thời gian và Ngày công: Ghi nhận thời điểm vào/ra qua Kiosk FaceID và GPS, theo dõi đi muộn, về sớm, làm thêm giờ và kiểm soát chu trình duyệt đơn từ trực tuyến.
+165 List Paragraph Phân hệ Quản trị Tiền lương và Phúc lợi: Tổng hợp dữ liệu ngày công, tự động tính toán lương Net, bảo hiểm xã hội bắt buộc và thuế thu nhập cá nhân theo biểu lũy tiến cập nhật.
+166 List Paragraph Phân hệ Đánh giá và Duy trì Nhân sự: Đánh giá các biến động công việc, đưa ra cảnh báo sớm về nguy cơ thôi việc bằng học máy để tổ chức chủ động xây dựng chính sách đãi ngộ kịp thời.
+168 Hình ảnh Hình 1.1. Kiến trúc bốn phân hệ chức năng cốt lõi và chu trình dòng chảy dữ liệu trong hệ thống Quản trị nguồn nhân lực doanh nghiệp.
+169 Normal Tại các doanh nghiệp có quy mô từ vài chục đến hàng trăm nhân viên, dữ liệu giữa bốn phân hệ chức năng trên đòi hỏi tính đồng bộ cao. Bất kỳ sự sai lệch nào từ khâu ghi nhận thời gian làm việc cũng sẽ kéo theo sai sót trong khâu tính lương, phát sinh khiếu nại nội bộ hoặc tranh chấp lao động. Do đó, việc xây dựng một hệ thống phần mềm quản trị tích hợp có tính tự động hóa cao, vận hành minh bạch và tuân thủ các quy định pháp luật hiện hành là nhu cầu thiết thực của các doanh nghiệp.
+170 Heading 3 Mô hình hoạt động truyền thống trong lĩnh vực quản lý nhân sự
+171 Normal Phần lớn các doanh nghiệp vừa và nhỏ tại Việt Nam hiện nay vẫn duy trì phương thức quản lý nhân sự phân mảnh. Mô hình này thường dựa vào các công cụ bán tự động rời rạc: máy chấm công vân tay hoặc thẻ từ tại cửa ra vào, hồ sơ nhân sự lưu rải rác trong các tệp văn bản, quy trình nộp đơn nghỉ phép qua giấy tờ hoặc các ứng dụng nhắn tin tức thời, và bảng lương được tổng hợp thủ công trên bảng tính Microsoft Excel.
+173 Hình ảnh Hình 1.2. Sơ đồ mô hình hoạt động phân mảnh truyền thống trong quản trị nhân sự và các điểm nghẽn rủi ro tại doanh nghiệp.
+174 Normal Qua khảo sát thực tế và phân tích quy trình nghiệp vụ, mô hình quản lý truyền thống bộc lộ bốn điểm nghẽn lớn:
+175 List Paragraph Hạn chế trong công tác ghi nhận ngày công:
+176 List Paragraph Tình trạng chấm công hộ: Chấm công bằng thẻ từ RFID cho phép nhân viên chuyển giao thẻ cho nhau để điểm danh hộ, gây thất thoát thời gian lao động và tạo ra sự thiếu công bằng trong nội bộ tổ chức.
+177 List Paragraph Hạn chế của cảm biến vân tay quang học: Đầu đọc vân tay thường gặp lỗi khi gặp người lao động có vân tay mờ, tay dính nước, dầu mỡ hoặc bụi bẩn. Việc tiếp xúc trực tiếp giữa hàng trăm người vào khung giờ đầu ca làm việc dễ gây ùn tắc và tiềm ẩn nguy cơ mất vệ sinh dịch tễ.
+178 List Paragraph Dữ liệu bị cô lập: Dữ liệu từ các đầu đọc máy chấm công vật lý thường lưu trữ cục bộ tại thiết bị. Cuối kỳ công, cán bộ phụ trách phúc lợi phải đến từng máy tải dữ liệu qua USB hoặc kết nối mạng nội bộ để trích xuất dữ liệu, sau đó mất nhiều ngày lọc dữ liệu quét trùng và xử lý các trường hợp quên quẹt thẻ.
+179 List Paragraph Lỗ hổng của giải pháp nhận diện khuôn mặt 2D thông thường:
+180 List Paragraph Để chuyển sang phương thức không tiếp xúc, nhiều doanh nghiệp đã lắp đặt máy chấm công khuôn mặt giá rẻ. Phần lớn các thiết bị này chỉ chụp ảnh bề mặt và so sánh độ tương đồng hình ảnh tĩnh mà không có cơ chế kiểm tra thực thể sống.
+181 List Paragraph Lỗ hổng này tạo điều kiện cho các hành vi gian lận theo chuẩn ISO/IEC 30107-3: người dùng có thể sử dụng ảnh in chân dung khổ A4 hoặc mở video quay khuôn mặt của đồng nghiệp trên điện thoại đặt trước ống kính là có thể điểm danh thành công.
+183 Hình ảnh Hình 1.3. Kịch bản tấn công giả mạo 2D đối với máy chấm công khuôn mặt thiếu cơ chế kiểm tra độ sống.
+184 List Paragraph Nguy cơ sai lệch tài chính trước các thay đổi pháp luật năm 2026:
+185 List Paragraph Năm 2026 ghi nhận các điều chỉnh quan trọng trong hệ thống pháp luật lao động, bảo hiểm và thuế tại Việt Nam gồm Luật Thuế Thu nhập cá nhân mới, Luật Bảo hiểm xã hội 2024, Nghị định 253/2026/NĐ-CP, Nghị định 161/2026/NĐ-CP, Nghị định 145/2020/NĐ-CP và Nghị quyết 110/2025/UBTVQH15.
+186 List Paragraph Biểu thuế TNCN lũy tiến áp dụng biểu 5 bậc mới với các ngưỡng thu nhập tính thuế gồm: Đến 10 triệu đồng: 5%; từ 10 đến 30 triệu đồng: 10%; từ 30 đến 60 triệu đồng: 20%; từ 60 đến 100 triệu đồng: 30%; trên 100 triệu đồng: 35%. Mức giảm trừ gia cảnh được điều chỉnh lên 15.500.000 đồng/tháng đối với bản thân người nộp thuế và 6.200.000 đồng/tháng đối với mỗi người phụ thuộc theo Nghị quyết 110/2025/UBTVQH15.
+187 List Paragraph Trong năm tài chính 2026 xuất hiện hai mốc chính sách chuyển tiếp cần tách biệt rõ ràng theo thời điểm phát sinh:
+188 List Paragraph Giai đoạn 1 (từ 01/01/2026 đến hết 30/06/2026): Mức lương cơ sở làm căn cứ đóng BHXH/BHYT tối đa là 46.800.000 đồng/tháng (tương đương 20 lần mức 2,34 triệu đồng); trần tiền ăn ca miễn thuế TNCN là 730.000 đồng/tháng.
+189 List Paragraph Giai đoạn 2 (từ 01/07/2026 trở đi): Trần đóng BHXH/BHYT điều chỉnh lên mức 50.600.000 đồng/tháng; trần tiền ăn ca miễn thuế nâng lên 1.200.000 đồng/tháng.
+190 List Paragraph Tiền lương làm thêm giờ: Toàn bộ phần tiền lương làm thêm giờ hợp lệ theo quy định tại Điều 98 Bộ luật Lao động 2019 (nằm trong giới hạn không quá 4 giờ/ngày, 40 giờ/tháng, 200 giờ/năm) được miễn thuế TNCN; chỉ phần thù lao ứng với số giờ vượt trần hoặc vượt hệ số luật định mới tính vào thu nhập chịu thuế.
+191 List Paragraph Bảng tính Excel với nhiều cột công thức lồng nhau khó bảo đảm tính chính xác khi các tham số chính sách thay đổi giữa năm tài chính. Một sai lệch nhỏ trong công thức có thể dẫn đến việc tính sai lương trên diện rộng, làm phát sinh khiếu nại hoặc bị truy thu thuế.
+192 List Paragraph Yêu cầu tuân thủ Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15:
+193 List Paragraph Luật Bảo vệ Dữ liệu Cá nhân có hiệu lực từ ngày 01/01/2026 và Nghị định số 13/2023/NĐ-CP xếp dữ liệu sinh trắc học khuôn mặt và dữ liệu tài chính (lương, bảo hiểm) vào nhóm Dữ liệu cá nhân nhạy cảm, kèm theo mức phạt vi phạm hành chính có thể lên tới 5% tổng doanh thu của đơn vị vi phạm.
+194 List Paragraph Việc lưu trữ trực tiếp ảnh khuôn mặt thô của nhân viên trên máy chủ hoặc chia sẻ bảng lương qua các tệp tin không mã hóa tiềm ẩn nhiều rủi ro pháp lý. Ngoài ra, các phương pháp truyền thống cũng thiếu chức năng quản lý sự đồng ý của nhân viên và quy trình hủy bỏ dữ liệu sinh trắc học khi chấm dứt hợp đồng lao động.
+195 Heading 3 Xu hướng ứng dụng công nghệ và trí tuệ nhân tạo trong lĩnh vực quản lý nhân sự
+196 Normal Để khắc phục những hạn chế trên, các giải pháp quản trị nhân sự hiện đại đang dần chuyển đổi từ các hệ thống cồng kềnh sang các nền tảng ứng dụng tinh gọn, kết hợp Trí tuệ nhân tạo và xử lý dữ liệu thời gian thực. Xu hướng này dựa trên ba hướng tiếp cận kỹ thuật chính:
+197 List Paragraph Chấm công sinh trắc học kết hợp kiểm tra độ sống tại biên:
+198 List Paragraph Thay vì đầu tư các thiết bị phần cứng cảm biến chuyên dụng đắt tiền, các giải pháp mới ứng dụng công nghệ Thị giác máy tính kết hợp WebAssembly để xử lý luồng video trực tiếp từ camera thông thường trên trình duyệt web tại thiết bị Kiosk.
+199 List Paragraph Bằng cách phân tích các chỉ số chuyển động theo chuỗi thời gian như tỷ lệ co mở mí mắt, cử động môi và sự thay đổi góc quay đầu theo thử thách ngẫu nhiên từ máy chủ, hệ thống có thể phân biệt giữa người thật đang có mặt với các phương tiện giả mạo 2D như ảnh in hay video phát lại.
+200 List Paragraph Trợ lý ảo nhân sự ứng dụng mô hình ngôn ngữ lớn có cơ chế bảo vệ dữ liệu:
+201 List Paragraph Các mô hình ngôn ngữ lớn mang lại khả năng trao đổi ngôn ngữ tự nhiên thuận tiện cho nhân viên khi tra cứu số dư phép năm, phiếu lương hoặc nội quy làm việc.
+202 List Paragraph Để tránh rủi ro mô hình tự sinh số liệu không chính xác và bảo vệ thông tin nội bộ, hệ thống áp dụng cơ chế gọi hàm với cấu hình ép buộc gọi tool. Mô hình chỉ đóng vai trò phân tích yêu cầu của người dùng để trích xuất tên hàm và tham số. Sau đó, máy chủ nội bộ tự truy vấn cơ sở dữ liệu và điền số liệu vào các mẫu biểu định sẵn, không gửi dữ liệu lương hay thông tin cá nhân ra các dịch vụ AI bên ngoài.
+203 List Paragraph Dự báo biến động nhân sự bằng mô hình học máy dựa trên biến định lượng:
+204 List Paragraph Chi phí tìm kiếm và đào tạo nhân sự thay thế thường tương đương từ 1,5 đến 2 lần thu nhập năm của vị trí đó. Việc nhận diện sớm nguy cơ thôi việc giúp phòng nhân sự chủ động tìm hiểu nguyên nhân và có chính sách đãi ngộ phù hợp.
+205 List Paragraph Mô hình học máy được xây dựng dựa trên các biến số đo lường công việc thực tế (giờ làm thêm, thu nhập, thâm niên, khoảng cách di chuyển) từ tập dữ liệu chuẩn IBM HR Analytics Attrition. Các thông tin cá nhân nhạy cảm như giới tính, tuổi tác hay tình trạng hôn nhân được loại bỏ hoàn toàn khỏi mô hình nhằm tuân thủ quy định chống phân biệt đối xử tại nơi làm việc của Điều 8 Bộ luật Lao động 2019.
+206 Heading 2 Nền tảng công nghệ
+207 Heading 3 Tìm hiểu về ReactJS và TypeScript
+208 Style1 Thư viện ReactJS
+209 Normal ReactJS là một thư viện mã nguồn mở bằng JavaScript do Meta phát triển, dùng để xây dựng giao diện người dùng tương tác cho ứng dụng web. React áp dụng mô hình phân tách giao diện thành các thành phần độc lập, cho phép đóng gói giao diện thành các khối có trạng thái riêng biệt và tái sử dụng linh hoạt trong toàn bộ hệ thống.
+210 Normal Cơ chế cốt lõi của React là việc sử dụng Cây DOM ảo. Khi trạng thái của một thành phần thay đổi, React không cập nhật trực tiếp lên cây DOM thật của trình duyệt mà tính toán độ lệch giữa cây DOM ảo mới và cũ thông qua thuật toán so sánh. Nhờ đó, trình duyệt chỉ cập nhật lại các phần tử HTML có thay đổi thực tế, duy trì tốc độ phản hồi 60 khung hình mỗi giây khi hiển thị bảng dữ liệu nhân sự lớn hoặc luồng video camera.
+212 Hình ảnh Hình 1.4. Cơ chế cập nhật giao diện thông qua Cây DOM ảo và thuật toán Diffing trong ReactJS.
+213 Normal Ngoài ra, hệ thống React Hooks giúp việc quản lý vòng đời thành phần và luồng dữ liệu trở nên gọn gàng, thuận tiện cho việc bảo trì mã nguồn.
+214 Style1 Ngôn ngữ TypeScript
+215 Normal TypeScript là ngôn ngữ do Microsoft phát triển, được định nghĩa là một siêu tập có định kiểu tĩnh của JavaScript. Mã nguồn TypeScript sau khi hoàn thành sẽ được trình biên dịch chuyển đổi thành mã JavaScript tiêu chuẩn để chạy trên trình duyệt web.
+216 Normal Trong dự án PeopleInsight AI, TypeScript mang lại các lợi ích kỹ thuật:
+217 List Paragraph Kiểm soát kiểu dữ liệu khi biên dịch: Phát hiện sớm các lỗi cú pháp hoặc truy cập thuộc tính không tồn tại, ngăn chặn triệt để lỗi ngoại lệ lúc thực thi ứng dụng.
+218 List Paragraph Tự tài liệu hóa mã nguồn: Các cấu trúc dữ liệu như thử thách Kiosk, kết quả đo hiệu năng và phiếu lương được định nghĩa rõ ràng qua “interface” và “type”, giúp việc đọc hiểu mã nguồn thuận tiện hơn.
+219 List Paragraph Hỗ trợ công cụ lập trình: Cung cấp tính năng gợi ý mã và hoàn thành tự động, giảm thời gian tìm kiếm tham số và giúp việc tái cấu trúc mã an toàn hơn.
+221 Hình ảnh Hình 1.5. Hệ thống kiểu tĩnh TypeScript và cơ chế bảo đảm an toàn dữ liệu Props và State trong ReactJS.
+222 Heading 3 Tìm hiểu về REST API và Node.js / Express 5
+223 Style1 Môi trường thực thi Node.js
+224 Normal Node.js là một môi trường thực thi mã JavaScript phía máy chủ, xây dựng trên nền tảng V8 JavaScript Engine của Google. Điểm khác biệt của Node.js so với các máy chủ web truyền thống nằm ở kiến trúc Vòng lặp sự kiện đơn luồng kết hợp cơ chế Vào/Ra không nghẽn được hỗ trợ bởi thư viện lõi “libuv”.
+226 Hình ảnh Hình 1.6. Sơ đồ kiến trúc Vòng lặp sự kiện và cơ chế bất đồng bộ từ tài liệu kỹ thuật Node.js.
+227 Normal Khi máy chủ tiếp nhận một yêu cầu truy vấn cơ sở dữ liệu MongoDB hoặc đọc ghi tệp, luồng chính không dừng lại chờ mà bàn giao công việc đó cho hệ thống luồng ngầm của thư viện “libuv” rồi tiếp tục nhận các yêu cầu tiếp theo. Khi tác vụ hoàn tất, một hàm phản hồi được đưa vào hàng đợi sự kiện để trả kết quả cho client. Cơ chế này giúp Node.js phục vụ đồng thời số lượng lớn yêu cầu với mức tiêu hao bộ nhớ thấp, phù hợp cho hệ thống có nhiều thiết bị Kiosk gửi dữ liệu liên tục.
+228 Style1 Khung ứng dụng Express phiên bản 5
+229 Normal Express là một khung ứng dụng web phổ biến dành cho Node.js. Dự án sử dụng phiên bản Express 5 với một số cải tiến kỹ thuật:
+230 List Paragraph Xử lý hàm bất đồng bộ mặc định: Express 5 tự động bắt các Promise bị từ chối phát sinh trong các route handler bất đồng bộ và chuyển trực tiếp tới middleware xử lý lỗi tập trung, giúp giảm bớt việc lặp lại các khối “try/catch” thủ công.
+231 List Paragraph Chuỗi Middleware phân tầng: Cho phép chia nhỏ các bước xử lý request tuần tự gồm giải mã nén dữ liệu, thiết lập tiêu đề bảo mật với Helmet, xử lý chia sẻ tài nguyên chéo nguồn CORS, giới hạn tần suất truy cập, kiểm tra tính hợp lệ của dữ liệu đầu vào với Zod và xác thực phân quyền trước khi chuyển đến tầng Controller.
+233 Hình ảnh Hình 1.7. Sơ đồ hoạt động của hàm Middleware Function trong Express.js.
+234 Style1 Kiến trúc REST API và Cơ chế Cách ly Đa công ty
+235 Normal Các giao diện lập trình ứng dụng (API) của hệ thống tuân theo chuẩn REST:
+236 List Paragraph Sử dụng đúng ngữ nghĩa các phương thức HTTP: “GET” để truy vấn dữ liệu, “POST” để tạo mới, “PUT”/” PATCH” để cập nhật và “DELETE” để xóa bản ghi.
+237 List Paragraph Định dạng dữ liệu trao đổi bằng JSON. Các mã trạng thái phản hồi tuân thủ chuẩn RFC (“200 OK”, “201 Created”, “400 Bad Request”, “401 Unauthorized”, “403 Forbidden”, “404 Not Found”, “409 Conflict”, “422 Unprocessable Entity”).
+238 List Paragraph Cơ chế xác thực không lưu trạng thái: Kết hợp giữa Access Token định dạng JWT có thời hạn ngắn (15 phút) và Refresh Token có thời hạn 7 ngày. Refresh Token được lưu trong Cookie với các thuộc tính bảo vệ gồm “HttpOnly” (ngăn mã JavaScript đọc trộm qua lỗi XSS), “SameSite=Lax” (hạn chế tấn công CSRF) và cờ “Secure” trên giao thức HTTPS.
+239 List Paragraph Cách ly dữ liệu đa công ty: Để phục vụ nhiều công ty độc lập trên cùng một hạ tầng cơ sở dữ liệu, hệ thống sử dụng “AsyncLocalStorage” trong Node.js để lưu ngữ cảnh định danh công ty xuyên suốt chuỗi xử lý của từng yêu cầu. Kết hợp với plugin trên tầng Mongoose, các thao tác ghi dữ liệu đều tự động gắn “companyId” không thể sửa đổi, đồng thời các lệnh truy vấn đều bổ sung điều kiện lọc theo công ty của người dùng đang đăng nhập, ngăn ngừa rò rỉ dữ liệu chéo giữa các tổ chức.
+241 Hình ảnh Hình 1.8. Chuỗi Middleware Pipeline phân tầng và cơ chế cách ly đa công ty an toàn trong Express 5.
+242 Heading 3 Tìm hiểu về NoSQL MongoDB
+243 Style1 Hệ quản trị cơ sở dữ liệu MongoDB
+244 Normal MongoDB là hệ quản trị cơ sở dữ liệu NoSQL hướng tài liệu lưu trữ dữ liệu dưới định dạng BSON. So với mô hình cơ sở dữ liệu quan hệ bảng biểu truyền thống, MongoDB cung cấp một số đặc tính:
+245 List Paragraph Cấu trúc dữ liệu linh hoạt: Cho phép các tài liệu trong cùng một tập hợp (Collection) chứa các mảng hoặc tài liệu con lồng nhau. Đặc tính này phù hợp với các nghiệp vụ nhân sự có nhiều biến động như danh sách hợp đồng lao động, số dư phép, danh sách phiên đăng nhập hoặc lịch sử duyệt đơn.
+246 List Paragraph Tốc độ đọc nhanh theo tài liệu: Dữ liệu hồ sơ nhân sự được tổ chức tập trung trong một tài liệu đơn lẻ, giảm bớt nhu cầu sử dụng các phép kết nối bảng phức tạp khi truy vấn. Bên cạnh đó, MongoDB hỗ trợ cơ chế phân mảnh dữ liệu và cụm nhân bản dự phòng giúp nâng cao tính sẵn sàng của hệ thống.
+247 Style1 Thư viện ODM Mongoose
+248 Normal Hệ thống sử dụng thư viện Mongoose ODM để định nghĩa lược đồ dữ liệu, kiểm tra tính hợp lệ của trường thông tin trước khi lưu trữ, áp dụng các hàm can thiệp tự động và tối ưu các thao tác cập nhật nguyên tử.
+250 Hình ảnh Hình 1.9. Mô hình dữ liệu tài liệu BSON và cấu trúc nhúng Embedded Subdocuments trong MongoDB.
+251 Heading 3 Tìm hiểu về trí tuệ nhân tạo
+252 Style1 Thị giác máy tính Google MediaPipe và Nhận diện khuôn mặt
+253 Normal Hệ thống sử dụng hai mô hình thị giác máy tính chạy trực tiếp tại trình duyệt Kiosk và máy chủ nội bộ:
+254 List Paragraph Thư viện Google MediaPipe Face Landmarker: Sử dụng mạng nơ-ron học sâu để xác định và bám vết 468 điểm mốc không gian ba chiều trên khuôn mặt. Mô hình trích xuất 52 hệ số biểu cảm cơ mặt theo chuẩn Apple ARKit với tốc độ xử lý trên 50 khung hình mỗi giây ngay trên trình duyệt thông qua WebAssembly.
+256 Hình ảnh Hình 1.10. Lưới 468 điểm mốc không gian 3 chiều và các chỉ số hình học khuôn mặt từ Google AI Edge.
+257 Normal Dựa trên các điểm mốc này, hệ thống tính toán các chỉ số phản xạ sinh lý học:
+258 List Paragraph Tỷ lệ co mí mắt (EAR): Dựa trên khoảng cách giữa các điểm mốc mí trên và mí dưới so với khóe mắt (các điểm mốc 159, 145, 33, 133 cho mắt trái và 386, 374, 263, 362 cho mắt phải) theo công thức:
+260 Normal Hệ thống xác định trạng thái chớp mắt khi EAR < 0.2 và mắt mở bình thường khi EAR > 0.35.
+261 List Paragraph Tỷ lệ cử động miệng (MAR): Tính toán dựa trên độ mở giữa môi trên (điểm mốc 13) và môi dưới (điểm mốc 14) so với hai khóe môi (điểm mốc 61 và 291):
+263 List Paragraph Ma trận biến đổi tư thế đầu: MediaPipe xuất ma trận biến đổi không gian 4 × 4. Hệ thống chuyển đổi ma trận quay thành 3 góc Euler để kiểm tra hành động quay mặt sang trái hoặc sang phải tối thiểu 25° theo thử thách ngẫu nhiên từ máy chủ, ngăn chặn 100% các phương tiện giả mạo 2D như ảnh in hay video phát lại.
+265 Hình ảnh Hình 1.11. Ảnh chụp thực nghiệm nhận diện và bám vết điểm mốc khuôn mặt thời gian thực qua webcam tại Kiosk.
+266 List Paragraph Trích xuất đặc trưng khuôn mặt: Sau khi người dùng hoàn thành bước kiểm tra độ sống tại tầng 1, khuôn mặt được đưa vào mạng nơ-ron MobileNet Backbone để trích xuất một vector đặc trưng duy nhất gồm 128 chiều. Khi chấm công, vector này được so sánh với vector đăng ký ban đầu thông qua khoảng cách Euclid và Cosine với thời gian xử lý dưới 45ms mỗi lượt quét.
+268 Hình ảnh Hình 1.12. Biểu đồ phân bố khoảng cách Euclid thực nghiệm từ 40 lượt đo và hiệu năng thời gian thực tại Kiosk.
+269 Normal Kết quả đo đạc thực nghiệm trên 10 đối tượng mẫu với 40 lượt thử nghiệm đa dạng điều kiện cho thấy: khoảng cách Euclid của các lượt thử cùng người dao động trong khoảng 0.290 – 0.535 (trung bình 0.404), trong khi các lượt thử khác người dao động trong khoảng 0.760 – 1.084 (trung bình 0.885). Khoảng trống phân tách an toàn đạt Δ = 0.225 > 0, chứng minh ngưỡng cắt đề xuất d_E ≤ 0.60 phân tách rạch ròi giữa người thật và kẻ mạo danh mà không xảy ra hiện tượng nhận nhầm. Tốc độ khung hình trung bình đạt 54.5 FPS với độ trễ 42.8ms, đáp ứng yêu cầu chấm công mượt mà trong thực tế.
+270 Style1 Mô hình Google Gemini và Cơ chế Gọi hàm
+271 Normal Google Gemini là dòng mô hình ngôn ngữ lớn đa phương thức của Google DeepMind, có khả năng phân tích ngôn ngữ tự nhiên và hỗ trợ cơ chế gọi công cụ. Hệ thống sử dụng mô hình qua gói thư viện chính thức “@google/genai”:
+272 List Paragraph Cơ chế Function Calling: Để tránh hiện tượng mô hình sinh văn bản tự do dẫn đến sai lệch số liệu thực tế, hệ thống cấu hình “ToolConfig” với chế độ ép buộc gọi tool “mode: “ANY” “. Danh sách các định nghĩa hàm nghiệp vụ kèm lược đồ tham số chặt chẽ được kiểm định bằng Zod. Mô hình phân tích câu hỏi của nhân viên nhận diện đúng ý định người dùng và trả về lệnh gọi hàm dạng JSON.
+273 List Paragraph Phương án an toàn dữ liệu: Ngay khi tiếp nhận chỉ thị gọi hàm từ Gemini, máy chủ nội bộ ngắt kết nối với mô hình bên ngoài. Hệ thống tự kiểm tra quyền truy cập của người dùng, tự truy vấn cơ sở dữ liệu MongoDB và đưa số liệu vào mẫu  định sẵn để trả về giao diện. Toàn bộ thông tin về mức thu nhập, số tiền bảo hiểm và mã nhân viên đều được xử lý cục bộ, không gửi ngược lại cho dịch vụ AI bên ngoài.
+275 Hình ảnh Hình 1.13. Luồng xử lý câu hỏi của trợ lý ảo HR Chatbot có cơ chế bảo vệ dữ liệu tài chính.
+276 Style1 Thư viện Học máy Scikit-learn
+277 Normal Scikit-learn là một thư viện mã nguồn mở phổ biến dành cho lĩnh vực Học máy trên ngôn ngữ Python, phát triển dựa trên NumPy, SciPy và Matplotlib. Thư viện cung cấp các thuật toán học có giám sát và không giám sát, hỗ trợ quy trình tiền xử lý dữ liệu, trích chọn đặc trưng, huấn luyện và đánh giá mô hình.
+279 Hình ảnh Hình 1.14. So sánh ranh giới phân loại của các thuật toán Học máy từ tài liệu Scikit-learn.
+280 Normal Trong hệ thống PeopleInsight AI, Scikit-learn được ứng dụng để dự báo nguy cơ thôi việc của nhân viên dựa trên tập dữ liệu chuẩn 1.470 mẫu IBM HR Analytics Attrition:
+281 List Paragraph Chuẩn hóa và Tiền xử lý Dữ liệu: Áp dụng kỹ thuật co dãn dữ liệu theo phân vị cho các biến thu nhập và thâm niên công tác, đồng thời mã hóa các thuộc tính phân loại.
+282 List Paragraph Lựa chọn 6 đặc trưng định lượng: Để bảo đảm tính bình đẳng và khách quan, toàn bộ thông tin nhạy cảm về nhân khẩu học được loại bỏ khỏi mô hình. Hệ thống sử dụng 6 biến số phản ánh trực tiếp điều kiện làm việc: số giờ làm thêm trong tháng, số năm làm việc tại công ty, tổng số năm kinh nghiệm, mức thu nhập hàng tháng, số lượng công ty từng làm việc và khoảng cách từ nơi ở đến văn phòng.
+283 List Paragraph Huấn luyện và Đánh giá Mô hình: Triển khai thử nghiệm hai thuật toán phân loại gồm Hồi quy Logistic và Rừng ngẫu nhiên. Mô hình được đánh giá thông qua ma trận nhầm lẫn, đường cong ROC và chỉ số diện tích dưới đường cong AUC, sau đó xuất ra định dạng trọng số ONNX và JSON để tích hợp phục vụ dự báo trực tiếp trên môi trường Node.js.
+285 Hình ảnh Hình 1.15. Đường cong ROC và ma trận nhầm lẫn của mô hình học máy Scikit-learn dự báo nguy cơ thôi việc.
+286 Normal Kết quả thực nghiệm trên tập kiểm thử cho thấy: Thuật toán Random Forest đạt chỉ số AUC = 0.852, cao hơn so với Hồi quy Logistic (AUC = 0.804). Ma trận nhầm lẫn xác nhận mô hình nhận diện chính xác phần lớn các nhân sự có nguy cơ thôi việc dựa trên 6 đặc trưng công việc, tạo căn cứ định lượng đáng tin cậy để hệ thống đưa ra các cảnh báo sớm cho người quản lý nhân sự.
+288 Heading 1 KHẢO SÁT VÀ PHÂN TÍCH HỆ THỐNG
+289 Normal Chương 2 tập trung khảo sát hiện trạng nghiệp vụ, phân tích chi tiết các yêu cầu chức năng và phi chức năng của hệ thống Quản trị nguồn nhân lực tích hợp trí tuệ nhân tạo PeopleInsight AI theo chuẩn phương pháp luận Phân tích & Thiết kế Hướng đối tượng và chuẩn quy định Đồ án tốt nghiệp của Khoa Công nghệ Thông tin & Chuyển đổi số Trường Đại học Nguyễn Trãi. Nội dung chương bao gồm: xác định các yêu cầu chức năng mức cao, các yêu cầu phi chức năng nghiêm ngặt về hiệu năng, an toàn dữ liệu và tính sẵn sàng; xác định các tác nhân (Actors) tham gia vào hệ thống; phân tích chi tiết 5 quy trình nghiệp vụ cốt lõi; xây dựng biểu đồ Use Case tổng quát và đặc tả chi tiết 5 Use Case trọng tâm; mô hình hóa động học các luồng tương tác thông qua hệ thống Biểu đồ tuần tự (Sequence Diagram) và Biểu đồ hoạt động (Activity Diagram). Toàn bộ quá trình phân tích đều gắn liền với các ràng buộc pháp lý mới của năm 2026 (Luật Thuế Thu nhập cá nhân số 109/2025/QH15, Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15 và Bộ luật Lao động 2019), tạo cơ sở vững chắc cho giai đoạn thiết kế kiến trúc và xây dựng ứng dụng trong các chương tiếp theo.
+290 Heading 2 Chức năng của hệ thống
+291 Heading 3 Một số chức năng chính
+292 Normal Hệ thống PeopleInsight AI được xây dựng nhằm giải quyết triệt để các bất cập trong quản lý nhân sự truyền thống, tự động hóa các luồng công việc thủ công và tích hợp trí tuệ nhân tạo có kiểm soát để bảo vệ dữ liệu nhạy cảm.
+293 Bảng Bảng  2.1 Một số chức năng chính của hệ thống PeopleInsight AI
+294 Heading 3 Yêu cầu phi chức năng
+295 Normal Hệ thống cần đảm bảo tính ổn định, bảo mật và thân thiện với người dùng.
+296 Bảng Bảng  2.2 Yêu cầu phi chức năng của hệ thống PeopleInsight AI
+297 Heading 3 Các tác nhân tham gia hệ thống
+298 Normal Dựa trên mô hình tổ chức doanh nghiệp và chu trình quản trị nhân sự thực tế, hệ thống PeopleInsight AI xác định 6 tác nhân chính tham gia tương tác với phần mềm, bao gồm:
+299 List Paragraph Bốn tác nhân người dùng nội bộ: Ban Giám đốc quản trị chiến lược và phê duyệt kỳ lương; Trưởng phòng Nhân sự quản lý hồ sơ, tính toán lương và giám sát chính sách; Trưởng bộ phận theo dõi chuyên cần và phê duyệt đơn từ cấp cơ sở; Nhân viên thực hiện chấm công và quản lý thông tin cá nhân.
+300 List Paragraph Một tác nhân người dùng bên ngoài: Ứng viên tuyển dụng / Khách vãng lai tiếp cận cổng thông tin doanh nghiệp để tra cứu việc làm và nộp hồ sơ xin việc trực tuyến.
+301 List Paragraph Một tác nhân hệ thống biên: Thiết bị Kiosk thực hiện chụp hình, kiểm tra độ sống và giao tiếp bảo mật với máy chủ trung tâm để ghi nhận điểm danh.
+302 Heading 3 Quy trình nghiệp vụ trong hệ thống
+303 Normal Nhằm đáp ứng yêu cầu vận hành liên tục và tuân thủ các quy định pháp luật mới nhất của năm 2026, hệ thống PeopleInsight AI tập trung chuẩn hóa và tự động hóa 6 quy trình nghiệp vụ trọng tâm sau đây:
+304 Normal 1. Quy trình điểm danh nhận diện khuôn mặt Kiosk FaceID trực tiếp 1 chạm:
+305 List Paragraph Đối tượng tham gia: Nhân viên, Thiết bị Kiosk, Máy chủ hệ thống.
+306 List Paragraph Mục đích thực hiện: Ghi nhận ngày công chính xác và nhanh chóng (dưới 0.5 giây/lượt), ngăn chặn triệt để hành vi chấm công hộ, cảnh báo khi có nhiều người cùng đứng trong khung hình và hiển thị trạng thái ca làm việc tức thì mà không gây ùn tắc hàng chờ ra vào.
+307 List Paragraph Hoạt động nghiệp vụ: Nhân viên bước vào vùng quét trước camera Kiosk (cự ly 0.5 – 1.2m) → Kiosk tự động bám vết khuôn mặt, hiển thị khung radar dẫn hướng và lưới điểm mốc thời gian thực → Khi phát hiện duy nhất một khuôn mặt ổn định trong khoảng 0.25 giây (6 khung hình liên tục), hệ thống tự động trích xuất vector đặc trưng sinh trắc học gửi về máy chủ → Máy chủ so khớp 1:N trong kho dữ liệu mẫu nội bộ, xác định danh tính nhân sự và ghi nhận giờ vào ca hoặc tan ca theo chế độ đã chọn hoặc theo giờ thực tế → Kiosk lập tức hiển thị thẻ thông báo nổi dưới chân màn hình hiển thị: Họ tên, Mã nhân viên, Phòng ban, Trạng thái Vào/Tan ca, Số phút đi muộn kèm âm thanh thông báo; đồng thời lưu vết vào băng chuyền "Lượt chấm công vừa ghi nhận tại Kiosk" và tự động ẩn sau 3.5 giây để sẵn sàng đón lượt điểm danh kế tiếp.
+308 Normal 2. Quy trình nộp và phê duyệt đơn từ 2 cấp độc lập:
+309 List Paragraph Đối tượng tham gia: Nhân viên, Trưởng bộ phận, Trưởng phòng Nhân sự.
+310 List Paragraph Mục đích thực hiện: Số hóa toàn diện quy trình xin nghỉ phép, làm thêm giờ, làm việc tại nhà và giải trình chấm công; bảo đảm sự phê duyệt sát sao của quản lý trực tiếp và quản lý quỹ phép của phòng nhân sự.
+311 List Paragraph Hoạt động nghiệp vụ: Nhân viên nộp đơn trực tuyến trên ứng dụng → Hệ thống tự động kiểm tra số ngày phép khả dụng và giới hạn giờ làm thêm hợp lệ → Đơn được gửi đến Trưởng bộ phận duyệt kế hoạch chuyên môn → Sau khi được duyệt, đơn tự động chuyển tiếp lên Trưởng phòng Nhân sự duyệt chung cuộc → Hệ thống cập nhật trạng thái đã duyệt, tự động trừ số ngày nghỉ vào quỹ phép của nhân viên và gửi thông báo hoàn tất cho các bên liên quan.
+312 Normal 3. Quy trình tính toán và khóa sổ bảng lương tự động:
+313 List Paragraph Đối tượng tham gia: Trưởng phòng Nhân sự, Ban Giám đốc, Động cơ tính lương tự động.
+314 List Paragraph Mục đích thực hiện: Tính toán bảng lương hàng tháng tự động, chính xác 100%, tuân thủ các quy định mới của Luật Thuế TNCN số 109/2025/QH15 và chính sách bảo hiểm năm 2026, khóa cố định dữ liệu tài chính lịch sử để phục vụ quyết toán.
+315 List Paragraph Hoạt động nghiệp vụ: Hàng tháng, cán bộ nhân sự kích hoạt tính lương → Hệ thống tự động tổng hợp ngày công thực tế, giờ làm thêm và đơn nghỉ phép từ sổ chấm công → Áp dụng quy trình tính lương 3 bước chuẩn năm 2026: Tính Tổng thu nhập, miễn thuế thu nhập đối với toàn bộ tiền làm thêm giờ theo luật, trích các khoản bảo hiểm bắt buộc và tính thuế TNCN theo Biểu thuế lũy tiến 5 bậc mới → Cán bộ nhân sự rà soát bảng lương và thực hiện khóa sổ kỳ lương để cố định số liệu, chống sửa đổi dữ liệu quá khứ → Hệ thống phát hành phiếu lương cá nhân chi tiết đến từng nhân viên.
+316 Normal 4. Quy trình tương tác, trò chuyện tự nhiên, giải đáp thắc mắc tài liệu và tra cứu qua Trợ lý ảo HR AI:
+317 List Paragraph Đối tượng tham gia: Người dùng, Trợ lý ảo AI (Google Gemini), Bộ phân tích tệp văn phòng, Cơ sở dữ liệu nội bộ MongoDB.
+318 List Paragraph Mục đích thực hiện: Cung cấp một trợ lý nhân sự số đa năng, thông minh và thân thiện 24/7: trò chuyện tự nhiên, giải đáp thắc mắc chính sách lao động; đọc hiểu, thẩm định và đối soát các tài liệu đính kèm (hợp đồng Word, bảng tính Excel); đồng thời tra cứu nhanh chóng số dư ngày phép, phiếu lương, lịch sử chấm công với cơ chế bảo vệ dữ liệu PII khép kín tuyệt đối.
+319 List Paragraph Hoạt động nghiệp vụ:
+320 Normal + Nhánh 1 (Trò chuyện tự nhiên & giải đáp thắc mắc): Người dùng gửi câu hỏi chào hỏi, hỏi thăm hoặc thắc mắc về nội quy lao động, giờ giấc, quy chế làm việc → AI phản hồi tự nhiên, chuẩn xác, trích dẫn quy chế công ty.
+321 Normal + Nhánh 2 (Đọc & phân tích tài liệu đính kèm): Người dùng bấm nút đính kèm tải tệp hợp đồng Word hoặc bảng tính Excel → Hệ thống trích xuất nội dung văn bản thực tế, AI tóm tắt điều khoản cốt lõi, đối soát số liệu lương/ngày công, thẩm định pháp lý theo BLLĐ 2019 và giải đáp mọi câu hỏi chuyên sâu xoay quanh tài liệu đó.
+322 Normal + Nhánh 3 (Tra cứu dữ liệu cá nhân bảo mật cao): Khi người dùng hỏi thông tin nhạy cảm (lương, ngày phép, chấm công) → Gemini nhận diện tham số hàm → Hệ thống ngắt luồng LLM, tự truy vấn CSDL nội bộ theo mã nhân viên người hỏi, điền vào template  tĩnh tách biệt 2 khối (Thực nhận Net và Tham chiếu thuế) và trả về cho người dùng mà không gửi bất kỳ dữ liệu tài chính nào ra đám mây bên ngoài.
+323 Normal 5. Quy trình dự báo nguy cơ thôi việc và hỗ trợ giữ chân nhân tài:
+324 List Paragraph Đối tượng tham gia: Trưởng phòng Nhân sự, Ban Giám đốc, Mô hình phân tích học máy.
+325 List Paragraph Mục đích thực hiện: Nhận diện sớm các nhân sự có nguy cơ thôi việc cao để bộ phận nhân sự chủ động có biện pháp đối thoại, lắng nghe và điều chỉnh đãi ngộ kịp thời, giảm thiểu chi phí tuyển dụng và xáo trộn nhân sự.
+326 List Paragraph Hoạt động nghiệp vụ: Hệ thống tự động trích xuất các chỉ số làm việc khách quan của nhân viên (giờ làm thêm, thu nhập, thâm niên gắn bó, khoảng cách đi làm) → Đưa vào mô hình học máy để tính toán xác suất nguy cơ thôi việc của từng cá nhân → Phân loại nhân sự theo 3 mức rủi ro (Thấp, Trung bình, Cao) → Chỉ ra Top 3 nguyên nhân chính tác động đến quyết định thôi việc và hiển thị trực quan trên Dashboard cho nhà quản lý kèm các gợi ý giải pháp can thiệp kịp thời.
+327 Normal 6. Quy trình tuyển dụng nhân sự, sàng lọc hồ sơ AI và gửi thư mời phỏng vấn:
+328 List Paragraph Đối tượng tham gia: Ứng viên, Trưởng phòng Nhân sự, Ban Giám đốc, Động cơ AI ATS-lite, Dịch vụ Email SMTP.
+329 List Paragraph Mục đích thực hiện: Tự động hóa tiếp nhận hồ sơ từ cổng thông tin việc làm công khai, ứng dụng trí tuệ nhân tạo để sàng lọc khách quan hồ sơ ứng viên, hỗ trợ hội đồng tuyển dụng lên lịch phỏng vấn và gửi email thư mời tự động.
+330 List Paragraph Hoạt động nghiệp vụ: Ứng viên truy cập cổng thông tin việc làm → Chọn vị trí đang tuyển, điền thông tin và tải lên tệp CV → Hệ thống lưu hồ sơ vào cơ sở dữ liệu và tự động kích hoạt bộ máy AI ATS-lite phân tích kỹ năng, chấm điểm độ phù hợp AI Match Score (0–100%), trích xuất điểm mạnh, điểm yếu và gợi ý phân loại sơ bộ→ Trưởng phòng Nhân sự hoặc CEO truy cập trang Quản lý tuyển dụng để xem xét hồ sơ và kết quả thẩm định của AI → Người quản trị chọn ứng viên đạt yêu cầu, thiết lập thông tin phỏng vấn (ngày giờ, địa điểm/link họp trực tuyến, ghi chú) → Hệ thống lưu lịch phỏng vấn và tự động kích hoạt dịch vụ Email gửi thư mời phỏng vấn trang trọng đến email ứng viên qua giao thức SMTP an toàn.
+331 Heading 3 Các tác nhân tham gia hệ thống
+332 Bảng Bảng  2.3. Một số chức năng chính theo tác nhân
+333 Heading 3 Biểu đồ use case tổng quát
+335 Caption Hình 2.1. Sơ đồ Use Case tổng quát
+336 Normal Mô tả biểu đồ Use Case tổng quát:
+337 Normal Biểu đồ Use Case tổng quát thể hiện 14 chức năng chính của hệ thống trong ranh giới «Hệ thống Quản trị Nhân sự & AI PeopleInsight», kết nối chặt chẽ với 6 tác nhân:
+338 List Paragraph Tác nhân Ban Giám đốc: Quản trị cấu hình toàn công ty và thiết lập chính sách năm 2026, quản lý cơ cấu tổ chức và nhân sự cấp cao, xem và phê duyệt bảng lương toàn doanh nghiệp, cùng theo dõi dự báo nguy cơ thôi việc để định hướng chiến lược giữ chân nhân sự.
+339 List Paragraph Tác nhân Trưởng phòng Nhân sự: Quản lý hồ sơ nhân viên và hợp đồng lao động, khởi chạy tính toán và thực hiện khóa sổ bảng lương, khai thác báo cáo dự báo nguy cơ thôi việc, quản lý tin tuyển dụng và sàng lọc hồ sơ ứng viên, cùng phê duyệt chung cuộc các loại đơn từ.
+340 List Paragraph Tác nhân Trưởng bộ phận: Phê duyệt sơ bộ đối với đơn xin nghỉ phép và đơn làm thêm giờ của nhân viên cấp dưới trực tiếp, tra cứu báo cáo tình hình chuyên cần và theo dõi kế hoạch làm việc của phòng ban.
+341 List Paragraph Tác nhân Nhân viên: Điểm danh vào/ra ca làm việc bằng nhận diện khuôn mặt tại máy Kiosk hoặc qua ứng dụng di động (định vị GPS / quét mã QR), nộp đơn trực tuyến, tra cứu phiếu lương cá nhân và số ngày phép năm còn lại, trò chuyện với Trợ lý ảo HR AI, và đăng ký hoặc rút đồng ý dữ liệu khuôn mặt.
+342 List Paragraph Tác nhân Thiết bị Kiosk: Tự động phát hiện khuôn mặt, đưa ra chỉ dẫn cử động ngẫu nhiên để kiểm tra người thật và chuyển tiếp dữ liệu đặc trưng đã mã hóa về máy chủ để ghi nhận điểm danh.
+343 List Paragraph Tác nhân Ứng viên / Khách vãng lai: Truy cập cổng thông tin doanh nghiệp để tìm hiểu môi trường làm việc, tra cứu danh sách việc làm đang mở tuyển dụng công khai và nộp hồ sơ CV ứng tuyển trực tuyến.
+344 Heading 2 Biểu đồ use case phân rã chức năng
+345 Heading 3 Đặc tả use case Điểm danh khuôn mặt Kiosk FaceID
+347 Hình ảnh Hình 2.2. Usecase Điểm danh khuôn mặt Kiosk FaceID
+348 Bảng Bảng  2.4. Bảng đặc tả use case Điểm danh khuôn mặt Kiosk FaceID
+349 Heading 3 Đặc tả use case Nộp và phê duyệt đơn nghỉ phép 2 cấp
+351 Hình ảnh Hình 2.3. Usecase Nộp và phê duyệt đơn nghỉ phép 2 cấp
+352 Bảng Bảng  2.5. Bảng đặc tả use case Nộp và phê duyệt đơn nghỉ phép 2 cấp
+353 Heading 3 Đặc tả use case Tính toán và khóa sổ kỳ lương
+355 Hình ảnh Hình 2.4. Usecase Tính toán và khóa sổ kỳ lương
+356 Bảng Bảng 2.6. Bảng đặc tả use case Tính toán và khóa sổ kỳ lương
+357 Heading 3 Đặc tả use case Tra cứu thông tin qua Trợ lý ảo HR AI
+359 Hình ảnh Hình 2.5. Usecase Trợ lý ảo HR AI đa năng
+360 Bảng Bảng 2.7. Bảng đặc tả use case Trợ lý ảo HR AI đa năng
+361 Heading 3 Đặc tả use case Dự báo nguy cơ thôi việc Machine Learning
+363 Hình ảnh Hình 2.6. Usecase Dự báo nguy cơ thôi việc Machine Learning
+364 Bảng Bảng 2.8. Bảng đặc tả use case Dự báo nguy cơ thôi việc Machine Learning
+366 Heading 3 Đặc tả use case Quản lý tuyển dụng, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn
+368 Hình ảnh Hình 2.7. Usecase Tuyển dụng, sàng lọc hồ sơ ứng viên AI ATS và gửi thư mời phỏng vấn
+369 Bảng Bảng 2.9. Bảng đặc tả use case Quản lý tuyển dụng và sàng lọc hồ sơ AI ATS
+371 Heading 2 Sequence diagram
+372 Heading 3 Biểu đồ tuần tự Điểm danh Kiosk FaceID
+374 Hình ảnh Hình 2.7. Sơ đồ tuần tự Điểm danh Kiosk FaceID
+375 Heading 3 Biểu đồ tuần tự Tính lương và chốt sổ kỳ lương
+377 Hình ảnh Hình 2.8. Sơ đồ tuần tự Tính toán và Khóa sổ kỳ lương
+378 Heading 3 Biểu đồ tuần tự Xử lý hỏi đáp Trợ lý ảo HR AI
+380 Hình ảnh Hình 2.9. Sơ đồ tuần tự Xử lý Trợ lý ảo HR AI
+381 Heading 2 Activy diagram
+382 Heading 3 Biểu đồ hành động Quy trình phê duyệt đơn từ 2 cấp & trừ phép
+384 Hình ảnh Hình 2.10. Sơ đồ hoạt động Quy trình phê duyệt đơn từ 2 cấp
+385 Heading 3 Biểu đồ hành động Quy trình suy luận và cảnh báo nguy cơ thôi việc ML
+387 Hình ảnh Hình 2.11. Sơ đồ hoạt động Quy trình suy luận và cảnh báo nguy cơ thôi việc ML
+388 Heading 3 Biểu đồ hành động: Quy trình tuyển dụng, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn
+390 Hình ảnh Hình 2.13. Sơ đồ hoạt động Tuyển dụng, Sàng lọc AI ATS và Gửi thư mời phỏng vấn
+392 Heading 1 THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU
+393 Heading 2 Thiết kế kiến trúc
+394 Heading 3 Thiết kế tổng quan
+396 Hình ảnh Hình 3.1. Thiết kế tổng quát gói kiến trúc phân tầng hệ thống PeopleInsight AI
+397 Normal Thiết kế kiến trúc gói tổng quan tuân theo ba nguyên tắc rõ ràng để giữ mã nguồn gọn gàng và dễ mở rộng:
+398 Normal Phụ thuộc một chiều từ trên xuống: Gói ở tầng trên chỉ gọi dịch vụ ở tầng ngay bên dưới; tầng dưới không gọi ngược lên tầng trên.
+399 Normal Không phụ thuộc vòng tròn: Các gói ngang hàng không gọi chéo qua lại lẫn nhau.
+400 Normal Không gọi tắt bỏ qua tầng: Mọi yêu cầu từ giao diện đều phải đi qua lớp kiểm tra quyền và lọc theo mã công ty trước khi truy xuất cơ sở dữ liệu.
+401 Normal Nhiệm vụ của từng gói trong năm tầng được chia như sau:
+402 List Paragraph Tầng 1 : Giao diện người dùng
+403 List Paragraph Giao diện ứng dụng web nội bộ: Giao diện làm việc cho nhân viên và bộ phận nhân sự, hỗ trợ nhận thông báo mới theo thời gian thực qua kênh kết nối trực tiếp.
+404 List Paragraph Giao diện máy Kiosk sinh trắc học: Màn hình chấm công đặt tại văn phòng sử dụng bộ nhận diện điểm mốc khuôn mặt để kiểm tra người thật qua camera trước khi gửi hai bộ đặc trưng khuôn mặt 128 chiều về máy chủ.
+405 List Paragraph Cổng thông tin & tuyển dụng công khai: Trang giới thiệu doanh nghiệp và trang tuyển dụng công khai cho phép ứng viên xem tin và nộp hồ sơ, tải tệp lý lịch trích ngang mà không cần tài khoản nội bộ.
+406 List Paragraph Tầng 2 :Tiếp nhận yêu cầu & Kiểm tra đầu vào
+407 List Paragraph Định tuyến & Bộ lọc bảo mật: Tiếp nhận yêu cầu qua 14 nhóm đường dẫn dịch vụ, đi qua lần lượt các bước giới hạn tần suất truy cập, kiểm tra mã phiên đăng nhập hoặc mã xác thực của máy Kiosk, kiểm tra quyền hạn người dùng và ghi nhật ký thao tác.
+408 List Paragraph Điều phối & Kiểm tra hợp lệ dữ liệu: Kiểm tra chặt chẽ dữ liệu đầu vào để loại bỏ các trường thông tin lạ hoặc không hợp lệ gửi từ phía người dùng, sau đó chuyển yêu cầu xuống tầng xử lý nghiệp vụ.
+409 List Paragraph Tầng 3 :Xử lý nghiệp vụ & Trí tuệ nhân tạo
+410 List Paragraph Nghiệp vụ cốt lõi nhân sự: Xử lý đăng nhập, đổi và lấy lại mật khẩu qua mã xác thực một lần, quản lý hồ sơ nhân viên, cơ cấu phòng ban, chấm công theo vị trí hoặc mã quét và quy trình duyệt đơn hai cấp.
+411 List Paragraph Bộ máy tính lương: Thực hiện tính lương theo quy trình 3 bước áp dụng cho năm 2026, chọn chính sách phù hợp theo ngày có hiệu lực, tổng hợp ngày công và chốt khóa kỳ lương.
+412 List Paragraph Mô-đun trí tuệ nhân tạo sinh trắc & Dự báo: Giải mã dữ liệu đặc trưng khuôn mặt trên bộ nhớ tạm để đối chiếu với danh sách nhân viên, điều phối trợ lý ảo hỏi đáp theo phương án kiểm soát chặt trước khi truy xuất dữ liệu lương nhạy cảm, và chấm điểm dự báo nguy cơ nghỉ việc bằng mô hình học máy.
+413 List Paragraph Tầng 4 : Truy cập dữ liệu & Tách biệt công ty
+414 List Paragraph Cô lập dữ liệu theo từng công ty: Theo dõi ngữ cảnh từng luồng xử lý và gắn kèm điều kiện lọc theo mã công ty cho mọi thao tác đọc, ghi dữ liệu, đồng thời khóa chặt không cho phép sửa đổi mã công ty sau khi đã tạo.
+415 List Paragraph Cấu trúc lược đồ & Bảng dữ liệu: Khai báo 11 lược đồ dữ liệu (gồm 9 bảng chính ưu tiên và 2 bảng mở rộng) cùng các chỉ mục đảm bảo không trùng lặp dữ liệu trong phạm vi từng công ty.
+416 List Paragraph Tầng 5 : Lưu trữ bền vững & Dịch vụ bên ngoài
+417 List Paragraph Cơ sở dữ liệu tài liệu: Lưu trữ toàn bộ dữ liệu hệ thống và đảm bảo tính nhất quán giao dịch khi trừ ngày phép hoặc chốt khóa bảng lương.
+418 List Paragraph Dịch vụ thời gian thực & Tích hợp bên ngoài: Gửi thông báo tức thời riêng cho từng công ty, chạy tác vụ định kỳ nhắc hạn hợp đồng, gửi thư điện tử chứa mã xác thực và thư mời phỏng vấn, đồng thời kết nối tới dịch vụ trí tuệ nhân tạo bên ngoài qua giao thức bảo mật.
+419 Heading 3 Thiết kế chi tiết các gói.
+421 Hình ảnh Hình 3.2. Thiết kế chi tiết các gói cấu trúc mã nguồn Frontend và Backend
+422 Heading 2 Thiết kế giao diện
+423 Normal Thông số màn hình và thiết bị hỗ trợ
+424 Normal Hệ thống được thiết kế co giãn linh hoạt theo kích thước màn hình (Responsive Web), tối ưu cho ba nhóm thiết bị chính cùng dải màu tiêu chuẩn:
+425 List Paragraph Máy tính bàn / Laptop (dành cho HR, CEO, Quản lý)
+426 List Paragraph Kích thước chuẩn 1440 × 900 px, tự co giãn hợp lý từ 1280 × 800 px trở lên và hiển thị tốt trên màn hình Full HD 1920 × 1080 px.
+427 List Paragraph Bố cục gồm thanh menu bên trái rộng 240 px, thanh tiêu đề trên cùng cao 64 px và vùng nội dung chính chia lưới 12 cột.
+428 List Paragraph Điện thoại di động (dành cho nhân viên chấm công GPS và nộp đơn)
+429 List Paragraph Khung chuẩn 390 × 844 px (tương thích từ 360 px đến 768 px).
+430 List Paragraph Đưa thanh điều hướng chính xuống sát cạnh dưới để dễ thao tác bằng một tay.
+431 List Paragraph Màn hình Kiosk chấm công tại văn phòng
+432 List Paragraph Khung ngang từ 1024 × 768 px đến 1280 × 800 px.
+433 List Paragraph Mặc định dùng nền tối để dịu mắt khi camera vận hành liên tục cả ngày.
+434 List Paragraph Dải màu hỗ trợ
+435 Normal Chuẩn màu sRGB 24-bit với hai chế độ Sáng và Tối, chuyển đổi nhanh qua nút gạt ở góc trên.
+436 Normal Quy chuẩn thiết kế thống nhất (Phong cách Giấy & Mực)
+437 Normal Toàn bộ màu sắc, kiểu chữ và quy tắc hiển thị được cấu hình tập trung tại frontend/src/theme/tokens.css và frontend/src/index.css:
+438 Normal Bảng màu rõ tương phản
+439 List Paragraph Chế độ Sáng (mặc định): nền giấy ấm, thẻ nội dung trắng, vùng phụ, chữ chính đen mực, chữ chú thích, màu nhấn xanh dương.
+440 List Paragraph Chế độ Tối: nền tối sâu, nền thẻ, nền phụ, chữ sáng kem, viền/bóng nhấn xanh chanh .
+441 List Paragraph Màu phân biệt chức năng: xanh chanh cho nút hành động chính; xanh trời cho chỉ số ngày công và số phép; cam đào cho cảnh báo lỗi hoặc hợp đồng sắp hết hạn; tím nhạt cho mục trí tuệ nhân tạo và dự báo nghỉ việc.
+442 Normal Kiểu chữ dễ đọc tiếng Việt
+443 List Paragraph Dùng phông Bricolage Grotesque cho tiêu đề lớn.
+444 List Paragraph Dùng phông Be Vietnam Pro (cỡ 14 px) cho nội dung văn bản và biểu mẫu thông thường.
+445 List Paragraph Dùng phông JetBrains Mono cho số tiền lương, mã xác thực OTP và mã nhân viên để các chữ số thẳng hàng, dễ dò đối chiếu.
+446 Normal Nút bấm và khung thẻ
+447 List Paragraph Mọi nút bấm và thẻ nội dung đều có đường viền rõ nét dày 2 px kết hợp bóng đổ cứng nhẹ (3px 3px 0), giúp người dùng phân biệt nhanh khu vực tương tác và khu vực thông tin tĩnh.
+448 Normal Cách hiển thị thông báo phản hồi
+449 List Paragraph Thông báo nhanh (Toast): xuất hiện ở góc trên bên phải (hoặc cuối màn hình trên Kiosk) và tự ẩn sau 3–4 giây khi chấm công thành công, gửi đơn xong hoặc chốt khóa kỳ lương.
+450 List Paragraph Báo lỗi nhập liệu: hiển thị ngay bên dưới ô nhập chưa hợp lệ (như sai định dạng email, mật khẩu dưới 6 ký tự, mã OTP hết hạn) kèm viền cam cảnh báo để người dùng sửa ngay tại chỗ.
+451 List Paragraph Chuông thông báo thời gian thực: cố định trên thanh đầu trang, tự động tăng số lượng thông báo mới qua Socket.io khi phát sinh đơn chờ duyệt hoặc phiếu lương mới.
+452 Normal Bản vẽ phác thảo giao diện
+455 Hình ảnh Hình 3.3. Thiết kế giao diện Wireframe trang chủ Bảng điều khiển Desktop
+458 Caption Hình 3.4. Thiết kế giao diện Mobile……..
+459 Heading 2 Thiết kế lớp
+460 Heading 3 Một số biểu đồ lớp
+461 Bảng Bảng  3.1. Lớp User và AuthService
+462 Bảng Bảng  3.2. Lớp …..
+463 Bảng Bảng  3.3. …..
+464 Heading 3 Sơ đồ lớp
+466 Hình ảnh Hình 3.5. Sơ đồ lớp tổng quát hệ thống PeopleInsight AI
+467 Heading 2 Thiết kế cơ sở dữ liệu
+468 Normal Phần này có độ dài từ hai đến bốn trang. Sinh viên thiết kế, vẽ và giải thích biểu đồ thực thể liên kết (E-R diagram). Từ đó, sinh viên thiết kế cơ sở dữ liệu tùy theo hệ quản trị cơ sở dữ liệu mà mình sử dụng (SQL, NoSQL, Firebase, v.v
+469 Heading 3 Danh sách bảng
+470 Bảng Bảng  3.4. Bảng…..
+471 Bảng Bảng  3.5. Bảng…..
+472 Bảng Bảng  3.6. Bảng…..
+473 Bảng Bảng  3.7. Bảng…..
+475 Heading 3 Biểu đồ thực thể liên kết
+477 Hình ảnh Hình 3.6. Biểu đồ thực thể liên kết 11 Collections hệ thống PeopleInsight AI
+479 Heading 1 XÂY DỰNG ỨNG DỤNG
+480 Heading 2 Các công cụ, ngôn ngữ nền tảng
+481 Normal Sinh viên liệt kê các công cụ, ngôn ngữ lập trình, API, thư viện, IDE, công cụ kiểm thử, v.v. mà mình sử dụng để phát triển ứng dụng. Mỗi công cụ phải được chỉ rõ phiên bản sử dụng.
+482 Heading 2 Kết quả đạt được
+484 Caption Hình 4.1. Giao diện trang chủ
+486 Caption Hình 4.2. Giao diện………..
+490 Heading 2 Kiểm thử ứng dụng
+491 Normal Sinh viên thiết kế các trường hợp kiểm thử cho hai đến ba chức năng quan trọng nhất. Sinh viên cần chỉ rõ các kỹ thuật kiểm thử đã sử dụng. Chi tiết các trường hợp kiểm thử khác, nếu muốn trình bày, sinh viên đưa vào phần phụ lục. Sinh viên sau cùng tổng kết về số lượng các trường hợp kiểm thử và kết quả kiểm thử. Sinh viên cần phân tích lý do nếu kết quả kiểm thử không đạ
+492 Bảng Bảng  4.1. Kiểm thử chức năng …………
+493 Bảng Bảng  4.2. Kiểm thử chức năng ………….
+494 Bảng Bảng  4.3. Kiểm thử chức năng ………….
+498 Heading 1 KẾT LUẬN
+499 Normal Phần  này sinh viên viết tối đa 2 trang
+500 Normal Kết luận
+501 Normal Trong quá trình thực hiện đồ án, em đã nghiên cứu và áp dụng các kiến thức đã học
+508 Normal Hướng phát triển
+509 Normal Bổ sung chức năng tư vấn trực tuyến với dược sĩ nhằm hỗ trợ người dùng trong quá trình lựa chọn thuốc.
+510 Normal Ứng dụng trí tuệ nhân tạo (AI) để gợi ý sản phẩm phù hợp dựa trên nhu cầu và tình
+526 Heading 1 PHỤ LỤC
+535 Heading 1 TÀI LIỆU THAM KHẢO VÀ TRÍCH DẪN
+536 List Paragraph ThS. Lê Trọng Nhất (2026). Bài giảng Học phần Phân tích và Đặc tả Yêu cầu Phần mềm. Khoa CNTT & Chuyển đổi số, Trường Đại học Nguyễn Trãi.
+537 List Paragraph Quốc hội Việt Nam (2019). *Bộ luật Lao động số 45/2019/QH14*, ban hành ngày 20/11/2019. [Trực tuyến]. Địa chỉ: [https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Bo-Luat-lao-dong-2019-333670.aspx.
+538 List Paragraph Quốc hội Việt Nam (2025). *Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15* (có hiệu lực từ ngày 01/01/2026) và *Nghị định số 13/2023/NĐ-CP* về bảo vệ dữ liệu cá nhân. [Trực tuyến]. Địa chỉ: [https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Nghi-dinh-13-2023-ND-CP-bao-ve-du-lieu-ca-nhan-536968.aspx.
+539 List Paragraph Chính phủ Việt Nam (2020). *Nghị định số 145/2020/NĐ-CP* quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động. [Trực tuyến]. Địa chỉ: [https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Nghi-dinh-145-2020-ND-CP-huong-dan-Bo-luat-Lao-dong-ve-dieu-kien-quan-he-lao-dong-460987.aspx.
+540 List Paragraph Ủy ban Thường vụ Quốc hội (2025). *Nghị quyết số 110/2025/UBTVQH15* về điều chỉnh mức giảm trừ gia cảnh của thuế thu nhập cá nhân áp dụng cho năm tài chính 2026. [Trực tuyến]. Địa chỉ: [https://thuvienphapluat.vn/.
+541 List Paragraph Fowler, M. (2003). UML Distilled: A Brief Guide to the Standard Object Modeling Language, 3rd ed. Boston, MA: Addison-Wesley Professional.
+542 List Paragraph Lugaresi, C. et al. (2019). *MediaPipe: A Framework for Building Perception Pipelines*. arXiv preprint arXiv:1906.08172. Google AI Edge Documentation. [Online]. Available: [https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker. [Accessed: Oct. 19, 2026].
+543 List Paragraph Google DeepMind (2024). *Gemini: A Family of Highly Capable Multimodal Models*. Technical Report. Gemini API Documentation: Function Calling with ToolConfig. [Online]. Available: [https://ai.google.dev/gemini-api/docs/function-calling. [Accessed: Oct. 19, 2026].
+544 List Paragraph Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research, vol. 12, pp. 2825–2830. [Online]. Available: [https://scikit-learn.org/stable/. [Accessed: Oct. 19, 2026].
+545 List Paragraph Subhash, P. (2017). *IBM HR Analytics Employee Attrition & Performance Dataset*. IBM Corporation / Kaggle Dataset. [Online]. Available: [https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset. [Accessed: Oct. 19, 2026].
+546 List Paragraph MongoDB, Inc. (2026). *MongoDB Documentation: Flexible Schema and Document-Oriented Database Architecture*. [Online]. Available: [https://www.mongodb.com/docs/manual/core/document/. [Accessed: Oct. 19, 2026].
+547 List Paragraph OpenJS Foundation (2026). *Node.js Documentation: Event Loop, Timers, and Non-blocking I/O Architecture*. [Online]. Available: [https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick. [Accessed: Oct. 19, 2026].
+548 List Paragraph Meta Open Source (2026). *React Documentation: Preserving and Resetting State through Virtual DOM and Diffing*. [Online]. Available: [https://react.dev/learn/preserving-and-resetting-state. [Accessed: Oct. 19, 2026].

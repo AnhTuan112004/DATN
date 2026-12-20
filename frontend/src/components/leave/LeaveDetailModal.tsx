@@ -47,6 +47,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
 
   if (!isOpen || !request) return null;
 
+  // Chỉ người tạo đơn, HR hoặc CEO được hủy; đơn đã từ chối/hủy không thể hủy lần nữa.
   const currentUserId = user?._id || '';
   const applicantId = request.userId?._id || '';
   const isOwner = currentUserId.toString() === applicantId.toString();
@@ -56,6 +57,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
     request.status !== 'CANCELLED' &&
     request.status !== 'REJECTED';
 
+  // Kiểm tra lý do ở giao diện rồi gửi yêu cầu hủy; backend vẫn kiểm tra quyền cuối cùng.
   const handleCancelSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cancellationReason || cancellationReason.trim().length < 3) {

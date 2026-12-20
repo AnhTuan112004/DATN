@@ -51,6 +51,7 @@ export const SettingsPage: React.FC = () => {
   const [otDailyMax, setOtDailyMax] = useState(4);
   const [otYearMax, setOtYearMax] = useState(200);
 
+  // Đọc cấu hình công ty và đưa chính sách đang áp dụng gần nhất vào các ô chỉnh sửa.
   const fetchSettings = async () => {
     setLoading(true);
     setError(null);
@@ -59,6 +60,7 @@ export const SettingsPage: React.FC = () => {
       const s = res.data?.settings || {};
       if (s.region) setRegion(s.region);
 
+      // Danh sách chính sách được lưu theo thời điểm; phần tử cuối cùng là phiên bản mới nhất.
       const taxList = s.taxPolicies || [];
       const activeTax = taxList[taxList.length - 1];
       if (activeTax) {
@@ -68,6 +70,7 @@ export const SettingsPage: React.FC = () => {
         setOtExemption(activeTax.otExemption ?? true);
       }
 
+      // API lưu tỷ lệ dạng thập phân, còn biểu mẫu nhập phần trăm nên nhân 100 khi nạp.
       const insList = s.insuranceRates || [];
       const activeIns = insList[insList.length - 1];
       if (activeIns) {
@@ -76,6 +79,7 @@ export const SettingsPage: React.FC = () => {
         setCapBhxhBhyt(activeIns.capBhxhBhyt ?? 50600000);
       }
 
+      // Hiện cấu hình của ca đầu tiên; mặc định được dùng khi doanh nghiệp chưa tạo ca.
       const firstShift = (s.shifts || [])[0];
       if (firstShift) {
         setShiftStart(firstShift.startTime || '08:30');
@@ -102,6 +106,7 @@ export const SettingsPage: React.FC = () => {
     fetchSettings();
   }, []);
 
+  // Lưu riêng từng nhóm tham số để chỉnh thuế không ghi đè cấu hình ca hoặc bảo hiểm.
   const saveSection = async (key: string, payload: any, label: string) => {
     setSavingKey(key);
     setError(null);
@@ -123,10 +128,12 @@ export const SettingsPage: React.FC = () => {
     { id: 'ATTENDANCE_OT', label: 'Ca làm việc & OT', icon: <Clock className="w-3.5 h-3.5" /> },
   ];
 
+  // Chọn nhóm tab nào thì chỉ hiện nhóm tham số tương ứng; ALL hiện toàn bộ.
   const showTax = category === 'ALL' || category === 'TAX';
   const showIns = category === 'ALL' || category === 'INSURANCE';
   const showOt = category === 'ALL' || category === 'ATTENDANCE_OT';
 
+  // Trang cấu hình hiển thị biểu mẫu thuế, bảo hiểm và ca/OT theo tab đang chọn.
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-14 font-sans animate-fadeIn text-fg">
       {toast && (

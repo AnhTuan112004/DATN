@@ -4,6 +4,7 @@ import { User } from '../models/User.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { AUDIT_ACTIONS } from '../config/constants.js';
 
+// Quản lý tài khoản nhận lương: mã hóa dữ liệu nhạy cảm trước khi lưu và ghi nhật ký khi xem/sửa.
 const hasPermission = (actor, permission) =>
   [actor?.role, ...(actor?.roleAssignments || []).filter((grant) => grant.active !== false && (!grant.expiresAt || new Date(grant.expiresAt).getTime() > Date.now())).map((grant) => grant.role)]
     .some((role) => permission === 'BANK_ACCOUNT_READ'

@@ -149,6 +149,7 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
     },
   ];
 
+  // Đọc tệp đính kèm, kiểm tra loại/dung lượng rồi giữ dữ liệu để gửi cùng đơn.
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -174,12 +175,14 @@ export const CreateLeaveModal: React.FC<CreateLeaveModalProps> = ({
     }
   };
 
+  // Xóa tệp khỏi trạng thái biểu mẫu để nó không được gửi lên backend.
   const handleRemoveAttachment = () => {
     setAttachmentUrl('');
     setAttachmentName('');
     setFileUploadError(null);
   };
 
+  // Kiểm tra dữ liệu bắt buộc, gửi đơn lên API và báo kết quả cho trang danh sách.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);

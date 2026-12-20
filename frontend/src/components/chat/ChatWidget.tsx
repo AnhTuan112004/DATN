@@ -35,6 +35,7 @@ import { BrandWallpaper } from '../common/BrandWallpaper';
 
 type PeopleAIPrompt = { text: string; label: string };
 
+// Gợi ý câu hỏi theo trang và vai trò; đây chỉ là lối tắt, backend vẫn kiểm tra quyền dữ liệu.
 const getPeopleAIPrompts = (pathname: string, role?: string): PeopleAIPrompt[] => {
   const selfPrompts: PeopleAIPrompt[] = [
     { text: 'Tôi còn bao nhiêu ngày phép năm?', label: 'Số dư phép' },
@@ -98,6 +99,7 @@ export const ChatWidget: React.FC = () => {
   const { user } = useAuth();
   const location = useLocation();
 
+  // Đổi đường dẫn hoặc vai trò sẽ cập nhật các câu hỏi gợi ý cho đúng ngữ cảnh người dùng.
   const contextualPrompts = getPeopleAIPrompts(location.pathname, user?.role);
 
   // 1. Quản lý trạng thái mở/đóng và toàn màn hình (SessionStorage)
@@ -108,6 +110,7 @@ export const ChatWidget: React.FC = () => {
     return false;
   });
 
+  // Ghi trạng thái mở/đóng vào sessionStorage để giữ trải nghiệm trong phiên trình duyệt hiện tại.
   const setIsOpen = (value: boolean | ((prev: boolean) => boolean)) => {
     setIsOpenState((prev) => {
       const next = typeof value === 'function' ? value(prev) : value;
@@ -143,6 +146,7 @@ export const ChatWidget: React.FC = () => {
     return false;
   });
 
+  // Lưu riêng trạng thái toàn màn hình để khôi phục bố cục chat khi người dùng quay lại.
   const setIsFullscreen = (value: boolean | ((prev: boolean) => boolean)) => {
     setIsFullscreenState((prev) => {
       const next = typeof value === 'function' ? value(prev) : value;
@@ -168,6 +172,7 @@ export const ChatWidget: React.FC = () => {
   }, [isOpen, pinnedHistory]);
 
   // 2. Bộ chọn mô hình AI
+  // Mô hình được chọn chỉ là tùy chọn giao diện; máy chủ vẫn quyết định mô hình khả dụng.
   const [selectedModel, setSelectedModel] = useState<'gemini-3.5-flash' | 'gemini-3.1-flash-lite'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('pi_chat_selected_model');
@@ -187,6 +192,7 @@ export const ChatWidget: React.FC = () => {
   const [pendingSessions, setPendingSessions] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  // Cho phép các phần khác của ứng dụng mở trợ lý và điền sẵn câu hỏi qua sự kiện nội bộ.
   useEffect(() => {
     const openPeopleAI = (event: Event) => {
       setIsOpenState(true);
@@ -198,7 +204,7 @@ export const ChatWidget: React.FC = () => {
     return () => window.removeEventListener('peopleai:open', openPeopleAI);
   }, []);
 
-  // 3. Nhận diện giọng nói tiếng Việt (Web Speech API)
+  // Nhận diện giọng nói tiếng Việt; dừng và giải phóng callback khi đóng chat để tránh mic chạy nền.
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const cancelDictation = () => {

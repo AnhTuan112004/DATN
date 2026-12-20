@@ -78,7 +78,7 @@ export async function analyzeDocument({ file, textContent, user, question, fileN
     throw new Error('Không thể trích xuất nội dung từ tài liệu được tải lên');
   }
 
-  // Cắt ngắn nếu quá dài (tối đa 25.000 ký tự để tối ưu token)
+  // Cắt ngắn nội dung vượt giới hạn 25.000 ký tự để giảm lượng token gửi tới mô hình AI.
   const truncatedText = extractedText.length > 25000 
     ? extractedText.substring(0, 25000) + '\n\n[... Tài liệu đã được rút gọn phần sau để tối ưu hiệu năng AI ...]'
     : extractedText;

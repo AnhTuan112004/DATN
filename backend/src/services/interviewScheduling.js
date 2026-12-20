@@ -15,7 +15,7 @@ export const getVietnamDateKey = (date = new Date()) => {
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
 
-// [nat] Phân tích interview start minutes (parseInterviewStartMinutes)
+// Chuyển thời điểm bắt đầu phỏng vấn thành số phút để kiểm tra lịch trùng.
 export const parseInterviewStartMinutes = (dateValue, timeValue) => {
   const date = String(dateValue || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;

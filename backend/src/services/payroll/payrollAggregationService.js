@@ -67,7 +67,8 @@ export const aggregateEmployeeAttendance = async ({
     date: new RegExp(`^${period}`),
   });
 
-  // Nếu nhân viên có log chấm công thì tính theo logs.length, nếu chưa phát sinh log cá nhân (nhân viên văn phòng/chưa quét kiosk) thì tính đủ công chuẩn
+  // Lưu ý nghiệp vụ: nếu không có log cá nhân, code mặc định đủ ngày công chuẩn.
+  // HR cần đối soát dữ liệu trước khi chạy lương; đây không phải xác nhận nhân viên đã làm đủ công.
   const actualWorkingDays = logs.length > 0 ? logs.length : standardWorkingDays;
 
   let totalNightWorkMinutes = 0;

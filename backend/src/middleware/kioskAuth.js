@@ -7,9 +7,9 @@ import { Company } from '../models/Company.js';
 import { tenantStore } from '../plugins/tenantPlugin.js';
 
 /**
- * Middleware xác thực thiết bị Kiosk qua Header x-kiosk-token
+ * Middleware xác thực thiết bị Kiosk bằng tiêu đề x-kiosk-token.
  * Kiểm tra hash SHA-256 đối chiếu với settings.devices trong Company
- * Tự động kích hoạt Multi-tenant Fail-Closed context cho toàn bộ request kiosk
+ * Thiết lập ngữ cảnh công ty cho yêu cầu Kiosk và từ chối an toàn nếu thiếu thông tin tenant.
  */
 export const authenticateKioskDevice = async (req, res, next) => {
   try {
@@ -21,7 +21,7 @@ export const authenticateKioskDevice = async (req, res, next) => {
       });
     }
 
-    // Băm SHA-256 để so khớp với token hash lưu trong CSDL
+    // Băm token nhận được bằng SHA-256 rồi so khớp với giá trị băm lưu trong cơ sở dữ liệu.
     const tokenHash = crypto.createHash('sha256').update(rawToken.trim()).digest('hex');
 
     // Tra cứu công ty sở hữu thiết bị Kiosk đang kích hoạt (không dùng tenantStore vì chưa có tenant)

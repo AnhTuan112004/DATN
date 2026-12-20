@@ -1,0 +1,984 @@
+P0: TRƯỜNG ĐẠI HỌC NGUYỄN TRÃI
+KHOA CÔNG NGHỆ THÔNG TIN & CHUYỂN ĐỔI SỐ
+-----------------***-----------------
+P1: ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC
+
+ĐỀ TÀI:
+PHÁT TRIỂN HỆ THỐNG QUẢN LÝ NHÂN SỰ DOANH NGHIỆP TÍCH HỢP TRÍ TUỆ NHÂN TẠO PEOPLEINSIGHT AI
+P2: Ngành:                      Công nghệ thông tin
+
+Giảng viên hướng dẫn:       ThS. Lê Trọng Nhất
+
+Sinh viên thực hiện:        Nguyễn Anh Tuấn
+Lớp:                        K23CNT1
+Mã sinh viên:               2310900113
+P3: Hà Nội, 12/2026
+P5: TRƯỜNG ĐẠI HỌC NGUYỄN TRÃI
+KHOA CÔNG NGHỆ THÔNG TIN & CHUYỂN ĐỔI SỐ
+-----------------***-----------------
+P6: ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC
+
+ĐỀ TÀI:
+PHÁT TRIỂN HỆ THỐNG QUẢN LÝ NHÂN SỰ DOANH NGHIỆP TÍCH HỢP TRÍ TUỆ NHÂN TẠO PEOPLEINSIGHT AI
+P7: Ngành:                      Công nghệ thông tin
+
+Giảng viên hướng dẫn:       ThS. Lê Trọng Nhất
+Chữ ký GVHD:                ........................................
+
+Sinh viên thực hiện:        Nguyễn Anh Tuấn
+Lớp:                        K23CNT1
+Mã sinh viên:               2310900113
+P8: Hà Nội, 12/2026
+P10: LỜI CẢM ƠN
+P11: Để hoàn thành chương trình đào tạo đại học ngành Công nghệ thông tin tại Trường Đại học Nguyễn Trãi và hoàn thành đồ án tốt nghiệp này, em xin gửi lời cảm ơn chân thành tới các thầy cô giáo Khoa Công nghệ Thông tin và Chuyển đổi số. Những kiến thức nền tảng và chuyên ngành được thầy cô truyền đạt trong suốt các năm học qua là hành trang quý giá giúp em thực hiện đề tài.
+P12: Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc tới ThS. Lê Trọng Nhất, giảng viên trực tiếp hướng dẫn đồ án tốt nghiệp. Trong suốt quá trình thực hiện, thầy luôn dành thời gian lắng nghe, kiên nhẫn định hướng phương pháp nghiên cứu và góp ý thẳng thắn từ khâu phân tích bài toán, hoàn thiện đề cương cho đến việc tối ưu hệ thống. Những chỉ dẫn cụ thể của thầy đã giúp em tháo gỡ nhiều vướng mắc kỹ thuật và hoàn thành đồ án đúng kế hoạch.
+P13: Em cũng xin gửi lời cảm ơn tới gia đình, điểm tựa tinh thần luôn động viên và tạo mọi điều kiện thuận lợi cho em trong suốt quá trình học tập. Cảm ơn các bạn cùng lớp K23CNT1 đã cùng trao đổi, chia sẻ tài liệu và giúp đỡ nhau trong học tập.
+P14: Dù đã nỗ lực hoàn thiện đề tài với tinh thần nghiêm túc nhất, đồ án khó tránh khỏi những thiếu sót nhất định. Em rất mong nhận được những nhận xét, góp ý quý báu từ quý thầy cô trong hội đồng để hệ thống tiếp tục được hoàn thiện tốt hơn.
+P15: Hà Nội, tháng 12 năm 2026
+P16: Sinh viên thực hiện
+P17: Nguyễn Anh Tuấn
+P19: TÓM TẮT NỘI DUNG ĐỒ ÁN
+P20: Công tác quản lý nhân sự và tính lương tại nhiều doanh nghiệp hiện nay vẫn gặp khó khăn về độ chính xác khi chấm công và bảo mật thông tin cá nhân. Các máy chấm công thẻ từ hoặc vân tay truyền thống dễ xảy ra tình trạng quẹt thẻ hộ, kén tay ướt, mòn vân tay, trong khi việc tính lương bằng bảng tính thủ công dễ sai sót khi Luật Thuế thu nhập cá nhân mới và các mức trần bảo hiểm thay đổi trong năm 2026.
+P21: Đồ án xây dựng hệ thống quản lý nhân sự PeopleInsight AI với các phân hệ chấm công Kiosk bằng nhận diện khuôn mặt, tính lương theo chính sách được cấu hình, trợ lý HR AI, dự báo nguy cơ nghỉ việc và tuyển dụng. Luồng Kiosk hiện dùng face-api.js để phát hiện một khuôn mặt và đối chiếu vector 128 chiều; chưa thực hiện thử thách liveness nên không thể khẳng định chặn ảnh hoặc video giả. Các kết quả cần được hiểu trong phạm vi mã nguồn, cấu hình và dữ liệu thử nghiệm được trình bày trong báo cáo.
+P22: Mã nguồn hiện có 11 Mongoose models/collections. Bộ kiểm thử Jest gần nhất trong hồ sơ dự án ghi nhận 27/27 suite và 273/273 test đạt. Các phép đo FaceID, chatbot, ML và tính lương là các thử nghiệm riêng; chúng không chứng minh khả năng chống giả mạo của luồng Kiosk, không xác nhận tuân thủ pháp luật và không bảo đảm hiệu năng trên mọi môi trường. Schema FaceTemplate còn lưu trường descriptors bên cạnh encryptedPayload; đây là hạn chế cần khắc phục trước khi dùng dữ liệu sinh trắc học thật.
+P24: MỤC LỤC
+
+TABLE0: rows=66
+ T0.0: Nội dung | Trang
+ T0.1: LỜI CẢM ƠN | i
+ T0.2: TÓM TẮT NỘI DUNG ĐỒ ÁN | ii
+ T0.3: MỤC LỤC | iii
+ T0.4: DANH MỤC CÁC TỪ VIẾT TẮT | iv
+ T0.5: DANH MỤC BẢNG BIỂU | v
+ T0.6: DANH MỤC HÌNH ẢNH | vi
+ T0.7: PHẦN MỞ ĐẦU | 1
+ T0.8: 1. Đặt vấn đề | 1
+ T0.9: 2. Mục tiêu đề tài | 1
+ T0.10: 3. Phạm vi đề tài | 2
+ T0.11: 4. Giải pháp công nghệ | 2
+ T0.12: 5. Bố cục của đề tài | 3
+ T0.13: CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ NỀN TẢNG CÔNG NGHỆ | 4
+ T0.14: 1.1 Tổng quan về đề tài | 4
+ T0.15: 1.1.1 Khái quát về lĩnh vực quản trị nhân sự doanh nghiệp (HRM) | 4
+ T0.16: 1.1.2 Mô hình hoạt động truyền thống trong quản lý nhân sự | 5
+ T0.17: 1.1.3 Xu hướng ứng dụng công nghệ và trí tuệ nhân tạo trong HRM | 7
+ T0.18: 1.2 Nền tảng công nghệ | 8
+ T0.19: 1.2.1 Thư viện giao diện ReactJS và ngôn ngữ TypeScript | 8
+ T0.20: 1.2.2 Kiến trúc dịch vụ REST API trên Node.js và Express 5 | 10
+ T0.21: 1.2.3 Cơ sở dữ liệu NoSQL MongoDB và thư viện Mongoose ODM | 11
+ T0.22: 1.2.4 Nền tảng Trí tuệ nhân tạo (MediaPipe, Google Gemini, Scikit-learn) | 12
+ T0.23: CHƯƠNG 2. KHẢO SÁT VÀ PHÂN TÍCH HỆ THỐNG | 16
+ T0.24: 2.1 Chức năng của hệ thống | 16
+ T0.25: 2.1.1 Một số chức năng chính | 16
+ T0.26: 2.1.2 Yêu cầu phi chức năng | 17
+ T0.27: 2.1.3 Các tác nhân tham gia hệ thống | 18
+ T0.28: 2.1.4 Quy trình nghiệp vụ trong hệ thống | 18
+ T0.29: 2.1.5 Các tác nhân tham gia hệ thống (Phân định chức năng) | 20
+ T0.30: 2.1.6 Biểu đồ use case tổng quát | 21
+ T0.31: 2.2 Biểu đồ use case phân rã chức năng | 23
+ T0.32: 2.2.1 Đặc tả use case UC_01: Điểm danh khuôn mặt Kiosk FaceID | 23
+ T0.33: 2.2.2 Đặc tả use case UC_02: Nộp và phê duyệt đơn nghỉ phép 2 cấp | 24
+ T0.34: 2.2.3 Đặc tả use case UC_03: Tính toán và khóa sổ kỳ lương 2026 | 25
+ T0.35: 2.2.4 Đặc tả use case UC_04: Trợ lý ảo HR AI đa năng & An toàn thông tin | 26
+ T0.36: 2.2.5 Đặc tả use case UC_05: Dự báo nguy cơ thôi việc Machine Learning | 27
+ T0.37: 2.2.6 Đặc tả use case UC_06: Quản lý tuyển dụng, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn | 28
+ T0.38: 2.3 Sequence diagram | 29
+ T0.39: 2.3.1 Biểu đồ tuần tự: Điểm danh Kiosk FaceID trực tiếp 1 chạm | 29
+ T0.40: 2.3.2 Biểu đồ tuần tự: Tính lương và chốt sổ kỳ lương nguyên tử | 30
+ T0.41: 2.3.3 Biểu đồ tuần tự: Xử lý hỏi đáp Trợ lý ảo HR AI Phương án A | 31
+ T0.42: 2.4 Activity diagram | 32
+ T0.43: 2.4.1 Biểu đồ hành động: Quy trình phê duyệt đơn từ 2 cấp & trừ phép nguyên tử | 32
+ T0.44: 2.4.2 Biểu đồ hành động: Quy trình suy luận và cảnh báo nguy cơ thôi việc ML | 33
+ T0.45: 2.4.3 Biểu đồ hành động: Quy trình ứng tuyển, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn | 34
+ T0.46: CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU | 35
+ T0.47: 3.1 Thiết kế kiến trúc | 35
+ T0.48: 3.1.1 Thiết kế tổng quan | 35
+ T0.49: 3.1.2 Thiết kế chi tiết các gói | 36
+ T0.50: 3.2 Thiết kế giao diện | 37
+ T0.51: 3.3 Thiết kế lớp | 39
+ T0.52: 3.3.1 Một số lớp chủ đạo | 39
+ T0.53: 3.3.2 Sơ đồ lớp | 42
+ T0.54: 3.4 Thiết kế cơ sở dữ liệu | 43
+ T0.55: 3.4.1 Danh sách bảng (11 Collections) | 43
+ T0.56: 3.4.2 Biểu đồ thực thể liên kết (E-R Diagram) | 49
+ T0.57: CHƯƠNG 4. XÂY DỰNG ỨNG DỤNG | 51
+ T0.58: 4.1 Các công cụ, ngôn ngữ nền tảng | 51
+ T0.59: 4.2 Kết quả đạt được | 53
+ T0.60: 4.3 Kiểm thử ứng dụng | 58
+ T0.61: KẾT LUẬN | 64
+ T0.62: Kết luận | 64
+ T0.63: Hướng phát triển | 65
+ T0.64: PHỤ LỤC | 66
+ T0.65: TÀI LIỆU THAM KHẢO VÀ TRÍCH DẪN | 68
+P27: DANH MỤC CÁC TỪ VIẾT TẮT
+
+TABLE1: rows=26
+ T1.0: Từ viết tắt | Từ đầy đủ | Mô tả
+ T1.1: HRM | Human Resource Management | Quản trị nguồn nhân lực doanh nghiệp
+ T1.2: AI | Artificial Intelligence | Trí tuệ nhân tạo
+ T1.3: ATS | Applicant Tracking System | Hệ thống quản trị và sàng lọc hồ sơ ứng viên tuyển dụng
+ T1.4: API | Application Programming Interface | Giao diện lập trình ứng dụng
+ T1.5: REST | Representational State Transfer | Kiểu kiến trúc truyền trạng thái đại diện cho các dịch vụ web
+ T1.6: JWT | JSON Web Token | Tiêu chuẩn mở truyền thông tin an toàn qua token JSON
+ T1.7: RBAC | Role-Based Access Control | Mô hình kiểm soát truy cập phân quyền dựa trên vai trò
+ T1.8: IDOR | Insecure Direct Object References | Lỗ hổng tham chiếu đối tượng trực tiếp không an toàn
+ T1.9: PII | Personally Identifiable Information | Thông tin định danh cá nhân nhạy cảm
+ T1.10: EAR | Eye Aspect Ratio | Tỷ lệ co mở mí mắt trong thị giác máy tính
+ T1.11: MAR | Mouth Aspect Ratio | Tỷ lệ độ mở của miệng trong thị giác máy tính
+ T1.12: FPS | Frames Per Second | Số lượng khung hình xử lý trên mỗi giây
+ T1.13: BLLĐ | Bộ luật Lao động | Bộ luật Lao động nước Cộng hòa Xã hội Chủ nghĩa Việt Nam
+ T1.14: BHXH | Bảo hiểm xã hội | Bảo hiểm xã hội bắt buộc theo quy định pháp luật
+ T1.15: BHYT | Bảo hiểm y tế | Bảo hiểm y tế bắt buộc theo quy định pháp luật
+ T1.16: BHTN | Bảo hiểm thất nghiệp | Bảo hiểm thất nghiệp theo quy định pháp luật
+ T1.17: TNCN | Thu nhập cá nhân | Thuế thu nhập cá nhân theo luật định
+ T1.18: OT | Overtime | Làm thêm giờ ngoài giờ làm việc tiêu chuẩn
+ T1.19: WFH | Work From Home | Làm việc từ xa tại nhà
+ T1.20: ML | Machine Learning | Học máy
+ T1.21: LLM | Large Language Model | Mô hình ngôn ngữ lớn
+ T1.22: XAI | Explainable Artificial Intelligence | Trí tuệ nhân tạo có khả năng giải thích nguyên nhân
+ T1.23: OOAD | Object-Oriented Analysis and Design | Phương pháp luận phân tích và thiết kế hướng đối tượng
+ T1.24: UML | Unified Modeling Language | Ngôn ngữ mô hình hóa thống nhất
+ T1.25: SUS | System Usability Scale | Thang đo khả dụng chuẩn quốc tế đánh giá trải nghiệm người dùng
+P30: DANH MỤC BẢNG BIỂU
+
+TABLE2: rows=26
+ T2.0: Ký hiệu bảng | Tên bảng biểu | Trang
+ T2.1: Bảng 1.1 | Danh sách 11 collections NoSQL trong CSDL PeopleInsight AI | 12
+ T2.2: Bảng 2.1 | Một số chức năng chính của hệ thống PeopleInsight AI | 16
+ T2.3: Bảng 2.2 | Yêu cầu phi chức năng của hệ thống PeopleInsight AI | 17
+ T2.4: Bảng 2.3 | Một số chức năng chính theo tác nhân | 20
+ T2.5: Bảng 2.4 | Bảng đặc tả use case UC_01: Điểm danh khuôn mặt Kiosk FaceID | 23
+ T2.6: Bảng 2.5 | Bảng đặc tả use case UC_02: Nộp và phê duyệt đơn nghỉ phép 2 cấp | 24
+ T2.7: Bảng 2.6 | Bảng đặc tả use case UC_03: Tính toán và khóa sổ kỳ lương 2026 | 25
+ T2.8: Bảng 2.7 | Bảng đặc tả use case UC_04: Trợ lý ảo HR AI đa năng & An toàn thông tin | 26
+ T2.9: Bảng 2.8 | Bảng đặc tả use case UC_05: Dự báo nguy cơ thôi việc Machine Learning | 27
+ T2.10: Bảng 2.9 | Bảng đặc tả use case UC_06: Quản lý tuyển dụng và sàng lọc hồ sơ AI ATS | 28
+ T2.11: Bảng 3.1 | Đặc tả thuộc tính và phương thức lớp User và AuthService | 39
+ T2.12: Bảng 3.2 | Đặc tả thuộc tính và phương thức lớp Payroll và động cơ PayrollEngine | 40
+ T2.13: Bảng 3.3 | Đặc tả thuộc tính và phương thức lớp LeaveRequest và LeaveRequestService | 41
+ T2.14: Bảng 3.4 | Đặc tả thuộc tính và phương thức lớp FaceTemplate và FaceMatchingService | 42
+ T2.15: Bảng 3.5 | Cấu trúc Collection companies (P0 — Cấu hình doanh nghiệp & chính sách 2026) | 43
+ T2.16: Bảng 3.6 | Cấu trúc Collection users (P0 — Hồ sơ nhân sự, hợp đồng, phép và bảo mật) | 44
+ T2.17: Bảng 3.7 | Cấu trúc Collection faceTemplates (P0 — Mẫu sinh trắc học khuôn mặt) | 45
+ T2.18: Bảng 3.8 | Cấu trúc Collection departments (P0 — Cây cơ cấu phòng ban 2 cấp) | 45
+ T2.19: Bảng 3.9 | Cấu trúc Collection attendanceLogs (P0 — Nhật ký chấm công) | 46
+ T2.20: Bảng 3.10 | Cấu trúc Collection leaveRequests (P0 — Đơn từ & quy trình duyệt 2 cấp) | 46
+ T2.21: Bảng 3.11 | Cấu trúc Collection payrolls (P0 — Bảng lương & khóa kỳ nguyên tử) | 47
+ T2.22: Bảng 3.12 | Cấu trúc Collection notifications (P0 — Thông báo thời gian thực) | 48
+ T2.23: Bảng 3.13 | Cấu trúc Collection auditLogs (P0 — Nhật ký kiểm toán hệ thống) | 48
+ T2.24: Bảng 3.14 | Cấu trúc Collection policyChunks (P1 — Phân đoạn nội quy lao động cho RAG) | 49
+ T2.25: Bảng 3.15 | Cấu trúc Collection jobPostings (P1 — Tuyển dụng & Sàng lọc CV AI) | 49
+P33: DANH MỤC HÌNH ẢNH
+
+TABLE3: rows=35
+ T3.0: Ký hiệu hình | Tên hình ảnh, sơ đồ | Trang
+ T3.1: Hình 1.1 | Kiến trúc bốn phân hệ chức năng cốt lõi và chu trình dòng chảy dữ liệu trong hệ thống HRM | 4
+ T3.2: Hình 1.2 | Sơ đồ mô hình hoạt động phân mảnh truyền thống trong quản lý nhân sự | 5
+ T3.3: Hình 1.3 | Kịch bản tấn công giả mạo 2D đối với máy chấm công khuôn mặt thiếu cơ chế kiểm tra độ sống | 6
+ T3.4: Hình 1.4 | Cơ chế cập nhật giao diện thông qua Cây DOM ảo và thuật toán Diffing trong ReactJS | 8
+ T3.5: Hình 1.5 | Hệ thống kiểu tĩnh TypeScript và cơ chế bảo đảm an toàn dữ liệu Props và State trong ReactJS | 9
+ T3.6: Hình 1.6 | Sơ đồ kiến trúc Vòng lặp sự kiện (Event Loop) và cơ chế bất đồng bộ từ tài liệu kỹ thuật Node.js | 10
+ T3.7: Hình 1.7 | Sơ đồ hoạt động của hàm Middleware Function trong Express.js | 10
+ T3.8: Hình 1.8 | Chuỗi Middleware Pipeline phân tầng và cơ chế cách ly đa công ty an toàn trong Express 5 | 11
+ T3.9: Hình 1.9 | Mô hình dữ liệu tài liệu BSON và cấu trúc nhúng Embedded Subdocuments trong MongoDB | 11
+ T3.10: Hình 1.10 | Lưới 468 điểm mốc không gian 3 chiều và các chỉ số hình học khuôn mặt từ Google AI Edge | 13
+ T3.11: Hình 1.11 | Ảnh chụp thực nghiệm nhận diện và bám vết điểm mốc khuôn mặt thời gian thực qua webcam tại Kiosk | 13
+ T3.12: Hình 1.12 | Biểu đồ phân bố khoảng cách Euclid thực nghiệm từ 40 lượt đo và hiệu năng thời gian thực tại Kiosk | 14
+ T3.13: Hình 1.13 | Luồng xử lý câu hỏi của trợ lý ảo HR Chatbot có cơ chế bảo vệ dữ liệu tài chính theo Phương án A | 14
+ T3.14: Hình 1.14 | So sánh ranh giới phân loại của các thuật toán Học máy từ tài liệu Scikit-learn | 15
+ T3.15: Hình 1.15 | Đường cong ROC và ma trận nhầm lẫn của mô hình học máy Scikit-learn dự báo nguy cơ thôi việc | 15
+ T3.16: Hình 2.1 | Sơ đồ Use Case tổng quát hệ thống PeopleInsight AI | 22
+ T3.17: Hình 2.2 | Usecase Điểm danh khuôn mặt Kiosk FaceID trực tiếp 1 chạm | 23
+ T3.18: Hình 2.3 | Usecase Nộp và phê duyệt đơn nghỉ phép 2 cấp | 24
+ T3.19: Hình 2.4 | Usecase Tính toán và khóa sổ kỳ lương 2026 | 25
+ T3.20: Hình 2.5 | Usecase Trợ lý ảo HR AI đa năng & An toàn thông tin | 26
+ T3.21: Hình 2.6 | Usecase Dự báo nguy cơ thôi việc Machine Learning | 27
+ T3.22: Hình 2.7 | Usecase Tuyển dụng, sàng lọc hồ sơ ứng viên AI ATS và gửi thư mời phỏng vấn | 28
+ T3.23: Hình 2.8 | Biểu đồ tuần tự: Điểm danh Kiosk FaceID trực tiếp 1 chạm | 29
+ T3.24: Hình 2.9 | Biểu đồ tuần tự: Quy trình tính toán & khóa sổ bảng lương nguyên tử (Payroll 2026) | 30
+ T3.25: Hình 2.10 | Biểu đồ tuần tự: Xử lý Trợ lý ảo HR AI Phương án A (Template Rendering) | 31
+ T3.26: Hình 2.11 | Biểu đồ hoạt động: Quy trình phê duyệt đơn từ 2 cấp & trừ phép nguyên tử | 32
+ T3.27: Hình 2.12 | Biểu đồ hoạt động: Quy trình suy luận & dự báo nguy cơ thôi việc Machine Learning | 33
+ T3.28: Hình 2.13 | Biểu đồ hoạt động: Quy trình ứng tuyển, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn | 34
+ T3.29: Hình 3.1 | Thiết kế tổng quát gói kiến trúc phân tầng hệ thống PeopleInsight AI | 35
+ T3.30: Hình 3.2 | Thiết kế chi tiết các gói cấu trúc mã nguồn Frontend và Backend | 36
+ T3.31: Hình 3.3 | Thiết kế giao diện Wireframe trang chủ Bảng điều khiển Desktop | 38
+ T3.32: Hình 3.4 | Thiết kế giao diện Wireframe Mobile Responsive và Kiosk FaceID | 39
+ T3.33: Hình 3.5 | Sơ đồ lớp tổng quát hệ thống PeopleInsight AI (UML 2.5) | 43
+ T3.34: Hình 3.6 | Biểu đồ thực thể liên kết (E-R Diagram) 11 Collections hệ thống PeopleInsight AI | 50
+P36: PHẦN MỞ ĐẦU
+P37: 1. Đặt vấn đề
+P38: Quản lý nhân sự (HRM) là hoạt động thiết yếu giúp doanh nghiệp theo dõi hồ sơ, ngày công, tiền lương và giữ chân nhân viên. Tại nhiều doanh nghiệp vừa và nhỏ ở Việt Nam hiện nay, quy trình này vẫn còn rời rạc và gặp ba vướng mắc rõ rệt.
+P39: Thứ nhất là khâu chấm công hàng ngày. Máy quẹt thẻ từ dễ bị người khác chấm công hộ, còn máy vân tay hay lỗi khi tay ướt, dính bụi hoặc mờ vân tay, gây ùn tắc đầu giờ làm việc. Một số nơi chuyển sang máy nhận diện khuôn mặt giá rẻ nhưng chỉ so sánh ảnh chụp phẳng 2D, nên dễ bị qua mặt bằng ảnh in hoặc video quay sẵn trên điện thoại.
+P40: Thứ hai là bài toán cập nhật chính sách lương, thuế và bảo hiểm theo thời điểm áp dụng. Mã nguồn có cấu hình các mức trần, giảm trừ và biểu thuế cho các kỳ được thiết lập. Các giá trị này cần được kiểm tra với văn bản có hiệu lực và chính sách doanh nghiệp; phần mềm không tự chứng nhận rằng phép tính đúng luật.
+P41: Thứ ba là yêu cầu bảo vệ dữ liệu cá nhân khi đưa AI vào doanh nghiệp. Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, thông tin sinh trắc học khuôn mặt và dữ liệu thu nhập là dữ liệu nhạy cảm. Nếu doanh nghiệp gửi thẳng bảng lương hay ảnh nhân viên lên dịch vụ AI đám mây bên ngoài sẽ có nguy cơ lộ lọt thông tin. Ngoài ra, bộ phận nhân sự cũng cần một công cụ định lượng khách quan để nhận ra sớm nhân viên có ý định nghỉ việc.
+P42: Từ các nhu cầu thực tế trên, đề tài "Phát triển hệ thống quản lý nhân sự doanh nghiệp tích hợp trí tuệ nhân tạo PeopleInsight AI" được thực hiện nhằm xây dựng phần mềm quản lý nhân sự có các chức năng tính lương theo tham số cấu hình và hỗ trợ tra cứu bằng AI. Kết quả cần được con người kiểm tra; báo cáo không xem đây là chứng nhận tuân thủ pháp luật hay bảo đảm an toàn tuyệt đối.
+P43: 2. Mục tiêu đề tài
+P44: 2.1. Mục tiêu tổng quát
+P45: Thiết kế và xây dựng hệ thống quản trị nhân sự PeopleInsight AI hoạt động trên trình duyệt web, tích hợp chấm công khuôn mặt, tính lương theo chính sách được cấu hình, trợ lý ảo tra cứu theo quyền và chức năng tham khảo nguy cơ nghỉ việc.
+P46: 2.2. Mục tiêu cụ thể
+P47: 1. Xây dựng màn hình Kiosk chấm công khuôn mặt 1 chạm:
+P48: • Bước 1 (Tại trình duyệt Kiosk): Giao diện hiện dùng face-api.js để phát hiện khuôn mặt, lấy 68 điểm mốc và vector 128 chiều; chỉ xử lý khi có một khuôn mặt trong khung hình. Luồng Kiosk hiện gửi vector trực tiếp, chưa gọi thử thách chớp mắt/quay đầu và chưa xác minh người thật, nên không thể khẳng định loại bỏ ảnh in hoặc video phát lại.
+P49: • Bước 2 (Tại máy chủ): Nhận vector 128 chiều từ trình duyệt, giải mã mẫu để đối chiếu 1:N theo các ngưỡng Euclid/Cosine và biên phân tách; máy chủ ghi nhận lượt vào/ra nếu xác định được nhân viên. Không có căn cứ trong luồng ứng dụng để khẳng định thời gian xử lý dưới 50 mili-giây cho mọi thiết bị.
+P50: 2. Xây dựng bộ máy tính lương chuẩn pháp lý năm 2026:
+P51: • Tự động tính qua 3 bước rõ ràng: Tổng thu nhập (Gross) → Thu nhập chịu thuế → Thu nhập tính thuế và Lương thực nhận (Net).
+P52: • Chọn tham số chính sách theo ngày hiệu lực đã cấu hình, tính các khoản thu nhập, miễn/khấu trừ và thuế theo công thức hiện có. Bộ 22 ca kiểm thử đơn vị của phép tính đạt theo kết quả lưu trong kho mã; kết quả kiểm thử không tự xác nhận công thức tuân thủ pháp luật hoặc đúng với mọi hồ sơ thực tế.
+P53: • Hỗ trợ chốt khóa kỳ lương (lưu bản sao tham số lúc tính vào periodLockedAt) để số liệu tháng cũ không bị thay đổi nhầm về sau.
+P54: 3. Xây dựng Trợ lý ảo nhân sự an toàn dữ liệu:
+P55: • Dùng mô hình ngôn ngữ Google Gemini để hiểu câu hỏi tiếng Việt tự nhiên của nhân viên.
+P56: • Với các truy vấn nghiệp vụ qua tool như lương, phép hoặc công, Gemini phân tích yêu cầu/chọn công cụ; máy chủ kiểm tra quyền, truy vấn MongoDB và kết xuất câu trả lời từ mẫu. Kết quả truy vấn không được gửi trở lại Gemini. Riêng chức năng phân tích tệp có thể gửi phần văn bản trích xuất tới Gemini nếu dịch vụ được cấu hình; tệp có thể chứa dữ liệu cá nhân hoặc lương.
+P57: 4. Xây dựng mô hình dự báo nguy cơ nghỉ việc:
+P58: • Tích hợp mô hình hồi quy logistic với sáu đầu vào được chọn từ thí nghiệm IBM HR Attrition. Khi dữ liệu hồ sơ thiếu, mã hiện có thể dùng giá trị mặc định hoặc suy ra một số trường từ mã nhân viên; mô hình chưa được hiệu chuẩn trên dữ liệu doanh nghiệp thực tế. Việc không đưa một số biến nhân khẩu học vào mô hình không chứng minh đã loại bỏ mọi thiên lệch hay bảo đảm tuân thủ pháp luật.
+P59: 5. Tổ chức cơ sở dữ liệu gọn và tách biệt nhiều công ty:
+P60: • Mã nguồn khai báo 11 Mongoose models/collections cốt lõi. Số lượng collection không tự quyết định hiệu năng truy vấn; hiệu năng còn phụ thuộc chỉ mục, dữ liệu và cách truy vấn.
+P61: • Dữ liệu được gắn companyId; plugin tenant áp dụng bộ lọc cho các truy vấn/hook đã đăng ký. Các thao tác khác, đặc biệt thao tác bulk hoặc đường truy cập ngoại lệ, vẫn cần được rà soát riêng. Hệ thống có kiểm soát vai trò và nhật ký cho một số thao tác nhạy cảm.
+P62: 3. Phạm vi đề tài
+P63: 3.1. Phạm vi nghiệp vụ
+P64: • Chức năng hỗ trợ: Quản lý phòng ban, hồ sơ và hợp đồng; chấm công Kiosk khuôn mặt và GPS trên giao diện hiện tại. Máy chủ có API QR chấm công riêng nhưng không phải lựa chọn trên màn hình đăng nhập; luồng chấm công di động hiện dùng GPS. Hệ thống còn có đơn từ, tính/chốt lương, HR AI, dự báo tham khảo, tin tuyển dụng và đối chiếu từ khóa CV.
+P65: • Phạm vi mô hình lương trong đồ án: tính các khoản cho hồ sơ có tham số lương và thuế được cấu hình. Hệ thống chưa có bước phân loại/kiểm tra đầy đủ tình trạng cư trú, loại hợp đồng và mọi trường hợp khấu trừ thuế; không xem các công thức hiện tại là tư vấn hoặc chứng nhận thuế.
+P66: 3.2. Phạm vi kỹ thuật và dữ liệu thử nghiệm
+P67: • Thiết bị Kiosk: Chạy trên trình duyệt và dùng webcam được cấp quyền. Độ phân giải mặc định là 640×480; người vận hành có thể chọn 1280×720 hoặc 1920×1080 nếu camera hỗ trợ. Hệ thống không yêu cầu cảm biến chiều sâu.
+P68: • Dữ liệu kiểm thử: Đánh giá vận hành trên bộ dữ liệu mô phỏng gồm 50 nhân sự thuộc 6 phòng ban với đầy đủ lịch sử chấm công, đơn từ và bảng lương.
+P69: • Sinh trắc học: Schema không lưu ảnh mặt nhưng có trường descriptors dạng số và encryptedPayload. Hook pre-save tạo encryptedPayload nhưng không xóa descriptors, vì vậy vector có thể còn ở dạng bản rõ trong MongoDB. Có thao tác xóa mẫu khi thu hồi đồng ý/vô hiệu hóa nhân sự; cần xử lý rủi ro lưu bản rõ trước khi dùng dữ liệu thật.
+P70: 4. Giải pháp công nghệ
+P71: Hệ thống được xây dựng trên bộ công nghệ web và AI phổ biến:
+P72: • Giao diện người dùng (Frontend): ReactJS kết hợp TypeScript và công cụ đóng gói Vite, hiển thị mượt trên máy tính, điện thoại và màn hình Kiosk.
+P73: • Máy chủ xử lý (Backend): Node.js và Express 5; AsyncLocalStorage truyền ngữ cảnh tenant. Plugin chỉ bảo vệ các thao tác Mongoose được đăng ký, nên không mô tả là mọi truy vấn đều tự động được lọc.
+P74: • Cơ sở dữ liệu: MongoDB và Mongoose với 11 models/collections cốt lõi. Một số luồng dùng cập nhật nguyên tử hoặc transaction; không phải mọi thao tác trong hệ thống đều được bao trong một transaction.
+P75: • Trí tuệ nhân tạo & Học máy:
+P76: + Giao diện Kiosk hiện dùng face-api.js để phát hiện mặt, lấy điểm mốc và vector; MediaPipe trong phần tài liệu là công nghệ tham khảo, không phải bước xác minh người thật đang chạy trong Kiosk.
+P77: + face-api.js tạo vector mô tả khuôn mặt 128 chiều để máy chủ so khớp danh tính nhân viên.
+P78: + Google Gemini đọc hiểu câu hỏi tự nhiên, đọc tệp Word/Excel đính kèm và gọi hàm tra cứu an toàn.
+P79: + Scikit-learn huấn luyện mô hình Hồi quy Logistic dự báo nguy cơ nghỉ việc trên 6 chỉ số công việc.
+P80: 5. Bố cục của đồ án
+P81: Ngoài phần mở đầu, kết luận, phụ lục và tài liệu tham khảo, nội dung chính của đồ án gồm 4 chương theo mẫu của Khoa Công nghệ Thông tin và Chuyển đổi số, Trường Đại học Nguyễn Trãi:
+P82: • Chương 1. Tổng quan đề tài và nền tảng công nghệ: Trình bày bài toán quản trị nhân sự, các khó khăn thực tế và giới thiệu các công nghệ được chọn để xây dựng hệ thống.
+P83: • Chương 2. Khảo sát và phân tích hệ thống: Xác định yêu cầu chức năng, phi chức năng, 6 nhóm người dùng (tác nhân), vẽ sơ đồ Use Case, biểu đồ tuần tự và biểu đồ hoạt động cho các quy trình chính.
+P84: • Chương 3. Thiết kế hệ thống và cơ sở dữ liệu: Trình bày cách chia tầng phần mềm, thiết kế giao diện (wireframe), chi tiết các lớp xử lý chính, sơ đồ lớp và thiết kế 11 collections MongoDB kèm biểu đồ thực thể liên kết.
+P85: • Chương 4. Xây dựng ứng dụng và kết quả thực nghiệm: Trình bày môi trường cài đặt, giao diện sản phẩm hoàn chỉnh và kết quả chạy thử nghiệm (tốc độ nhận diện khuôn mặt, 22 bài test tính lương, độ trễ hệ thống).
+P87: CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ NỀN TẢNG CÔNG NGHỆ
+P88: 1.1. TỔNG QUAN VỀ ĐỀ TÀI
+P89: 1.1.1. Khái quát về lĩnh vực quản trị nhân sự doanh nghiệp (HRM)
+P90: Quản trị nguồn nhân lực (Human Resource Management, viết tắt là HRM) bao gồm toàn bộ các hoạt động tuyển dụng, lưu trữ hồ sơ, chấm công, tính lương và phát triển đội ngũ nhân viên trong doanh nghiệp [1]. Tại các công ty có từ vài chục đến hàng trăm người, công việc này đòi hỏi dữ liệu giữa các bộ phận phải khớp với nhau từng ngày. Chỉ cần ghi nhận nhầm một ngày nghỉ phép hay giờ làm thêm là bảng lương cuối tháng sẽ sai lệch theo, dễ dẫn đến thắc mắc và khiếu nại từ người lao động [3].
+P91: Một phần mềm quản trị nhân sự hiện đại thường kết nối bốn nhóm nghiệp vụ chính:
+P92: • Quản lý hồ sơ và cơ cấu tổ chức (Core HR): Lưu sơ yếu lý lịch, quá trình công tác, sơ đồ phòng ban và nhắc hạn hợp đồng lao động.
+P93: • Quản lý thời gian và ngày công (Time & Attendance): Ghi nhận giờ vào/ra qua Kiosk khuôn mặt, điện thoại GPS, theo dõi đi muộn, về sớm, làm thêm giờ (OT) và duyệt đơn từ trực tuyến.
+P94: • Tính lương và phúc lợi (C&B): Tự động tổng hợp ngày công để tính lương thực nhận (Net), bảo hiểm bắt buộc và thuế thu nhập cá nhân (TNCN).
+P95: • Đánh giá và giữ chân nhân sự (Talent Retention): Phân tích dữ liệu làm việc để sớm nhận biết nhân viên có nguy cơ nghỉ việc.
+P97: Hình 1.1. Kiến trúc bốn phân hệ chức năng cốt lõi và chu trình dòng chảy dữ liệu trong hệ thống Quản trị nguồn nhân lực doanh nghiệp (HRM).
+P98: 1.1.2. Mô hình hoạt động truyền thống trong quản lý nhân sự
+P99: Nhiều doanh nghiệp vừa và nhỏ ở Việt Nam hiện nay vẫn quản lý nhân sự bằng nhiều công cụ rời rạc ghép lại với nhau: máy chấm công vân tay hoặc thẻ từ đặt ở cửa, hợp đồng lưu trong thư mục máy tính cá nhân, xin nghỉ phép qua tin nhắn Zalo, còn cuối tháng kế toán tự cộng giờ trên bảng tính Excel.
+P101: Hình 1.2. Sơ đồ mô hình hoạt động phân mảnh truyền thống trong quản trị nhân sự và các điểm nghẽn rủi ro tại doanh nghiệp.
+P102: Cách làm truyền thống này thường gặp bốn vấn đề lớn:
+P103: 1. Bất cập trong khâu chấm công:
+P104: • Nhân viên có thể đưa thẻ từ cho đồng nghiệp quẹt hộ.
+P105: • Máy vân tay thường không nhận diện được khi tay người lao động bị ướt, bám bụi hoặc mờ vân tay, làm hàng chờ trước cửa bị dồn ứ vào giờ cao điểm.
+P106: • Dữ liệu lưu rời rạc trên từng máy chấm công nên cuối tháng bộ phận nhân sự phải cắm USB tải thủ công và lọc lại các lượt quẹt trùng rất mất thời gian.
+P107: 2. Lỗ hổng ở các máy nhận diện khuôn mặt 2D giá rẻ:
+P108: • Nhiều máy chấm công khuôn mặt thông thường chỉ chụp một tấm ảnh phẳng rồi so sánh độ giống nhau, hoàn toàn không kiểm tra xem người đứng trước ống kính có phải người thật đang sống hay không (Liveness Detection).
+P109: • Vì vậy, kẻ gian chỉ cần đưa ảnh chân dung in màu hoặc bật đoạn video quay sẵn trên màn hình điện thoại là đánh lừa được máy chấm công.
+P111: Hình 1.3. Kịch bản tấn công giả mạo 2D đối với máy chấm công khuôn mặt thiếu cơ chế kiểm tra độ sống.
+P112: 3. Rủi ro tính sai lương khi chính sách năm 2026 thay đổi:
+P113: • Năm 2026 áp dụng nhiều quy định mới từ Luật Thuế TNCN số 109/2025/QH15, Luật Bảo hiểm xã hội 2024 và Nghị quyết 110/2025/UBTVQH15 [3, 5, 6].
+P114: • Biểu thuế TNCN rút gọn còn 5 bậc: đến 10 triệu đồng đóng 5%; từ 10 đến 30 triệu đóng 10%; từ 30 đến 60 triệu đóng 20%; từ 60 đến 100 triệu đóng 30%; trên 100 triệu đóng 35%. Mức giảm trừ gia cảnh tăng lên 15,5 triệu đồng/tháng cho bản thân và 6,2 triệu đồng/tháng cho mỗi người phụ thuộc [6].
+P115: • Đặc biệt, trong năm 2026 có hai giai đoạn áp dụng mức trần khác nhau:
+P116: + Từ 01/01/2026 đến 30/06/2026: Trần đóng BHXH/BHYT tối đa là 46.800.000 đồng/tháng; mức tiền ăn ca được miễn thuế là 730.000 đồng/tháng.
+P117: + Từ 01/07/2026 trở đi: Trần đóng BHXH/BHYT tăng lên 50.600.000 đồng/tháng; mức tiền ăn ca miễn thuế tăng lên 1.200.000 đồng/tháng.
+P118: + Tiền làm thêm giờ (OT): Toàn bộ tiền OT hợp lệ nằm trong giới hạn của Điều 98 Bộ luật Lao động 2019 (tối đa 4 giờ/ngày, 40 giờ/tháng, 200 giờ/năm) đều được miễn thuế TNCN; chỉ phần vượt hạn mức mới phải đóng thuế [3].
+P119: • Nếu kế toán dùng file Excel với hàng chục cột công thức lồng nhau, việc đổi mức trần giữa năm rất dễ bị nhầm công thức và kéo theo khiếu nại tiền lương.
+P120: 4. Yêu cầu bảo vệ dữ liệu cá nhân theo Luật 91/2025/QH15:
+P121: • Luật Bảo vệ dữ liệu cá nhân có hiệu lực từ 01/01/2026 xếp ảnh khuôn mặt và thông tin lương thưởng vào nhóm dữ liệu cá nhân nhạy cảm [4]. Lưu ảnh mặt gốc của nhân viên trên máy chủ hoặc gửi file bảng lương qua các nhóm chat công cộng đều tiềm ẩn nguy cơ rò rỉ thông tin và bị xử phạt hành chính.
+P122: 1.1.3. Xu hướng ứng dụng công nghệ và trí tuệ nhân tạo trong HRM
+P123: Để khắc phục các khó khăn trên, phần mềm nhân sự thế hệ mới kết hợp xử lý thời gian thực ngay tại trình duyệt và dùng AI theo ba hướng chính:
+P124: 1. Kiểm tra người thật ngay tại thiết bị Kiosk: Sử dụng thư viện thị giác máy tính chạy trực tiếp trên trình duyệt (nhờ công nghệ WebAssembly) để đo độ mở mí mắt, cử động miệng và hướng quay đầu theo yêu cầu ngẫu nhiên trước khi cho phép điểm danh [8]. Nhờ đó không cần mua phần cứng đắt tiền mà vẫn ngăn được ảnh in và video giả mạo.
+P125: 2. Trợ lý ảo tra cứu nội bộ nhưng không lộ dữ liệu lương: Khi nhân viên hỏi thông tin bằng tiếng Việt tự nhiên, mô hình ngôn ngữ lớn (LLM) như Google Gemini sẽ phân tích câu hỏi để chọn đúng chức năng cần chạy (Function Calling) [9]. Sau bước này, máy chủ nội bộ tự tra cứu cơ sở dữ liệu và lắp số liệu vào mẫu câu trả lời có sẵn mà không gửi số tiền lương ra ngoài đám mây [4].
+P126: 3. Dự báo nghỉ việc bằng học máy dựa trên dữ liệu công việc: Thay vì đánh giá cảm tính, mô hình học máy dùng các con số khách quan (giờ OT, thu nhập, số năm gắn bó, khoảng cách đi làm) từ tập dữ liệu chuẩn IBM HR Attrition [11], đồng thời bỏ qua tuổi tác, giới tính hay hôn nhân để bảo đảm công bằng [3, 10].
+P127: 1.2. NỀN TẢNG CÔNG NGHỆ
+P128: 1.2.1. Nền tảng phát triển giao diện ReactJS và TypeScript
+P129: a. Thư viện ReactJS
+P130: ReactJS là thư viện JavaScript dùng để xây dựng giao diện web [14]. React tổ chức màn hình thành các component; cơ chế cập nhật giao diện không bảo đảm tốc độ cố định như 60 khung hình/giây, vì hiệu năng còn phụ thuộc thiết bị, dữ liệu và cách triển khai.
+P132: Hình 1.4. Cơ chế cập nhật giao diện thông qua Cây DOM ảo và thuật toán Diffing trong ReactJS.
+P133: b. Ngôn ngữ TypeScript
+P134: TypeScript là phiên bản nâng cấp của JavaScript có bổ sung bước kiểm tra kiểu dữ liệu ngay lúc viết code [14]. Nhờ quy định rõ cấu trúc của từng gói dữ liệu (như phiếu lương IPayslipSummary hay kết quả đo Kiosk IFaceBenchmarkMetrics), lập trình viên phát hiện được ngay lỗi gõ nhầm tên trường hoặc thiếu dữ liệu trước khi chạy thử trên trình duyệt.
+P136: Hình 1.5. Hệ thống kiểu tĩnh TypeScript và cơ chế bảo đảm an toàn dữ liệu Props và State trong ReactJS. (Nguồn: Mã nguồn frontend PeopleInsight AI)
+P137: 1.2.2. Kiến trúc REST API và nền tảng Node.js / Express 5
+P138: a. Môi trường thực thi Node.js
+P139: Node.js giúp chạy mã JavaScript ở phía máy chủ dựa trên nhân V8 tốc độ cao của Google [13]. Nhờ cơ chế vòng lặp sự kiện (Event Loop) và xử lý vào/ra không chặn (Non-blocking I/O), khi có một yêu cầu đang chờ đọc dữ liệu từ MongoDB, máy chủ vẫn tiếp tục tiếp nhận yêu cầu của những người khác mà không bị đứng đợi [13]. Điều này rất phù hợp vào giờ cao điểm buổi sáng khi nhiều nhân viên cùng mở điện thoại và đứng trước Kiosk chấm công cùng lúc.
+P141: Hình 1.6. Sơ đồ kiến trúc Vòng lặp sự kiện (Event Loop) và cơ chế bất đồng bộ từ tài liệu kỹ thuật Node.js. (Nguồn: Node.js Documentation [13])
+P142: b. Khung ứng dụng Express phiên bản 5
+P143: Express là thư viện máy chủ gọn nhẹ hàng đầu của Node.js [13]. Phiên bản Express 5 hỗ trợ bắt lỗi tự động cho các hàm bất đồng bộ, giảm thiểu tình trạng sót lỗi làm sập máy chủ. Mọi yêu cầu gửi lên đều đi qua chuỗi các bộ lọc trung gian (Middleware): kiểm tra bảo mật tiêu đề (Helmet), giới hạn số lượt gọi tránh tấn công, kiểm tra dữ liệu hợp lệ bằng thư viện Zod và xác thực người dùng trước khi xử lý.
+P145: Hình 1.7. Sơ đồ hoạt động của hàm Middleware Function trong Express.js. (Nguồn: Express.js Official Documentation [13])
+P146: c. Chuẩn REST API và Cơ chế tách biệt dữ liệu nhiều công ty
+P147: Hệ thống giao tiếp giữa máy khách và máy chủ theo chuẩn REST API qua dữ liệu JSON:
+P148: • Các thao tác đọc, thêm, sửa, xóa dùng đúng các phương thức GET, POST, PUT/PATCH, DELETE và trả về mã trạng thái chuẩn (200, 201, 400, 401, 403, 409...).
+P149: • Đăng nhập bằng cặp mã phiên bảo mật: Access Token sống ngắn hạn (15 phút) và Refresh Token sống dài hơn (7 ngày) cất an toàn trong cookie HttpOnly để tránh bị mã độc trình duyệt đọc trộm.
+P150: • Cô lập dữ liệu nhiều công ty (Multi-tenancy): Hệ thống sử dụng AsyncLocalStorage của Node.js để nhớ mã công ty (companyId) của người đang thao tác trong suốt quá trình xử lý yêu cầu. Nhờ plugin gắn sẵn trên tầng dữ liệu, mọi câu lệnh tìm kiếm hay lưu trữ đều tự động khóa chặt theo companyId đó, bảo đảm nhân viên công ty A không bao giờ xem nhầm hoặc sửa được dữ liệu của công ty B.
+P152: Hình 1.8. Chuỗi Middleware Pipeline phân tầng và cơ chế cách ly đa công ty an toàn trong Express 5. (Nguồn: Mã nguồn backend PeopleInsight AI)
+P153: 1.2.3. Hệ quản trị cơ sở dữ liệu NoSQL MongoDB
+P154: a. Hệ quản trị cơ sở dữ liệu MongoDB
+P155: MongoDB lưu trữ dữ liệu dưới dạng các tài liệu JSON (BSON) linh hoạt [12]. Thay vì phải tách thông tin của một nhân viên ra nhiều bảng rồi ghép lại phức tạp như cơ sở dữ liệu truyền thống, MongoDB cho phép gộp các thông tin đi kèm (như danh sách hợp đồng contracts[], quỹ ngày phép leaveBalance, các phiên đăng nhập refreshTokens[]) nằm gọn ngay trong hồ sơ nhân viên [12]. Cách tổ chức này giúp đọc hồ sơ nhanh hơn hẳn và dễ mở rộng về sau.
+P156: b. Thư viện Mongoose ODM và Thiết kế 11 Collections
+P157: Hệ thống dùng Mongoose để khai báo schema, kiểu dữ liệu và chỉ mục cho 11 collections cốt lõi (Bảng 1.1). Một số nghiệp vụ dùng cập nhật nguyên tử hoặc transaction; không nên hiểu mọi thao tác đều có cơ chế hoàn tác toàn bộ.
+P159: Hình 1.9. Mô hình dữ liệu tài liệu BSON và cấu trúc nhúng Embedded Subdocuments trong MongoDB. (Nguồn: Thiết kế kiến trúc CSDL PeopleInsight AI [12])
+P160: Bảng 1.1. Danh mục 11 Collections trong hệ thống PeopleInsight AI.
+
+TABLE4: rows=12
+ T4.0: STT | Tên Collection | Mục đích lưu trữ và Thiết kế dữ liệu
+ T4.1: 1 | companies | Cấu hình công ty: điểm GPS văn phòng, ca làm việc, mã thiết bị Kiosk, chính sách thuế, bảo hiểm và ngày nghỉ lễ.
+ T4.2: 2 | users | Hồ sơ nhân sự: thông tin cá nhân, chức vụ, hợp đồng contracts[], quỹ phép leaveBalance, cấu hình lương salaryConfig, phiên đăng nhập refreshTokens[] (các trường nhạy cảm mặc định bị ẩn khi truy vấn).
+ T4.3: 3 | faceTemplates | Lưu chuỗi số đặc trưng khuôn mặt 128 chiều đã mã hóa; tách riêng khỏi users để xóa ngay khi nhân viên rút đồng ý hoặc nghỉ việc.
+ T4.4: 4 | departments | Cây cơ cấu phòng ban 2 cấp gắn với người phụ trách managerId.
+ T4.5: 5 | attendanceLogs | Nhật ký chấm công từng ngày (phương thức Face, GPS, QR, mã thiết bị và tọa độ).
+ T4.6: 6 | leaveRequests | Đơn xin nghỉ phép, nghỉ ốm, làm thêm giờ, WFH và giải trình quên chấm công theo luồng duyệt 2 cấp.
+ T4.7: 7 | payrolls | Bảng lương hàng tháng kèm bản sao tham số lúc tính và dấu chốt khóa kỳ (periodLockedAt).
+ T4.8: 8 | notifications | Danh sách thông báo gửi thời gian thực và trạng thái đã đọc.
+ T4.9: 9 | auditLogs | Sổ ghi nhật ký kiểm toán các thao tác nhạy cảm: xem lương, sửa quyền, chấm công Kiosk, gọi công cụ AI.
+ T4.10: 10 | policyChunks | Các đoạn văn bản nội quy công ty đã cắt nhỏ kèm vector để AI tìm kiếm (tính năng mở rộng P1).
+ T4.11: 11 | jobPostings | Tin tuyển dụng và danh sách hồ sơ ứng viên kèm điểm chấm CV của AI (tính năng mở rộng P1).
+P162: 1.2.4. Công nghệ và thư viện AI (face-api.js, Google Gemini, Scikit-learn)
+P163: a. Phát hiện và đối chiếu khuôn mặt bằng face-api.js
+P164: Phân hệ chấm công khuôn mặt kết hợp hai công nghệ xử lý hình ảnh:
+P165: Giao diện Kiosk hiện dùng face-api.js để phát hiện khuôn mặt, lấy 68 điểm mốc và vector mô tả 128 chiều. MediaPipe Face Landmarker được nêu như công nghệ tham khảo, không phải thư viện đang chạy trong luồng Kiosk.
+P167: Hình 1.10. Lưới 468 điểm mốc không gian 3 chiều và các chỉ số hình học khuôn mặt từ Google AI Edge. (Nguồn: Google MediaPipe Documentation [8])
+P168: Các chỉ số EAR, MAR và góc quay đầu dưới đây là kiến thức tham khảo về thị giác máy tính; luồng Kiosk hiện tại không dùng chúng để thực hiện thử thách liveness.
+P169: EAR (Eye Aspect Ratio), MAR (Mouth Aspect Ratio) và góc quay đầu là các chỉ số có thể dùng trong một hệ thống liveness. Kiosk hiện tại không tính các chỉ số này để xác minh người thật.
+P171: + Độ mở miệng (MAR): Tính tỷ lệ khoảng cách hai môi so với khóe miệng:
+P173: + Góc quay đầu (Yaw, Pitch, Roll) là kỹ thuật tham khảo để ước lượng tư thế đầu; Kiosk hiện tại không yêu cầu người dùng quay đầu và không dùng phép đo này để kết luận người thật [8].
+P175: Hình 1.11. Ảnh chụp thực nghiệm nhận diện và bám vết điểm mốc khuôn mặt thời gian thực qua webcam tại Kiosk. (Nguồn: Engine @vladmandic/face-api)
+P176: • Nhận diện danh tính bằng vector 128 chiều: trình duyệt dùng face-api.js để lấy vector khuôn mặt. Máy chủ so sánh vector với mẫu theo Euclid (≤ 0,60), Cosine (≤ 0,35) và biên phân tách 1:N (≥ 0,15). Thời gian nhận diện thay đổi theo số mẫu và thiết bị; chưa có cơ sở để khẳng định luôn dưới 45 mili-giây.
+P178: Hình 1.12. Biểu đồ phân bố khoảng cách Euclid thực nghiệm từ 40 lượt đo và hiệu năng thời gian thực tại Kiosk. (Nguồn: Nhật ký đo thực nghiệm trials.csv của đề tài)
+P179: Thử nghiệm spike với 40 lượt đo trên 10 người ghi nhận khoảng cách vector cùng người và khác người như số liệu trong biểu đồ. Đây là mẫu thử giới hạn để chọn ngưỡng, không phải đánh giá độc lập trên triển khai thực tế và không chứng minh liveness hay khả năng chặn giả mạo của Kiosk hiện tại. Kết quả FPS/độ trễ chỉ áp dụng cho thiết bị và điều kiện của lần đo.
+P180: b. Mô hình Google Gemini và Cơ chế Gọi hàm (Function Calling)
+P181: Hệ thống dùng bộ công cụ @google/genai kết nối với Google Gemini để hiểu tiếng Việt tự nhiên [9]. Để AI không tự bịa ra số liệu lương hay ngày phép, hệ thống bật chế độ bắt buộc chọn công cụ (mode: 'ANY') đi kèm bộ kiểm tra tham số chặt chẽ bằng Zod.
+P182: Khi nhân viên hỏi về phiếu lương, Gemini chọn công cụ và tham số. Máy chủ kiểm tra quyền, truy vấn dữ liệu rồi dựng phản hồi từ mẫu tĩnh; kết quả truy vấn không được gửi lại Gemini. Chức năng phân tích tệp là luồng riêng và có thể gửi văn bản trích xuất tới Gemini nếu API được cấu hình [4].
+P184: Hình 1.13. Luồng xử lý câu hỏi của trợ lý ảo HR Chatbot có cơ chế bảo vệ dữ liệu tài chính theo Phương án A.
+P185: c. Thư viện Học máy Scikit-learn
+P186: Scikit-learn là thư viện học máy phổ biến trên Python dùng để phân tích dữ liệu và huấn luyện mô hình dự đoán [10].
+P188: Hình 1.14. So sánh ranh giới phân loại của các thuật toán Học máy từ tài liệu Scikit-learn. (Nguồn: Scikit-learn Documentation [10])
+P189: Mô hình hồi quy logistic được huấn luyện/đánh giá ngoại tuyến trên IBM HR Attrition [11]. Dịch vụ hiện chạy hệ số đã lưu trong mã nguồn; khi hồ sơ thiếu trường, một số giá trị được mặc định hoặc suy ra, nên kết quả chưa được hiệu chuẩn bằng dữ liệu doanh nghiệp thực tế.
+P190: Sáu đầu vào gồm làm thêm giờ, năm làm tại công ty, tổng kinh nghiệm, thu nhập, số công ty từng làm và khoảng cách đi làm. Việc không dùng giới tính, tuổi hoặc tình trạng hôn nhân không tự chứng minh mô hình không thiên lệch hoặc tuân thủ đầy đủ quy định [3, 10].
+P191: • Đánh giá và tích hợp: Sau khi so sánh Hồi quy Logistic (Logistic Regression) và Rừng ngẫu nhiên (Random Forest), mô hình tốt nhất được xuất sang tệp trọng số gọn nhẹ để chạy trực tiếp trong Node.js.
+P193: Hình 1.15. Đường cong ROC và ma trận nhầm lẫn của mô hình học máy Scikit-learn dự báo nguy cơ thôi việc. (Nguồn: Kết quả thực nghiệm đề tài trên tập dữ liệu IBM)
+P194: Trong thí nghiệm ngoại tuyến trên tập IBM HR Attrition, Logistic Regression đạt AUC 0,7160; các chỉ số precision, recall và F1 được trình bày riêng trong bảng kết quả. Đây là kết quả trên tập dữ liệu thí nghiệm, không phải độ chính xác đã xác nhận cho nhân viên doanh nghiệp. Dashboard hiển thị các yếu tố có đóng góp theo công thức mô hình; chúng không chứng minh nguyên nhân nghỉ việc. Thời gian suy luận chưa được đo độc lập tại giao diện trên nhiều môi trường.
+P195: TỔNG KẾT CHƯƠNG 1
+P196: Chương 1 giới thiệu các vấn đề quản lý nhân sự và công nghệ liên quan. Mã nguồn hiện dùng React/TypeScript, Node.js/Express, MongoDB/Mongoose, face-api.js cho nhận diện khuôn mặt, Gemini cho một số chức năng AI và mô hình logistic với hệ số đã lưu cho chỉ báo nghỉ việc. MediaPipe chỉ là công nghệ tham khảo, không phải luồng liveness của Kiosk [14][13][12][8][9].
+P198: CHƯƠNG 2. KHẢO SÁT VÀ PHÂN TÍCH HỆ THỐNG
+P199: Chương 2 phân tích yêu cầu chức năng, yêu cầu phi chức năng, xác định 6 nhóm người dùng (tác nhân) và mô hình hóa 6 quy trình nghiệp vụ chính của hệ thống PeopleInsight AI. Mọi quy trình đều gắn với các quy định pháp luật mới năm 2026 gồm Luật Thuế TNCN số 109/2025/QH15, Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15 và Bộ luật Lao động 2019, làm căn cứ cho phần thiết kế kiến trúc và cơ sở dữ liệu ở Chương 3.
+P200: 2.1 Chức năng của hệ thống
+P201: Phần này khái quát các tính năng chính và tiêu chuẩn kỹ thuật mà hệ thống PeopleInsight AI cần đạt được để giải quyết các khó khăn đã nêu ở Chương 1.
+P202: 2.1.1 Một số chức năng chính
+P203: Hệ thống được xây dựng để tự động hóa việc ghi nhận công, tính lương và quản lý nhân sự, đồng thời ứng dụng AI theo cách an toàn cho dữ liệu doanh nghiệp.
+P204: Bảng 2.1. Một số chức năng chính của hệ thống PeopleInsight AI
+
+TABLE5: rows=13
+ T5.0: Yêu cầu chức năng | Mô tả
+ T5.1: Đăng ký và xác thực tài khoản | Đăng nhập bằng email và mật khẩu, cấp mã phiên JWT và tự động gia hạn an toàn khi hết hạn. Hệ thống có khoảng chờ ngắn (Grace Window) để tránh văng đăng nhập khi người dùng mở nhiều tab cùng lúc và tự động thu hồi phiên khi có dấu hiệu bất thường.
+ T5.2: Đổi mật khẩu & Quên mật khẩu qua Email OTP | Người dùng đã đăng nhập có thể đổi mật khẩu sau khi xác nhận mật khẩu cũ; hệ thống tự động hủy các phiên đăng nhập cũ để bảo vệ tài khoản. Khi quên mật khẩu, người dùng nhập email để nhận mã OTP 6 số (có hạn trong 15 phút) gửi qua SMTP cấu hình được (mặc định Gmail) rồi đặt lại mật khẩu mới an toàn.
+ T5.3: Phân quyền 4 cấp (RBAC) | Chia rõ quyền hạn theo 4 vai trò: Ban Giám đốc (CEO), Trưởng phòng Nhân sự (HR_MANAGER), Trưởng bộ phận (MANAGER) và Nhân viên (EMPLOYEE). Trưởng bộ phận chỉ được duyệt đơn và theo dõi chuyên cần, tuyệt đối không xem được mức lương của nhân viên.
+ T5.4: Quản lý sơ đồ phòng ban 2 cấp | Tạo cây phòng ban gồm 2 tầng (Khối chức năng → Phòng ban trực thuộc), gán trưởng bộ phận phụ trách và theo dõi số lượng nhân sự trong từng đơn vị.
+ T5.5: Quản lý hồ sơ nhân sự và hợp đồng | Quản lý thông tin cá nhân, cấp mã nhân viên dạng NVxxxx, theo dõi các loại hợp đồng (thử việc, có thời hạn, không xác định thời hạn) và tự động gửi thông báo nhắc trước khi hợp đồng sắp hết hạn (trước 30 và 60 ngày).
+ T5.6: Điểm danh khuôn mặt Kiosk FaceID 1 chạm | Kiosk dùng face-api.js phát hiện một khuôn mặt, chờ ổn định khoảng sáu khung hình (~0,25 giây), lấy vector 128 chiều và gửi máy chủ đối chiếu. Giao diện hiện chưa xác minh người thật; thời gian xử lý tùy thiết bị. Có chế độ tự động/vào ca/tan ca và thẻ kết quả.
+ T5.7: Chấm công di động GPS & Mã QR | Giao diện di động hiện dùng GPS để chấm công theo vị trí được cấu hình. Máy chủ có API QR riêng, nhưng luồng này chưa được nối thành lựa chọn trên giao diện di động.
+ T5.8: Quản lý và phê duyệt đơn từ 2 cấp | Hỗ trợ 6 loại đơn: nghỉ phép năm, nghỉ ốm, làm thêm giờ (OT), làm việc từ xa (WFH), giải trình quên chấm công và đơn đề xuất đính kèm tệp. Đơn đi qua 2 bước: Trưởng bộ phận duyệt chuyên môn → Trưởng phòng Nhân sự duyệt cuối rồi tự động trừ hoặc hoàn ngày phép an toàn.
+ T5.9: Tính lương tự động chuẩn năm 2026 | Tính tổng thu nhập, các khoản chịu/miễn thuế, bảo hiểm và thực nhận theo công thức cùng cấu hình chính sách của kỳ. Hỗ trợ khóa kỳ. Kết quả test đơn vị không tự xác nhận tuân thủ luật; cần rà soát cấu hình và công thức trước khi áp dụng.
+ T5.10: Trợ lý ảo HR AI đa năng & An toàn dữ liệu | Hỗ trợ hỏi đáp, một số truy vấn nghiệp vụ và phân tích tệp. Với truy vấn lương/phép/công, máy chủ kiểm tra quyền, lấy dữ liệu và dựng câu trả lời từ mẫu; kết quả không gửi lại Gemini. Nội dung tệp phân tích có thể được gửi tới Gemini và cần người dùng kiểm tra.
+ T5.11: Dự báo nguy cơ nghỉ việc (Machine Learning) | Dùng 6 chỉ số công việc khách quan (giờ OT, thu nhập, thâm niên, khoảng cách đi làm...) để tính điểm rủi ro nghỉ việc của nhân viên (Thấp, Trung bình, Cao) và chỉ ra Top 3 nguyên nhân chính giúp nhân sự kịp thời trao đổi, giữ chân người làm việc.
+ T5.12: Quản lý tuyển dụng & Sàng lọc CV bằng AI | Đăng tin tuyển dụng, tiếp nhận CV và tính điểm đối chiếu từ khóa kỹ năng khi yêu cầu kỹ năng được cấu hình. Điểm không đánh giá năng lực tổng thể; nhà tuyển dụng xem hồ sơ, quyết định trạng thái và gửi thư mời qua SMTP cấu hình được.
+P206: 2.1.2 Yêu cầu phi chức năng
+P207: Ngoài các tính năng nghiệp vụ, hệ thống cần đáp ứng các yêu cầu về tốc độ, bảo mật và trải nghiệm sử dụng như Bảng 2.2.
+P208: Bảng 2.2. Yêu cầu phi chức năng của hệ thống PeopleInsight AI
+
+TABLE6: rows=6
+ T6.0: Yêu cầu | Mô tả chi tiết
+ T6.1: Hiệu năng (Performance) | - Camera Kiosk xử lý tốc độ từ 45 khung hình/giây trở lên, độ trễ so khớp dưới 50 ms mỗi khung hình. / - Thời gian phản hồi trung bình của các API đạt dưới 380 ms khi kiểm thử tải đồng thời. / - Bộ tính lương xử lý bảng lương 50 nhân viên trong chưa tới 100 ms.
+ T6.2: Bảo mật (Security) | - Mật khẩu được băm một chiều bằng bcryptjs; refresh token được xoay vòng và lưu trạng thái trong hồ sơ người dùng và tự dọn các phiên hết hạn. / - Dữ liệu giữa các công ty được tách biệt tự động ở lớp truy vấn cơ sở dữ liệu, không cho phép công ty này xem dữ liệu công ty khác. / - Chuỗi vector khuôn mặt được mã hóa AES-256-GCM; hệ thống không lưu ảnh chụp mặt nhân viên theo đúng Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15.
+ T6.3: Tương thích (Compatibility) | - Chạy ổn định trên các trình duyệt phổ biến như Chrome, Edge, Safari, Firefox. / - Giao diện tự co giãn phù hợp cả màn hình máy tính, điện thoại (390 px) và máy tính bảng Kiosk. / - Kết nối trực tiếp với webcam máy tính hoặc camera thiết bị di động mà không cần cài thêm phần mềm.
+ T6.4: Dễ sử dụng (Usability) | - Bố cục rõ ràng, độ tương phản chữ cao ở cả chế độ sáng lẫn tối. / - Khảo sát đánh giá mức độ dễ dùng đạt 82,50 / 100 điểm theo thang đo chuẩn SUS (Xếp hạng A). / - Cửa sổ chat Trợ lý ảo có sẵn các nút gợi ý câu hỏi nhanh giúp nhân viên bấm chọn ngay.
+ T6.5: Khả năng mở rộng (Scalability) | - Máy chủ xử lý không lưu trạng thái phiên trên bộ nhớ cục bộ nên dễ nâng cấp mở rộng quy mô người dùng. / - Cơ sở dữ liệu gọn đúng 11 collections với chỉ mục tìm kiếm theo mã công ty, dễ triển khai trên môi trường đám mây.
+P210: 2.1.3 Các tác nhân tham gia hệ thống
+P211: Hệ thống xác định 6 nhóm tác nhân (người dùng và thiết bị) tương tác trực tiếp với phần mềm:
+P212: • 4 nhóm người dùng nội bộ: Ban Giám đốc (CEO) cấu hình công ty, xem báo cáo quỹ lương và phê duyệt nhân sự cấp cao; Trưởng phòng Nhân sự (HR_MANAGER) quản lý hồ sơ, tuyển dụng, tính lương và duyệt đơn cấp 2; Trưởng bộ phận (MANAGER) theo dõi chấm công phòng ban và duyệt đơn cấp 1; Nhân viên (EMPLOYEE) thực hiện chấm công, gửi đơn từ, xem phiếu lương và hỏi Trợ lý ảo.
+P213: • 1 nhóm người dùng bên ngoài: Ứng viên / Khách vãng lai (CANDIDATE) truy cập trang tuyển dụng công khai để xem vị trí đang mở và nộp CV.
+P214: • 1 tác nhân thiết bị: Thiết bị Kiosk (Kiosk Device) bật camera phát hiện khuôn mặt; luồng Kiosk hiện chưa xác minh người thật và gửi dữ liệu nhận diện khuôn mặt về máy chủ.
+P215: 2.1.4 Quy trình nghiệp vụ trong hệ thống
+P216: Hệ thống chuẩn hóa và tự động hóa 6 quy trình làm việc cốt lõi sau đây:
+P217: 1. Quy trình điểm danh khuôn mặt Kiosk FaceID 1 chạm:
+P218: • Đối tượng tham gia: Nhân viên (EMPLOYEE), Thiết bị Kiosk (Kiosk Device), Máy chủ hệ thống.
+P219: • Mục đích: Ghi nhận chấm công bằng nhận diện khuôn mặt và cảnh báo khi có nhiều khuôn mặt trong khung hình. Thời gian xử lý phụ thuộc thiết bị và điều kiện camera; luồng hiện tại chưa xác minh người thật nên không khẳng định chống chấm công hộ.
+P220: • Các bước thực hiện: Nhân viên đứng ở vị trí giúp camera thu được khuôn mặt rõ → Kiosk phát hiện một khuôn mặt ổn định khoảng 6 khung hình (~0,25 giây), lấy vector 128 chiều và gửi máy chủ → máy chủ đối chiếu mẫu, xác định lượt vào/ra và ghi nhận kết quả. Luồng giao diện hiện chưa gọi challenge chớp mắt/quay đầu; khoảng cách đứng không được đo tự động.
+P221: 2. Quy trình nộp và phê duyệt đơn từ 2 cấp:
+P222: • Đối tượng tham gia: Nhân viên (EMPLOYEE), Trưởng bộ phận (MANAGER), Trưởng phòng Nhân sự (HR_MANAGER).
+P223: • Mục đích: Số hóa quy trình xin nghỉ phép, OT, WFH, giải trình công; bảo đảm quản lý trực tiếp nắm được lịch làm việc và phòng nhân sự kiểm soát đúng quỹ phép.
+P224: • Các bước thực hiện: Nhân viên tạo đơn mới → Hệ thống kiểm tra số ngày phép còn lại và giới hạn giờ OT → Đơn chuyển tới Trưởng bộ phận duyệt bước 1 (MANAGER_APPROVED) → Tiếp tục chuyển tới Trưởng phòng Nhân sự duyệt hoàn tất (HR_APPROVED) → Hệ thống cập nhật trạng thái và trừ đúng số ngày phép vào tài khoản nhân viên.
+P225: 3. Quy trình tính và chốt khóa bảng lương tự động năm 2026:
+P226: • Đối tượng tham gia: Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO), Bộ máy tính lương.
+P227: • Mục đích: Tổng hợp ngày công và tính lương theo chính sách/công thức đã cấu hình cho kỳ, cho phép người có quyền rà soát và khóa kỳ.
+P228: • Các bước thực hiện: HR chọn tháng cần tính lương → Hệ thống tự động lấy ngày công, giờ OT và đơn nghỉ phép đã duyệt → Áp dụng đúng chính sách bảo hiểm và thuế theo ngày hiệu lực (trước hoặc sau 01/07/2026), tính lương qua 3 bước và hiển thị bảng tổng hợp để rà soát → Khi chốt xong, HR bấm khóa kỳ lương để lưu cố định kết quả và gửi thông báo phát hành phiếu lương tới từng nhân viên.
+P229: 4. Quy trình hỏi đáp và đọc tài liệu với Trợ lý ảo HR AI:
+P230: • Đối tượng tham gia: Người dùng nội bộ, Mô hình Google Gemini, Bộ đọc tệp Word/Excel, Cơ sở dữ liệu MongoDB.
+P231: • Mục đích: Hỗ trợ hỏi đáp nội quy, phân tích tệp theo định dạng được hỗ trợ và tra cứu một số số liệu cá nhân theo quyền. Nội dung tài liệu tải lên có thể được gửi tới Gemini khi phân tích; câu trả lời AI cần được kiểm tra.
+P232: • Các bước thực hiện:
+P233: + Nhánh 1 (Hỏi đáp chung & nội quy): Người dùng hỏi về giờ làm việc, quy định công ty → Hệ thống tìm trong kho nội quy (policyChunks) và trả lời bằng tiếng Việt tự nhiên.
+P234: + Nhánh 2 (Đọc tài liệu đính kèm): Người dùng tải tệp được hỗ trợ; hệ thống trích xuất nội dung và có thể gửi văn bản này tới Gemini để tóm tắt/nhận xét. Tệp có thể chứa dữ liệu cá nhân hoặc lương. Phản hồi là gợi ý, không phải thẩm định pháp lý hay xác nhận số liệu; người dùng cần kiểm tra lại.
+P235: + Nhánh 3 (Tra cứu số liệu cá nhân): Gemini chọn công cụ và tham số; máy chủ kiểm tra quyền, truy vấn dữ liệu trong MongoDB rồi kết xuất bằng mẫu tĩnh. Kết quả truy vấn không gửi lại Gemini trong luồng này.
+P236: 5. Quy trình dự báo nguy cơ nghỉ việc:
+P237: • Đối tượng tham gia: Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO), Mô hình học máy.
+P238: • Mục đích: Sớm phát hiện nhân viên có dấu hiệu muốn nghỉ việc để HR kịp thời trao đổi và hỗ trợ.
+P239: • Các bước thực hiện: Hệ thống lấy sáu đầu vào cho mô hình; một số trường được suy ra/gán mặc định khi hồ sơ thiếu → mô hình logistic tính điểm và chia ba mức theo ngưỡng cấu hình → dashboard hiển thị điểm cùng các yếu tố đóng góp. Đây là chỉ báo tham khảo, không phải xác suất đã hiệu chuẩn hoặc nguyên nhân nhân quả.
+P240: 6. Quy trình tuyển dụng, sàng lọc CV bằng AI và gửi thư mời phỏng vấn:
+P241: • Đối tượng tham gia: Ứng viên (CANDIDATE), Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO), Bộ lọc AI ATS, Dịch vụ Email SMTP.
+P242: • Mục đích: Tiếp nhận CV từ trang tuyển dụng công khai, đối chiếu từ khóa kỹ năng để HR tham khảo và gửi email mời phỏng vấn khi nhà tuyển dụng thao tác.
+P243: • Các bước thực hiện: Ứng viên nộp CV trên cổng công khai → ATS-lite đối chiếu từ khóa kỹ năng trong hồ sơ với yêu cầu vị trí nếu có cấu hình kỹ năng → nhà tuyển dụng xem hồ sơ và tự quyết định bước tiếp theo, đặt lịch phỏng vấn và gửi thư qua SMTP theo cấu hình (mặc định Gmail). Điểm so khớp không xác nhận năng lực.
+P244: 2.1.5 Phân định vai trò và chức năng nghiệp vụ theo tác nhân
+P245: Bảng 2.3 tóm tắt nhiệm vụ cụ thể của từng tác nhân trong hệ thống.
+P246: Bảng 2.3. Một số chức năng chính theo tác nhân
+
+TABLE7: rows=7
+ T7.0: STT | Tên tác nhân | Chức năng nghiệp vụ chính
+ T7.1: 1 | Ban Giám đốc (`CEO`) | - Cấu hình thông tin công ty: tọa độ GPS văn phòng, ca làm việc, ngày nghỉ lễ và chính sách lương 2026. / - Quản lý phòng ban 2 cấp, phê duyệt bổ nhiệm Trưởng bộ phận và Trưởng phòng Nhân sự. / - Đăng, đóng hoặc ẩn tin tuyển dụng; theo dõi toàn bộ bảng lương và báo cáo dự báo nghỉ việc. / - Đổi mật khẩu và khôi phục mật khẩu qua Email OTP.
+ T7.2: 2 | Trưởng phòng Nhân sự (`HR_MANAGER`) | - Quản lý hồ sơ nhân viên, hợp đồng và đăng ký mẫu khuôn mặt có đồng ý. - Duyệt bước 2 các loại đơn theo quy tắc hệ thống. - Tính/chốt kỳ lương và xem báo cáo dự báo tham khảo. - Quản lý tin tuyển dụng, rà soát đối chiếu từ khóa ATS-lite, đặt lịch phỏng vấn và gửi email qua SMTP cấu hình được. - Đổi/khôi phục mật khẩu qua email OTP. / - Trực tiếp giám sát và đăng ký mẫu khuôn mặt cho nhân viên tại văn phòng. / - Duyệt bước 2 (bước cuối) đối với các đơn xin nghỉ phép, OT, WFH và giải trình công. / - Chạy tính lương hàng tháng, rà soát và bấm chốt khóa kỳ lương. / - Xem báo cáo dự báo nghỉ việc, duyệt hồ sơ ứng viên đã qua đối chiếu từ khóa kỹ năng và gửi email mời phỏng vấn. / - Đổi mật khẩu và khôi phục mật khẩu qua Email OTP.
+ T7.3: 3 | Trưởng bộ phận (`MANAGER`) | - Xem bảng công hàng ngày, tình hình đi muộn/về sớm của nhân viên trong phòng ban. / - Duyệt bước 1 các đơn từ của nhân viên cấp dưới. / - Giới hạn: Không được phép xem mức lương và thu nhập của nhân viên. / - Đổi mật khẩu và khôi phục mật khẩu qua Email OTP.
+ T7.4: 4 | Nhân viên (`EMPLOYEE`) | - Chấm công tại Kiosk hoặc qua GPS trên giao diện di động; API QR riêng chưa được nối vào luồng này. - Xem/cập nhật hồ sơ, hợp đồng và số dư phép; gửi đơn và xem phiếu lương của mình. - Hỏi HR AI và tải tệp được hỗ trợ để nhận tóm tắt/nhận xét; nội dung tệp có thể được gửi tới Gemini và cần kiểm tra. - Đổi/khôi phục mật khẩu qua email OTP. / - Xem hồ sơ cá nhân, đổi ảnh đại diện, xem hợp đồng và số ngày phép còn lại. / - Gửi đơn xin nghỉ phép, OT, WFH, giải trình công; xem phiếu lương các tháng đã chốt. / - Hỏi đáp nội quy, tra cứu thông tin cá nhân và phân tích tệp Word/Excel qua Trợ lý ảo HR AI. / - Đổi mật khẩu và khôi phục mật khẩu qua Email OTP.
+ T7.5: 5 | Thiết bị Kiosk (`Kiosk Device`) | - Kết nối với máy chủ bằng mã thiết bị bảo mật (x-kiosk-token). / - Bật camera, phát hiện khung mặt và cảnh báo nếu có từ 2 người trở lên đứng trước camera. / - Hỗ trợ chọn 3 chế độ (Tự Động, Vào Ca, Tan Ca), bật tắt/lật gương camera và hiện thẻ thông báo kết quả chấm công.
+ T7.6: 6 | Ứng viên / Khách vãng lai (`CANDIDATE`) | - Xem thông tin giới thiệu doanh nghiệp và danh sách việc làm đang mở tuyển trên trang công khai. / - Điền biểu mẫu và tải CV ứng tuyển trực tuyến. / - Nhận email thông báo lịch phỏng vấn từ phòng nhân sự.
+P248: 2.1.6 Biểu đồ use case tổng quát
+P249: Biểu đồ Use Case tổng quát ở Hình 2.1 thể hiện ranh giới phần mềm PeopleInsight AI cùng mối liên hệ giữa 6 tác nhân và 14 chức năng chính của hệ thống.
+P251: Hình 2.1. Sơ đồ Use Case tổng quát hệ thống PeopleInsight AI
+P252: Mô tả biểu đồ Use Case tổng quát:
+P253: • Ban Giám đốc (CEO): Thiết lập cấu hình công ty, phê duyệt chức vụ quản lý, theo dõi quỹ lương tổng thể và xem phân tích dự báo nghỉ việc.
+P254: • Trưởng phòng Nhân sự (HR_MANAGER): Quản lý hồ sơ, đăng ký khuôn mặt cho nhân viên, duyệt đơn bước 2, chạy và chốt bảng lương, lọc CV tuyển dụng và xem báo cáo nghỉ việc.
+P255: • Trưởng bộ phận (MANAGER): Theo dõi chuyên cần phòng ban và duyệt bước 1 cho đơn từ của nhân viên dưới quyền.
+P256: • Nhân viên (EMPLOYEE): Đăng nhập bằng email/mật khẩu, có thể nhập yếu tố xác thực bổ sung nếu được bật; giao diện đăng nhập hiện không hiển thị Passkey hoặc QR. Chấm công Kiosk/GPS, gửi đơn, xem phiếu lương và số dư phép, dùng HR AI, cập nhật hồ sơ và quản lý đồng ý mẫu khuôn mặt.
+P257: • Thiết bị Kiosk (Kiosk Device): Quét camera, phát hiện khuôn mặt; luồng Kiosk hiện chưa xác minh người thật và gửi dữ liệu nhận diện về máy chủ.
+P258: • Ứng viên (CANDIDATE): Xem tin tuyển dụng và nộp CV trực tuyến.
+P259: 2.2 Biểu đồ use case phân rã chức năng
+P260: Mục này trình bày sơ đồ phân rã và bảng đặc tả chi tiết cho 6 ca sử dụng quan trọng nhất của hệ thống, nêu rõ tác nhân tham gia, điều kiện kích hoạt, luồng xử lý chính và cách xử lý khi có tình huống ngoại lệ.
+P262: 2.2.1 Đặc tả use case UC_01: Điểm danh khuôn mặt Kiosk FaceID
+P264: Hình 2.2. Usecase Điểm danh khuôn mặt Kiosk FaceID Trực tiếp 1 Chạm
+P265: Bảng 2.4. Bảng đặc tả use case UC_01: Điểm danh khuôn mặt Kiosk FaceID
+
+TABLE8: rows=20
+ T8.0: Mã use case | UC_01
+ T8.1: Tên use case: | Điểm danh khuôn mặt Kiosk FaceID (Chế độ Trực tiếp 1 Chạm)
+ T8.2: Mô tả sơ lược: | Kiosk phát hiện một khuôn mặt, đợi ổn định khoảng 6 khung hình, lấy vector 128 chiều và gửi máy chủ đối chiếu; giao diện hiện chưa gọi challenge liveness.
+ T8.3: Actor chính: | Nhân viên (EMPLOYEE)
+ T8.4: Actor phụ: | Thiết bị Kiosk (Kiosk Device), Máy chủ hệ thống
+ T8.5: Tiền điều kiện: | Thiết bị Kiosk đang bật camera; nhân viên đã được HR giám sát đăng ký mẫu khuôn mặt tại văn phòng.
+ T8.6: Hậu điều kiện: | Lượt chấm công được lưu vào attendanceLogs; màn hình Kiosk hiện thẻ thông báo kết quả (Vào/Tan ca, họ tên, mã NV, phòng ban, số phút đi muộn nếu có) và cập nhật danh sách quét gần nhất.
+ T8.7: Luồng sự kiện chính | Luồng sự kiện chính
+ T8.8: Người dùng | Hệ thống
+ T8.9: 1. Nhân viên bước vào trước camera Kiosk (cách vị trí giúp camera thu được khuôn mặt rõ (ứng dụng không đo khoảng cách)). | 2. Camera phát hiện khuôn mặt, hiện khung ngắm và thanh tiến trình nhận diện theo thời gian thực.
+ T8.10: 3. Nhân viên giữ mặt ổn định trong khoảnh khắc ngắn. | 4. Kiosk xác nhận chỉ có 1 người trong khung hình, giữ ổn định khoảng 0,25 giây (6 khung hình liên tiếp) rồi rút trích vector 128 chiều gửi về máy chủ.
+ T8.11:  | 5. Máy chủ giải mã dữ liệu mẫu trong RAM, so khớp 1:N để tìm ra đúng nhân viên.
+ T8.12:  | 6. Máy chủ xác định lượt Vào ca hay Tan ca, tính số phút đi muộn (nếu có) và lưu vào sổ chấm công.
+ T8.13:  | 7. Kiosk bật thẻ thông báo kết quả ở chân màn hình trong 3,5 giây kèm âm thanh báo nhận diện xong, rồi sẵn sàng đón người tiếp theo.
+ T8.14: Luồng thay thế | Luồng thay thế
+ T8.15: Người dùng | Hệ thống
+ T8.16: 1.1 Có từ 2 người trở lên đứng chung trước camera. | 2.1 Khung ngắm chuyển sang màu đỏ, tạm dừng nhận diện và nhắc "Vui lòng chỉ từng người một bước vào điểm danh".
+ T8.17: 3.1 Người đứng trước camera chưa đăng ký khuôn mặt hoặc không khớp mẫu nào. | 4.1 Hiện thông báo "Không tìm thấy khuôn mặt phù hợp" trong 3 giây và gợi ý chấm công GPS trên điện thoại hoặc nhập mã nhân viên xác minh 1:1.
+ T8.18: 5.1 Nhân viên muốn chọn thủ công Vào ca hoặc Tan ca. | 6.1 Bấm chọn 🟢 Vào Ca hoặc 🔵 Tan Ca trên thanh công cụ Kiosk thay cho chế độ ⚡ Tự Động.
+ T8.19: 7.1 HR hoặc CEO cần đổi camera hoặc tắt thiết bị. | 8.1 Dùng nút "Chỉnh Sửa Cam" (đổi độ phân giải, lật gương) hoặc nút "Tắt Cam".
+P268: 2.2.2 Đặc tả use case UC_02: Nộp và phê duyệt đơn nghỉ phép 2 cấp
+P270: Hình 2.3. Usecase Nộp và phê duyệt đơn nghỉ phép 2 cấp
+P271: Bảng 2.5. Bảng đặc tả use case UC_02: Nộp và phê duyệt đơn nghỉ phép 2 cấp
+
+TABLE9: rows=20
+ T9.0: Mã use case | UC_02
+ T9.1: Tên use case: | Nộp và phê duyệt đơn nghỉ phép 2 cấp
+ T9.2: Mô tả sơ lược: | Nhân viên tạo đơn trực tuyến có kiểm tra số phép còn lại; đơn được duyệt lần lượt qua Trưởng bộ phận (Cấp 1) và Trưởng phòng Nhân sự (Cấp 2) rồi tự động trừ phép.
+ T9.3: Actor chính: | Nhân viên (EMPLOYEE), Trưởng bộ phận (MANAGER), Trưởng phòng Nhân sự (HR_MANAGER)
+ T9.4: Actor phụ: | Hệ thống thông báo Socket.io
+ T9.5: Tiền điều kiện: | Nhân viên và các cấp duyệt đã đăng nhập vào hệ thống.
+ T9.6: Hậu điều kiện: | Đơn chuyển sang trạng thái HR_APPROVED và số ngày nghỉ được trừ chính xác khỏi quỹ phép năm trong users.leaveBalance.
+ T9.7: Luồng sự kiện chính | Luồng sự kiện chính
+ T9.8: Người dùng | Hệ thống
+ T9.9: 1. Nhân viên vào mục "Đơn từ", bấm "Tạo đơn mới". | 2. Hiện biểu mẫu tạo đơn kèm số ngày phép năm còn lại của nhân viên.
+ T9.10: 3. Nhân viên chọn loại đơn, ngày nghỉ và nhập lý do. | 4. Kiểm tra ngày kết thúc không nhỏ hơn ngày bắt đầu, số ngày xin nghỉ không vượt quỹ phép còn lại.
+ T9.11:  | 5. Lưu đơn ở trạng thái PENDING và gửi thông báo tới Trưởng bộ phận.
+ T9.12: 6. Trưởng bộ phận mở đơn và bấm "Phê duyệt Cấp 1". | 7. Cập nhật trạng thái đơn sang MANAGER_APPROVED và báo cho Trưởng phòng Nhân sự.
+ T9.13: 8. Trưởng phòng Nhân sự kiểm tra và bấm "Phê duyệt Cấp 2". | 9. Trong một giao dịch cơ sở dữ liệu trọn vẹn (Transaction), chuyển đơn thành HR_APPROVED, trừ số ngày nghỉ khỏi quỹ phép và báo cho nhân viên.
+ T9.14: Luồng thay thế | Luồng thay thế
+ T9.15: Người dùng | Hệ thống
+ T9.16: 1.1 Xin nghỉ nhiều hơn số ngày phép còn lại. | 2.1 Từ chối tạo đơn và thông báo số dư ngày phép không đủ.
+ T9.17: 6.1 Trưởng bộ phận hoặc HR từ chối đơn. | 6.2 Yêu cầu nhập lý do từ chối, chuyển trạng thái sang REJECTED và báo lại nhân viên.
+ T9.18: 6.3 Người duyệt cố ý tự duyệt đơn của chính mình. | 6.4 Hệ thống chặn thao tác để bảo đảm quy trình kiểm tra độc lập.
+ T9.19: 8.1 Nhân viên xin hủy đơn đã được duyệt trước đó. | 8.2 Chuyển trạng thái sang CANCELLED và tự động cộng trả lại số ngày phép vào quỹ của nhân viên.
+P274: 2.2.3 Đặc tả use case UC_03: Tính toán và khóa sổ kỳ lương 2026
+P276: Hình 2.4. Usecase Tính toán và khóa sổ kỳ lương 2026
+P277: Bảng 2.6. Bảng đặc tả use case UC_03: Tính toán và khóa sổ kỳ lương 2026
+
+TABLE10: rows=18
+ T10.0: Mã use case | UC_03
+ T10.1: Tên use case: | Tính toán và khóa sổ kỳ lương 2026
+ T10.2: Mô tả sơ lược: | Tổng hợp chấm công, OT, đơn từ trong tháng; áp dụng công thức tính lương 3 bước chuẩn năm 2026 và khóa sổ cố định số liệu tháng.
+ T10.3: Actor chính: | Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO)
+ T10.4: Actor phụ: | Bộ máy tính lương, Cơ sở dữ liệu hệ thống
+ T10.5: Tiền điều kiện: | Đã chốt dữ liệu chấm công và đơn từ trong tháng; người thực hiện có quyền quản trị lương.
+ T10.6: Hậu điều kiện: | Tạo đủ bảng lương cho nhân viên; đánh dấu khóa sổ (periodLockedAt) để ngăn chỉnh sửa nhầm dữ liệu công và lương của tháng đó.
+ T10.7: Luồng sự kiện chính | Luồng sự kiện chính
+ T10.8: Người dùng | Hệ thống
+ T10.9: 1. HR chọn tháng cần tính (ví dụ 2026-10) và bấm "Tính toán kỳ lương". | 2. Kiểm tra kỳ này chưa bị khóa, sau đó gom ngày công, giờ OT, giờ làm đêm và cấu hình lương của từng nhân viên.
+ T10.10:  | 3. Tra đúng bộ tham số 2026 theo ngày hiệu lực (trần BHXH 46,8M hoặc 50,6M; ăn ca 730k hoặc 1,2M; giảm trừ 15,5M / 6,2M).
+ T10.11:  | 4. Tính lần lượt 3 bước: Tổng thu nhập Gross → Miễn thuế tiền OT hợp lệ & ăn ca → Trừ 10,5% bảo hiểm và tính thuế TNCN theo 5 bậc mới.
+ T10.12:  | 5. Hiển thị bảng lương toàn công ty để HR và CEO kiểm tra lại.
+ T10.13: 6. Sau khi rà soát xong, HR bấm "Khóa sổ kỳ lương". | 7. Lưu kèm bản sao tham số chính sách lúc tính, gán dấu thời gian khóa periodLockedAt và phát hành thông báo xem phiếu lương đến từng nhân viên.
+ T10.14: Luồng thay thế | Luồng thay thế
+ T10.15: Người dùng | Hệ thống
+ T10.16: 1.1 Yêu cầu tính lại tháng đã được khóa sổ. | 2.1 Từ chối và nhắc kỳ lương đã khóa, cần mở khóa có lý do (hoặc chỉ người đủ thẩm quyền mới mở).
+ T10.17: 1.2 Có nhân viên chưa được nhập lương cơ bản. | 2.2 Báo rõ nhân viên thiếu thông tin lương để HR cập nhật bổ sung.
+P280: 2.2.4 Đặc tả use case UC_04: Trợ lý ảo HR AI đa năng & An toàn thông tin
+P282: Hình 2.5. Sơ đồ Use Case phân rã: Trợ lý ảo HR AI đa năng & An toàn thông tin
+P283: Bảng 2.7. Bảng đặc tả use case UC_04: Trợ lý ảo HR AI đa năng & An toàn thông tin
+
+TABLE11: rows=20
+ T11.0: Mã use case | UC_04
+ T11.1: Tên use case: | Tương tác & Tra cứu qua Trợ lý ảo HR AI đa năng
+ T11.2: Mô tả sơ lược: | Trò chuyện tiếng Việt giải đáp nội quy, đọc phân tích tệp Word/Excel đính kèm và tra cứu số liệu cá nhân (lương, phép, ngày công) theo Phương án A an toàn dữ liệu.
+ T11.3: Actor chính: | Nhân viên (EMPLOYEE), Trưởng bộ phận (MANAGER), Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO)
+ T11.4: Actor phụ: | Google Gemini API, Bộ đọc tệp Word/Excel, Cơ sở dữ liệu MongoDB
+ T11.5: Tiền điều kiện: | Người dùng đã đăng nhập hợp lệ vào hệ thống.
+ T11.6: Hậu điều kiện: | Hiển thị câu trả lời đã lọc an toàn mã độc HTML (qua DOMPurify) trên khung chat; dữ liệu lương cá nhân không bị gửi ra bên ngoài.
+ T11.7: Luồng sự kiện chính | Luồng sự kiện chính
+ T11.8: Người dùng | Hệ thống
+ T11.9: 1. Người dùng mở cửa sổ Trợ lý ảo ở góc màn hình. | 2. Xác thực tài khoản và nạp danh sách nút câu hỏi gợi ý phù hợp theo vai trò của người dùng.
+ T11.10: 3. Người dùng chọn 1 trong 3 cách tương tác: | 
+ T11.11: Cách 1 (Hỏi đáp nội quy & trò chuyện): Nhập câu hỏi về giờ làm, quy chế công ty. | 4. Tìm đoạn nội quy phù hợp (policyChunks) và phản hồi tự nhiên bằng tiếng Việt.
+ T11.12: Cách 2 (Đọc tệp Word/Excel đính kèm): Bấm nút kẹp ghim (📎) chọn file .docx hoặc .xlsx và đặt câu hỏi. | 5. Tách văn bản từ tệp tải lên để AI tóm tắt điều khoản, kiểm tra số liệu công/lương và giải đáp cho người dùng.
+ T11.13: Cách 3 (Tra cứu số liệu cá nhân — Phương án A): Hỏi về phiếu lương, phép năm, chấm công của bản thân. | 6. Gemini chỉ trả về tên hàm và tháng năm (Function Calling mode: ANY). / 7. Máy chủ dừng gọi Gemini, tự kiểm tra quyền, truy vấn MongoDB theo mã của chính người hỏi. / 8. Điền số liệu vào mẫu Markdown tách riêng khối Thực nhận (Net) và khối Tham chiếu tính thuế rồi hiển thị.
+ T11.14: Luồng thay thế | Luồng thay thế
+ T11.15: Người dùng | Hệ thống
+ T11.16: 1.1 Tải lên tệp sai định dạng hoặc quá dung lượng. | 2.1 Từ chối tệp và thông báo rõ các định dạng hỗ trợ (.docx, .xlsx, .csv, .txt).
+ T11.17: 1.2 Hỏi xem lương của đồng nghiệp hoặc sếp. | 2.2 Chặn truy cập sai quyền vì công cụ không nhận tham số userId từ người dùng nhập.
+ T11.18: 1.3 Gửi câu lệnh đánh lừa AI (Prompt Injection). | 2.3 Từ chối thực thi theo danh sách hàm được phép (Allowlist).
+ T11.19: 1.4 Mạng lỗi hoặc Gemini hết hạn mức phản hồi. | 2.4 Chuyển sang bộ phân tích từ khóa dự phòng chạy ngay tại máy chủ nội bộ.
+P286: 2.2.5 Đặc tả use case UC_05: Dự báo nguy cơ thôi việc Machine Learning
+P288: Hình 2.6. Usecase Dự báo nguy cơ thôi việc Machine Learning
+P289: Bảng 2.8. Bảng đặc tả use case UC_05: Dự báo nguy cơ thôi việc Machine Learning
+
+TABLE12: rows=18
+ T12.0: Mã use case | UC_05
+ T12.1: Tên use case: | Dự báo nguy cơ thôi việc Machine Learning
+ T12.2: Mô tả sơ lược: | Tính điểm rủi ro nghỉ việc của từng nhân viên dựa trên 6 chỉ số công việc khách quan, phân loại 3 mức và nêu rõ 3 nguyên nhân chính.
+ T12.3: Actor chính: | Trưởng phòng Nhân sự (HR_MANAGER), Ban Giám đốc (CEO)
+ T12.4: Actor phụ: | Dịch vụ phân tích học máy, Cơ sở dữ liệu hệ thống
+ T12.5: Tiền điều kiện: | Người xem thuộc nhóm HR_MANAGER hoặc CEO; hệ thống có dữ liệu hồ sơ và chấm công.
+ T12.6: Hậu điều kiện: | Hiển thị danh sách nhân viên kèm xác suất rủi ro, mức độ (Thấp, Trung bình, Cao) và gợi ý can thiệp.
+ T12.7: Luồng sự kiện chính | Luồng sự kiện chính
+ T12.8: Người dùng | Hệ thống
+ T12.9: 1. HR hoặc CEO mở trang "Phân tích Rủi ro Thôi việc". | 2. Kiểm tra quyền truy cập và gom dữ liệu nhân sự toàn công ty.
+ T12.10:  | 3. Lấy đúng 6 chỉ số khách quan (giờ OT, số năm tại công ty, tổng kinh nghiệm, thu nhập, số công ty đã làm, khoảng cách đi làm).
+ T12.11:  | 4. Chuẩn hóa dữ liệu và chạy mô hình Hồi quy Logistic để tính xác suất nghỉ việc.
+ T12.12:  | 5. Phân loại nhân viên vào 3 nhóm (Thấp, Trung bình, Cao) và xếp hạng 3 yếu tố ảnh hưởng mạnh nhất của từng người.
+ T12.13: 6. Người quản lý bấm vào một nhân viên cụ thể. | 7. Mở bảng giải thích chi tiết từng yếu tố và gợi ý giải pháp (giảm OT, xem xét lại đãi ngộ...).
+ T12.14: Luồng thay thế | Luồng thay thế
+ T12.15: Người dùng | Hệ thống
+ T12.16: 1.1 Nhân viên thường mở đường dẫn báo cáo thôi việc. | 2.1 Chặn truy cập (403 Forbidden) do không đúng vai trò quản lý.
+ T12.17: 1.2 Nhân viên mới chưa có dữ liệu OT tháng trước. | 2.2 Tạm tính giờ OT bằng 0 để vẫn dự báo sơ bộ theo các chỉ số còn lại.
+P291: 2.2.6 Đặc tả use case UC_06: Quản lý tuyển dụng và ATS-lite đối chiếu từ khóa kỹ năng
+P293: Hình 2.7. Use case tuyển dụng và ATS-lite đối chiếu từ khóa kỹ năng
+P294: Bảng 2.9. Bảng đặc tả use case UC_06: Quản lý tuyển dụng và ATS-lite đối chiếu từ khóa
+
+TABLE13: rows=21
+ T13.0: Mã use case | UC_06
+ T13.1: Tên use case: | Quản lý tuyển dụng, sàng lọc hồ sơ AI ATS và gửi thư mời phỏng vấn
+ T13.2: Mô tả sơ lược: | Ứng viên nộp CV trực tuyến; ATS-lite đối chiếu từ khóa kỹ năng trong hồ sơ với yêu cầu vị trí nếu tin tuyển dụng có cấu hình. Điểm so khớp không xác nhận năng lực và không thay thế đánh giá của nhà tuyển dụng.
+ T13.3: Actor chính: | Ứng viên (CANDIDATE), Trưởng phòng Nhân sự (HR_MANAGER)
+ T13.4: Actor phụ: | Ban Giám đốc (CEO), ATS-lite đối chiếu từ khóa kỹ năng, dịch vụ Email SMTP
+ T13.5: Tiền điều kiện: | Tin tuyển dụng đang ở trạng thái mở (OPEN); ứng viên có tệp CV hợp lệ.
+ T13.6: Hậu điều kiện: | Hồ sơ ứng viên được lưu kèm điểm so khớp từ khóa nếu có cấu hình kỹ năng; khi nhà tuyển dụng mời phỏng vấn, hệ thống lưu lịch và gửi email theo cấu hình SMTP.
+ T13.7: Luồng sự kiện chính | Luồng sự kiện chính
+ T13.8: Người dùng | Hệ thống
+ T13.9: 1. Ứng viên mở trang việc làm (/careers). | 2. Hiển thị các vị trí đang tuyển (OPEN) cùng mô tả và khung lương.
+ T13.10: 3. Ứng viên chọn vị trí và bấm "Ứng tuyển ngay". | 4. Mở biểu mẫu nhập thông tin liên hệ và tải tệp CV.
+ T13.11: 5. Ứng viên điền họ tên, email, số điện thoại và gửi CV. | 6. Lưu hồ sơ vào mảng jobPostings.candidates[].
+ T13.12:  | Hệ thống đối chiếu từ khóa kỹ năng trong hồ sơ/CV với yêu cầu của tin nếu có cấu hình; ghi điểm, kỹ năng tìm thấy/còn thiếu để HR tham khảo. Điểm không xác nhận năng lực.
+ T13.13: 8. HR hoặc CEO mở trang "Tuyển dụng" (/recruitment). | Hiển thị danh sách hồ sơ theo vị trí cùng trạng thái và điểm so khớp từ khóa (nếu có), không phải đánh giá năng lực do mô hình AI tạo.
+ T13.14: 10. Nhân sự bấm "Mời phỏng vấn" và điền ngày giờ, địa điểm/link họp. | Cập nhật trạng thái và lịch phỏng vấn, gửi email qua SMTP cấu hình được (mặc định Gmail).
+ T13.15: Luồng thay thế | Luồng thay thế
+ T13.16: Người dùng | Hệ thống
+ T13.17: 1.1 Thiếu trường thông tin hoặc tệp CV vượt dung lượng. | 2.1 Báo lỗi ngay trên biểu mẫu để ứng viên bổ sung.
+ T13.18: 8.1 Nhân viên hoặc Trưởng bộ phận truy cập trái phép trang tuyển dụng. | 9.1 Từ chối truy cập theo phân quyền RBAC.
+ T13.19: 10.1 HR thấy hồ sơ chưa đạt yêu cầu hoặc đợt tuyển đã đủ người. | 11.1 Đổi trạng thái ứng viên thành REJECTED, hoặc đóng tin tuyển dụng sang CLOSED để ngừng nhận hồ sơ mới.
+ T13.20: 12.1 Máy chủ email gặp sự cố kết nối. | 13.1 Vẫn giữ lịch phỏng vấn đã lưu và hiện nút "Gửi lại thư mời" để nhân sự bấm gửi lại.
+P296: 2.3 Biểu đồ tuần tự (Sequence Diagram)
+P297: Biểu đồ tuần tự mô tả trình tự trao đổi thông điệp theo thời gian giữa người dùng, giao diện trình duyệt, bộ điều khiển máy chủ, tầng dịch vụ và cơ sở dữ liệu cho 3 quy trình quan trọng nhất.
+P298: 2.3.1 Biểu đồ tuần tự: Điểm danh Kiosk FaceID trực tiếp 1 chạm
+P300: Hình 2.8. Biểu đồ tuần tự: Quy trình điểm danh Kiosk FaceID trực tiếp 1 chạm
+P301: Trình tự hoạt động:
+P302: 1. Nhân viên đứng trước camera ở vị trí giúp hình ảnh khuôn mặt rõ; ứng dụng không đo khoảng cách thực tế.
+P303: 2. Trình duyệt Kiosk đọc khung hình, phát hiện mặt bằng face-api.js, vẽ điểm mốc và khung hướng dẫn.
+P304: 3. Khi thấy một khuôn mặt ổn định khoảng 6 khung hình (~0,25 giây), Kiosk gửi vector 128 chiều tới POST /api/kiosk/check-in kèm x-kiosk-token. Giao diện gửi nonce dạng direct_ và hai vector giống nhau, nên bỏ qua challenge nonce/liveness trong luồng này.
+P305: 4. Máy chủ xác nhận thiết bị hợp lệ, giải mã danh sách vector mẫu của công ty trong RAM và tính khoảng cách so khớp 1:N.
+P306: 5. Khi tìm đúng nhân viên, máy chủ xác định trạng thái vào/tan ca, tính số phút đi muộn và ghi vào attendanceLogs.
+P307: 6. Màn hình Kiosk nhận kết quả trả về, bật thẻ thông báo kèm âm thanh xác nhận trong 3,5 giây rồi sẵn sàng đón người tiếp theo.
+P308: 2.3.2 Biểu đồ tuần tự: Tính lương và chốt sổ kỳ lương nguyên tử
+P310: Hình 2.9. Biểu đồ tuần tự: Quy trình tính toán & khóa sổ bảng lương nguyên tử (Payroll 2026)
+P311: Trình tự hoạt động:
+P312: 1. HR bấm tính lương kỳ YYYY-MM gửi yêu cầu tới máy chủ.
+P313: 2. Máy chủ kiểm tra kỳ đó chưa bị khóa (periodLockedAt == null), rồi đọc dữ liệu chấm công, đơn từ và lương cơ bản của nhân viên từ MongoDB.
+P314: 3. Động cơ tính lương calc.js lấy đúng mốc chính sách năm 2026 (trước hoặc sau 01/07/2026) để tính qua 3 bước: Gross → Miễn thuế tiền OT hợp lệ → Trừ 10,5% bảo hiểm và tính thuế TNCN 5 bậc.
+P315: 4. Kết quả bảng lương hiển thị để HR rà soát.
+P316: 5. Khi HR bấm chốt khóa kỳ, máy chủ lưu bản sao tham số tính lương vào policySnapshot, gán dấu thời gian periodLockedAt và gửi thông báo có phiếu lương mới tới toàn bộ nhân viên. Kể từ lúc này, dữ liệu công và lương của tháng đã chốt được bảo vệ không cho sửa đổi nhầm.
+P317: 2.3.3 Biểu đồ tuần tự: Xử lý hỏi đáp Trợ lý ảo HR AI Phương án A
+P319: Hình 2.10. Biểu đồ tuần tự: Xử lý Trợ lý ảo HR AI Phương án A (Template Rendering)
+P320: Trình tự hoạt động:
+P321: 1. Nhân viên nhập câu hỏi tiếng Việt vào khung chat, ví dụ: "Xem phiếu lương tháng 10 của tôi".
+P322: 2. Máy chủ lấy userId và companyId trực tiếp từ JWT đăng nhập (không tin dữ liệu người dùng tự nhập), lọc danh sách công cụ AI đúng với vai trò người hỏi.
+P323: 3. Máy chủ gửi câu hỏi tới Google Gemini với chế độ bắt buộc chọn hàm (mode: 'ANY'), trong đó các công cụ tuyệt đối không chứa tham số userId.
+P324: 4. Gemini dịch câu hỏi thành lời gọi hàm có cấu trúc functionCall: get_payslip({ year: 2026, month: 10 }).
+P325: 5. Máy chủ dùng thông tin người dùng đã xác thực để kiểm tra quyền, truy vấn phiếu lương của chính người đó và kết xuất mẫu tĩnh; kết quả truy vấn không gửi lại Gemini. Luồng phân tích tệp là ngoại lệ riêng có thể gửi văn bản trích xuất tới Gemini.
+P326: 6. Máy chủ điền số liệu vào mẫu Markdown tĩnh tách rõ 2 phần (Tiền thực nhận và Thông tin tham chiếu tính thuế), ghi vết vào auditLogs và làm sạch HTML qua DOMPurify trước khi hiện trên màn hình chat.
+P327: 2.4 Biểu đồ hoạt động (Activity Diagram)
+P328: Biểu đồ hoạt động minh họa các bước xử lý nối tiếp và các nhánh rẽ điều kiện theo từng vai trò (từng làn trách nhiệm) trong 3 quy trình nghiệp vụ nhiều bước.
+P329: 2.4.1 Biểu đồ hành động: Quy trình phê duyệt đơn từ 2 cấp & trừ phép nguyên tử
+P331: Hình 2.11. Biểu đồ hành động: Quy trình phê duyệt đơn từ 2 cấp & trừ phép nguyên tử
+P332: Các bước xử lý theo từng vai trò:
+P333: • Nhân viên: Chọn loại đơn (ANNUAL, SICK, OT, WFH, FORGOT_CHECKIN, CUSTOM). Hệ thống kiểm tra số phép còn lại hoặc trần giờ OT rồi lưu đơn ở trạng thái PENDING.
+P334: • Trưởng bộ phận (Bước 1): Nhận thông báo thời gian thực. Nếu từ chối thì nhập lý do và kết thúc ở trạng thái REJECTED; nếu đồng ý thì chuyển thành MANAGER_APPROVED đẩy lên phòng Nhân sự.
+P335: • Trưởng phòng Nhân sự (Bước 2): Kiểm tra lần cuối. Nếu đồng ý, hệ thống mở một MongoDB Transaction (giao dịch đồng bộ) để vừa đổi đơn thành HR_APPROVED, vừa trừ đúng số ngày phép vào hồ sơ nhân viên — nếu một trong hai thao tác lỗi thì toàn bộ được hoàn tác để tránh trừ nhầm phép.
+P336: 2.4.2 Biểu đồ hành động: Quy trình suy luận và cảnh báo nguy cơ thôi việc ML
+P338: Hình 2.12. Biểu đồ hành động: Quy trình suy luận & dự báo nguy cơ thôi việc Machine Learning
+P339: Các bước xử lý:
+P340: 1. Khởi chạy khi HR/CEO mở trang phân tích rủi ro hoặc khi tác vụ định kỳ chạy kiểm tra.
+P341: 2. Trích xuất đúng 6 chỉ số công việc khách quan từ cơ sở dữ liệu (OverTime, YearsAtCompany, TotalWorkingYears, MonthlyIncome, NumCompaniesWorked, DistanceFromHome).
+P342: 3. Quy đổi các giá trị về thang đo chuẩn [0, 1] và đưa vào phương trình Hồi quy Logistic để tính xác suất nghỉ việc P.
+P343: 4. Phân nhóm rủi ro theo 3 mức (Thấp, Trung bình, Cao) và xác định 3 yếu tố ảnh hưởng mạnh nhất để hiển thị lên biểu đồ kèm gợi ý hỗ trợ nhân sự.
+P344: 2.4.3 Biểu đồ hoạt động: Quy trình ứng tuyển, ATS-lite đối chiếu từ khóa và HR rà soát
+P346: Hình 2.13. Biểu đồ hoạt động ATS-lite đối chiếu từ khóa và HR rà soát hồ sơ
+P347: Các bước xử lý:
+P348: 1. Ứng viên xem vị trí đang tuyển trên /careers, điền thông tin và tải tệp CV lên.
+P349: 2. Máy chủ lưu hồ sơ vào jobPostings.candidates[] và đối chiếu cụm kỹ năng cấu hình với nội dung hồ sơ/CV. Điểm là tỷ lệ từ khóa khớp; không dùng số năm kinh nghiệm hay phân tích ngữ nghĩa.
+P350: 3. HR hoặc CEO vào trang /recruitment xem điểm so khớp, kỹ năng tìm thấy/còn thiếu và rà soát hồ sơ. Kết quả ATS-lite chỉ hỗ trợ phân luồng; nhà tuyển dụng quyết định có tiếp tục, từ chối hay mời phỏng vấn.
+P351: 4. Khi HR mời phỏng vấn, hệ thống cập nhật trạng thái ứng viên và gửi email qua cấu hình SMTP của hệ thống.
+P352: TỔNG KẾT CHƯƠNG 2
+P353: Chương 2 đã tổng hợp đầy đủ yêu cầu chức năng, tiêu chuẩn phi chức năng, 6 tác nhân sử dụng hệ thống và mô hình hóa chi tiết 6 quy trình nghiệp vụ cốt lõi qua các biểu đồ Use Case, biểu đồ tuần tự và biểu đồ hoạt động. Những bản đặc tả này là đầu vào trực tiếp để thiết kế kiến trúc phần mềm, giao diện, lớp xử lý và cơ sở dữ liệu 11 collections ở Chương 3.
+P355: CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU
+P356: Tiếp nối phần phân tích nghiệp vụ ở Chương 2, Chương 3 trình bày bản thiết kế kỹ thuật cho hệ thống PeopleInsight AI, gồm bốn phần: kiến trúc phần mềm theo tầng, thiết kế giao diện người dùng (wireframe), thiết kế các lớp xử lý chính và lược đồ cơ sở dữ liệu MongoDB gồm đúng 11 collections.
+P357: Để mã nguồn dễ đọc, dễ bảo trì và tách biệt rõ giữa phần hiển thị với phần xử lý nghiệp vụ nhạy cảm, hệ thống sử dụng Kiến trúc Phân tầng (Layered Architecture) theo mô hình Client-Server tách rời. Cụ thể, phần giao diện chạy trên trình duyệt (Frontend React 19 + TypeScript) giao tiếp qua HTTPS/REST và WebSocket với máy chủ xử lý (Backend Node.js + Express 5). Phía máy chủ chia thành các tầng xếp chồng từ trên xuống dưới (tiếp nhận API → kiểm tra dữ liệu & phân quyền → xử lý nghiệp vụ & AI → truy vấn dữ liệu công ty), giúp mọi yêu cầu đều phải qua bước kiểm tra an toàn trước khi chạm vào cơ sở dữ liệu.
+P358: 3.1 Thiết kế kiến trúc
+P359: 3.1.1 Thiết kế tổng quan
+P360: Thiết kế kiến trúc gói tổng quan ở Hình 3.1 tuân theo ba nguyên tắc rõ ràng để tránh rối mã nguồn khi mở rộng:
+P361: 1. Phụ thuộc một chiều từ trên xuống: Gói ở tầng trên chỉ gọi dịch vụ ở tầng ngay bên dưới; tầng dưới không gọi ngược lên tầng trên.
+P362: 2. Không phụ thuộc vòng tròn: Hai gói ngang hàng không gọi chéo qua lại lẫn nhau.
+P363: 3. Không gọi tắt bỏ qua tầng: Mọi yêu cầu từ trình duyệt bắt buộc đi qua lớp kiểm tra quyền và lọc mã công ty trước khi xuống cơ sở dữ liệu.
+P365: Hình 3.1. Thiết kế tổng quát gói kiến trúc phân tầng hệ thống PeopleInsight AI
+P366: Nhiệm vụ của từng gói trong năm tầng ở Hình 3.1 được chia như sau:
+P367: • Tầng 1 — Giao diện người dùng (Presentation):
+P368: • frontend.web_spa: Giao diện làm việc cho nhân viên và bộ phận nhân sự trên React 19 + TypeScript, cập nhật thông báo tức thời qua Socket.io.
+P369: • frontend.kiosk_biometric: Giao diện dùng face-api.js phát hiện khuôn mặt và gửi vector 128 chiều; luồng hiện tại chưa xác minh người thật qua challenge liveness.
+P370: • frontend.portal_public: Hệ sinh thái web công khai gồm Trang tuyển dụng (/careers), Trang đội ngũ (/careers/teams/:teamId), Chi tiết việc làm (/careers/:slug), Tin tức doanh nghiệp (/newsroom) và Cổng ứng viên (/candidate-portal); được tách biệt hoàn toàn khỏi ứng dụng PWA cài đặt nội bộ.
+P371: • Tầng 2 — Tiếp nhận API & Kiểm tra đầu vào (API Tier):
+P372: • backend.routes_middleware: Tiếp nhận yêu cầu qua 14 nhóm đường dẫn API của Express 5, áp dụng lần lượt các bộ lọc bảo mật: giới hạn tốc độ gọi (rateLimiter.js), kiểm tra mã đăng nhập JWT (auth.js) hoặc mã thiết bị Kiosk (kioskAuth.js), kiểm tra quyền hạn (rbac.js) và ghi nhật ký (audit.js).
+P373: • backend.controllers_validations: Dùng thư viện Zod ở chế độ chặt chẽ (.strict()) để loại bỏ các trường dữ liệu lạ do người dùng cố tình gửi thêm, sau đó chuyển yêu cầu sang tầng nghiệp vụ.
+P374: • Tầng 3 — Xử lý nghiệp vụ & AI (Service Tier):
+P375: • backend.core_services: Xử lý đăng nhập, đổi và khôi phục mật khẩu OTP (authService), quản lý nhân viên, phòng ban, chấm công GPS/QR và duyệt đơn 2 cấp (leaveRequestService).
+P376: • backend.payroll_engine: Chứa công thức tính lương 3 bước chuẩn năm 2026 (calc.js), hàm chọn chính sách theo ngày hiệu lực (policyResolver.js), gom ngày công (payrollAggregationService) và chốt khóa kỳ lương (payrollService).
+P377: • backend.ai_biometric_ml: Giải mã vector khuôn mặt bằng AES-256-GCM trong bộ nhớ RAM rồi so khớp 1:N (faceMatchingService), điều phối Chatbot Gemini theo Phương án A ngắt trước khi lấy dữ liệu lương (ai/chat.service.js), và chấm điểm rủi ro nghỉ việc bằng mô hình học máy (attritionPredictorService).
+P378: • Tầng 4 — Truy cập dữ liệu & Tách biệt công ty (Data Access Tier):
+P379: • backend.tenant_isolation: Dùng AsyncLocalStorage của Node.js kết hợp với plugin tenantPlugin.js để tự động gắn và khóa chặt mã công ty (companyId) cho mọi thao tác đọc và ghi, đồng thời chặn trường companyId không cho sửa đổi về sau.
+P380: • backend.models: Chứa 11 lược đồ dữ liệu Mongoose (9 bảng chính P0 và 2 bảng mở rộng P1) cùng các chỉ mục chống trùng lặp theo từng công ty.
+P381: • Tầng 5 — Lưu trữ & Dịch vụ bên ngoài (Persistence & Infra):
+P382: • infra.mongodb_atlas: Cơ sở dữ liệu MongoDB lưu tài liệu và bảo đảm giao dịch đồng bộ khi trừ phép hoặc chốt khóa bảng lương.
+P383: • infra.external_realtime: Gồm Socket.io gửi thông báo riêng cho từng công ty, tác vụ chạy ngầm định kỳ (node-cron) nhắc hết hạn hợp đồng, dịch vụ Gmail SMTP gửi mã OTP quên mật khẩu và thư mời phỏng vấn, cùng kết nối HTTPS tới Google Gemini API.
+P384: 3.1.2 Thiết kế chi tiết các gói
+P385: Hình 3.2 thể hiện cách tổ chức các thư mục mã nguồn thực tế bên trong Frontend (`frontend/src/`) và Backend (`backend/src/`) bám sát kiến trúc năm tầng ở trên.
+P387: Hình 3.2. Thiết kế chi tiết các gói cấu trúc mã nguồn Frontend và Backend
+P388: Ở phía Client (`frontend/src/`):
+P389: 1. pages/ & features/: Gồm 24 trang màn hình được tải theo nhu cầu qua React.lazy: 16 trang nội bộ (DashboardPage, UsersPage, DepartmentsPage, LocationsPage, AttendancePage, LearningPage, LeaveRequestsPage, PayrollPage, AttritionAnalyticsPage, RecruitmentPage, RecruitmentCmsPage, EmployeeHubCmsPage, SettingsPage, RagKnowledgePage, AuditLogsPage, DesignSystemPage ẩn khỏi menu chính), 5 trang web công khai (LandingPage, CareerTeamPage, CareerJobDetailPage, NewsroomPage, CandidatePortalPage) cùng LoginPage, KioskPage và UnauthorizedPage.
+P390: 2. components/: Các thành phần dùng lại như khung giao diện chung AppLayout, cửa sổ đổi/quên mật khẩu (ChangePasswordModal, ForgotPasswordModal), khung chat ChatWidget, chuông thông báo NotificationBell và thanh tìm kiếm nhanh CommandPalette.
+P391: 3. context/ & hooks/: Lưu trạng thái đăng nhập (AuthContext), kết nối thông báo thời gian thực (SocketContext) và chế độ màu sáng/tối (ThemeContext).
+P392: 4. api/ & utils/: Gom toàn bộ lời gọi API qua Axios (apiClient tự làm mới token khi hết hạn) và bộ lọc làm sạch mã độc DOMPurify cho câu trả lời từ Trợ lý ảo.
+P393: 5. theme/ & types/: Khai báo biến màu (tokens.css), quy tắc viền/bóng (index.css) và kiểu dữ liệu TypeScript.
+P394: Ở phía Server (`backend/src/`):
+P395: 1. routes/ (16 tệp: 14 nhóm API chính từ /api/auth đến /api/policies cùng 2 nhánh bảo mật con deviceAuth.js và securityRoutes.js), middleware/ và validations/: Tiếp nhận đường dẫn API, xác thực phiên và kiểm tra tính hợp lệ dữ liệu gửi lên.
+P396: 2. controllers/ (14 tệp): Tiếp nhận tham số đã sạch để gọi xuống tầng dịch vụ; đồng thời jobs/ và socket.js chạy các tác vụ định kỳ trong ngữ cảnh riêng của từng công ty.
+P397: 3. services/, services/payroll/ và ai/: Chứa toàn bộ logic tính toán, gọi xuống plugins/tenantPlugin.js, models/ (11 bảng) và đọc tham số môi trường từ config/.
+P398: 3.2 Thiết kế giao diện
+P399: Thông số màn hình và thiết bị hỗ trợ
+P400: Hệ thống được thiết kế theo kiểu đáp ứng đa thiết bị (Responsive Web), tối ưu cho ba nhóm màn hình chính:
+P401: • Máy tính bàn / Laptop (HR, CEO, Quản lý): Kích thước chuẩn 1440 × 900 px (tự co giãn hợp lý từ 1280 × 800 px trở lên và hỗ trợ Full HD 1920 × 1080 px). Chia bố cục gồm thanh menu bên trái rộng 240 px, thanh tiêu đề trên cùng cao 64 px và vùng nội dung chia lưới 12 cột.
+P402: • Điện thoại di động (Nhân viên chấm công GPS, gửi đơn): Khung chuẩn 390 × 844 px (từ 360 px đến 768 px), đưa thanh điều hướng chính xuống cạnh dưới để dễ bấm bằng một tay.
+P403: • Màn hình Kiosk chấm công tại văn phòng: Khung ngang 1024 × 768 px đến 1280 × 800 px, mặc định dùng nền tối giúp dịu mắt khi camera chạy cả ngày.
+P404: • Dải màu hỗ trợ: Chuẩn màu sRGB 24-bit với hai giao diện Sáng và Tối chuyển đổi ngay qua nút gạt ở góc trên.
+P405: Quy chuẩn thiết kế thống nhất (SaaS Clean Minimalist — 6 Bộ chủ đề)
+P406: Toàn bộ màu sắc và kiểu chữ được quy định tập trung trong hai tệp frontend/src/theme/tokens.css và frontend/src/index.css:
+P407: 1. Bảng màu rõ tương phản:
+P408: • Chế độ Sáng mặc định (Cloud White): Nền xám sáng dịu (#F8FAFC), khung thẻ trắng (#FFFFFF), vùng phụ (#F1F5F9), chữ chính đậm nét (#0F172A), chữ chú thích (#475569) và màu nhấn xanh tím (#4B46E5).
+P409: • Đa chủ đề linh hoạt (6 Theme): Ngoài Cloud White, người dùng có thể chuyển đổi tức thời sang Midnight AI (nền tối #0B0F1A), Soft Lavender, Ocean Blue, Warm Sand hoặc Emerald Office mà vẫn bảo đảm độ tương phản WCAG AA.
+P410: • Màu phân biệt chức năng: Xanh tím (#4B46E5) cho nút hành động chính; Xanh ngọc (#0D9488) cho trạng thái hợp lệ/đã duyệt; Vàng hổ phách (#D97706) cho mục chờ duyệt/đi muộn; Đỏ hồng (#E11D48) cho từ chối hoặc cảnh báo rủi ro cao.
+P411: 2. Kiểu chữ dễ đọc tiếng Việt: Dùng phông chữ không chân hiện đại ('Plus Jakarta Sans' / 'Be Vietnam Pro') cho tiêu đề và nội dung tiếng Việt có dấu sắc nét, kết hợp 'JetBrains Mono' cho số tiền lương, mã OTP và mã nhân viên để các chữ số thẳng hàng.
+P412: 3. Nút bấm và khung thẻ: Sử dụng thẻ bo tròn mềm mại (12–16 px) với viền mảnh 1 px tinh tế và đổ bóng nhẹ theo lớp; các nút hành động chính tại màn hình đăng nhập và tác vụ nổi bật dùng dạng viên thuốc (rounded-full) rõ ràng, thân thiện trên cả chuột lẫn cảm ứng.
+P413: 4. Cách đặt thông báo phản hồi cho người dùng:
+P414: • Thông báo nhanh (Toast): Hiện ở góc trên bên phải (hoặc chân màn hình trên Kiosk), tự tắt sau 3–4 giây khi báo chấm công xong, gửi đơn thành công hay khóa kỳ lương.
+P415: • Báo lỗi nhập liệu: Hiện ngay dưới ô đang nhập sai (như email không đúng định dạng, mật khẩu dưới 6 ký tự, OTP hết hạn) kèm viền cam báo lỗi để người dùng sửa tại chỗ.
+P416: • Chuông thông báo thời gian thực: Nằm cố định trên thanh đỉnh màn hình, tự cộng số thông báo mới qua Socket.io khi có đơn cần duyệt hoặc phiếu lương mới phát hành.
+P417: Bản vẽ phác thảo giao diện (Wireframe)
+P418: Hình 3.3 và Hình 3.4 là hai bản vẽ bố cục phác thảo (Wireframe) thể hiện cách sắp xếp các vùng chức năng trước khi lập trình giao diện hoàn chỉnh ở Chương 4.
+P420: Hình 3.3. Thiết kế giao diện Wireframe trang chủ Bảng điều khiển Desktop
+P421: Ở màn hình Desktop (Hình 3.3), thanh điều hướng trái sắp xếp 5 nhóm chức năng rõ ràng (Tổng quan, Nhân sự & Tổ chức, Chấm công & Đơn từ, Tài chính & Phân tích, Quản trị hệ thống) lọc theo đúng vai trò người đăng nhập; thanh trên cùng bố trí ô tìm kiếm nhanh (Ctrl + K), nút đổi chủ đề Cloud White, chuông thông báo và tài khoản. Vùng nội dung đặt khối chào mừng kèm các nút tác vụ (Trình chiếu, Cá nhân hóa, Báo cáo tổng hợp, Mở đơn từ, Chấm công), hàng 4 thẻ số liệu KPI thực tế (Nhân sự đang hoạt động, Đơn cần bạn xem, Chấm công hôm nay, Thông báo chưa đọc), biểu đồ chuyên cần 7 ngày kết hợp bảng tin nội bộ và nút mở nhanh Trợ lý HR AI ở góc dưới bên phải.
+P423: Hình 3.4. Thiết kế giao diện Wireframe Mobile Responsive và Kiosk FaceID
+P424: Ở màn hình điện thoại (390 × 844 px, Hình 3.4A), giao diện hiện dùng chấm công GPS/Geofencing, nhật ký ca làm việc và các tiện ích nhân viên. API QR đã có ở máy chủ nhưng chưa được nối thành lựa chọn trong giao diện mobile. Ở Kiosk (Hình 3.4B), face-api.js phát hiện một khuôn mặt, chờ ổn định khoảng sáu khung hình, lấy vector 128 chiều và gửi trực tiếp để đối chiếu; giao diện hiện chưa thực hiện thử thách liveness. Hình minh họa bố cục chức năng hiện có, không mô tả QR hoặc liveness như tính năng đã tích hợp.
+P425: 3.3 Thiết kế lớp
+P426: 3.3.1 Một số lớp chủ đạo
+P427: Trong phần mềm, dữ liệu (Model) và xử lý nghiệp vụ (Service) được tách riêng để dễ bảo trì và kiểm thử. Dưới đây là chi tiết 4 cặp lớp quan trọng nhất kèm luồng trao đổi thông điệp giữa các đối tượng.
+P428: Bảng 3.1. Đặc tả thuộc tính và phương thức lớp `User` và `AuthService`
+
+TABLE14: rows=2
+ T14.0: Phương thức | Thuộc tính
+ T14.1: + generateAccessToken(user): String / + login({email, password, deviceId, userAgent, ip}): AuthSession / + rotateRefreshToken({refreshToken, deviceId, userAgent, ip}): TokenPair / + logout({userId, refreshToken, ip, userAgent}): Boolean / + getMe(userId, companyId): UserProfile / + changePassword({userId, currentPassword, newPassword, ip, userAgent}): void / + forgotPassword({email, ip, userAgent}): void / + resetPassword({email, otp, newPassword, ip, userAgent}): void / # preSaveForbidSave(): HookError | + _id: ObjectId / + companyId: ObjectId {immutable} / + departmentId: ObjectId / + managerId: ObjectId / + employeeCode: String / + fullName: String / + email: String / + role: Enum (CEO, HR_MANAGER, MANAGER, EMPLOYEE) / + hireDate: Date / + isActive: Boolean / + contracts: ContractSubdoc[] / + leaveBalance: {annualTotal, annualUsed, annualRemaining, sickUsed, sickRemaining} / - passwordHash: String {select: false} / - salaryConfig: SalaryConfigSubdoc {select: false} / - refreshTokens: RefreshTokenSubdoc[] {select: false} / - passwordReset: {otpHash, expiresAt} {select: false}
+P430: Luồng trao đổi thông điệp — Quên mật khẩu & Đặt lại mật khẩu bằng OTP: AuthController kiểm tra dữ liệu đầu vào rồi gọi AuthService.forgotPassword(). Hệ thống tạo OTP 6 số, băm OTP bằng bcrypt và lưu cùng thời hạn 15 phút; email gửi qua SMTP có thể cấu hình (mặc định Gmail). Khi xác thực OTP, máy chủ đặt lại mật khẩu, xóa các refresh token cũ và ghi nhật ký thao tác.
+P431: Bảng 3.2. Đặc tả thuộc tính và phương thức lớp `Payroll` và động cơ `PayrollEngine`
+
+TABLE15: rows=2
+ T15.0: Phương thức | Thuộc tính
+ T15.1: + calculatePIT(assessableIncome): TaxBreakdown / + calculatePayroll(params): PayrollResult / + resolvePolicyForDate(company, targetDate): TaxPolicySnapshot / + runCompanyPayroll(companyId, period, actorId): Payroll[] / + lockCompanyPayroll(companyId, period, lockedBy): LockSummary / + unlockCompanyPayroll(companyId, period, actorId): UnlockSummary / + getPayslip(companyId, userId, period): Payroll / + getCompanyPayrolls(companyId, period): Payroll[] / # preUpdateRejectIfLocked(): HookError | + _id: ObjectId / + companyId: ObjectId / + userId: ObjectId / + period: String (YYYY-MM) / + periodLockedAt: Date / null / + lockedBy: ObjectId / null / + policySnapshot: {personalDeduction, dependentDeduction, capBhxhBhyt, capBhtn, mealAllowanceCap, brackets} / + standardWorkingDays, actualWorkingDays, paidLeaveDays: Number / + otHoursWeekday, otHoursWeekend, otHoursHoliday, otHoursNight, nightWorkHours: Number / + baseSalaryProrated, allowanceTotal, otPayTotal, nightPayTotal, mealAllowanceTotal, bonusTotal: Number / + grossIncome, taxExemptOt, taxExemptMeal, taxExemptNight, taxExemptLeave, taxableIncome: Number / + insurableSalary, bhxhEmployee, bhytEmployee, bhtnEmployee, totalInsuranceEmployee, totalInsuranceEmployer: Number / + personalDeductionAmount, dependentDeductionAmount, assessableIncome, personalIncomeTax, netSalary: Number
+P433: Luồng trao đổi thông điệp — Tính lương và Chốt khóa kỳ lương 2026: Khi HR yêu cầu chạy bảng lương tháng YYYY-MM, PayrollService.runCompanyPayroll() dùng policyResolver lấy đúng bộ tham số 2026 theo ngày (trước 01/07/2026 dùng trần BHXH 46,8 triệu và ăn ca 730.000đ; từ 01/07/2026 dùng trần 50,6 triệu và ăn ca 1.200.000đ), nhờ payrollAggregationService gom công và giờ OT từ AttendanceLog và LeaveRequest, rồi chuyển vào calc.calculatePayroll(). Kết quả được lưu vào Payroll kèm ảnh chụp tham số policySnapshot. Khi HR bấm chốt khóa sổ (lockCompanyPayroll), trường periodLockedAt được gán thời điểm hiện tại khiến hệ thống chặn mọi thay đổi về sau đối với bảng lương, chấm công và đơn từ của kỳ đã chốt.
+P434: Bảng 3.3. Đặc tả thuộc tính và phương thức lớp `LeaveRequest` và `LeaveRequestService`
+
+TABLE16: rows=2
+ T16.0: Phương thức | Thuộc tính
+ T16.1: + createLeaveRequest(currentUser, data): LeaveRequest / + approveStage1(requestId, approverUser, {decision, comment}): LeaveRequest / + approveStage2(requestId, approverUser, {decision, comment}): LeaveRequest / + cancelLeaveRequest(requestId, currentUser, cancellationReason): LeaveRequest / + getLeaveRequests(currentUser, filters): LeaveRequest[] / + getLeaveRequestById(requestId, currentUser): LeaveRequest | + _id: ObjectId / + companyId: ObjectId / + userId: ObjectId / + type: Enum (ANNUAL, SICK, OT, WFH, FORGOT_CHECKIN, CUSTOM) / + startDate, endDate: Date / + durationDays, otHoursRequested: Number / + forgotDetails: {targetDate, checkType, requestedTime} / + reason, attachmentUrl, attachmentName, cancellationReason: String / + status: Enum (PENDING, MANAGER_APPROVED, HR_APPROVED, REJECTED, CANCELLED) / + managerApproval: {approverId, decision, decidedAt, comment} / + hrApproval: {approverId, decision, decidedAt, comment}
+P436: Luồng trao đổi thông điệp — Duyệt đơn nghỉ phép 2 cấp đồng bộ: Nhân viên gửi đơn ANNUAL, hệ thống kiểm tra kỳ lương chưa khóa và số phép năm còn đủ trước khi lưu trạng thái PENDING. Trưởng bộ phận duyệt bước 1 (approveStage1) chuyển đơn sang MANAGER_APPROVED và gửi thông báo Socket.io sang HR. Ở bước 2 (approveStage2), dịch vụ mở một giao dịch MongoDB Transaction để đồng thời đổi trạng thái thành HR_APPROVED và trừ số ngày nghỉ khỏi User.leaveBalance. Nếu có hai người bấm duyệt trùng lúc hoặc số phép không đủ, toàn bộ thao tác tự động hủy bỏ để không xảy ra lỗi trừ sai phép; khi đơn đã duyệt bị hủy, ngày phép được cộng hoàn lại trong một giao dịch tương tự.
+P437: Bảng 3.4. Đặc tả thuộc tính và phương thức lớp `FaceTemplate` và `FaceMatchingService`
+
+TABLE17: rows=2
+ T17.0: Phương thức | Thuộc tính
+ T17.1: + verifyLivenessContinuity(vStart, vEnd): ContinuityResult (hàm/backend có tồn tại; giao diện Kiosk hiện chưa gọi challenge này) / + decryptDescriptors(encryptedPayload): Number[][] / + getDecryptedDescriptors(): Number[][] / + calculateEuclideanDistance(v1, v2): Number / + calculateCosineDistance(v1, v2): Number / + verifyLivenessContinuity(vStart, vEnd): ContinuityResult / + matchFace1ToN(queryVector, faceTemplates): MatchDecision / + generateChallenge(companyId, deviceId): NonceChallenge | + _id: ObjectId / + companyId: ObjectId / + userId: ObjectId / - descriptors: Number[][] {128D vectors} / - encryptedPayload: String {iv:authTag:encrypted} / + modelName: String / + modelVersion: String / + vectorDimension: Number (128) / + hasConsent: Boolean / + consentTimestamp: Date / + consentPolicyVersion: String / + enrolledBy: ObjectId / + registeredAt: Date / # MATCHING_THRESHOLDS: {LIVENESS_SAME_PERSON <= 0.40, AMBIGUITY_MARGIN >= 0.15}
+P439: 3.3.2 Sơ đồ lớp
+P440: Hình 3.5 thể hiện bức tranh tổng thể các lớp dữ liệu và lớp dịch vụ chính trong hệ thống theo chuẩn UML 2.5, kèm số lượng liên kết (1, 0..1, 0..*, 1..*) và chiều phụ thuộc giữa các lớp.
+P442: Hình 3.5. Sơ đồ lớp tổng quát hệ thống PeopleInsight AI (UML 2.5)
+P443: 3.4 Thiết kế cơ sở dữ liệu
+P444: Cơ sở dữ liệu MongoDB được tổ chức thành đúng 11 collections (9 bảng cốt lõi P0 và 2 bảng mở rộng P1). Thiết kế áp dụng nguyên tắc gộp thông tin gắn liền theo đối tượng (như gộp hợp đồng, quỹ phép và cấu hình lương vào ngay hồ sơ users; gộp ca làm việc, điểm GPS, thiết bị Kiosk và chính sách thuế vào companies.settings) để giảm số lần phải nối nhiều bảng khi đọc dữ liệu. Các bảng phát sinh lớn dần theo tháng (như chấm công, đơn từ, bảng lương, thông báo và nhật ký kiểm toán) được tách riêng và nối bằng mã khóa ngoại kèm chỉ mục theo mã công ty companyId.
+P445: 3.4.1 Danh sách bảng (11 Collections)
+P446: Chi tiết từng trường dữ liệu, kiểu dữ liệu và công dụng của 11 collections được liệt kê từ Bảng 3.5 đến Bảng 3.15.
+P447: Bảng 3.5. Cấu trúc Collection `companies` (P0 — Cấu hình doanh nghiệp & chính sách 2026)
+
+TABLE18: rows=13
+ T18.0: Trường | Kiểu dữ liệu | Mô tả
+ T18.1: _id | ObjectId | Khóa chính định danh công ty.
+ T18.2: name, code | String | Tên doanh nghiệp và mã công ty duy nhất (unique: true).
+ T18.3: settings.region | String (Enum) | Vùng lương tối thiểu của doanh nghiệp (I, II, III, IV, mặc định 'I').
+ T18.4: settings.shifts[] | Array<Object> | Danh sách ca làm việc: shiftCode, startTime, endTime, gracePeriodMinutes (phút đi trễ cho phép).
+ T18.5: settings.locations[] | Array<Object> | Tọa độ GPS các văn phòng: locationId, name, latitude, longitude, radiusMeters, isPrimary.
+ T18.6: settings.activeLocationId | String | Mã văn phòng đang kích hoạt để đối chiếu chấm công GPS.
+ T18.7: settings.devices[] | Array<Object> | Các máy Kiosk đã cấp phép: deviceId, kioskSecretTokenHash (mã băm SHA-256), description, isActive.
+ T18.8: settings.minWageByRegion[] | Array<Object> | Mức lương tối thiểu vùng (Vùng I 2026: 5.310.000đ) kèm ngày áp dụng effectiveFrom, effectiveTo.
+ T18.9: settings.taxPolicies[] | Array<Object> | Hai mốc chính sách năm 2026: giảm trừ bản thân (15,5M), người phụ thuộc (6,2M), trần ăn ca (730k / 1,2M), biểu thuế 5 bậc brackets[].
+ T18.10: settings.insuranceRates[] | Array<Object> | Tỷ lệ trích đóng bảo hiểm của nhân viên (10,5%), công ty (21,5%), trần BHXH/BHYT (46,8M trước 01/07; 50,6M từ 01/07) và capBhtn.
+ T18.11: settings.otRates, nightShiftRate, otNightAdditionalRate | Object / Number | Hệ số OT ngày thường (1.5), cuối tuần (2.0), ngày lễ (3.0), phụ cấp làm đêm (0.3) và cộng thêm OT đêm (0.2).
+ T18.12: settings.holidays[] | Array<Object> | Danh sách ngày nghỉ lễ trong năm (date, name).
+P449: Bảng 3.6. Cấu trúc Collection `users` (P0 — Hồ sơ nhân sự, hợp đồng, phép và bảo mật)
+
+TABLE19: rows=15
+ T19.0: Trường | Kiểu dữ liệu | Mô tả
+ T19.1: _id | ObjectId | Khóa chính nhân viên.
+ T19.2: companyId | ObjectId | Mã công ty (immutable: true), khóa cứng không cho đổi sang công ty khác.
+ T19.3: departmentId, managerId | ObjectId | Mã phòng ban đang trực thuộc và mã người quản lý trực tiếp.
+ T19.4: employeeCode | String | Mã nhân viên (NVxxxx), không được trùng trong cùng công ty.
+ T19.5: fullName, email, phone, avatarUrl | String | Họ tên, số điện thoại, ảnh đại diện và email đăng nhập duy nhất.
+ T19.6: passwordHash | String | Mật khẩu đã băm bằng bcryptjs (select: false — ẩn khi truy vấn thông thường).
+ T19.7: role | String (Enum) | Vai trò: CEO, HR_MANAGER, MANAGER, EMPLOYEE.
+ T19.8: hireDate, isActive | Date / Boolean | Ngày vào làm và trạng thái còn đang làm việc hay đã nghỉ.
+ T19.9: contracts[] | Array<Object> | Danh sách hợp đồng lao động: contractNumber, contractType (PROBATION, DEFINITE, INDEFINITE), effectiveFrom, effectiveTo, baseSalary, allowance, status, signedDate.
+ T19.10: leaveBalance | Object | Số ngày phép năm và phép ốm: annualTotal, annualUsed, annualRemaining, seniorityBonusDays, sickUsed, sickRemaining.
+ T19.11: salaryConfig | Object | Cấu hình lương (select: false): baseSalary, positionAllowance, mealAllowance, dependentsCount, isResident, contractDurationMonths.
+ T19.12: refreshTokens[] | Array<Object> | Tối đa 5 phiên đăng nhập gần nhất (select: false): token, family, deviceId, userAgent, ip, expiresAt, rotatedAt.
+ T19.13: passwordReset | Object | Mã OTP khôi phục mật khẩu (select: false): otpHash (bcrypt), expiresAt.
+ T19.14: totalWorkingYears, numCompaniesWorked | Number | Hai thông số kinh nghiệm phục vụ dự báo nguy cơ nghỉ việc.
+P451: Bảng 3.7. Cấu trúc Collection `faceTemplates` (P0 — Mẫu sinh trắc học khuôn mặt)
+
+TABLE20: rows=8
+ T20.0: Trường | Kiểu dữ liệu | Mô tả
+ T20.1: _id | ObjectId | Khóa chính bản ghi khuôn mặt.
+ T20.2: companyId, userId | ObjectId | Bảo đảm mỗi nhân viên chỉ có tối đa 1 hồ sơ khuôn mặt trong công ty.
+ T20.3: descriptors | Array<Array<Number>> | Các vector 128 chiều nằm trong trường descriptors. Schema còn có encryptedPayload; hook pre-save tạo payload mã hóa nhưng không xóa descriptors, nên vector có thể còn bản rõ trong MongoDB.
+ T20.4: encryptedPayload | String | Chuỗi AES-256-GCM được tạo trước khi lưu; không thay thế việc loại bỏ trường descriptors bản rõ.
+ T20.5: modelName, modelVersion, vectorDimension | String / Number | Tên mô hình trích xuất đặc trưng và số chiều (128).
+ T20.6: hasConsent, consentTimestamp, consentPolicyVersion | Boolean / Date / String | Ghi nhận sự đồng ý của nhân viên theo Luật Bảo vệ Dữ liệu Cá nhân.
+ T20.7: enrolledBy, registeredAt | ObjectId / Date | Mã cán bộ nhân sự giám sát lấy mẫu tại văn phòng và thời điểm đăng ký.
+P453: Bảng 3.8. Cấu trúc Collection `departments` (P0 — Cây cơ cấu phòng ban 2 cấp)
+
+TABLE21: rows=6
+ T21.0: Trường | Kiểu dữ liệu | Mô tả
+ T21.1: _id | ObjectId | Khóa chính phòng ban.
+ T21.2: companyId | ObjectId | Mã công ty sở hữu phòng ban.
+ T21.3: name, code, description | String | Tên, mô tả và mã viết tắt của phòng ban (duy nhất trong từng công ty).
+ T21.4: parentDepartmentId | ObjectId / null | Mã khối/phòng ban cấp trên để ghép thành cây 2 tầng.
+ T21.5: managerId | ObjectId / null | Mã trưởng phòng phụ trách duyệt đơn bước 1.
+P455: Bảng 3.9. Cấu trúc Collection `attendanceLogs` (P0 — Nhật ký chấm công)
+
+TABLE22: rows=10
+ T22.0: Trường | Kiểu dữ liệu | Mô tả
+ T22.1: _id | ObjectId | Khóa chính bản ghi công ngày.
+ T22.2: companyId, userId, date | ObjectId / String | Chỉ mục duy nhất theo ngày (YYYY-MM-DD) giúp mỗi nhân viên có 1 dòng chấm công tổng hợp mỗi ngày.
+ T22.3: checkInTime, checkOutTime | Date | Giờ vào ca và giờ tan ca thực tế.
+ T22.4: method | String (Enum) | Hình thức chấm công: FACE, GPS, QR, MANUAL_ADJUSTMENT.
+ T22.5: status | String (Enum) | Trạng thái bản ghi: VALID, SUSPICIOUS, ABSENT.
+ T22.6: deviceId, location | String / Object | Mã Kiosk hoặc tọa độ GPS (latitude, longitude, accuracy, distanceMeters).
+ T22.7: workDurationMinutes, overtimeMinutes, nightShiftMinutes | Number | Số phút làm việc trong ca, số phút làm thêm (OT) và số phút làm khung giờ đêm (22h–06h).
+ T22.8: isLate, isEarlyLeave | Boolean | Đánh dấu có đi muộn hoặc về sớm so với ca làm việc hay không.
+ T22.9: adjustmentReason, adjustedBy | String / ObjectId | Lý do sửa công và mã người thực hiện điều chỉnh.
+P457: Bảng 3.10. Cấu trúc Collection `leaveRequests` (P0 — Đơn từ & quy trình duyệt 2 cấp)
+
+TABLE23: rows=9
+ T23.0: Trường | Kiểu dữ liệu | Mô tả
+ T23.1: _id | ObjectId | Khóa chính đơn từ.
+ T23.2: companyId, userId | ObjectId | Công ty và nhân viên đứng tên gửi đơn.
+ T23.3: type | String (Enum) | 6 loại đơn: ANNUAL, SICK, OT, WFH, FORGOT_CHECKIN, CUSTOM.
+ T23.4: startDate, endDate, durationDays, otHoursRequested | Date / Number | Thời gian xin nghỉ, tổng số ngày hoặc số giờ đăng ký làm thêm.
+ T23.5: forgotDetails | Object | Thông tin cho đơn quên chấm công: { targetDate, checkType (CHECK_IN, CHECK_OUT, BOTH), requestedTime }.
+ T23.6: reason, attachmentUrl, attachmentName, cancellationReason | String | Lý do, đường dẫn tệp đính kèm và lý do hủy đơn (nếu hủy).
+ T23.7: status | String (Enum) | Trạng thái duyệt: PENDING, MANAGER_APPROVED, HR_APPROVED, REJECTED, CANCELLED.
+ T23.8: managerApproval, hrApproval | Object | Lưu người duyệt (approverId), kết quả (decision), thời điểm (decidedAt) và ghi chú (comment) ở cả 2 cấp duyệt.
+P459: Bảng 3.11. Cấu trúc Collection `payrolls` (P0 — Bảng lương & khóa kỳ nguyên tử)
+
+TABLE24: rows=9
+ T24.0: Trường | Kiểu dữ liệu | Mô tả
+ T24.1: _id | ObjectId | Khóa chính phiếu lương tháng.
+ T24.2: companyId, userId, period | ObjectId / String | Chỉ mục duy nhất theo tháng (YYYY-MM), tránh tạo trùng phiếu lương.
+ T24.3: periodLockedAt, lockedBy | Date / ObjectId | Thời điểm chốt khóa kỳ lương và mã người chốt; nếu có giá trị sẽ chặn mọi sửa đổi.
+ T24.4: policySnapshot | Object | Lưu nguyên bộ thông số chính sách lúc tính để giữ nguyên lịch sử dù sau này luật có đổi.
+ T24.5: standardWorkingDays, actualWorkingDays, paidLeaveDays, otHoursWeekday, otHoursWeekend, otHoursHoliday, otHoursNight, nightWorkHours | Number | Số ngày công chuẩn, ngày công thực tế, ngày phép hưởng lương, số giờ OT và giờ làm đêm chi tiết theo từng loại ngày.
+ T24.6: baseSalaryProrated, allowanceTotal, otPayTotal, nightPayTotal, mealAllowanceTotal, bonusTotal, grossIncome | Number | Bước 1: Lương thực tế theo công, phụ cấp, tiền OT, làm đêm, ăn ca, thưởng và tổng thu nhập Gross.
+ T24.7: taxExemptOt, taxExemptMeal, taxExemptNight, taxExemptLeave, taxableIncome | Number | Bước 2: Các khoản được miễn thuế theo luật 2026 và thu nhập chịu thuế.
+ T24.8: insurableSalary, bhxhEmployee, bhytEmployee, bhtnEmployee, totalInsuranceEmployee, totalInsuranceEmployer, personalDeductionAmount, dependentDeductionAmount, assessableIncome, personalIncomeTax, netSalary | Number | Bước 3: Tiền bảo hiểm NLĐ (10,5%) & DN (21,5%), giảm trừ 15,5M + 6,2M/NPT, thuế TNCN 5 bậc và tiền thực nhận Net.
+P461: Bảng 3.12. Cấu trúc Collection `notifications` (P0 — Thông báo thời gian thực)
+
+TABLE25: rows=6
+ T25.0: Trường | Kiểu dữ liệu | Mô tả
+ T25.1: _id | ObjectId | Khóa chính thông báo.
+ T25.2: companyId, userId | ObjectId | Công ty và người nhận thông báo.
+ T25.3: title, message | String | Tiêu đề và nội dung thông báo hiển thị trên chuông thông báo.
+ T25.4: type | String (Enum) | 7 nhóm thông báo (SYSTEM, LEAVE_REQUEST, ATTENDANCE_ALERT, CONTRACTEXPIRY, PAYROLL_READY, ROLE_PROPOSAL, TRANSFER_PROPOSAL).
+ T25.5: isRead, data | Boolean / Mixed | Cờ đánh dấu đã đọc và đường dẫn mở nhanh trang liên quan.
+P463: Bảng 3.13. Cấu trúc Collection `auditLogs` (P0 — Nhật ký kiểm toán hệ thống)
+
+TABLE26: rows=6
+ T26.0: Trường | Kiểu dữ liệu | Mô tả
+ T26.1: _id | ObjectId | Khóa chính bản ghi kiểm toán.
+ T26.2: companyId, userId, targetUserId | ObjectId | Công ty, người thao tác và người bị tác động (ví dụ khi HR/CEO xem lương nhân viên).
+ T26.3: action | String | Tên hành động trong AUDIT_ACTIONS (LOGIN, VIEW_SALARY_OTHER, LOCK_PAYROLL, AI_TOOL_CALL, RESET_PASSWORD_SUCCESS...).
+ T26.4: ipAddress, userAgent | String | Địa chỉ IP và trình duyệt của người thực hiện thao tác.
+ T26.5: details, timestamp | Mixed / Date | Thông tin chi tiết bổ sung (tuyệt đối không lưu mật khẩu hay vector khuôn mặt) và thời gian ghi nhận.
+P465: Bảng 3.14. Cấu trúc Collection `policyChunks` (P1 — Phân đoạn nội quy lao động cho RAG)
+
+TABLE27: rows=6
+ T27.0: Trường | Kiểu dữ liệu | Mô tả
+ T27.1: _id | ObjectId | Khóa chính đoạn nội quy.
+ T27.2: companyId | ObjectId | Phân tách tài liệu nội quy riêng theo từng công ty.
+ T27.3: title, content, category | String | Tiêu đề, nội dung đoạn văn bản trích xuất từ quy chế và nhóm chủ đề.
+ T27.4: embedding | Array<Number> | Vector 768 chiều biểu diễn ngữ nghĩa để AI tìm đoạn nội quy sát câu hỏi nhất.
+ T27.5: sourceDocument | String | Tên tệp quy chế/nội quy gốc đã tải lên.
+P467: Bảng 3.15. Cấu trúc Collection `jobPostings` (P1 — Tuyển dụng & Sàng lọc CV AI)
+
+TABLE28: rows=7
+ T28.0: Trường | Kiểu dữ liệu | Mô tả
+ T28.1: _id | ObjectId | Khóa chính tin tuyển dụng.
+ T28.2: companyId, departmentId | ObjectId | Công ty và phòng ban cần tuyển người.
+ T28.3: title, jobDescription | String | Tên vị trí và mô tả công việc.
+ T28.4: requirements, salaryRange | Object | Kỹ năng yêu cầu, số năm kinh nghiệm, điểm sàn và khoảng lương dự kiến.
+ T28.5: status | String (Enum) | Trạng thái tin tuyển dụng: OPEN (đang mở) hoặc CLOSED (đã đóng).
+ T28.6: candidates[] | Array<Object> | Danh sách hồ sơ ứng viên gồm thông tin liên hệ, CV, kỹ năng, kinh nghiệm/dự án, trạng thái, lịch phỏng vấn và các trường aiScore/aiSummary/aiScreening. Điểm hiện được tính bằng đối chiếu từ khóa kỹ năng theo yêu cầu tuyển dụng; tên trường AI không có nghĩa là mô hình ngôn ngữ đánh giá năng lực.
+P469: 3.4.2 Biểu đồ thực thể liên kết (E-R Diagram)
+P470: Hình 3.6 minh họa mối quan hệ giữa toàn bộ 11 collections trong cơ sở dữ liệu MongoDB, phân biệt rõ 9 bảng cốt lõi (P0) và 2 bảng mở rộng (P1).
+P472: Hình 3.6. Biểu đồ thực thể liên kết (E-R Diagram) 11 Collections hệ thống PeopleInsight AI
+P473: Trong sơ đồ liên kết ở Hình 3.6, companies là gốc tham chiếu tenant qua companyId trên các collection nghiệp vụ; cơ chế cô lập được thực thi ở middleware/service và plugin trên những hook được cấu hình. FaceTemplate có hasConsent và encryptedPayload, nhưng schema đồng thời lưu descriptors; hook pre-save tạo payload mã hóa mà không xóa vector bản rõ. Vì vậy sơ đồ không được hiểu là vector chỉ tồn tại ở dạng mã hóa.
+P476: CHƯƠNG 4. XÂY DỰNG ỨNG DỤNG
+P477: 4.1. Các công cụ, ngôn ngữ nền tảng
+P478: Hệ thống PeopleInsight AI được xây dựng theo kiến trúc Web hiện đại (Monorepo gồm hai phân hệ độc lập Backend và Frontend), tuân thủ chặt chẽ bản thiết kế đóng băng v6.1 với cơ sở dữ liệu MongoDB gồm đúng 11 collections. Danh mục công cụ và thư viện chính được sử dụng trong quá trình phát triển bao gồm:
+
+TABLE29: rows=7
+ T29.0: Tầng hệ thống | Công nghệ / Thư viện | Vai trò trong hệ thống
+ T29.1: Backend API | Node.js 24, Express 5, Mongoose 8, Zod | Xử lý REST API, phân quyền RBAC 4 cấp, xác thực JWT/HttpOnly cookie, kiểm soát dữ liệu vào bằng Zod .strict() và cách ly Multi-tenant Fail-Closed qua AsyncLocalStorage.
+ T29.2: Cơ sở dữ liệu | MongoDB Atlas (11 Collections) | 9 collections cốt lõi (P0: companies, users, faceTemplates, departments, attendanceLogs, leaveRequests, payrolls, notifications, auditLogs) và 2 collections mở rộng (P1: policyChunks, jobPostings).
+ T29.3: Frontend Web & PWA | React 19, TypeScript, Vite 6, Tailwind CSS, Recharts, Lottie-web | Giao diện theo thiết kế responsive; số route, chủ đề, tài nguyên và mức tương thích phải gắn với lần kiểm thử cụ thể. Không khẳng định PWA hoạt động offline hoặc đạt toàn bộ WCAG khi chưa có kết quả kiểm tra tương ứng.
+ T29.4: Sinh trắc học FaceID | face-api.js (đang dùng); MediaPipe chỉ là tài liệu tham khảo | Kiosk phát hiện khuôn mặt và lấy vector 128 chiều; luồng hiện tại chưa chạy challenge liveness. Mẫu lưu có encryptedPayload nhưng schema cũng còn descriptors bản rõ.
+ T29.5: Trí tuệ nhân tạo & ML | @google/genai, Gemini, hồi quy logistic | Gemini hỗ trợ chat/tool và xếp hạng tìm kiếm nghề nghiệp khi bật; ATS hồ sơ ứng viên dùng đối chiếu từ khóa. Mô hình nghỉ việc dùng hệ số logistic đã lưu, có giá trị suy ra/mặc định khi thiếu dữ liệu.
+ T29.6: Kiểm thử & Tự động hóa | Jest, Supertest, Playwright, Grafana k6 | Jest, Supertest, Playwright và Grafana k6; số lượng và kết quả test phải gắn với lần chạy cụ thể, không suy ra chất lượng production.
+P479: 4.2. Kết quả đạt được
+P480: Báo cáo mô tả các phân hệ nghiệp vụ đã xây dựng và môi trường thử nghiệm tại thời điểm lập báo cáo. Một số số liệu là benchmark hoặc UAT theo mẫu, không xác nhận hệ thống vận hành ổn định trên production.
+P481: 4.2.1. Động cơ tính lương chuẩn pháp lý 2026 (Payroll Engine)
+P482: Động cơ có hàm tính toán thuần và bộ phân giải một số chính sách theo ngày hiệu lực. Các khoản giảm trừ, mức trần và phụ cấp được lấy từ cấu hình theo kỳ; hàm PIT hiện dùng biểu thuế năm bậc khai báo trong mã nguồn. Test đơn vị không tự xác nhận tuân thủ mọi văn bản thuế/bảo hiểm hoặc mọi tình huống thực tế. Mốc khóa được lưu trên phiếu lương; không khẳng định mọi dữ liệu nguồn của kỳ đều bất biến.
+P484: Hình 4.1. Giao diện Bảng điều khiển tổng quan (trạng thái dữ liệu thử nghiệm/rỗng)
+P486: Hình 4.2. Giao diện bảng lương (trạng thái chưa có dữ liệu kỳ lương)
+P487: 4.2.2. Kiosk nhận diện khuôn mặt và chấm công GPS
+P488: Phân hệ có luồng Kiosk và chấm công GPS. Kiosk dùng face-api.js phát hiện một khuôn mặt, chờ ổn định khoảng sáu khung hình, rồi gửi cùng một vector ở vStart/vEnd và nonce dạng direct_. Backend bỏ qua challenge với nonce direct_ và chỉ kiểm tra continuity khi hai vector khác nhau; giao diện hiện chưa xác minh người thật. FaceTemplate có encryptedPayload nhưng schema cũng lưu descriptors chưa mã hóa.
+P490: Hình 4.3. Giao diện Chấm công GPS Geofencing và nhật ký ca làm việc
+P491: 4.2.3. Trợ lý HR Chatbot AI (Phương án A) và Dự báo thôi việc (ML)
+P492: Chatbot dùng SDK @google/genai cho hội thoại/tool theo cấu hình API. Trong luồng tra cứu lương/phép/công, máy chủ kiểm tra quyền, truy vấn MongoDB và kết xuất bằng mẫu tĩnh mà không gửi kết quả truy vấn lại Gemini. Luồng phân tích tệp riêng có thể gửi văn bản trích xuất tới Gemini. Mô hình nghỉ việc dùng hệ số logistic đã lưu; trường thiếu có thể được mặc định hoặc suy ra, nên kết quả chưa được hiệu chuẩn với dữ liệu doanh nghiệp.
+P494: Hình 4.4. Giao diện dự báo nghỉ việc (kết quả minh họa trên dữ liệu mẫu)
+P495: 4.2.4. Giao diện hiện đại Master Design V1.6 và Hệ sinh thái tuyển dụng V3.0
+P496: Giai đoạn hoàn thiện tháng 12/2026 cập nhật các trang Careers, Newsroom, Candidate Portal, Employee Hub và CMS trong phạm vi đã triển khai. Bộ kiểm tra giao diện ghi nhận 22 route ở lần chạy cụ thể; không khẳng định toàn bộ 24 trang hoặc mọi tiêu chí WCAG đã được kiểm định đầy đủ.
+P497: • Hệ thống chủ đề, Đăng nhập, PWA và Visual Lab (/design-system): Các chủ đề giao diện và khu vực PWA được cung cấp trong ứng dụng. Đăng nhập nội bộ dùng email/mật khẩu, có OTP khôi phục mật khẩu; màn hình hiện tại không hiển thị lựa chọn Passkey hoặc QR. Số chủ đề/tài nguyên cần đối chiếu với danh mục hiện hành.
+P498: • Cổng tuyển dụng, Careers CMS và Newsroom: Có trang việc làm công khai, trang chi tiết vị trí, nội dung doanh nghiệp và FAQ/CMS. ATS-lite đối chiếu từ khóa kỹ năng trong hồ sơ với tin tuyển dụng nếu có cấu hình; điểm không xác nhận năng lực. Hồ sơ và bản nháp được lưu qua API theo ứng viên; khả năng xem lại phụ thuộc xác thực và kết nối dịch vụ.
+P499: • Candidate Portal và PeopleAI Career: Cổng cho phép ứng viên xác thực qua email để xem hồ sơ/lịch phỏng vấn và phản hồi lịch theo các lựa chọn được hỗ trợ. Trợ lý công khai chỉ cung cấp thông tin careers đã công bố.
+P500: • Không gian làm việc nội bộ và Đào tạo: Bổ sung Executive Command Center toàn màn hình cho CEO, Workspace cá nhân hóa sắp xếp widget theo tài khoản, trang Nội dung Cổng nhân viên (/employee-hub-cms) quản lý sự kiện/khảo sát/góp ý ẩn danh, trang Đào tạo (/learning) tích hợp sẵn 2 lộ trình mẫu (Hội nhập nhân viên mới & Chính sách An toàn thông tin 2026) cùng 6 sổ tay hướng dẫn, và Trung tâm thông báo hợp nhất hỗ trợ lọc nhóm, ghim quan trọng và hẹn nhắc lại.
+P502: Hình 4.5. Giao diện quản trị tuyển dụng (trạng thái danh sách rỗng khi chụp)
+P504: Hình 4.6. Giao diện Cổng tuyển dụng công khai Careers (/careers)
+P506: Hình 4.7. Giao diện đăng nhập Không gian ứng viên bằng OTP/liên kết (/candidate-portal)
+P508: Hình 4.8. Giao diện Thư viện thiết kế và tài nguyên Visual Lab (/design-system)
+P509: 4.3. Kiểm thử ứng dụng
+P510: Báo cáo ghi lại một số nhóm kiểm thử gồm Jest/Supertest, thử nghiệm riêng cho payroll, FaceID, chatbot và ML, k6, kiểm tra bảo mật và UAT/SUS. Phạm vi và kết quả từng nhóm chỉ áp dụng cho cấu hình, mẫu dữ liệu và thời điểm ghi nhận; chúng không thay thế kiểm thử vận hành trên môi trường triển khai.
+P511: 4.3.1. Kết quả kiểm thử hồi quy tự động và chất lượng giao diện (15/12/2026)
+P512: Tại thời điểm lập báo cáo ngày 15/12/2026, hồ sơ kiểm thử lưu lại kết quả tự động và ảnh kiểm tra giao diện trên môi trường đã dùng trong lần chạy. Các đường dẫn triển khai cần được xác minh lại khi nộp báo cáo vì trạng thái dịch vụ có thể thay đổi.
+
+TABLE30: rows=7
+ T30.0: Hạng mục kiểm thử | Phạm vi đo kiểm | Kết quả thực nghiệm | Đánh giá
+ T30.1: Kiểm thử Backend (Jest) | 27 test suites theo kết quả chạy được lưu trong hồ sơ dự án | 27/27 suites, 273/273 tests đạt trong lần chạy ghi nhận; không chứng minh không còn lỗi. | Đạt trong phạm vi test đã chạy
+ T30.2: Đối chiếu Payroll 2026 | 22 ca kiểm thử phép tính và dữ liệu seed mô phỏng | Các ca kiểm thử phép tính đạt theo kết quả kiểm thử; dữ liệu 50 hồ sơ là dữ liệu seed/mô phỏng. Không xem đối chiếu này là xác nhận pháp lý hoặc đo năng suất thực tế. | Đạt trong phạm vi bộ ca
+ T30.3: Thử nghiệm vector FaceID (không phải liveness UI) | Thử nghiệm spike vector trên mẫu giới hạn; luồng Kiosk hiện tại | Thử nghiệm vector chỉ phản ánh mẫu và thiết bị đã đo; không có thử nghiệm liveness đang chạy trong UI, nên không kết luận chặn giả mạo 2D. | Chỉ tham khảo; cần kiểm thử lại
+ T30.4: Chatbot AI Phương án A | 130 prompts (60 nghiệp vụ, 30 IDOR, 30 không dấu, 10 Prompt Injection) + 5 Gemini keys | Kết quả benchmark 130 prompt được ghi trong tài liệu thử nghiệm; P95 21,30 ms chỉ áp dụng tập câu hỏi/môi trường đó. Truy vấn nghiệp vụ không gửi kết quả lại Gemini; phân tích tệp có thể gửi văn bản trích xuất tới Gemini. | Đạt 100%
+ T30.5: Mô hình ML thôi việc | Tập kiểm thử IBM Attrition (N = 294, phân tầng 80/20, 6 đặc trưng) | AUC 0,7160 và các chỉ số khác là kết quả trên tập IBM thử nghiệm; không đại diện cho dự báo đã hiệu chuẩn trên dữ liệu công ty. Thời gian dưới 0,005 ms chưa được xác nhận trên toàn luồng giao diện. | Đạt mục tiêu
+ T30.6: Build, Lint & Smoke Test UI | TypeScript, Vite build, Anti-slop lint, Chrome smoke test 22 routes + responsive 360–1440px | Build 3.914 modules PASS; 0 lỗi lint; 22/22 routes PASS; 0 file thừa | Đạt 100%
+P513: 4.3.2. Kiểm thử tải Grafana k6, Kiểm thử bảo mật và UAT/SUS
+P514: Trong kịch bản k6 bậc thang 70 giây được ghi trong hồ sơ thử nghiệm, 100 người dùng ảo gửi yêu cầu tới sáu endpoint được chọn. Các số liệu 20.904 requests, 296,70 req/s, P95 380,38 ms và 0% lỗi chỉ mô tả lần chạy đó; không đại diện cho SLA hoặc công suất của môi trường production.
+P515: Báo cáo kiểm thử ghi nhận 14 tình huống bảo mật mô phỏng và kết quả theo bộ ca đã chọn. Kết quả này không chứng minh đã loại bỏ mọi lỗ hổng; riêng FaceTemplate còn trường descriptors có thể lưu dạng bản rõ và cần được khắc phục.
+P516: Theo bảng ghi kết quả UAT/SUS đính kèm, mẫu khảo sát gồm 12 người và ghi nhận các con số sau: thời gian thao tác trung bình 13,04 giây/tác vụ, tỷ lệ hoàn thành lần đầu 98,34% và SUS 82,50/100. Đây là kết quả của mẫu và tác vụ được mô tả, không phải đánh giá đại diện cho mọi người dùng.
+P518: KẾT LUẬN
+P519: 1. Kết luận
+P520: Đề tài "Phát triển hệ thống quản lý nhân sự doanh nghiệp tích hợp trí tuệ nhân tạo PeopleInsight AI" đã xây dựng các phân hệ trong phạm vi báo cáo. Một số nội dung là kết quả thí nghiệm hoặc wireframe; các hạn chế về liveness Kiosk, dữ liệu dự báo và lưu trữ FaceTemplate được nêu rõ bên dưới.
+P521: • Về kiến trúc và an toàn dữ liệu: Mã nguồn khai báo 11 collections cốt lõi và các kiểm soát tenant/RBAC cho những đường xử lý đã triển khai. Lần chạy kiểm thử gần nhất ghi nhận 27/27 suite, 273/273 test đạt; đây không bảo đảm không còn lỗi và không khẳng định mọi truy vấn đều được tenant plugin bảo vệ.
+P522: • Về chấm công sinh trắc học: Kiosk hiện dùng face-api.js phát hiện một khuôn mặt ổn định, lấy vector 128 chiều và gửi máy chủ đối chiếu. Thử nghiệm spike ghi nhận khoảng cách vector trên mẫu giới hạn; giao diện hiện chưa chạy thử thách liveness, vì vậy không kết luận chặn giả mạo 2D. Schema còn lưu descriptors bên cạnh encryptedPayload.
+P523: • Về động cơ tính lương: Dịch vụ tính toán dùng các công thức trong mã và chính sách được cấu hình theo kỳ. 22 ca kiểm thử đơn vị ghi nhận kết quả như bảng kiểm thử; con số này không thay thế rà soát chuyên môn hoặc xác nhận tính đúng pháp luật cho mọi hồ sơ.
+P524: • Về trí tuệ nhân tạo và học máy: Chatbot dùng Gemini cho phân tích ý định/công cụ; các truy vấn nghiệp vụ dựng câu trả lời tại máy chủ, còn phân tích tệp có thể gửi văn bản trích xuất tới Gemini. ATS-lite đối chiếu từ khóa kỹ năng, không đánh giá năng lực tổng thể. Mô hình nghỉ việc dùng hệ số từ thí nghiệm IBM, có giá trị mặc định/suy ra khi thiếu dữ liệu và chưa hiệu chuẩn theo dữ liệu doanh nghiệp.
+P525: • Về trải nghiệm người dùng: Báo cáo ghi nhận 22 route và kết quả SUS 82,50/100 trên mẫu khảo sát được mô tả. Đây là kết quả theo lần kiểm tra đó, không bảo đảm mọi trang/thiết bị hiện tại đều ổn định; nội dung sản phẩm gồm Careers, Newsroom, Candidate Portal, Góc học tập và PWA.
+P526: 2. Hướng phát triển
+P527: • Tăng cường bảo mật phần cứng Kiosk: Tích hợp camera chiều sâu hồng ngoại (RGB-D/IR) và xác thực WebAuthn/Passkeys để nâng khả năng phòng thủ trước tấn công mặt nạ 3D.
+P528: • Hướng phát triển: đánh giá việc mở rộng truy xuất tri thức nội bộ, chất lượng mô hình, độ an toàn dữ liệu và khả năng hiệu chuẩn dự báo bằng dữ liệu được phép sử dụng.
+P529: • Phân tích dự báo chuỗi thời gian: Ứng dụng mô hình dự báo chuỗi thời gian để hoạch định ngân sách quỹ lương, nhu cầu tuyển dụng theo mùa vụ và biến động nhân lực dài hạn.
+P531: PHỤ LỤC
+P532: Phụ lục A (PL03). Bảng tổng hợp tiến độ thực hiện Đồ án tốt nghiệp
+
+TABLE31: rows=10
+ T31.0: Giai đoạn | Thời gian | Nội dung chính đã hoàn thành | Trạng thái
+ T31.1: Tuần 0 | 13/10 – 15/10/2026 | Khởi tạo monorepo, Spike Gemini Function Calling & FaceID benchmark, chốt đề cương. | Hoàn thành
+ T31.2: Tuần 1 | 16/10 – 22/10/2026 | Express 5, 11 collections, Auth JWT/Refresh rotation, RBAC 4 cấp, CRUD nhân sự & phòng ban. | Hoàn thành
+ T31.3: Tuần 2 | 23/10 – 29/10/2026 | Kiosk dùng face-api.js để phát hiện khuôn mặt và đối chiếu vector; chưa tích hợp thử thách liveness trong giao diện. | Hoàn thành
+ T31.4: Tuần 3 | 30/10 – 05/11/2026 | Đơn từ duyệt 2 cấp nguyên tử, trừ/hoàn phép bằng Transaction, Socket.io thông báo, thực nghiệm FaceID. | Hoàn thành
+ T31.5: Tuần 4–5 | 06/11 – 19/11/2026 | Payroll Engine 2026 (2 mốc chính sách, 5 bậc thuế, OT/đêm), 22/22 test cases khớp Excel. | Hoàn thành
+ T31.6: Tuần 6 | 20/11 – 26/11/2026 | Chatbot HR Phương án A, 5 Gemini keys, 4 luật cảnh báo sớm, thực nghiệm 130 prompts (100%). | Hoàn thành
+ T31.7: Tuần 7 | 27/11 – 03/12/2026 | ML dự báo thôi việc (IBM Attrition, 6 đặc trưng), Dashboard phân tích & quản trị rủi ro. | Hoàn thành
+ T31.8: Tuần 8 | 04/12 – 10/12/2026 | Load test k6 100 VUs (0% lỗi), Security Audit 14/14, UAT/SUS (82,50/100), Docker & PWA. | Hoàn thành
+ T31.9: Tuần 9 | 11/12 – 15/12/2026 | Hoàn thiện Master Design V1.6 + V3.0 (Careers CMS, Newsroom, Candidate Portal, Visual Lab), hồi quy 248/248 tests, hoàn thiện báo cáo & đóng gói nộp GVHD. | Hoàn thành
+P533: Phụ lục B (PL04). Tóm tắt thông tin theo dõi và nghiệm thu với GVHD
+P534: Sinh viên thực hiện: Nguyễn Anh Tuấn — Mã sinh viên: 2310900113 — Lớp: K23CNT1 — Ngành: Công nghệ thông tin — Giảng viên hướng dẫn: ThS. Lê Trọng Nhất.
+P535: • Kho mã nguồn GitHub: https://github.com/AnhTuan112004/DATN (nhánh main đã kiểm thử và đóng băng).
+P536: • Bản triển khai giao diện: https://peopleinsight.vercel.app (HTTP 200 OK).
+P537: • Tài liệu thực nghiệm đính kèm trong kho mã nguồn: docs/report/payroll-benchmark-evaluation.md, faceid-round1-evaluation.md, chatbot-130-benchmark-evaluation.md, ml-attrition-evaluation.md, k6-load-test-evaluation.md, uat-and-sus-evaluation.md và docs/DESIGN_ASSETS_V1_6.md.
+P538: TÀI LIỆU THAM KHẢO VÀ TRÍCH DẪN
+P539: I. TÀI LIỆU TIẾNG VIỆT
+P540: [1] ThS. Lê Trọng Nhất (2026). Bài giảng Học phần Phân tích và Đặc tả Yêu cầu Phần mềm. Khoa Công nghệ Thông tin và Chuyển đổi số, Trường Đại học Nguyễn Trãi.
+P541: [2] ThS. Lê Trọng Nhất (2026). Bài giảng Học phần Công nghệ Phần mềm Chuyên sâu. Khoa Công nghệ Thông tin và Chuyển đổi số, Trường Đại học Nguyễn Trãi.
+P542: [3] Quốc hội Việt Nam (2019). Bộ luật Lao động số 45/2019/QH14, ban hành ngày 20/11/2019. [Trực tuyến]. Địa chỉ: https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Bo-Luat-lao-dong-2019-333670.aspx.
+P543: [4] Quốc hội Việt Nam (2025). Luật Bảo vệ Dữ liệu Cá nhân số 91/2025/QH15 (có hiệu lực từ ngày 01/01/2026) và Nghị định số 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân. [Trực tuyến]. Địa chỉ: https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Nghi-dinh-13-2023-ND-CP-bao-ve-du-lieu-ca-nhan-536968.aspx.
+P544: [5] Chính phủ Việt Nam (2020). Nghị định số 145/2020/NĐ-CP quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động. [Trực tuyến]. Địa chỉ: https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Nghi-dinh-145-2020-ND-CP-huong-dan-Bo-luat-Lao-dong-ve-dieu-kien-quan-he-lao-dong-460987.aspx.
+P545: [6] Ủy ban Thường vụ Quốc hội (2025). Nghị quyết số 110/2025/UBTVQH15 về điều chỉnh mức giảm trừ gia cảnh của thuế thu nhập cá nhân áp dụng cho năm tài chính 2026. [Trực tuyến]. Địa chỉ: https://thuvienphapluat.vn/.
+P546: II. TÀI LIỆU TIẾNG ANH
+P547: [7] Fowler, M. (2003). UML Distilled: A Brief Guide to the Standard Object Modeling Language, 3rd ed. Boston, MA: Addison-Wesley Professional.
+P548: [8] Lugaresi, C. et al. (2019). MediaPipe: A Framework for Building Perception Pipelines. arXiv preprint arXiv:1906.08172. Google AI Edge Documentation. [Online]. Available: https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker. [Accessed: Oct. 19, 2026].
+P549: [9] Google DeepMind (2024). Gemini: A Family of Highly Capable Multimodal Models. Technical Report. Gemini API Documentation: Function Calling with ToolConfig. [Online]. Available: https://ai.google.dev/gemini-api/docs/function-calling. [Accessed: Oct. 19, 2026].
+P550: [10] Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, vol. 12, pp. 2825–2830. [Online]. Available: https://scikit-learn.org/stable/. [Accessed: Oct. 19, 2026].
+P551: [11] Subhash, P. (2017). IBM HR Analytics Employee Attrition & Performance Dataset. IBM Corporation / Kaggle Dataset. [Online]. Available: https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset. [Accessed: Oct. 19, 2026].
+P552: [12] MongoDB, Inc. (2026). MongoDB Documentation: Flexible Schema and Document-Oriented Database Architecture. [Online]. Available: https://www.mongodb.com/docs/manual/core/document/. [Accessed: Oct. 19, 2026].
+P553: [13] OpenJS Foundation (2026). Node.js Documentation: Event Loop, Timers, and Non-blocking I/O Architecture. [Online]. Available: https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick. [Accessed: Oct. 19, 2026].
+P554: [14] Meta Open Source (2026). React Documentation: Preserving and Resetting State through Virtual DOM and Diffing. [Online]. Available: https://react.dev/learn/preserving-and-resetting-state. [Accessed: Oct. 19, 2026].

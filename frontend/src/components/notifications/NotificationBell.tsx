@@ -51,6 +51,7 @@ export const NotificationBell: React.FC = () => {
   const [reminderMenuFor, setReminderMenuFor] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Phân loại thông báo cần người dùng xử lý để bộ lọc "Cần làm" gom đúng việc chờ duyệt.
   const isItemActionRequired = (item: NotificationItem) =>
     Boolean(
       item.data?.needsAction || item.data?.requiresApproval ||
@@ -59,6 +60,7 @@ export const NotificationBell: React.FC = () => {
         item.title?.toLowerCase().includes('duyệt')
     );
 
+  // Áp dụng đồng thời bộ lọc loại thông báo và cờ quan trọng lên danh sách đã tải.
   const filteredNotifications = notifications.filter((item) => {
     if (showImportant && !item.isImportant) return false;
     if (filterTab === 'ALL') return true;
@@ -80,6 +82,7 @@ export const NotificationBell: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Chỉ tải dữ liệu khi mở chuông; mỗi lần mở cũng đặt lại bộ lọc và menu nhắc.
   const toggleDropdown = () => {
     if (!isOpen) {
       fetchNotifications();
@@ -132,6 +135,7 @@ export const NotificationBell: React.FC = () => {
     }
   };
 
+  // Đánh dấu đã đọc trước, rồi chuyển đến màn hình phù hợp với nghiệp vụ thông báo.
   const handleNotificationClick = async (item: NotificationItem) => {
     if (!item.isRead) {
       await markAsRead(item._id);

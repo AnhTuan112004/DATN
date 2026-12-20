@@ -225,8 +225,8 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
         };
       }
 
-      // Vượt quá Grace Window: PHÁT HIỆN TOKEN REUSE (Attacker cố dùng lại token cũ)
-      // Thu hồi toàn bộ token của gia đình (family) này ngay lập tức!
+      // Nếu vượt khoảng gia hạn, coi đây là dấu hiệu token cũ bị dùng lại.
+      // Thu hồi ngay toàn bộ nhóm token được sinh từ cùng một phiên gốc.
       await User.updateOne(
         { _id: user._id },
         { $pull: { refreshTokens: { family: tokenDoc.family } } },
@@ -250,7 +250,7 @@ export const rotateRefreshToken = async ({ refreshToken, deviceId = 'web', userA
       throw error;
     }
 
-    // 3. Xoay vòng hợp lệ: Sinh refresh token mới cùng family
+      // 3. Xoay vòng hợp lệ: tạo refresh token mới thuộc cùng nhóm phiên.
     const newRefreshToken = crypto.randomBytes(40).toString('hex');
     const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const newAccessToken = generateAccessToken(user, tokenDoc.family);

@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 import { grantRoleAssignment, listRoleAssignments, revokeRoleAssignment } from '../services/roleAssignmentService.js';
 
+// Tiếp nhận yêu cầu phân quyền chuyên biệt, gọi tầng nghiệp vụ và chuẩn hóa phản hồi HTTP.
 const requestInfo = (req) => ({ ipAddress: req.ip || req.socket.remoteAddress, userAgent: req.headers['user-agent'] });
 
 export async function listRoleAssignmentsHandler(req, res, next) {

@@ -14,7 +14,7 @@ import {
 } from '../services/qrAttendanceService.js';
 import { getCompanyTodayAttendanceSummary } from '../services/attendanceSummaryService.js';
 
-// [nat] Xử lý gps check in handler (gpsCheckInHandler)
+// Tiếp nhận yêu cầu chấm công GPS và chuyển dữ liệu cho tầng nghiệp vụ.
 export const gpsCheckInHandler = async (req, res, next) => {
   try {
     const companyId = req.user.companyId;

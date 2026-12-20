@@ -37,6 +37,7 @@ const formatPeriodVN = (periodStr: string) => {
 // [nat] Component giao diện PayrollPage (bảng lương trang giao diện)
 export const PayrollPage: React.FC = () => {
   const { hasPermission } = useAuth();
+  // Mỗi thao tác có quyền riêng; ẩn nút ở giao diện không thay thế kiểm tra quyền backend.
   const isManagerOrAdmin = hasPermission('PAYROLL_READ');
   const canPreparePayroll = hasPermission('PAYROLL_PREPARE');
   const canApprovePayroll = hasPermission('PAYROLL_APPROVE');
@@ -74,6 +75,7 @@ export const PayrollPage: React.FC = () => {
     isManagerOrAdmin ? 'company' : 'self'
   );
 
+  // Bộ đếm request giúp bỏ qua phản hồi cũ khi người dùng đổi kỳ hoặc chế độ xem liên tục.
   const latestRequest = React.useRef(0);
   const saving = calculating || locking || unlocking;
 
@@ -128,6 +130,7 @@ export const PayrollPage: React.FC = () => {
   }, [viewMode, isManagerOrAdmin, fetchCompanyPayrolls, fetchMyPayslip]);
 
   // Chạy tính lương toàn doanh nghiệp
+  // Gửi yêu cầu tính lương cho kỳ đang chọn, rồi tải lại kết quả mới từ backend.
   const handleCalculatePayroll = async () => {
     setCalculating(true);
     setError(null);
@@ -153,6 +156,7 @@ export const PayrollPage: React.FC = () => {
   };
 
   // Khóa kỳ lương nguyên tử
+  // Chốt kỳ sau khi CEO xác nhận; backend sẽ kiểm tra dữ liệu và khóa các bản ghi kỳ đó.
   const handleLockPayroll = async () => {
     setLocking(true);
     setError(null);
@@ -175,6 +179,7 @@ export const PayrollPage: React.FC = () => {
   };
 
   // Mở khóa kỳ lương (CEO)
+  // Chỉ vai trò có PAYROLL_UNLOCK mới mở lại kỳ; lý do được gửi kèm để ghi nhận kiểm toán.
   const handleUnlockPayroll = async () => {
     setUnlocking(true);
     setError(null);
@@ -204,10 +209,12 @@ export const PayrollPage: React.FC = () => {
     setIsModalOpen(true);
   };
 
+  // Chuẩn hóa phản hồi để giao diện không lỗi nếu API trả thiếu hoặc sai kiểu danh sách.
   const safePayrolls = Array.isArray(payrolls) ? payrolls : [];
   const isPeriodLocked = safePayrolls.some((p) => Boolean(p.periodLockedAt));
   const lockedAtDate = safePayrolls.find((p) => p.periodLockedAt)?.periodLockedAt;
 
+  // Tách phiếu cá nhân thành thực nhận, bảo hiểm và thuế để vẽ phần giải thích thu nhập.
   const breakdown = myPayslip ? [
     {name:'Thực nhận', amount:myPayslip.netSalary, color:'bg-emerald-500'},
     {name:'Bảo hiểm', amount:myPayslip.totalInsuranceEmployee ?? myPayslip.insuranceBreakdown?.employee?.total ?? 0, color:'bg-indigo-400'},
@@ -215,6 +222,7 @@ export const PayrollPage: React.FC = () => {
   ] : [];
   const totalNet = safePayrolls.reduce((sum, p) => sum + (p.netSalary || 0), 0);
 
+  // Tìm theo tên, email hoặc mã nhân viên; nếu chưa nhập từ khóa thì giữ toàn bộ bảng.
   const filteredPayrolls = safePayrolls.filter((record) => {
     if (!searchTerm.trim()) return true;
     const term = searchTerm.toLowerCase();
@@ -233,6 +241,7 @@ export const PayrollPage: React.FC = () => {
     );
   });
 
+  // Giao diện có hai chế độ: tổng hợp toàn công ty cho người có quyền và phiếu lương cá nhân.
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & KPI Bento */}
@@ -303,6 +312,7 @@ export const PayrollPage: React.FC = () => {
       </div>
 
       {/* 2. PAYROLL HERO MOMENT: Tổng Quỹ Lương Khổng Lồ Chiếm Trọn Tiêu Điểm */}
+      {/* Chế độ công ty hiển thị tổng quỹ, trạng thái khóa kỳ và thao tác theo quyền. */}
       {viewMode === 'company' ? (
         <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-line shadow-sm space-y-4 text-fg">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
@@ -513,6 +523,7 @@ export const PayrollPage: React.FC = () => {
 
           {/* Giao diện máy tính: hiển thị bảng lương đầy đủ */}
           <div className="hidden sm:block overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
+            {/* Mỗi hàng là một bản ghi lương; nhấp vào hàng mở phiếu chi tiết tương ứng. */}
             <table className="w-full text-left text-xs">
               <thead className="border-b border-line text-fg font-black tracking-wide bg-surface-2 font-display">
                 <tr>
@@ -727,8 +738,9 @@ export const PayrollPage: React.FC = () => {
       )}
 
       {/* Modal chi tiết phiếu lương */}
+      {/* Phiếu lương chỉ nhận bản ghi đang chọn; đóng modal không thay đổi dữ liệu lương. */}
       {isModalOpen && selectedPayroll && (
-        <PayslipModal
+      <PayslipModal
           record={selectedPayroll}
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}

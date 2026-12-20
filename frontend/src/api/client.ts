@@ -7,12 +7,12 @@ import { AuthResponse, RefreshResponse, User } from '../types/auth';
 
 let inMemoryToken: string | null = null;
 
-// [nat] Thiết lập quyền truy cập token xác thực (setAccessToken)
+// Lưu access token hiện tại trong bộ nhớ ứng dụng.
 export const setAccessToken = (token: string | null) => {
   inMemoryToken = token;
 };
 
-// [nat] Lấy dữ liệu quyền truy cập token xác thực (getAccessToken)
+// Đọc access token hiện tại để gắn vào yêu cầu API.
 export const getAccessToken = (): string | null => {
   return inMemoryToken;
 };
@@ -26,7 +26,7 @@ export const apiClient = axios.create({
   },
 });
 
-// Gắn Access Token vào Header Authorization cho mọi request
+// Gắn access token vào tiêu đề Authorization của mọi yêu cầu.
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (inMemoryToken && config.headers) {
@@ -54,15 +54,15 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
-// Bộ chặn phản hồi Axios tự động làm mới token đơn luồng (Single-Flight Refresh Rotation)
+// Bộ chặn phản hồi chỉ chạy một yêu cầu làm mới token, rồi dùng kết quả cho các yêu cầu đang chờ.
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-    // Bắt lỗi 401 Unauthorized khi token hết hạn
+    // Xử lý phản hồi 401 khi access token đã hết hạn.
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
-      // Bỏ qua nếu endpoint chính là login hoặc refresh
+      // Bỏ qua bước làm mới nếu yêu cầu hiện tại là đăng nhập hoặc làm mới token.
       if (originalRequest.url?.includes('/auth/login') || originalRequest.url?.includes('/auth/refresh')) {
         return Promise.reject(error);
       }
@@ -109,7 +109,7 @@ apiClient.interceptors.response.use(
   }
 );
 
-// Dùng chung một lượt làm mới token giữa các lần mount StrictMode và yêu cầu thử lại.
+// Dùng chung một lượt làm mới token giữa các lần mount StrictMode và các yêu cầu cần gửi lại.
 let pendingRefresh: Promise<string> | undefined;
 
 export const authApi = {

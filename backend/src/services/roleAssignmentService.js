@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ENTERPRISE_ROLES, AUDIT_ACTIONS } from '../config/constants.js';
 import { AuditLog, Department, User } from '../models/index.js';
 
+// Nghiệp vụ gán và thu hồi vai trò chuyên biệt, có giới hạn phạm vi và ghi nhật ký kiểm toán.
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Mã định danh không hợp lệ');
 export const roleAssignmentInput = z.object({
   role: z.nativeEnum(ENTERPRISE_ROLES),

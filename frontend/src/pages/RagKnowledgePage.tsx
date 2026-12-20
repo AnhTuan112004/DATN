@@ -64,6 +64,7 @@ export const RagKnowledgePage: React.FC = () => {
     wasEditingRef.current = Boolean(editing);
   }, [editing]);
 
+  // Tải kho chính sách và tài liệu nội bộ để quản trị viên kiểm tra nguồn dữ liệu RAG.
   const fetchPolicies = useCallback(async () => {
     setLoading(true);
     setListError(null);
@@ -109,6 +110,7 @@ export const RagKnowledgePage: React.FC = () => {
     setSelectedFile(file);
   };
 
+  // Tạo tài liệu văn bản hoặc tải tệp lên; backend trích nội dung và lập chỉ mục cho truy hồi AI.
   const handleUploadOrCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -156,6 +158,7 @@ export const RagKnowledgePage: React.FC = () => {
     }
   };
 
+  // Xóa nguồn khỏi kho tri thức sau xác nhận để tài liệu không còn được truy hồi trong câu trả lời.
   const handleDelete = async (id: string, docTitle: string) => {
     if (deletingId || !window.confirm(`Xóa tài liệu "${docTitle}" khỏi kho tri thức AI?`)) return;
     setDeletingId(id);
@@ -201,6 +204,7 @@ export const RagKnowledgePage: React.FC = () => {
     if (!submitting) selectPolicyFile(event.dataTransfer.files?.[0]);
   };
 
+  // Giao diện quản trị nguồn RAG: thêm, sửa, tải lên, xóa và theo dõi trạng thái lập chỉ mục.
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-14 font-sans animate-fadeIn text-fg">
       {toast && (

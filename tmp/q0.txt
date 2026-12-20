@@ -1,0 +1,233 @@
+0 Normal /word/media/image1.png /word/media/image1.png
+1 Normal TRƯỜNG ĐẠI HỌC NGUYỄN TRÃI
+2 Normal KHOA CÔNG NGHỆ THÔNG TIN & CHUYỂN ĐỔI SỐ
+4 Normal /word/media/image2.png
+7 Normal ĐỒ ÁN 
+8 Normal TỐT NGHIỆP ĐẠI HỌC
+10 Normal ĐỀ TÀI
+11 NoSpacing Xây dựng sàn thương mại điện tử đặc sản vùng miền tích hợp Chatbot tư vấn bán hàng 
+13 Normal Ngành:  Công nghệ thông tin
+17 Normal Giảng viên hướng dẫn: ThS. Lê Trọng Nhất	
+18 Normal Chữ ký GVHD
+21 Normal Hà Nội, 12/2026
+22 Normal LỜI CẢM ƠN
+23 Normal Lời cảm ơn của sinh viên (SV) tới người yêu, gia đình, bạn bè, thầy cô, và chính bản thân mình vì đã chăm chỉ và quyết tâm thực hiện ĐATN để đạt kết quả tốt nhất, nên viết phần cảm ơn ngắn gọn, tránh dùng các từ sáo rỗng, giới hạn trong khoảng 200-250 từ.
+25 Normal Hà Nội, ngày … tháng 12 năm 2026.
+26 NormalWeb  Sinh viên
+28 NormalWeb     Như Ý Cát Tường
+48 Heading1 TÓM TẮT NỘI DUNG ĐỒ ÁN
+49 Normal Sinh viên viết tóm tắt ĐATN của mình trong mục này, với 200 đến 300 từ. Theo trình tự, các nội dung tóm tắt cần có: 
+50 Normal Giới thiệu vấn đề (tại sao có vấn đề đó, hiện tại được giải quyết chưa, có những hướng tiếp cận nào, các hướng này giải quyết như thế nào, hạn chế là gì), 
+51 Normal Hướng tiếp cận sinh viên lựa chọn là gì, vì sao chọn hướng đó, 
+52 Normal Tổng quan giải pháp của sinh viên theo hướng tiếp cận đã chọn, và 
+53 Normal Đóng góp chính của ĐATN là gì, kết quả đạt được sau cùng là gì. 
+54 Normal Lưu ý: Sinh viên cần viết thành đoạn văn, không được viết ý hoặc gạch đầu dòng.
+55 Normal Sử dụng văn phong khoa học khách quan. Tránh dùng các đại từ nhân xưng ngôi thứ nhất như "Tôi", "Chúng tôi" (thay vì nói "Tôi đã thiết kế hệ thống này", hãy viết "Hệ thống này được thiết kế dựa trên...").
+73 Normal MỤC LỤC
+86 Heading1 DANH MỤC CÁC TỪ VIẾT TẮT
+90 Heading1 DANH MỤC BẢNG BIỂU
+91 TableofFigures Bảng  2.1 Một số chức năng chính	5
+92 TableofFigures Bảng  2.2 Yêu cầu phi chức năng	5
+93 TableofFigures Bảng  2.3. Một số chức năng chính	6
+94 TableofFigures Bảng  2.4. Bảng đặc tả use case …..	7
+95 TableofFigures Bảng  2.5. Bảng đặc tả use case …..	8
+96 TableofFigures Bảng  3.1. Lớp ….	15
+97 TableofFigures Bảng  3.2. Lớp …..	15
+98 TableofFigures Bảng  3.3. …..	15
+99 TableofFigures Bảng  3.4. Bảng…..	16
+100 TableofFigures Bảng  3.5. Bảng…..	16
+101 TableofFigures Bảng  3.6. Bảng…..	16
+102 TableofFigures Bảng  3.7. Bảng…..	17
+103 TableofFigures Bảng  4.1. Kiểm thử chức năng …………	20
+104 TableofFigures Bảng  4.2. Kiểm thử chức năng ………….	20
+105 TableofFigures Bảng  4.3. Kiểm thử chức năng ………….	20
+117 Heading1 DANH MỤC HÌNH ẢNH
+118 TableofFigures Hình 1.1. Doanh thu thị trường quần áo tại Việt Nam (2017-2021)	3
+119 TableofFigures Hình 2.1. Sơ đồ Use Case tổng quát	7
+120 TableofFigures Hình 2.2. Usecase ….	7
+121 TableofFigures Hình 2.3. Usecase ….	8
+122 TableofFigures Hình 2.4. Sơ đồ hoạt động quản lý đơn hàng	9
+123 TableofFigures Hình 2.5. Sơ đồ hoạt động quản lý đơn hàng	10
+124 TableofFigures Hình 2.6. Biểu đồ hành động……	11
+125 TableofFigures Hình 2.7. Biểu đồ hành động……	12
+126 TableofFigures Hình 3.1. Thiết kế tổng quát gói……….	13
+127 TableofFigures Hình 3.2. Thiết kế chi tiết gói………..	14
+128 TableofFigures Hình 3.3. Thiết kế giao diện trang chủ	14
+129 TableofFigures Hình 3.4. Thiết kế giao diện Mobile……..	15
+130 TableofFigures Hình 3.5. Sơ đồ lớp……	16
+131 TableofFigures Hình 3.6. E-R diagram ……..	18
+132 TableofFigures Hình 4.1. Giao diện trang chủ	19
+133 TableofFigures Hình 4.2. Giao diện………..	19
+137 Heading1 MỞ ĐẦU
+138 Heading2 Đặt vấn đề
+139 Normal Sinh viên tuân theo mẫu tài liệu này để viết báo cáo đồ án tốt nghiệp, vì tài liệu này đã được căn chỉnh, chỉnh sửa theo đúng chuẩn báo cáo kỹ thuật đồ án tốt nghiệp (ISO 7144:1986)
+140 Normal Phần MỞ ĐẦU sinh viên trình bày từ 3-5 trang
+141 Normal Khi viết phần Đặt vấn đề, sinh viên cần làm rõ tính cấp thiết, tầm quan trọng và quy mô của bài toán nghiên cứu. Nội dung cần xuất phát từ thực tiễn, chỉ ra bối cảnh dẫn đến vấn đề cần giải quyết, đồng thời phân tích ý nghĩa, lợi ích đối với các đối tượng liên quan và khả năng ứng dụng trong những lĩnh vực khác. Lưu ý: Phần này chỉ tập trung trình bày vấn đề và lý do cần giải quyết, tuyệt đối không đề cập đến giải pháp thực hiện
+142 Heading2 Mục tiêu đề tài
+143 Normal Sinh viên cần: 
+144 Normal Nêu rõ mục tiêu tổng quát và các mục tiêu cụ thể cần đạt được khi thực hiện đề tài. 
+145 Normal Xác định vấn đề cần giải quyết, yêu cầu đặt ra và kết quả dự kiến của đề tài. 
+146 Normal Làm rõ các chức năng, giải pháp hoặc sản phẩm dự kiến xây dựng, nghiên cứu.
+147 Normal Đảm bảo mục tiêu cụ thể, khả thi, phù hợp với thời gian và năng lực thực hiện đồ án tốt nghiệp
+148 Heading2 Phạm vi đề tài
+149 Normal Sinh viên cần: 
+150 Normal Xác định rõ nội dung và các vấn đề thuộc phạm vi nghiên cứu, triển khai. 
+151 Normal Nêu rõ đối tượng nghiên cứu, đối tượng sử dụng và môi trường áp dụng (nếu có).
+152 Normal Liệt kê các chức năng, nghiệp vụ hoặc nội dung sẽ thực hiện. 
+153 Normal Xác định những nội dung không thực hiện hoặc chưa giải quyết trong khuôn khổ đề tài. 
+154 Normal Giới hạn phạm vi phù hợp với mục tiêu, nguồn lực và thời gian thực hiện
+155 Heading2 Giải pháp công nghệ
+156 Normal Trên cơ sở xác định rõ các nhiệm vụ cần giải quyết tại Mục 2 và 3, sinh viên trình bày định hướng giải pháp của đồ án theo trình tự sau: 
+157 Normal Xác định định hướng tiếp cận, phương pháp, thuật toán, kỹ thuật hoặc công nghệ được lựa chọn để giải quyết vấn đề; 
+158 Normal Mô tả ngắn gọn giải pháp đề xuất, làm rõ cách thức giải pháp đáp ứng các nhiệm vụ đã xác định; 
+159 Normal Nêu những đóng góp chính của đồ án và các kết quả dự kiến hoặc đã đạt được.
+160 Normal Lưu ý: Sinh viên không trình bày chi tiết hoặc phân tích chuyên sâu về công nghệ, thuật toán trong phần này. Nội dung chỉ cần nêu tên phương pháp, thuật toán hoặc công nghệ được lựa chọn, mô tả khái quát giải pháp trong một đến hai câu và giải thích ngắn gọn lý do lựa chọn, bảo đảm tính phù hợp với mục tiêu và yêu cầu của đồ án
+161 Heading2 Bố cục của đề tài
+162 Normal Ngoài phần Mở đầu, Kết luận và Danh mục tài liệu tham khảo, nội dung đồ án được chia thành các chương chính như sau:
+163 Normal Chương 1: Tổng quan về đề tài và nền tảng công nghệ
+164 Normal Sinh viên cần viết mô tả thành đoạn văn đầy đủ về nội dung chương. Tuyệt đối không viết ý hay gạch đầu dòng
+165 Normal Chương 2. Phân tích hệ thống
+166 Normal Sinh viên cần viết mô tả thành đoạn văn đầy đủ về nội dung chương. Tuyệt đối không viết ý hay gạch đầu dòng
+167 Normal Chương 3. Thiết kế hệ thống
+168 Normal Sinh viên cần viết mô tả thành đoạn văn đầy đủ về nội dung chương. Tuyệt đối không viết ý hay gạch đầu dòng
+169 Normal Chương 4. xây dựng ứng dụng
+170 Normal Sinh viên cần viết mô tả thành đoạn văn đầy đủ về nội dung chương. Tuyệt đối không viết ý hay gạch đầu dòng
+176 Heading1 TỔNG QUAN ĐỀ TÀI VÀ NỀN TẢNG CÔNG NGHỆ
+177 Normal Chương này có độ dài từ 10 đến 15 trang
+178 Normal Lưu ý: Mỗi chương nên có thêm 1 đoạn mở đầu chương và kết thúc chương, mở đầu giới thiệu những nội dung sẽ trình bày trong chương, kết thúc tổng kết lại các nội dung đã trình bày
+179 Heading2 Tổng quan về đề tài …………….
+180 Heading3 Khái quát về lĩnh vực….
+181 Normal VD: 1.1. Khái quát thị trường thời trang trẻ em
+183 Normal /word/media/image3.png
+184 Caption Hình 1.1. Doanh thu thị trường quần áo tại Việt Nam (2017-2021)
+185 Heading3 Mô hình hoạt động truyền thống trong lĩnh vực…..
+186 Normal VD Giới thiệu mô hình hoạt động truyền thống trong lĩnh vực nghiên cứu của đề tài.
+187 Normal Quy trình hoạt động: Mô tả các bước thực hiện, trình tự xử lý công việc và mối quan hệ giữa các bên liên quan.
+188 Normal Thành phần tham gia: Xác định các đối tượng, bộ phận và công cụ được sử dụng trong mô hình.
+189 Normal Ưu điểm và hạn chế: Phân tích những lợi ích, bất cập của mô hình truyền thống, đặc biệt về thời gian, chi phí, hiệu quả và khả năng quản lý.
+190 Normal Minh họa thực tế: Sử dụng sơ đồ quy trình, hình ảnh hoặc ví dụ cụ thể để làm rõ cách thức hoạt động.
+191 Heading3 Xu hướng ứng dụng công nghệ trong lĩnh vực….
+192 Normal Tổng quan xu hướng công nghệ: Phân tích các xu hướng công nghệ nổi bật đang được ứng dụng trong lĩnh vực nghiên cứu của đề tài.
+193 Normal Các công nghệ tiêu biểu: Giới thiệu những công nghệ, phương pháp, nền tảng hoặc công cụ đang được sử dụng; làm rõ vai trò và khả năng ứng dụng của từng công nghệ.
+194 Normal Tình hình ứng dụng thực tiễn: Phân tích cách các công nghệ được áp dụng trong thực tế, tại Việt Nam và trên thế giới; đưa ra ví dụ hoặc sản phẩm, hệ thống tiêu biểu.
+195 Normal Lợi ích và hạn chế: Làm rõ những lợi ích, cơ hội, thách thức và hạn chế khi ứng dụng các công nghệ này.
+196 Normal Xu hướng phát triển: Nhận định chiều hướng phát triển của công nghệ trong thời gian tới và khả năng áp dụng vào bài toán nghiên
+197 Heading2 Nền tảng công nghệ
+198 Normal Sinh viên sử dụng là kiến thức đã có sẵn; SV sau khi tìm hiểu được thì phân tích và tóm tắt lại. Sinh viên không trình bày dài dòng, chi tiết. Trong phần này, sinh viên giới thiệu về các công nghệ, nền tảng lý thuyết sử dụng trong đồ án. Ví dụ
+199 Heading3 Tìm hiểu về ReactJS
+200 Heading3 Tìm hiểu về REST API
+204 Heading3 Tìm hiểu về Spring Boot
+207 Heading3 Tìm hiểu về SQL Server
+214 Heading1 KHẢO SÁT VÀ PHÂN TÍCH HỆ THỐNG
+215 Normal Giới thiệu nội dung chương trong 50-100 câu
+216 Heading2 Chức năng của hệ thống
+217 Normal Phần này có nhiệm vụ tóm tắt các chức năng của phần mềm. Trong phần này, sinh viên lưu ý chỉ mô tả chức năng mức cao (tổng quan) mà không đặc tả chi tiết cho từng chức năng. Đặc tả chi tiết được trình bày trong phần 2
+218 Heading3 Một số chức năng chính
+219 Normal Hệ thống website quản lý bán thuốc được xây dựng nhằm đáp ứng nhu cầu mua bán thuốc trực tuyến của khách hàng và hỗ trợ hiệu quả các nghiệp vụ quản lý cho người quản trị hệ thống.
+220 Bng Bảng  2.1 Một số chức năng chính
+221 Heading3 Yêu cầu phi chức năng
+222 Normal Hệ thống cần đảm bảo tính ổn định, bảo mật và thân thiện với người dùng.
+223 Bng Bảng  2.2 Yêu cầu phi chức năng
+224 Heading3 Các tác nhân tham gia hệ thống
+226 Heading3 Quy trình nghiệp vụ trong hệ thống
+227 Normal Giới thiệu hoạt động nghiệp vụ của hệ thống, các đối tượng tham gia và mục đích thực hiện.
+228 Heading3 Các tác nhân tham gia hệ thống  
+229 Normal Liệt kê các tác nhân (Actors): Xác định tất cả cá nhân, nhóm người dùng hoặc hệ thống bên ngoài có tương tác với hệ thống đang xây dựng.
+230 Normal Mô tả từng tác nhân: Nêu vai trò, mục đích sử dụng và trách nhiệm của mỗi tác nhân trong hệ thống..
+231 Bng Bảng  2.3. Một số chức năng chính
+233 Heading3 Biểu đồ use case tổng quát
+234 Normal Sinh viên vẽ biểu đồ use case tổng quan và giải thích các tác nhân tham gia là gì, nêu vai trò của từng tác nhân, và mô tả ngắn gọn các use case chính.
+235 Normal Lưu ý: Sinh viên phải sử dụng một trong các phần mềm sau để vẽ UML:
+Visual Paradigm phiên bản Education, ArgoUML, Microsoft Visio, Rational Rose. Không được phép sử dụng AI tạo sơ đồ.
+236 Normal /word/media/image4.png
+237 Caption Hình 2.1. Sơ đồ Use Case tổng quát
+238 Heading2  Biểu đồ use case phân rã chức năng
+239 Normal Sinh viên lựa chọn từ 5 đến 10 use case quan trọng nhất của đồ án để đặc tả chi tiết. Mỗi đặc tả bao gồm ít nhất các thông tin sau: (i) Tên use case, (ii) Luồng sự kiện (chính và phát sinh), (iii) Tiền điều kiện, và (iv) Hậu điều kiện. 
+240 Heading3 Đặc tả use case …..
+241 Normal /word/media/image5.png
+242 Caption Hình 2.2. Usecase ….
+243 Bng Bảng  2.4. Bảng đặc tả use case …..
+244 Heading3 Đặc tả use case …..
+245 Normal /word/media/image5.png
+246 Caption Hình 2.3. Usecase ….
+247 Caption Bảng  2.5. Bảng đặc tả use case …..
+249 Heading2 Sequence diagram
+250 Heading3 Biểu đồ tuần tự……
+251 Normal /word/media/image6.png
+252 Caption Hình 2.4. Sơ đồ hoạt động quản lý đơn hàng
+254 Heading3 Biểu đồ tuần tự……
+255 Normal /word/media/image6.png
+256 Caption Hình 2.5. Sơ đồ hoạt động quản lý đơn hàng
+258 Heading2 Activy diagram
+259 Heading3 Biểu đồ hành động…..
+260 Normal /word/media/image7.png
+261 Caption Hình 2.6. Biểu đồ hành động……
+268 Heading3 Biểu đồ hành động…..
+269 Normal /word/media/image7.png
+270 Caption Hình 2.7. Biểu đồ hành động……
+278 Heading1 THIẾT KẾ HỆ THỐNG VÀ CƠ SỞ DỮ LIỆU
+279 Normal Mục này có độ dài từ 10-15 trang. Sinh viên cần lựa chọn kiến trúc phần mềm cho ứng dụng của mình như: kiến trúc ba lớp MVC, MVP, SOA, Microser- vice, v.v. rồi giải thích sơ bộ về kiến trúc đó (không giải thích chi tiết/dài dòng). Sử dụng kiến trúc phần mềm đã chọn ở trên, sinh viên mô tả kiến trúc cụ thể cho ứng dụng của mình. 
+280 Heading2 Thiết kế kiến trúc….
+281 Heading3 Thiết kế tổng quan…..
+282 Normal Sinh viên vẽ biểu đồ gói UML (UML package diagram), nêu rõ sự phụ thuộc giữa các gói (package). SV cần vẽ các gói sao cho chúng được phân theo các tầng rõ ràng, không được sắp đặt package lộn xộn trong hình vẽ. Sinh viên chú ý các quy tắc thiết kế (Các gói không phụ thuộc lẫn nhau, gói tầng dưới không phụ thuộc gói tầng trên, không phụ thuộc bỏ qua tầng, v.v.) và cần giải thích sơ lược về mục đích/nhiệm vụ của từng package. 
+283 Normal /word/media/image8.png
+284 Caption Hình 3.1. Thiết kế tổng quát gói……….
+285 Heading3 Thiết kế chi tiết các gói.
+286 Normal /word/media/image9.png
+287 Caption Hình 3.2. Thiết kế chi tiết gói………..
+289 Heading2 Thiết kế giao diện
+290 Normal Phần này có độ dài từ hai đến ba trang. Sinh viên đặc tả thông tin về màn hình mà ứng dụng của mình hướng tới, bao gồm độ phân giải màn hình, kích thước màn hình, số lượng màu sắc hỗ trợ, v.v. 
+291 Normal Tiếp đến, sinh viên đưa ra các thống nhất/chuẩn hóa của mình khi thiết kế giao diện như thiết kế nút, điều khiển, vị trí hiển thị thông điệp phản hồi, phối màu, v.v.
+292 Normal sinh viên sử dụng Figma, Canva….đưa ra một số hình ảnh minh họa thiết kế giao diện cho các chức năng quan trọng nhất. Lưu ý, sinh viên không nhầm lẫn giao diện thiết kế với giao diện của sản phẩm sau cùng,
+293 Normal /word/media/image10.png
+294 Caption Hình 3.3. Thiết kế giao diện trang chủ
+296 Normal /word/media/image11.jpeg
+297 Caption Hình 3.4. Thiết kế giao diện Mobile……..
+298 Heading2 Thiết kế lớp
+299 Normal Sinh viên trình bày thiết kế chi tiết các thuộc tính và phương thức cho một số lớp chủ đạo/quan trọng nhất của ứng dụng (từ 2-4 lớp). Thiết kế chi tiết cho các lớp khác, nếu muốn trình bày, sinh viên đưa vào phần phụ lục. Để minh họa thiết kế lớp, sinh viên thiết kế luồng truyền thông điệp giữa các đối tượng tham gia cho 2 đến 3 use case quan trọng nào đó bằng biểu đồ trình tự (hoặc biểu đồ giao tiếp).
+300 Heading3 Một số biểu đồ lớp
+301 Bng Bảng  3.1. Lớp ….
+302 Bng Bảng  3.2. Lớp …..
+303 Bng Bảng  3.3. …..
+304 Heading3 Sơ đồ lớp
+305 Normal /word/media/image12.png
+306 Caption Hình 3.5. Sơ đồ lớp……
+309 Heading2 Thiết kế cơ sở dữ liệu
+310 Normal Phần này có độ dài từ hai đến bốn trang. Sinh viên thiết kế, vẽ và giải thích biểu đồ thực thể liên kết (E-R diagram). Từ đó, sinh viên thiết kế cơ sở dữ liệu tùy theo hệ quản trị cơ sở dữ liệu mà mình sử dụng (SQL, NoSQL, Firebase, v.v
+311 Heading3 Danh sách bảng
+312 Bng Bảng  3.4. Bảng…..
+313 Bng Bảng  3.5. Bảng…..
+314 Bng Bảng  3.6. Bảng…..
+315 Bng Bảng  3.7. Bảng…..
+318 Heading3 Biểu đồ thực thể liên kết
+319 Normal /word/media/image13.png
+320 Caption Hình 3.6. E-R diagram ……..
+321 Heading1 XÂY DỰNG ỨNG DỤNG
+322 Heading2 Các công cụ, ngôn ngữ nền tảng
+323 Normal Sinh viên liệt kê các công cụ, ngôn ngữ lập trình, API, thư viện, IDE, công cụ kiểm thử, v.v. mà mình sử dụng để phát triển ứng dụng. Mỗi công cụ phải được chỉ rõ phiên bản sử dụng.
+324 Heading2 Kết quả đạt được
+325 Normal /word/media/image14.png
+326 Caption Hình 4.1. Giao diện trang chủ
+327 Normal /word/media/image15.png
+328 Caption Hình 4.2. Giao diện………..
+332 Heading2 Kiểm thử ứng dụng
+333 Normal Sinh viên thiết kế các trường hợp kiểm thử cho hai đến ba chức năng quan trọng nhất. Sinh viên cần chỉ rõ các kỹ thuật kiểm thử đã sử dụng. Chi tiết các trường hợp kiểm thử khác, nếu muốn trình bày, sinh viên đưa vào phần phụ lục. Sinh viên sau cùng tổng kết về số lượng các trường hợp kiểm thử và kết quả kiểm thử. Sinh viên cần phân tích lý do nếu kết quả kiểm thử không đạ
+334 Bng Bảng  4.1. Kiểm thử chức năng …………
+335 Bng Bảng  4.2. Kiểm thử chức năng ………….
+336 Bng Bảng  4.3. Kiểm thử chức năng ………….
+340 Heading1 KẾT LUẬN
+341 Normal Phần  này sinh viên viết tối đa 2 trang
+342 Normal Kết luận
+343 Normal Trong quá trình thực hiện đồ án, em đã nghiên cứu và áp dụng các kiến thức đã học 
+350 Normal Hướng phát triển
+351 Normal Bổ sung chức năng tư vấn trực tuyến với dược sĩ nhằm hỗ trợ người dùng trong quá trình lựa chọn thuốc.
+352 Normal Ứng dụng trí tuệ nhân tạo (AI) để gợi ý sản phẩm phù hợp dựa trên nhu cầu và tình 
+368 Heading1 PHỤ LỤC
+369 Normal /word/media/image16.png
+370 Normal /word/media/image17.png
+377 Heading1 TÀI LIỆU THAM KHẢO VÀ TRÍCH DẪN
+378 ListParagraph ThS. Lê Trọng Nhất (2026). Bài giảng Học phần Phân tích và Đặc tả Yêu cầu Phần mềm. Khoa CNTT & Chuyển đổi số, Trường Đại học Nguyễn Trãi..
+379 ListParagraph Martin Fowler. UML Distilled: A Brief Guide to the Standard Object Modeling Language (3rd Edition). Addison-Wesley Professional. 2003
+380 ListParagraph VMware, Inc., “Spring Boot Documentation.” [Online]. Available: https://docs.spring.io/spring-boot/documentation.html. [Accessed: Oct. 11, 2026]
+381 ListParagraph VMware, Inc., “Spring Boot: Building an Application with Spring Boot.” [Online]. Available: https://spring.io/guides/gs/spring-boot. [Accessed: Oct. 11, 2026]
+382 ListParagraph IEEE Computer Society, Guide to the Software Engineering Body of Knowledge (SWEBOK). Available: https://www.computer.org/education/bodies-of-knowledge/software-engineering Ngày truy cập các tài liệu trực tuyến: 11/10/2026

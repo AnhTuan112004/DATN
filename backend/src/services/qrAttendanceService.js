@@ -58,7 +58,7 @@ const runWithTenant = async (companyId, fn) => {
 };
 
 /**
- * Sinh mã QR Động cho nhân viên (Dynamic QR Token)
+ * Tạo mã QR thay đổi theo thời gian cho nhân viên.
  * @param {string} companyId ID doanh nghiệp
  * @param {string} userId ID nhân viên
  * @returns {Promise<object>} Thông tin mã QR và thời gian hết hạn
@@ -120,7 +120,7 @@ export const generateDynamicQrToken = async (companyId, userId) => {
 };
 
 
-// Schema xác thực request quét mã QR
+// Lược đồ kiểm tra dữ liệu của yêu cầu quét mã QR.
 export const qrScanSchema = z.object({
   qrData: z.string().min(1, 'Dữ liệu mã QR không được để trống'),
   deviceId: z.string().optional().default('qr_scanner_web'),

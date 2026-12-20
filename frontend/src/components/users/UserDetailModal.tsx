@@ -136,12 +136,12 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     allowance: 2000000,
   });
 
-  // Role admin state
+  // Trạng thái giao diện quản lý vai trò.
   const [selectedRole, setSelectedRole] = useState<Role>(user?.role || 'EMPLOYEE');
   const [roleUpdating, setRoleUpdating] = useState(false);
   const [roleMsg, setRoleMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Role proposal states (HR đề xuất, CEO xét duyệt)
+  // Trạng thái đề xuất vai trò: HR gửi đề xuất, CEO xét duyệt.
   const [proposalReason, setProposalReason] = useState('');
   const [proposingRole, setProposingRole] = useState(false);
   const [reviewingProposal, setReviewingProposal] = useState(false);
@@ -157,6 +157,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const [assignmentReason, setAssignmentReason] = useState('');
   const [assignmentExpiry, setAssignmentExpiry] = useState('');
 
+  // CEO mới tải các quyền chuyên biệt đã cấp; tab khác không gọi API này.
   const loadRoleAssignments = React.useCallback(async () => {
     if (!user || currentUser?.role !== 'CEO') return;
     setAssignmentsLoading(true);
@@ -174,6 +175,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     if (activeTab === 'admin') void loadRoleAssignments();
   }, [activeTab, loadRoleAssignments]);
 
+  // Gửi quyền theo phạm vi công ty/phòng ban, lý do và ngày hết hạn để backend ghi kiểm toán.
   const handleGrantEnterpriseRole = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!user) return;
@@ -199,6 +201,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
+  // Thu hồi một quyền cụ thể theo mã phân công rồi tải lại danh sách quyền hiện tại.
   const handleRevokeEnterpriseRole = async (assignmentId: string) => {
     if (!user) return;
     setAssignmentSaving(true);
@@ -214,6 +217,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
+  // Khi đổi hồ sơ, đặt lại các biểu mẫu về dữ liệu nhân viên mới để không lẫn trạng thái cũ.
   useEffect(() => {
     if (user) {
       setSelectedRole(user.role);
@@ -326,6 +330,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
+  // HR/CEO duyệt hoặc từ chối yêu cầu FaceID; trạng thái sinh trắc học được tải lại sau quyết định.
   const handleReviewFaceRequest = async (decision: 'APPROVE' | 'REJECT') => {
     if (!user || !isCeoOrHr || reviewingFaceRequest) return;
     setReviewingFaceRequest(true);
@@ -352,6 +357,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const canReadSalary = hasPermission('SALARY_READ');
   const isManager = currentUser?.role === 'MANAGER' && !isSelf;
 
+  // Chuẩn hóa số tài khoản và kiểm tra thông tin trước khi lưu tài khoản nhận lương.
   const handleSaveEmployeeBankAccount = async (event: React.FormEvent) => {
     event.preventDefault();
     const normalizedNumber = bankAccountNumber.replace(/\s/g, '');
@@ -380,6 +386,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   };
 
   // Gửi yêu cầu cập nhật cấu hình lương
+  // Lưu cấu hình lương qua API có phân quyền rồi cập nhật bản xem và trạng thái thông báo.
   const handleUpdateSalary = async (e: React.FormEvent) => {
     e.preventDefault();
     setSalaryLoading(true);
@@ -399,7 +406,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
-  // Submit new contract
+  // Gửi yêu cầu thêm hợp đồng lao động mới.
   const handleAddContract = async (e: React.FormEvent) => {
     e.preventDefault();
     setContractSubmitting(true);
@@ -428,7 +435,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
-  // Submit role update (Chỉ CEO)
+  // Gửi yêu cầu thay đổi vai trò; thao tác này chỉ dành cho CEO.
   const handleUpdateRole = async () => {
     if (selectedRole === user.role) return;
     setRoleUpdating(true);
@@ -446,7 +453,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
-  // Submit role proposal (HR Manager đề xuất lên CEO)
+  // Gửi đề xuất thay đổi vai trò từ HR Manager lên CEO phê duyệt.
   const handleProposeRole = async () => {
     if (selectedRole === user.role) {
       setProposalMsg({ type: 'error', text: 'Vui lòng chọn vai trò khác với vai trò hiện tại của nhân viên.' });
@@ -513,7 +520,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
-  // Submit department & manager transfer
+  // Gửi yêu cầu chuyển phòng ban và người quản lý trực tiếp.
+  // Cập nhật phòng ban và quản lý trực tiếp; HR/CEO được phép thực hiện theo quy tắc backend.
   const handleUpdateDepartment = async () => {
     if (!user) return;
     setDeptUpdating(true);
@@ -538,7 +546,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
-  // Submit department & manager proposal (HR gửi tờ trình lên CEO)
+  // Gửi đề xuất chuyển phòng ban và người quản lý để CEO phê duyệt.
   const handleProposeTransfer = async () => {
     if (!user) return;
     if (!transferProposalReason.trim()) {

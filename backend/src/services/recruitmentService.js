@@ -1,5 +1,5 @@
 /**
- * [Tuyển dụng & Cổng công khai] Nghiệp vụ ATS tuyển dụng, đối chiếu kỹ năng CV, quản trị Careers/Newsroom CMS, Candidate Portal và trợ lý Career AI.
+ * [Tuyển dụng & Cổng công khai] Tin tuyển dụng, hồ sơ ứng viên, đối chiếu từ khóa CV, CMS, Candidate Portal và trợ lý Career.
  * @author nat
  */
 import fs from 'fs';
@@ -180,8 +180,8 @@ export class RecruitmentService {
    * Lấy danh sách tin tuyển dụng công khai cho ứng viên xem bên ngoài (Public Career Portal)
    */
   static async getPublicJobPostings() {
-    // Public careers runs without a tenant token. Resolve the deployment's most recently
-    // provisioned company instead of depending on MongoDB's unspecified findOne order.
+    // Trang tuyển dụng công khai không có token tenant; chọn công ty được khởi tạo gần nhất,
+    // tránh phụ thuộc vào thứ tự không xác định của truy vấn findOne trong MongoDB.
     const company = await Company.findOne().sort({ createdAt: -1, _id: -1 }).lean();
     if (!company) return [];
 

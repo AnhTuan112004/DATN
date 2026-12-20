@@ -1,5 +1,6 @@
 /**
- * [Bảng lương 2026] Lõi tính lương chuẩn pháp lý 2026 (22/22 test pass): tra cứu động 2 mốc chính sách, OT miễn thuế, BHXH 10.5% và biểu thuế 5 bậc mới.
+ * [Bảng lương] Lõi tính toán theo tham số và công thức đang cấu hình trong mã nguồn.
+ * Các tỷ lệ/ngưỡng cần được HR đối chiếu chính sách áp dụng trước khi dùng cho bảng lương thực tế.
  * @author nat
  */
 import { resolvePolicy } from './policyResolver.js';

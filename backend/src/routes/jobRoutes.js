@@ -52,7 +52,7 @@ const authenticateJobCaller = (req, res, next) => {
     });
   }
 
-  // 2. Nếu không có secret token và cũng không có Authorization header
+  // 2. Từ chối nếu không có token bí mật của dịch vụ và cũng không có tiêu đề Authorization.
   if (!req.headers.authorization && !req.cookies?.accessToken) {
     return res.status(401).json({
       success: false,
@@ -61,7 +61,7 @@ const authenticateJobCaller = (req, res, next) => {
     });
   }
 
-  // 3. Nếu có token JWT, kiểm tra quyền CEO / HR_MANAGER
+  // 3. Nếu có JWT, kiểm tra người gọi có vai trò CEO hoặc HR_MANAGER.
   return authenticate(req, res, () => {
     if ([ROLES.CEO, ROLES.HR_MANAGER].includes(req.user?.role)) {
       req.jobTriggerSource = 'USER_ROLE';

@@ -74,6 +74,7 @@ export const LoginPage: React.FC = () => {
     }
   }, [isAuthenticated, from, navigate, isForgotOpen]);
 
+  // Gửi email/mật khẩu đến AuthContext; trạng thái khóa và lỗi hiển thị tại biểu mẫu đăng nhập.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
@@ -101,6 +102,7 @@ export const LoginPage: React.FC = () => {
 
 
   // [nat] Điền nhanh email và mật khẩu tài khoản thử nghiệm theo vai trò
+  // Điền tài khoản demo mẫu vào ô đăng nhập; người dùng vẫn phải chủ động gửi biểu mẫu.
   const handleQuickDemo = (demoEmail: string) => {
     setEmail(demoEmail);
     setPassword(import.meta.env.VITE_DEMO_PASSWORD || 'Admin@123456');
@@ -108,6 +110,7 @@ export const LoginPage: React.FC = () => {
     setErrorMsg(null);
   };
 
+  // Trang đăng nhập gồm biểu mẫu tài khoản, thông báo kết nối và liên kết phục hồi mật khẩu.
   return (
     <div onPointerMove={e => { if (e.pointerType === "mouse") e.currentTarget.style.setProperty("--look", (e.clientX / innerWidth - .5) * 25 + "deg"); }} data-period={hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"} className="pi-login min-h-screen bg-bg text-white flex flex-col justify-center items-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-primary selection:text-white">
       {/* Container Chính Chia Đôi (Split-Screen) Phong cách Giấy & Mực Neobrutalism */}

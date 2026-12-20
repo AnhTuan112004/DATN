@@ -93,6 +93,7 @@ const formatRelativeDate = (date: string) => new Date(date).toLocaleString('vi-V
 
 const formatMoney = (amount: number) => `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount)} đ`;
 
+// Ẩn tên phòng ban và người phụ trách khi chiếu briefing, nhưng giữ nguyên phần tổng hợp.
 const redactExecutiveRoster = (markdown: string) => {
   const lines = markdown.split(/\r?\n/);
   const headerIndex = lines.findIndex((line) => line.includes('| Phòng ban |'));
@@ -145,6 +146,7 @@ export const DashboardPage: React.FC = () => {
   const [attritionSummaryError, setAttritionSummaryError] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
+  // Chỉ CEO tải dự báo nghỉ việc; khi đổi vai trò, xóa bản tóm tắt khỏi giao diện.
   useEffect(() => {
     if (!isCEO) {
       setAttritionSummary(null);
@@ -160,6 +162,7 @@ export const DashboardPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [isCEO]);
 
+  // Đọc cấu hình cá nhân đã đồng bộ; nếu mạng lỗi thì phục hồi từ bản lưu trên trình duyệt.
   useEffect(() => {
     if (!user?._id) return;
     let cancelled = false;
@@ -192,6 +195,7 @@ export const DashboardPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [user?._id]);
 
+  // Lưu tức thì ở máy người dùng, sau đó trì hoãn đồng bộ máy chủ để gộp các lần chỉnh liên tiếp.
   useEffect(() => {
     if (workspacePreferencesLoadedFor !== user?._id || !user?._id) return;
     const preferences = {
@@ -215,6 +219,7 @@ export const DashboardPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [visibleWidgets, widgetOrder, density, favoriteShortcuts, user?._id, workspacePreferencesLoadedFor]);
 
+  // Gọi các API độc lập song song, rồi ghép kết quả thành một mô hình dùng chung cho dashboard.
   const loadDashboard = useCallback(async (signal?: { cancelled: boolean }) => {
     setLoading(true);
     setLoadError('');
@@ -264,6 +269,7 @@ export const DashboardPage: React.FC = () => {
     setLoading(false);
   }, [canManage, canViewCompany, isCEO, isHR, period]);
 
+  // Gửi góp ý ẩn danh sau khi kiểm tra độ dài tối thiểu và chặn gửi lặp khi đang xử lý.
   const submitFeedback = async (event: React.FormEvent) => {
     event.preventDefault();
     if (feedbackMessage.trim().length < 10 || feedbackSending) return;
@@ -276,6 +282,7 @@ export const DashboardPage: React.FC = () => {
     } finally { setFeedbackSending(false); }
   };
 
+  // Gửi lựa chọn khảo sát rồi cập nhật đúng khảo sát trong Employee Hub mà không tải lại cả trang.
   const submitSurveyVote = async (surveyId: string) => {
     const optionId = surveySelections[surveyId];
     if (!optionId || surveySendingId) return;
@@ -302,6 +309,7 @@ export const DashboardPage: React.FC = () => {
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
+  // Mở màn hình trình chiếu chỉ cho CEO; nếu trình duyệt từ chối fullscreen vẫn mở nội dung.
   const startExecutivePresentation = () => {
     if (!isCEO) return;
     setExecutiveMode(true);
@@ -315,6 +323,7 @@ export const DashboardPage: React.FC = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   };
 
+  // Yêu cầu PeopleAI tạo bản tóm tắt; tên nội bộ được lọc trước khi đưa lên màn hình công khai.
   const createExecutiveBriefing = async () => {
     if (!isCEO || executiveBriefingLoading) return;
     setExecutiveBriefingLoading(true);
@@ -333,6 +342,7 @@ export const DashboardPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  // Chuyển yêu cầu tới đúng cấp duyệt theo vai trò, báo kết quả và tải lại danh sách sau khi xử lý.
   const actOnRequest = async (request: LeaveRequest, decision: 'APPROVE' | 'REJECT') => {
     setPendingActionId(request._id);
     try {
@@ -373,6 +383,7 @@ export const DashboardPage: React.FC = () => {
     { id: 'knowledge', label: 'Kho tri thức AI', icon: CalendarDays, path: '/rag-knowledge', allowed: isCEO || isHR },
   ].filter((item) => item.allowed);
 
+  // Gắn hành vi kéo thả vào widget; khi thả, đổi vị trí hai widget trong cấu hình người dùng.
   const dragWidget = (id: string) => ({
     draggable: true,
     title: 'Kéo để đổi vị trí hoặc dùng phần tùy chỉnh bố cục',
@@ -402,6 +413,7 @@ export const DashboardPage: React.FC = () => {
     setWidgetOrder(next);
   };
 
+  // Chế độ trình chiếu chỉ được dựng cho CEO và dùng dữ liệu tổng hợp, không lộ danh sách nhân viên.
   if (executiveMode && isCEO) {
     const attendance = data.companyAttendanceSummary;
     const metrics = [
@@ -455,6 +467,7 @@ export const DashboardPage: React.FC = () => {
     </main>;
   }
 
+  // Dashboard thường gồm KPI, yêu cầu cần duyệt, biểu đồ giờ công và các widget cá nhân.
   return (
     <div data-dashboard-density={density.toLowerCase()} className="mx-auto max-w-7xl space-y-6 bg-bg pb-12 text-fg">
 
@@ -477,6 +490,7 @@ export const DashboardPage: React.FC = () => {
       </header>
 
       {canViewCompany && showReport && <CompanyReport />}
+      {/* Bảng tùy chỉnh cho phép ẩn/hiện, đổi thứ tự widget và ghim lối tắt theo quyền. */}
       {showWidgetSettings && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="widget-settings-title">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="widget-settings-title" className="text-lg font-semibold">Thư viện tiện ích</h2><p className="mt-1 text-sm text-muted">Bật khối, sắp xếp bằng nút lên/xuống và ghim lối tắt. Tùy chọn đồng bộ theo tài khoản.</p><p role="status" aria-live="polite" className="mt-2 text-xs text-muted">{workspaceSaveStatus === 'LOADING' ? 'Đang tải tùy chọn…' : workspaceSaveStatus === 'SAVING' ? 'Đang lưu tùy chọn…' : workspaceSaveStatus === 'SYNCED' ? 'Tùy chọn đã đồng bộ với tài khoản.' : 'Chưa đồng bộ được; tùy chọn hiện được lưu trên thiết bị này.'}</p></div><button type="button" onClick={() => { setVisibleWidgets(DEFAULT_VISIBLE_WIDGETS); setWidgetOrder(DEFAULT_WIDGET_ORDER); setDensity('COMFORTABLE'); setFavoriteShortcuts([]); }} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary/5">Đặt lại mặc định</button></div>
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
@@ -491,6 +505,7 @@ export const DashboardPage: React.FC = () => {
         <span>{loadError}</span><button type="button" onClick={() => void loadDashboard()} className="font-semibold underline underline-offset-4">Tải lại</button>
       </div>}
 
+      {/* Các thẻ KPI đổi theo quyền và chỉ hiện khi dữ liệu tương ứng tải thành công. */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Tổng quan theo quyền">
         {canViewCompany && <article className="rounded-2xl bg-surface p-5">
           <div className="flex items-center justify-between"><p className="text-sm text-muted">Nhân sự đang hoạt động</p><Users size={18} className="text-primary" /></div>
@@ -515,6 +530,7 @@ export const DashboardPage: React.FC = () => {
         </article>
       </section>
 
+      {/* Chỉ HR/CEO xem số vị trí, hồ sơ và lịch phỏng vấn trên toàn công ty. */}
       {canViewCompany && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-label="Tổng quan tuyển dụng">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><h2 className="text-lg font-semibold">Tuyển dụng</h2><p className="mt-1 text-sm text-muted">Chỉ số tổng hợp từ các vị trí đang mở, không hiển thị thông tin ứng viên.</p></div>
@@ -527,6 +543,7 @@ export const DashboardPage: React.FC = () => {
             </div>}
       </section>}
 
+      {/* Khu vực điều hành dành riêng cho CEO: dự báo nhân sự và chỉ số cấp công ty. */}
       {isCEO && <section className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="executive-center-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><h2 id="executive-center-title" className="text-lg font-semibold">Trung tâm điều hành</h2><p className="mt-1 text-sm text-muted">Chỉ số toàn công ty trong phạm vi quyền CEO.</p></div>
@@ -569,6 +586,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       </section>}
 
+      {/* Cột chính chứa công việc và yêu cầu; cột phụ chứa các widget cá nhân có thể sắp xếp. */}
       <section className="grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
         <div className="space-y-6">
           <section className="rounded-2xl bg-surface p-5 sm:p-6">
@@ -609,6 +627,7 @@ export const DashboardPage: React.FC = () => {
               : <p className="px-6 pb-6 text-sm text-muted">Bạn chưa có đơn từ gần đây.</p>}
           </section>}
 
+          {/* Biểu đồ giờ công dựng từ lịch sử chấm công của chính người dùng trong 7 ngày. */}
           {visibleWidgets.attendanceChart && <section data-dashboard-widget="attendanceChart" className="rounded-2xl bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">Giờ công của tôi</h2><p className="mt-1 text-sm text-muted">Dữ liệu từ lịch sử chấm công cá nhân.</p></div><button type="button" onClick={() => navigate('/attendance')} className="text-sm font-semibold text-primary">Mở lịch sử <ArrowRight size={15} className="ml-1 inline" /></button></div>
             <div className="mt-5 h-56" role="img" aria-label="Biểu đồ giờ công cá nhân trong bảy ngày gần nhất">
@@ -620,6 +639,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <aside className="flex flex-col gap-6">
+          {/* Employee Hub gom tin nội bộ, sự kiện, khảo sát và tài liệu học tập của nhân viên. */}
           {visibleWidgets.employeeHub && <section data-dashboard-widget="employeeHub" {...dragWidget('employeeHub')} style={{ order: widgetOrder.indexOf('employeeHub') }} className="rounded-2xl bg-surface p-5 sm:p-6" aria-labelledby="employee-hub-title">
             <div className="flex items-start justify-between gap-3"><div><h2 id="employee-hub-title" className="text-lg font-semibold">Không gian nhân viên</h2><p className="mt-1 text-sm text-muted">Tin tức, sự kiện và tài nguyên nội bộ đã duyệt.</p></div><CalendarDays size={18} className="text-primary" /></div>
             {loading ? <div className="mt-5 h-20 animate-pulse rounded-xl bg-surface-2" /> : <div className="mt-4 space-y-4">
@@ -673,6 +693,7 @@ export const DashboardPage: React.FC = () => {
               : <p className="mt-5 rounded-xl bg-surface-2 p-4 text-sm text-muted">Chưa có thông báo.</p>}
           </section>}
 
+          {/* Trợ lý gửi câu hỏi tới API AI và hiển thị phần trả lời Markdown trong widget này. */}
           {visibleWidgets.assistant && <section data-dashboard-widget="assistant" {...dragWidget('assistant')} style={{ order: widgetOrder.indexOf('assistant') }} className="rounded-2xl bg-[#10132B] p-5 text-white sm:p-6">
             <div className="flex items-center gap-3"><PeopleAIOrb size="md" state="connected" /><h2 className="text-lg font-semibold">Trợ lý PeopleAI</h2></div>
             <p className="mt-4 text-sm leading-6 text-slate-200">Hỏi về tác vụ trong phạm vi tài khoản. Câu trả lời và dữ liệu nhạy cảm vẫn tuân theo quyền hiện có.</p>

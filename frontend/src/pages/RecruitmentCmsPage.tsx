@@ -51,6 +51,7 @@ export const RecruitmentCmsPage: React.FC = () => {
   const [error, setError] = useState('');
   const [departments, setDepartments] = useState<DepartmentItem[]>([]);
 
+  // Tải nội dung Career CMS và phòng ban song song; cờ cancelled chặn cập nhật sau khi rời trang.
   useEffect(() => {
     let cancelled = false;
     Promise.all([careerContentApi.getAdmin(), departmentsApi.getAllDepartments()]).then(([data, result]) => {
@@ -65,6 +66,7 @@ export const RecruitmentCmsPage: React.FC = () => {
     setSelectedArticle((current) => current ? { ...current, ...patch } : current);
   };
 
+  // Gộp bài đang sửa vào danh sách, bỏ metadata chỉ đọc rồi lưu cấu hình CMS.
   const save = async () => {
     setSaving(true); setError(''); setMessage('');
     try {
@@ -85,6 +87,7 @@ export const RecruitmentCmsPage: React.FC = () => {
     } finally { setSaving(false); }
   };
 
+  // Tạo bài nháp với slug tạm để người biên tập có thể nhập nội dung ngay.
   const createArticle = () => {
     const article = newArticle();
     setSelectedArticle(article);
@@ -92,11 +95,13 @@ export const RecruitmentCmsPage: React.FC = () => {
     setContent((current) => ({ ...current, newsArticles: [...current.newsArticles, article] }));
   };
 
+  // Xóa bài khỏi danh sách và đóng trình soạn nếu chính bài đó đang mở.
   const removeArticle = (article: CareerNewsArticle) => {
     setContent((current) => ({ ...current, newsArticles: current.newsArticles.filter((item) => (item._id || item.slug) !== (article._id || article.slug)) }));
     if (selectedArticle && selectedArticleKey === (article._id || article.slug)) { setSelectedArticle(null); setSelectedArticleKey(''); }
   };
 
+  // Cập nhật trạng thái xuất bản; chỉ bài đã xuất bản mới hiện trên cổng Careers.
   const setArticleStatus = (article: CareerNewsArticle, status: CareerNewsArticle['status']) => {
     const updated = { ...article, status };
     setContent((current) => ({ ...current, newsArticles: current.newsArticles.map((item) => (item._id || item.slug) === (article._id || article.slug) ? updated : item) }));

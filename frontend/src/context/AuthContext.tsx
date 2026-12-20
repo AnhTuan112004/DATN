@@ -27,12 +27,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // Khởi tạo phiên làm việc ban đầu (Auto-restore session qua Refresh Token cookie)
+  // Khôi phục phiên làm việc khi mở ứng dụng bằng refresh token trong cookie.
   useEffect(() => {
     let active = true;
     const initAuth = async () => {
       try {
-        // Thử làm mới access token từ cookie HttpOnly
+        // Yêu cầu cấp access token mới bằng cookie HttpOnly.
         const token = await authApi.refresh();
         if (!active) return;
         setAccessTokenState(token);

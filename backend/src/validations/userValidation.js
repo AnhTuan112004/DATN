@@ -34,7 +34,7 @@ export const updateUserSchema = z.object({
   isActive: z.boolean().optional(),
 }).strict({ message: 'Chỉnh sửa role hoặc lương phải qua endpoint quản trị chuyên biệt' });
 
-// Endpoint quản trị riêng biệt: Đổi Role
+// Tuyến quản trị riêng để thay đổi vai trò nhân viên.
 export const updateRoleSchema = z.object({
   role: z.nativeEnum(ROLES, { message: 'Vai trò chức vụ không hợp lệ' }),
 }).strict();
@@ -49,7 +49,7 @@ export const approveRoleProposalSchema = z.object({
   comment: z.string().max(500, 'Nhận xét tối đa 500 ký tự').optional().default(''),
 }).strict();
 
-// Endpoint quản trị riêng biệt: Cập nhật Cấu hình Lương
+// Tuyến quản trị riêng để cập nhật cấu hình lương.
 export const updateSalaryConfigSchema = z.object({
   baseSalary: z.number().min(0, { message: 'Lương cơ bản không được âm' }),
   positionAllowance: z.number().min(0).optional().default(0),

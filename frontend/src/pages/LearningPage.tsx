@@ -11,11 +11,14 @@ import { OnboardingArtwork } from '../components/common/OnboardingArtwork';
 
 // [nat] Component giao diện LearningPage (đào tạo trang giao diện)
 export default function LearningPage() {
+  // Lấy tài khoản hiện tại để tải lộ trình đúng phạm vi nhân viên.
   const {user}=useAuth();
+  // Mục tiêu học tập chỉ lưu trên trình duyệt hiện tại, theo từng tài khoản.
   const goalKey='pi-learning-goal-'+user?._id;
   const [goal,chooseGoal]=useState(()=>localStorage.getItem(goalKey)||'');
   const [paths, setPaths] = useState<EmployeeHubData['learningPaths']>([]);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  // Chỉ gọi API khi trạng thái còn loading; cờ active bỏ qua phản hồi nếu trang đã unmount.
   useEffect(() => {
     if (status !== 'loading') return;
     let active = true;
@@ -27,12 +30,14 @@ export default function LearningPage() {
     return () => { active = false; };
   }, [status]);
 
+  // Tính tổng bài, bài chưa hoàn thành, số phút còn lại và bài tiếp theo cần học.
   const lessons = paths.flatMap(path => path.items);
   const remaining = lessons.filter(item => !item.completed);
   const minutes = remaining.reduce((sum, item) => sum + item.durationMinutes, 0);
   const current = paths.find(path => path.items.some(item => item.completed) && path.items.some(item => !item.completed));
   const next = current?.items.find(item => !item.completed) || remaining[0];
 
+  // Hiển thị trạng thái tải/lỗi/trống hoặc các lộ trình khi dữ liệu đã sẵn sàng.
   return <main className="mx-auto max-w-5xl space-y-7 pb-12">
     <header className="flex items-center justify-between gap-4 rounded-3xl border border-line bg-primary/5 p-5 sm:p-8">
       <div className="min-w-0 [overflow-wrap:anywhere]">
@@ -51,6 +56,7 @@ export default function LearningPage() {
       !paths.length ? <p>Chưa có lộ trình được đăng. Các bài học mới của công ty sẽ xuất hiện tại đây.</p> :
       <section className="space-y-4">
         <h2 className="font-display text-xl font-semibold">Lộ trình học tập ({paths.length})</h2>
+        {/* Cho phép đặt một lộ trình làm mục tiêu cá nhân và xem tiến độ hoàn thành. */}
         {paths.length>0 && <details className="my-5 rounded-2xl border border-line p-5">
           <summary className="cursor-pointer font-semibold">Mục tiêu và tiến độ theo lộ trình</summary>
           <p className="mt-2 text-sm text-muted">Theo dõi số bài hoàn thành. Mục tiêu được lưu cho tài khoản trên thiết bị này.</p>
@@ -70,6 +76,7 @@ export default function LearningPage() {
             </div>
           })}
         </details>}
+        {/* Danh sách bài học con cập nhật tiến độ qua callback onChange. */}
         <LearningList paths={paths} onChange={setPaths} />
       </section>}
   </main>;

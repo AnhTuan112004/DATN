@@ -91,6 +91,7 @@ export const UsersPage: React.FC = () => {
   }, []);
 
   // Tải danh sách hồ sơ nhân sự
+  // Tải danh sách theo bộ lọc và trang hiện tại; response cũ không được ghi đè kết quả mới.
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -129,6 +130,7 @@ export const UsersPage: React.FC = () => {
     fetchUsers();
   }, [fetchUsers]);
 
+  // Chọn nhân viên để mở hồ sơ chi tiết; các cập nhật trong modal trả dữ liệu về danh sách.
   const handleOpenDetail = (u: UserItem) => {
     setSelectedUser(u);
     setDetailModalOpen(true);
@@ -139,6 +141,7 @@ export const UsersPage: React.FC = () => {
     setAvatarModalOpen(true);
   };
 
+  // Cập nhật dòng nhân viên tại chỗ sau khi API xác nhận thay đổi hồ sơ thành công.
   const handleUserUpdated = (updatedUser: UserItem) => {
     if (!updatedUser) return;
     setUsers((prev) => prev.map((u) => (u._id === updatedUser._id ? updatedUser : u)));
@@ -154,6 +157,7 @@ export const UsersPage: React.FC = () => {
     fetchUsers();
   };
 
+  // Chấm dứt nhân sự chỉ sau xác nhận; backend thực hiện kiểm tra quyền và lưu trạng thái nghỉ.
   const handleConfirmTerminate = async () => {
     if (!terminateTargetUser) return;
     if (!terminateReason.trim()) {
@@ -180,6 +184,7 @@ export const UsersPage: React.FC = () => {
     }
   };
 
+  // Xóa toàn bộ điều kiện tìm kiếm để quay lại danh sách nhân viên mặc định.
   const handleResetFilters = () => {
     setSearch('');
     setSelectedDept('');
@@ -188,6 +193,7 @@ export const UsersPage: React.FC = () => {
     setPage(1);
   };
 
+  // Màn hình quản lý nhân viên: lọc danh sách, mở hồ sơ, tạo tài khoản và xử lý nghỉ việc.
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & KPI Bento */}

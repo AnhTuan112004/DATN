@@ -46,45 +46,45 @@ const router = express.Router();
 // 1. PUBLIC ROUTES (Ứng viên bên ngoài nộp CV)
 // ==========================================
 router.get('/public/locations', getPublicLocations);
-// [nat] API GET /public/content
+// API lấy nội dung trang tuyển dụng công khai.
 router.get('/public/content', getPublicCareerContent);
-// [nat] API POST /public/career-assistant
+// API gửi câu hỏi đến trợ lý hướng nghiệp công khai.
 router.post('/public/career-assistant', candidatePortalRequestLimiter, askPublicCareerAssistant);
 const alertLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, max: 5, keyGenerator: req => req.ip,
   message: 'Bạn đã đăng ký nhiều lần. Vui lòng thử lại sau 15 phút.',
 });
 const manageAlertLimiter = createRateLimiter({ windowMs: 60000, max: 15, keyGenerator: req => req.ip });
-// [nat] API POST /public/alerts
+// API đăng ký nhận thông báo việc làm.
 router.post('/public/alerts', alertLimiter, requestAlert);
-// [nat] API POST /public/alerts/manage
+// API quản lý đăng ký thông báo việc làm.
 router.post('/public/alerts/manage', manageAlertLimiter, manageAlert);
-// [nat] API POST /public/career-match
+// API đối chiếu hồ sơ ứng viên với vị trí tuyển dụng.
 router.post('/public/career-match', candidateCvSmartFillLimiter, cvSmartFillUpload, careerMatch);
 import { searchRoles } from '../services/jobSearch.js';
-// [nat] API POST /public/search
+// API tìm kiếm nội dung tuyển dụng công khai.
 router.post('/public/search', createRateLimiter({windowMs:60000,max:10,keyGenerator:req=>req.ip}),searchRoles);
-// [nat] API GET /public/jobs
+// API lấy danh sách vị trí đang tuyển.
 router.get('/public/jobs', getPublicJobPostings);
-// [nat] API GET /public/jobs/:id
+// API lấy chi tiết một vị trí đang tuyển.
 router.get('/public/jobs/:id', getPublicJobById);
-// [nat] API POST /public/jobs/:id/smart-fill
+// API trích xuất thông tin từ CV để hỗ trợ điền đơn ứng tuyển.
 router.post('/public/jobs/:id/smart-fill', candidateCvSmartFillLimiter, cvSmartFillUpload, smartFillCandidateCv);
-// [nat] API POST /public/jobs/:id/apply
+// API tiếp nhận hồ sơ ứng tuyển cho vị trí được chọn.
 router.post('/public/jobs/:id/apply', cvUpload.single('cvFile'), applyJobPublic);
-// [nat] API POST /public/portal/request-access
+// API yêu cầu mã hoặc liên kết đăng nhập cổng ứng viên.
 router.post('/public/portal/request-access', candidatePortalRequestLimiter, requestCandidatePortalAccess);
 const verifyCode = createRateLimiter({ windowMs: 5 * 60000, max: 5,
   keyGenerator: req => req.body.challenge, message: 'Vui lòng yêu cầu mã mới.' });
-// [nat] API POST /public/portal/session
+// API tạo phiên đăng nhập cho cổng ứng viên.
 router.post('/public/portal/session', (req,res,next) => req.body?.code !== undefined &&
   typeof req.body.challenge === 'string' && /^[a-f0-9]{48}$/.test(req.body.challenge)
   ? verifyCode(req,res,next) : next(), exchangeCandidatePortalToken);
-// [nat] API POST /public/portal/logout
+// API kết thúc phiên đăng nhập cổng ứng viên.
 router.post('/public/portal/logout', logoutCandidatePortal);
-// [nat] API GET /public/portal/applications
+// API lấy hồ sơ ứng tuyển của ứng viên đang đăng nhập.
 router.get('/public/portal/applications', candidatePortalAuth, getCandidatePortalApplications);
-// [nat] API GET /public/portal/applications/:jobId/:candidateId/cv
+// API tải CV thuộc hồ sơ ứng tuyển đã được xác thực.
 router.get('/public/portal/applications/:jobId/:candidateId/cv', candidatePortalAuth, downloadCandidateCv);
 const draftsPath = '/public/portal/applications/:jobId/:candidateId/drafts';
 const drafts = async (req, res, next) => {
@@ -99,7 +99,7 @@ router.get(draftsPath, candidatePortalAuth, drafts);
 router.post(draftsPath, candidatePortalAuth, drafts);
 router.delete(draftsPath+'/:draftId', candidatePortalAuth, drafts);
 
-// [nat] API PATCH /public/portal/applications/:jobId/:candidateId/decision
+// API cập nhật phản hồi của ứng viên về quyết định tuyển dụng.
 router.patch('/public/portal/applications/:jobId/:candidateId/decision', candidatePortalAuth, async (req, res, next) => {
   try {
     const { RecruitmentService } = await import('../services/recruitmentService.js');
@@ -107,9 +107,9 @@ router.patch('/public/portal/applications/:jobId/:candidateId/decision', candida
     res.json({ success: true, data });
   } catch (error) { next(error); }
 });
-// [nat] API PATCH /public/portal/applications/:jobId/:candidateId/profile
+// API cập nhật thông tin hồ sơ cá nhân của ứng viên.
 router.patch('/public/portal/applications/:jobId/:candidateId/profile', candidatePortalAuth, updateCandidatePortalProfile);
-// [nat] API PATCH /public/portal/applications/:jobId/:candidateId/interview-response
+// API ghi nhận phản hồi của ứng viên về lịch phỏng vấn.
 router.patch('/public/portal/applications/:jobId/:candidateId/interview-response', candidatePortalAuth, respondToCandidateInterview);
 
 // ==========================================

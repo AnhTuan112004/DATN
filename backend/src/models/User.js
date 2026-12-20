@@ -145,7 +145,7 @@ const UserSchema = new Schema({
 // Composite index
 UserSchema.index({ companyId: 1, employeeCode: 1 }, { unique: true });
 
-// Quy tắc bất biến: CẤM gọi .save() để update User, bắt buộc dùng toán tử nguyên tử ($set, $push, $pull, $inc)
+// Quy tắc bất biến: không gọi .save() để cập nhật User; phải dùng toán tử nguyên tử ($set, $push, $pull, $inc).
 UserSchema.pre('save', function (next) {
   if (!this.isNew) {
     return next(new Error('FORBIDDEN_OPERATION: Cấm gọi .save() để cập nhật User. Hãy dùng toán tử nguyên tử ($set, $push, $pull, $inc) theo quy tắc v6.1.'));

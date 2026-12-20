@@ -1,5 +1,6 @@
 /**
- * [Bảo mật & Multi-tenant] Plugin Mongoose cách ly đa doanh nghiệp (Fail-Closed) bằng AsyncLocalStorage: tự gán & khóa bất biến companyId cho cả đọc và ghi.
+ * [Bảo mật & Multi-tenant] Tự thêm bộ lọc companyId vào một số thao tác Mongoose khi request đã có tenant context.
+ * Lưu ý: plugin chỉ móc vào các operation được liệt kê bên dưới; không tự bảo vệ mọi API Mongoose/driver thô.
  * @author nat
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -27,7 +28,7 @@ const TENANT_UPDATE_OPS = [
 ];
 
 /**
- * Mongoose Plugin: Cách ly Multi-tenant Fail-Closed cả Đọc & Ghi
+ * Mongoose Plugin: lọc theo tenant cho các truy vấn và thao tác được khai báo trong TENANT_*_OPS.
  * Không áp dụng lên collection Company.
  */
 export function tenantPlugin(schema) {
@@ -47,6 +48,8 @@ export function tenantPlugin(schema) {
   }
 
   const getTenantId = (options) => {
+    // skipTenant là ngoại lệ có chủ đích cho các luồng tra cứu trước đăng nhập hoặc tác vụ nội bộ.
+    // Chỉ truyền cờ này từ code tin cậy; tuyệt đối không lấy trực tiếp từ request body/query.
     if (options?.skipTenant) return null; // Cho phép luồng đặc biệt (Login, Cron nội bộ, Seed)
     const store = tenantStore.getStore();
     const id = store?.companyId;
@@ -94,7 +97,8 @@ export function tenantPlugin(schema) {
     });
   });
 
-  // 5. Bảo vệ Aggregate (chèn match tenant vào đầu pipeline)
+  // 5. Aggregate: chèn $match tenant đầu pipeline, trừ trường hợp $vectorSearch cần đứng đầu.
+  // Các pipeline có $lookup vẫn phải tự lọc tenant trong pipeline con.
   schema.pre('aggregate', function () {
     const id = getTenantId(this.options);
     if (id) {

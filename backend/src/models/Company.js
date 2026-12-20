@@ -24,7 +24,7 @@ const LocationSchema = new Schema({
   isPrimary: { type: Boolean, default: false },     // Đánh dấu địa điểm đang kích hoạt chính
 }, { _id: false });
 
-// Cấu trúc thiết bị Kiosk FaceID được ủy quyền (lưu mã token đã băm SHA-256)
+// Cấu trúc lưu thiết bị Kiosk FaceID đã được ủy quyền và mã token băm SHA-256.
 const DeviceSchema = new Schema({
   deviceId: { type: String, required: true },            // Mã thiết bị Kiosk
   kioskSecretTokenHash: { type: String, required: true }, // Chuỗi băm SHA-256 của token thiết bị

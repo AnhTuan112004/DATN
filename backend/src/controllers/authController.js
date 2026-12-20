@@ -15,7 +15,7 @@ import { config } from '../config/env.js';
 
 export const REFRESH_COOKIE_NAME = 'refreshToken';
 
-// [nat] Lấy dữ liệu cookie options (getCookieOptions)
+// Tạo các tùy chọn cookie bảo mật dùng cho phiên đăng nhập.
 export const getCookieOptions = () => ({
   httpOnly: true,
   secure: config.env === 'production',
@@ -89,7 +89,7 @@ export const refresh = async (req, res, next) => {
       userAgent,
     });
 
-    // Request đồng thời trong grace window cũng phải đồng bộ cookie về token còn hiệu lực.
+    // Các yêu cầu đồng thời trong khoảng gia hạn cũng phải nhận cookie chứa token còn hiệu lực.
     if (result.refreshToken && result.refreshToken !== rawRefreshToken) {
       res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getCookieOptions());
     }

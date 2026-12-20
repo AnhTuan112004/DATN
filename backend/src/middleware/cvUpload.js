@@ -11,7 +11,8 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Cấu hình lưu trữ tệp trên đĩa cứng
+// CV nộp hồ sơ được ghi vào uploads/cvs trên ổ đĩa của máy chạy backend.
+// Đây là lưu trữ cục bộ; khi triển khai nhiều instance/đĩa tạm, cần cấu hình kho file bền vững.
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadDir);

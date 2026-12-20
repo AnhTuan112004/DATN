@@ -15,7 +15,7 @@ import {
 
 const router = Router();
 
-// Toàn bộ các endpoint phân tích thôi việc đều yêu cầu đăng nhập và chỉ cấp cho CEO / HR Manager
+// Tất cả API phân tích nguy cơ thôi việc đều yêu cầu đăng nhập và chỉ dành cho CEO hoặc HR Manager.
 router.use(authenticate);
 router.use(requireRoles(ROLES.CEO, ROLES.HR_MANAGER));
 

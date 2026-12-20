@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 import { getEmployeeBankAccount, updateEmployeeBankAccount } from '../services/bankAccountService.js';
 
+// Cung cấp API đọc/cập nhật tài khoản nhận lương; quyền truy cập và mã hóa được xử lý ở tầng dịch vụ.
 const requestInfo = (req) => ({ ipAddress: req.ip || req.socket.remoteAddress, userAgent: req.headers['user-agent'] });
 
 export async function updateEmployeeBankAccountHandler(req, res, next) {

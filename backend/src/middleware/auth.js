@@ -14,7 +14,7 @@ import { getPermissionsForUser } from './rbac.js';
 
 /**
  * Middleware xác thực bắt buộc bằng JWT (Access Token)
- * - Đọc token từ Header (Bearer) hoặc Cookie HttpOnly.
+ * - Đọc token từ tiêu đề Bearer hoặc cookie HttpOnly.
  * - Giải mã thông tin người dùng và kích hoạt ngữ cảnh Multi-tenant (cô lập dữ liệu công ty).
  */
 export const authenticate = (req, res, next) => {
@@ -22,7 +22,7 @@ export const authenticate = (req, res, next) => {
     const authHeader = req.headers.authorization;
     let token = null;
 
-    // Ưu tiên lấy token từ Authorization Header, nếu không có thì lấy từ cookie
+    // Ưu tiên lấy token từ tiêu đề Authorization; nếu không có thì đọc cookie.
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.split(' ')[1];
     } else if (req.cookies && req.cookies.accessToken) {
@@ -105,7 +105,7 @@ export const authenticate = (req, res, next) => {
 };
 
 /**
- * Middleware xác thực tùy chọn (Không chặn nếu thiếu token, nhưng giải mã nếu có)
+ * Middleware xác thực tùy chọn: không chặn khi thiếu token, nhưng vẫn giải mã nếu token được gửi lên.
  */
 export const optionalAuthenticate = (req, res, next) => {
   try {

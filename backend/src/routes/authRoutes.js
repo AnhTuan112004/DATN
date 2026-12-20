@@ -27,7 +27,7 @@ router.post('/forgot-password', authLimiter, authController.forgotPassword);
 // [nat] API POST /reset-password
 router.post('/reset-password', authLimiter, authController.resetPassword);
 
-// Endpoint đăng xuất (hỗ trợ cả có token và đã hết hạn access token)
+// Tuyến đăng xuất vẫn xử lý được khi access token còn hiệu lực hoặc đã hết hạn.
 router.post('/logout', optionalAuthenticate, authController.logout);
 
 // Endpoint đổi mật khẩu (yêu cầu Access Token)

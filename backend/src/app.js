@@ -1,5 +1,5 @@
 /**
- * [Khởi tạo Ứng dụng] Cấu hình Express, bảo mật Helmet/CORS/RateLimit, kết nối 14 nhóm API route, phục vụ file upload và bộ xử lý lỗi toàn cục.
+ * [Khởi tạo Ứng dụng] Cấu hình Express, middleware, API routes, phục vụ tệp và bộ xử lý lỗi toàn cục.
  * @author nat
  */
 import { RecruitmentService } from './services/recruitmentService.js';
@@ -49,11 +49,14 @@ export const createApp = () => {
   }));
   app.use(cors({
     origin: (origin, callback) => {
-      // Cho phép requests không có origin (mobile/curl/server-to-server), khớp allowedOrigins hoặc preview Vercel
+      // Cho phép yêu cầu không có origin (ứng dụng di động, curl, máy chủ gọi nhau),
+      // hoặc origin nằm trong danh sách cho phép và các bản xem trước trên Vercel.
       if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
         return callback(null, true);
       }
-      return callback(null, true); // Fallback an toàn cho API
+      // Hiện tại nhánh này vẫn cho phép mọi origin. Helmet/CORS ở đây không phải allowlist chặn origin.
+      // Nếu cần giới hạn origin, thay fallback bằng callback(new Error(...)).
+      return callback(null, true);
     },
     credentials: true,
   }));

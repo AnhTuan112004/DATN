@@ -8,7 +8,7 @@ import axios from 'axios';
 import App from './App';
 import './index.css';
 
-// Also bound direct public-page Axios calls that do not use the authenticated client.
+// Áp dụng URL API cho cả các lời gọi Axios trực tiếp ở trang công khai, không dùng client đã xác thực.
 axios.defaults.timeout = 30000;
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

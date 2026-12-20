@@ -1,0 +1,104 @@
+0 Sinh viên thực hiện: | Như Ý Cát Tường
+0 Lớp: | K22CNT4
+0 Mã sinh viên: | 2210900036
+1 Từ viết tắt | Từ đầy đủ | Mô tả
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+1  |  | 
+2 Yêu cầu chức năng | Mô tả
+2 Đăng ký tài khoản | Khách hàng đăng ký tài khoản bằng email và mật khẩu
+2  | 
+2  | 
+3 Yêu cầu chức năng | Mô tả
+3 Hiệu suất | 
+3 Bảo mật | 
+3 Tương thích | 
+3 Dễ sử dụng | 
+3 Khả năng mở rộng | 
+4 STT | Tên tác nhân | Chức năng
+4 1 | Admin | 
+4 2 | Khách hàng | 
+4 3 |  | 
+5 Mã use case | UC_.... | UC_....
+5 Tên use case: | Xem sản phẩm | Xem sản phẩm
+5 Mô tả sơ lược: | Cho phép khách hàng xem danh sách sản phẩm trên website. | Cho phép khách hàng xem danh sách sản phẩm trên website.
+5 Actor chính: | Khách hàng | Khách hàng
+5 Actor phụ: | Không có | Không có
+5 Tiền điều kiện: | Website đang hoạt động. | Website đang hoạt động.
+5 Hậu điều kiện: | Danh sách sản phẩm được hiển thị. | Danh sách sản phẩm được hiển thị.
+5 Luồng sự kiện chính | Luồng sự kiện chính | Luồng sự kiện chính
+5 Người dùng | Người dùng | Hệ thống
+5 1.Chọn Xem sản phẩm. | 1.Chọn Xem sản phẩm. | 2.Truy vấn danh sách sản phẩm.
+5  |  | 3.Hiển thị danh sách sản phẩm.
+5 4.Chọn sản phẩm muốn xem. | 4.Chọn sản phẩm muốn xem. | 5.Hiển thị thông tin sản phẩm.
+5 Luồng thay thế | Luồng thay thế | Luồng thay thế
+5 Người dùng | Người dùng | Hệ thống
+5 1.1 Không có sản phẩm. | 1.1 Không có sản phẩm. | 2.1 Thông báo chưa có sản phẩm.
+5  |  | 2.2. Thông báo chưa có sản phẩm
+
+6 Mã use case | UC_.... | UC_....
+6 Tên use case: | Xem sản phẩm | Xem sản phẩm
+6 Mô tả sơ lược: | Cho phép khách hàng xem danh sách sản phẩm trên website. | Cho phép khách hàng xem danh sách sản phẩm trên website.
+6 Actor chính: | Khách hàng | Khách hàng
+6 Actor phụ: | Không có | Không có
+6 Tiền điều kiện: | Website đang hoạt động. | Website đang hoạt động.
+6 Hậu điều kiện: | Danh sách sản phẩm được hiển thị. | Danh sách sản phẩm được hiển thị.
+6 Luồng sự kiện chính | Luồng sự kiện chính | Luồng sự kiện chính
+6 Người dùng | Người dùng | Hệ thống
+6 1.Chọn Xem sản phẩm. | 1.Chọn Xem sản phẩm. | 2.Truy vấn danh sách sản phẩm.
+6  |  | 3.Hiển thị danh sách sản phẩm.
+6 4.Chọn sản phẩm muốn xem. | 4.Chọn sản phẩm muốn xem. | 5.Hiển thị thông tin sản phẩm.
+6 Luồng thay thế | Luồng thay thế | Luồng thay thế
+6 Người dùng | Người dùng | Hệ thống
+6 1.1 Không có sản phẩm. | 1.1 Không có sản phẩm. | 2.1 Thông báo chưa có sản phẩm.
+6  |  | 2.2. Thông báo chưa có sản phẩm
+
+7 Phương thức | Thuộc tính
+7  | 
+8 Phương thức | Thuộc tính
+8  | 
+9 Phương thức | Thuộc tính
+9  | 
+10 Trường | Kiểu dữ liệu | Mô tả
+10  |  | 
+10  |  | 
+11 Trường | Kiểu dữ liệu | Mô tả
+11  |  | 
+11  |  | 
+12 Trường | Kiểu dữ liệu | Mô tả
+12  |  | 
+12  |  | 
+13 Trường | Kiểu dữ liệu | Mô tả
+13  |  | 
+13  |  | 
+14 ID | Mô tả | Dữ liệu đầu vào | Kết quả mong đợi | Status
+14  |  |  |  | 
+14  |  |  |  | 
+14  |  |  |  | 
+14  |  |  |  | 
+15 ID | Mô tả | Dữ liệu đầu vào | Kết quả mong đợi | Status
+15  |  |  |  | 
+15  |  |  |  | 
+15  |  |  |  | 
+15  |  |  |  | 
+16 ID | Mô tả | Dữ liệu đầu vào | Kết quả mong đợi | Status
+16  |  |  |  | 
+16  |  |  |  | 
+16  |  |  |  | 
+16  |  |  |  | 

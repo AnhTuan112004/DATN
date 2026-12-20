@@ -5,7 +5,7 @@
  * Thuật toán: Logistic Regression (L2 Regularized)
  * Đặc trưng: Đúng 6 đặc trưng định lượng đo lường được
  * Tuân thủ Điều 8 BLLĐ: Tuyệt đối không dùng Age, Gender, MaritalStatus
- * Hiệu năng: 0-latency (< 0.005 ms/inference), lưu trữ JSON coefficients
+ * Mô hình suy luận: hệ số cố định trong mã nguồn; kết quả là ước lượng tham khảo, không tự quyết định nhân sự.
  * @author nat
  */
 
@@ -187,7 +187,9 @@ export const calculateAttritionRisk = (rawFeatures) => {
 const analysisCache = new Map();
 const ATTRITION_CACHE_TTL_MS = 10 * 1000;
 
-// 5. Service phân tích toàn diện rủi ro thôi việc cho công ty
+// 5. Service phân tích rủi ro thôi việc cho công ty.
+// Một số đặc trưng hiện được suy ra/điền mặc định (xem phần chuẩn bị rawFeatures bên dưới),
+// vì vậy điểm này chỉ hỗ trợ HR xem xét, không phải dữ liệu đo trực tiếp hay quyết định tự động.
 export const getCompanyAttritionAnalysis = async ({ companyId, departmentId = null }) => {
   const cacheKey = `${companyId.toString()}_${departmentId || 'ALL'}`;
   const cached = analysisCache.get(cacheKey);

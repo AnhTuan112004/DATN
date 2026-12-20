@@ -68,6 +68,7 @@ export const AttendancePage: React.FC = () => {
   }, []);
 
   // 1. Tải danh sách địa điểm văn phòng
+  // Nạp các địa điểm được phép chấm GPS để kiểm tra tọa độ trước khi gửi bản ghi công.
   const fetchLocations = useCallback(async () => {
     setLoadingLocations(true);
     setLocationsError(false);
@@ -83,6 +84,7 @@ export const AttendancePage: React.FC = () => {
   }, []);
 
   // 2. Tải thông tin chấm công hôm nay & lịch sử
+  // Lấy trạng thái ca hiện tại; giao diện dựa vào đây để quyết định nút vào ca hay ra ca.
   const fetchAttendanceStatus = useCallback(async () => {
     setLoadingData(true);
     setAttendanceDataError(false);
@@ -147,7 +149,7 @@ export const AttendancePage: React.FC = () => {
       },
       {
         enableHighAccuracy: true,
-        // Mobile GPS can need longer than 10 seconds after the user enables it.
+        // GPS trên điện thoại có thể cần hơn 10 giây để xác định vị trí sau khi người dùng bật.
         timeout: 20000,
         maximumAge: 0,
       }
@@ -202,6 +204,7 @@ export const AttendancePage: React.FC = () => {
   }
 
   // 5. Thực hiện điểm danh GPS
+  // Xin vị trí từ trình duyệt, gửi tọa độ đến backend để kiểm tra geofence và ghi nhận giờ công.
   const handleGpsCheckIn = async () => {
     if (!coords) {
       acquireDeviceGps();
@@ -242,6 +245,7 @@ export const AttendancePage: React.FC = () => {
   const blocked = submittingGps || gpsLoading || loadingData || attendanceDataError ||
     !todayData || isCheckedOut || (!!coords && !isWithinGeofence);
 
+  // Trang lịch công kết hợp thao tác chấm công, lịch sử, bộ lọc và phần giải trình/duyệt.
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {/* 1. Header & Quick Actions */}

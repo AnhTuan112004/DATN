@@ -43,8 +43,10 @@ import { DepartmentItem } from '../types/user';
 import { downloadInterviewCalendar } from '../utils/interviewCalendar';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
+// Chuẩn hóa ngày theo múi giờ máy, tránh lệch ngày khi tạo lịch phỏng vấn.
 const localDateValue = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
+// Chuyển mã trạng thái lưu trong dữ liệu thành nhãn tiếng Việt để HR đọc nhanh.
 const statusLabel = (status: string) =>
   ({
     OPEN: 'Đang tuyển',
@@ -56,11 +58,13 @@ const statusLabel = (status: string) =>
     APPLIED: 'Chờ xử lý',
   }[status] || status);
 
+// Tính số ngày từ lúc nộp hồ sơ để hiển thị thời điểm ứng tuyển tương đối.
 const relativeDate = (date: string) => {
   const days = Math.max(0, Math.round((Date.now() - new Date(date).getTime()) / 86400000));
   return days === 0 ? 'Hôm nay' : `${days} ngày trước`;
 };
 
+// Chỉ coi điểm hợp lệ khi là số hữu hạn; hồ sơ chưa được AI chấm sẽ hiện “Chưa chấm”.
 const hasMatchScore = (score: number | null | undefined): score is number => typeof score === 'number' && Number.isFinite(score);
 const scoreLabel = (score: number | null | undefined) => hasMatchScore(score) ? `${score}%` : 'Chưa chấm';
 const scoreTone = (score: number | null | undefined) => !hasMatchScore(score)
@@ -71,6 +75,7 @@ const scoreTone = (score: number | null | undefined) => !hasMatchScore(score)
     ? 'text-amber-700 dark:text-amber-400 font-bold'
     : 'text-rose-700 dark:text-rose-400 font-bold';
 
+// Màu trạng thái giúp phân biệt trực quan hồ sơ bị từ chối, phỏng vấn, đề nghị và đã sàng lọc.
 const statusTone = (status: string) => {
   if (status === 'REJECTED') {
     return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-line font-bold';
@@ -87,6 +92,7 @@ const statusTone = (status: string) => {
   return 'bg-surface-2 text-fg border border-line font-medium';
 };
 
+// Tải CV qua API có kiểm tra quyền, nhận nội dung nhị phân rồi mở hộp thoại lưu của trình duyệt.
 const downloadCandidateCv = async (jobId: string, candidateId: string) => {
   try {
     const response = await apiClient.get(`/recruitment/jobs/${jobId}/candidates/${candidateId}/cv`, { responseType: 'blob' });
@@ -106,6 +112,7 @@ export const RecruitmentPage: React.FC = () => {
   const location = useLocation();
   const [loadNotice, setLoadNotice] = useState('');
   const jobRequest = useRef(0);
+  // Danh sách vị trí và ứng viên lấy từ backend; selectedJob là vị trí đang xem chi tiết.
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
   const [loading, setLoading] = useState(true);
@@ -142,6 +149,7 @@ export const RecruitmentPage: React.FC = () => {
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [showScoring, setShowScoring] = useState(false);
   const [skillFilter, setSkillFilter] = useState('');
+  // Lọc ứng viên ngay trên danh sách vị trí đang mở; chuỗi rỗng sẽ giữ lại toàn bộ hồ sơ.
   const visibleCandidates = (selectedJob?.candidates || []).filter(c=>!skillFilter.trim() ||
     c.skills?.some(skill=>skill.toLowerCase().includes(skillFilter.trim().toLowerCase())));
   const [candidateViewMode, setCandidateViewMode] = useState<'table' | 'kanban' | 'interviews'>('kanban');
@@ -173,6 +181,7 @@ export const RecruitmentPage: React.FC = () => {
   const scoringDialogRef = useDialogA11y<HTMLDivElement>(showScoring, () => setShowScoring(false));
   const createJobDialogRef = useDialogA11y<HTMLDivElement>(isCreateJobOpen, () => setIsCreateJobOpen(false));
 
+  // Gợi ý lịch chỉ tải khi đã chọn đồng thời một vị trí và một ứng viên để phỏng vấn.
   useEffect(() => {
     const jobId = selectedJob?._id;
     const candidateId = interviewCandidate?._id;
@@ -199,6 +208,7 @@ export const RecruitmentPage: React.FC = () => {
     return () => { active = false; };
   }, [selectedJob?._id, interviewCandidate?._id]);
 
+  // Tải vị trí và phòng ban song song; mã request ngăn phản hồi cũ ghi đè lần tải mới.
   const fetchJobs = async (target?: { jobId: string; candidateId: string }) => {
     const request = ++jobRequest.current;
     try {
@@ -556,6 +566,7 @@ export const RecruitmentPage: React.FC = () => {
     }
   };
 
+  // Bố cục chính: thanh tiêu đề, danh sách vị trí, bảng ứng viên và các hộp thoại thao tác.
   return (
     <div className="max-w-7xl mx-auto space-y-5 pb-14 font-sans select-none animate-fadeIn text-fg">
       {loadNotice && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm">
@@ -610,8 +621,10 @@ export const RecruitmentPage: React.FC = () => {
       </div>
 
       {/* Main Content Layout */}
+      {/* Cột trái chọn vị trí tuyển dụng; cột phải hiển thị vị trí đang chọn và ứng viên. */}
       <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-5">
         {/* Cột trái: Danh sách vị trí tuyển dụng */}
+        {/* Thao tác tạo, chọn, đóng/mở hoặc xóa vị trí tuyển dụng nằm trong danh sách này. */}
         <aside className="bg-surface rounded-2xl border border-line shadow-sm p-3.5 h-fit space-y-2">
           <div className="px-2 py-1.5 text-xs font-black text-fg uppercase tracking-wider flex items-center justify-between font-display">
             <span>Vị trí tuyển dụng ({jobs.length})</span>
@@ -671,6 +684,7 @@ export const RecruitmentPage: React.FC = () => {
         </aside>
 
         {/* Cột phải: Chi tiết vị trí & Danh sách ứng viên đã lọc */}
+        {/* Chi tiết tin tuyển dụng và các chế độ xem hồ sơ: bảng, Kanban hoặc lịch phỏng vấn. */}
         <section className="bg-surface min-w-0 rounded-2xl border border-line shadow-sm overflow-hidden">
           {loading ? (
             <div className="p-8 space-y-4">
@@ -838,6 +852,7 @@ export const RecruitmentPage: React.FC = () => {
                 <label className="mb-4 block text-sm">Lọc theo kỹ năng trong vị trí này
                   <input className="app-input ml-2 max-w-full" placeholder="Ví dụ · React" value={skillFilter} onChange={e=>setSkillFilter(e.target.value)}/>
                 </label>
+                {/* Lịch có giao diện riêng; bảng và Kanban dùng cùng danh sách đã lọc kỹ năng. */}
                 {visibleCandidates.length ? (
                   candidateViewMode === 'interviews' ? <InterviewAgenda candidates={visibleCandidates} onSelect={setActiveCandidate} /> : <>
                     {/* Giao diện điện thoại: hiển thị dạng thẻ xếp dọc */}
@@ -935,6 +950,7 @@ export const RecruitmentPage: React.FC = () => {
                     </div>
 
                     {/* Desktop View: Kanban Pipeline (Hình E1) hoặc Full Data Table */}
+                    {/* Kanban gom hồ sơ theo trạng thái tuyển dụng để HR theo dõi tiến độ từng người. */}
                     {candidateViewMode === 'kanban' ? (
                       <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {[
@@ -1047,6 +1063,7 @@ export const RecruitmentPage: React.FC = () => {
                       </div>
                     ) : (
                     <div className="hidden sm:block overflow-x-auto border border-line rounded-2xl bg-surface shadow-sm">
+                      {/* Bảng cho phép so sánh điểm AI, thông tin ứng viên và thao tác trên từng hồ sơ. */}
                       <table className="w-full text-xs">
                         <thead className="bg-surface-2 border-b border-line text-left font-black text-fg uppercase tracking-wider text-[11px]">
                           <tr>
@@ -1237,6 +1254,7 @@ export const RecruitmentPage: React.FC = () => {
               </button>
             </div>
 
+            {/* Form lưu lịch phỏng vấn; các gợi ý bên dưới đến từ dịch vụ lịch nội bộ. */}
             <form onSubmit={handleConfirmInterview} className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
               {actionSuccessMessage ? (
                 <div role="status" aria-live="polite" className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-line text-fg text-center space-y-2 py-6 shadow-sm">
@@ -1252,6 +1270,7 @@ export const RecruitmentPage: React.FC = () => {
                     {interviewCandidate.candidateResponse?.status === 'RESCHEDULE_REQUESTED' && <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere]">Đề nghị của ứng viên · {interviewCandidate.candidateResponse.message || 'Vui lòng đổi lịch'}</p>}
                   </div>
 
+                  {/* Chọn một khung giờ AI gợi ý sẽ điền ngày, giờ và thời lượng vào biểu mẫu. */}
                   <section className="rounded-2xl border border-line bg-surface-2 p-3.5" aria-labelledby="interview-suggestions-title">
                     <div id="interview-suggestions-title" className="text-sm font-bold text-fg">Khung giờ gợi ý · 60 phút</div>
                     <p className="mt-1 text-xs leading-relaxed text-muted">Dựa trên các buổi phỏng vấn đã lưu trong hệ thống. Lịch ngoài PeopleInsight chưa được đồng bộ; hãy kiểm tra lịch người phỏng vấn trước khi gửi.</p>
@@ -1613,6 +1632,7 @@ export const RecruitmentPage: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
             </div>
+            {/* Hồ sơ nội bộ nhập ở đây được gửi lên backend để lưu và chạy bước sàng lọc phù hợp. */}
             <form onSubmit={handleApplyCandidate} className="mt-4 space-y-3.5">
               <div>
                 <label className="font-bold text-fg">Vị trí ứng tuyển</label>
@@ -1734,6 +1754,7 @@ export const RecruitmentPage: React.FC = () => {
               </button>
             </div>
 
+            {/* Tạo tin tuyển dụng mới, gồm vị trí, phòng ban, yêu cầu, mức lương và ngưỡng phù hợp. */}
             <form onSubmit={handleCreateNewJob} className="p-6 overflow-y-auto space-y-4 font-medium">
               <div className="space-y-1">
                 <label className="font-bold text-fg">Tiêu đề vị trí tuyển dụng <span className="text-rose-500">*</span></label>
@@ -2051,6 +2072,7 @@ const InterviewAgenda: React.FC<{ candidates: Candidate[]; onSelect: (candidate:
     </button>;
   };
 
+  // Lịch phỏng vấn nhóm các cuộc hẹn theo ngày; có thể đổi tháng hoặc mở hồ sơ ứng viên.
   return <section aria-labelledby="interview-agenda-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
     <div className="flex flex-wrap items-end justify-between gap-3"><div><h4 id="interview-agenda-title" className="text-lg font-semibold">Interview Hub</h4><p className="mt-1 text-sm text-muted">Lịch lấy từ các hồ sơ đã được lên lịch, sắp xếp theo ngày và giờ.</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">{scheduled.length} lịch</span><div className="flex rounded-xl border border-line p-1" role="group" aria-label="Kiểu xem lịch phỏng vấn">
       <button type="button" aria-label="Xem lịch tuần" className="rounded-lg px-2 text-sm aria-pressed:bg-primary aria-pressed:text-[var(--on-primary)]" aria-pressed={view==='week'} onClick={()=>setView('week')}>Tuần</button><button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')} className={`grid h-9 w-9 place-items-center rounded-lg ${view === 'month' ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'}`} aria-label="Xem lịch tháng"><CalendarDays size={16} /></button><button type="button" aria-pressed={view === 'agenda'} onClick={() => setView('agenda')} className={`grid h-9 w-9 place-items-center rounded-lg ${view === 'agenda' ? 'bg-primary text-white' : 'text-muted hover:bg-surface-2'}`} aria-label="Xem danh sách lịch"><List size={16} /></button></div></div></div>

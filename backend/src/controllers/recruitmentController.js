@@ -62,7 +62,7 @@ const candidateResponseSchema = z.object({
 }).strict();
 
 /**
- * Lấy danh sách địa điểm làm việc công khai (Public)
+ * Lấy danh sách địa điểm làm việc hiển thị công khai.
  */
 export const getPublicLocations = async (req, res, next) => {
   try {
@@ -74,7 +74,7 @@ export const getPublicLocations = async (req, res, next) => {
 };
 
 /**
- * Lấy danh sách việc làm công khai (Public)
+ * Lấy danh sách vị trí tuyển dụng hiển thị công khai.
  */
 export const getPublicJobPostings = async (req, res, next) => {
   try {
@@ -85,7 +85,7 @@ export const getPublicJobPostings = async (req, res, next) => {
   }
 };
 
-// [nat] Lấy dữ liệu public tin tuyển dụng by id (getPublicJobById)
+// Lấy tin tuyển dụng công khai theo mã định danh.
 export const getPublicJobById = async (req, res, next) => {
   try {
     const job = await RecruitmentService.getPublicJobById(req.params.id);
@@ -99,7 +99,7 @@ const careerAssistantSchema = z.object({
   question: z.string().trim().min(1, 'Vui lòng nhập câu hỏi').max(400, 'Câu hỏi tối đa 400 ký tự'),
 }).strict();
 
-// [nat] Xử lý ask public trang tuyển dụng assistant (askPublicCareerAssistant)
+// Xử lý câu hỏi gửi tới trợ lý AI trên trang tuyển dụng công khai.
 export const askPublicCareerAssistant = async (req, res, next) => {
   try {
     const { question } = careerAssistantSchema.parse(req.body);
@@ -121,7 +121,7 @@ export const smartFillCandidateCv = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-// [nat] Lấy dữ liệu public trang tuyển dụng content (getPublicCareerContent)
+// Lấy nội dung CMS hiển thị trên trang tuyển dụng công khai.
 export const getPublicCareerContent = async (req, res, next) => {
   try {
     const content = await RecruitmentService.getPublicCareerContent();
@@ -135,8 +135,7 @@ export const getPublicCareerContent = async (req, res, next) => {
 export const requestCandidatePortalAccess = async (req, res, next) => {
   try {
     const { email, method } = portalAccessSchema.parse(req.body);
-    // Keep candidate existence private, but do not show a fake OTP form when
-    // this deployment has no SMTP credentials at all.
+    // Không tiết lộ email có khớp hồ sơ ứng viên hay không; đồng thời báo rõ khi máy chủ chưa cấu hình SMTP.
     if (!EmailService.isCandidatePortalDeliveryConfigured()) {
       return res.status(503).json({
         success: false,
@@ -156,7 +155,7 @@ export const requestCandidatePortalAccess = async (req, res, next) => {
   }
 };
 
-// [nat] Xử lý exchange ứng viên cổng thông tin token xác thực (exchangeCandidatePortalToken)
+// Đổi mã hoặc liên kết truy cập một lần thành phiên đăng nhập của ứng viên.
 export const exchangeCandidatePortalToken = async (req, res, next) => {
   try {
     const otp = req.body?.code !== undefined;
@@ -248,7 +247,7 @@ export const downloadCandidateCv = async (req, res, next) => {
 };
 
 /**
- * Ứng tuyển công khai từ bên ngoài (Public Apply)
+ * Tiếp nhận hồ sơ ứng tuyển từ người dùng bên ngoài hệ thống.
  */
 export const applyJobPublic = async (req, res, next) => {
   try {

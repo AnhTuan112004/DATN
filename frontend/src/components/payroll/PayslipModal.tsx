@@ -32,6 +32,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
   record,
 }) => {
   const dialogRef = useDialogA11y<HTMLDivElement>(isOpen, onClose);
+  // Chuẩn hóa nguồn dữ liệu để modal dùng được khi mở từ bảng lương hoặc hồ sơ nhân viên.
   const activePayroll = payroll || record;
   if (!isOpen || !activePayroll) return null;
 
@@ -45,6 +46,7 @@ export const PayslipModal: React.FC<PayslipModalProps> = ({
   const isPeriodLocked = Boolean(activePayroll.periodLockedAt);
   const period = activePayroll.period || '—';
 
+  // Đọc số liệu ngày công và OT từ trường chuẩn; dùng snapshot để hỗ trợ bản ghi cũ.
   // 1. Dữ liệu ngày công & OT
   const actualDays = activePayroll.actualWorkingDays ?? (activePayroll as any).attendanceBreakdown?.actualWorkingDays ?? 22;
   const standardDays = activePayroll.standardWorkingDays ?? (activePayroll as any).attendanceBreakdown?.standardWorkingDays ?? 22;

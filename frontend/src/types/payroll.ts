@@ -2,6 +2,7 @@
  * [Kiểu dữ liệu TypeScript] Định nghĩa kiểu dữ liệu Bảng lương, Phiếu lương 2026 và các khoản khấu trừ thuế/BHXH.
  * @author nat
  */
+// Mô tả một bậc thuế tại thời điểm tính lương; snapshot giữ nguyên quy tắc đã áp dụng cho kỳ đó.
 export interface TaxBracketSnapshot {
   bracket: number;
   maxIncome: number | null;
@@ -30,6 +31,7 @@ export interface InsuranceRatesSnapshot {
   };
 }
 
+// Bản chụp chính sách được lưu cùng phiếu lương để có thể giải thích phép tính về sau.
 export interface PolicySnapshot {
   taxPolicy: TaxPolicySnapshot;
   insuranceRates: InsuranceRatesSnapshot;
@@ -37,6 +39,7 @@ export interface PolicySnapshot {
   unemploymentInsuranceCap: number;
 }
 
+// Dữ liệu công dùng để tính lương, gồm ngày công, nghỉ phép và giờ làm thêm theo loại ngày.
 export interface AttendanceBreakdown {
   standardWorkingDays: number;
   actualWorkingDays: number;
@@ -55,6 +58,7 @@ export interface AttendanceBreakdown {
   nightWorkHours: number;
 }
 
+// Phân rã thu nhập trước khấu trừ; từng khoản phân biệt phần chịu thuế và miễn thuế.
 export interface IncomeBreakdown {
   baseSalary: number;
   effectiveWorkingDays: number;
@@ -86,6 +90,7 @@ export interface IncomeBreakdown {
   grossIncome: number;
 }
 
+// Cơ sở đóng và số tiền bảo hiểm của người lao động cũng như phần doanh nghiệp đóng.
 export interface InsuranceBreakdown {
   insurableSalary: number;
   isSickLeaveExempt: boolean;
@@ -103,6 +108,7 @@ export interface InsuranceBreakdown {
   };
 }
 
+// Giải thích thu nhập chịu thuế, khoản miễn/giảm trừ và số thuế TNCN cuối cùng.
 export interface TaxBreakdown {
   taxableIncome: number;
   exemptions: {
@@ -123,6 +129,7 @@ export interface TaxBreakdown {
   pitAmount: number;
 }
 
+// Một bản ghi phiếu lương theo nhân viên và kỳ YYYY-MM; các breakdown là chi tiết để tra soát.
 export interface PayrollRecord {
   _id: string;
   companyId: string;
@@ -138,7 +145,7 @@ export interface PayrollRecord {
     position?: string;
     role?: string;
   } | string;
-  period: string; // YYYY-MM
+  period: string; // Kỳ lương dạng YYYY-MM.
   periodLockedAt: string | null;
   policySnapshot?: PolicySnapshot;
   attendanceBreakdown?: AttendanceBreakdown;

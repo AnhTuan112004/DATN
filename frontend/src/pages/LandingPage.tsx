@@ -66,12 +66,14 @@ type PortfolioLink = {
   url: string;
 };
 
+// Các tab lọc bộ sưu tập ảnh công khai theo đội ngũ, văn phòng và hoạt động văn hóa.
 const careerGalleryTabs: Array<{ id: CareerMediaCategory; label: string }> = [
   { id: 'TEAM', label: "Đội ngũ" },
   { id: 'OFFICE', label: "Không gian" },
   { id: 'CULTURE', label: "Hoạt động và văn hóa" },
 ];
 
+// Ảnh minh họa dự phòng khi quản trị viên chưa đăng ảnh thật trong CMS.
 const careerConceptGallery: Record<CareerMediaCategory, CareersImage[]> = {
   TEAM: [
     ...editorialPhotos('team'),
@@ -105,10 +107,12 @@ const careerConceptGallery: Record<CareerMediaCategory, CareersImage[]> = {
   ],
 };
 
+// Nhãn tiếng Việt dùng trong bộ lọc nhóm nghề nghiệp.
 const categoryLabels: Record<Category, string> = {
   ALL: "Tất cả", ENGINEERING: "Công nghệ", DESIGN: "Thiết kế", PEOPLE: "Con người", OTHER: "Khác",
 };
 
+// Các khu vực trong tour văn phòng là ý tưởng minh họa, không phải sơ đồ mặt bằng thật.
 const officeWorldZones = [
   { id: 'development', label: 'Development Zone', description: "Góc concept cho hoạt động lập trình và cộng tác kỹ thuật; đây không phải sơ đồ mặt bằng thật.", color: 'rgba(224,231,255,.88)' },
   { id: 'creative', label: 'Creative Studio', description: "Gợi ý không gian sáng tạo cho thiết kế; nội dung tiện ích thực tế cần doanh nghiệp xác nhận.", color: 'rgba(237,233,254,.9)' },
@@ -118,12 +122,14 @@ const officeWorldZones = [
   { id: 'common', label: 'Common Area', description: "Một điểm kết nối cộng đồng trong bản phác thảo, chưa xác minh theo văn phòng thực tế.", color: 'rgba(219,234,254,.9)' },
 ];
 
+// Màu nhận diện từng nhóm việc làm trên thẻ phòng ban.
 const departmentAccents: Record<Exclude<Category, 'ALL'>, string> = {
   ENGINEERING: '#0EA5E9', DESIGN: '#A855F7', PEOPLE: '#635BFF', OTHER: '#64748B', // taste-skill-ignore: category colors distinguish real job departments in the document's career explorer
 };
 
 
 function classifyJob(job: JobPosting): Exclude<Category, 'ALL'> {
+  // Phân loại tin theo tên vị trí và phòng ban để hỗ trợ lọc khi dữ liệu chưa có category riêng.
   const label = `${job.title} ${job.departmentId?.name || ''}`.toLocaleLowerCase('vi');
   if (/design|artist|ui|ux|thiết kế|mỹ thuật/.test(label)) return 'DESIGN';
   if (/hr|human|people|nhân sự|tuyển dụng/.test(label)) return 'PEOPLE';
@@ -133,6 +139,7 @@ function classifyJob(job: JobPosting): Exclude<Category, 'ALL'> {
 
 // [nat] Component giao diện LandingPage (Landing trang giao diện)
 export const LandingPage: React.FC = () => {
+  // Điều hướng, phiên đăng nhập và các dữ liệu công khai lấy từ máy chủ.
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated } = useAuth();
@@ -143,6 +150,7 @@ export const LandingPage: React.FC = () => {
   const [lastListings,setLastListings]=useState<string[]>([]);
   const [loadError, setLoadError] = useState(false);
   useCareerScroll();
+  // Mở trang đăng nhập bằng hiệu ứng chuyển cảnh nếu thiết bị cho phép.
   const goToLogin = () => {
     const go = () => navigate(isAuthenticated ? '/' : '/login');
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go);
@@ -151,12 +159,14 @@ export const LandingPage: React.FC = () => {
   const [detail, setDetail] = useState<JobPosting | null>(null);
   const [mascotVisible, setMascotVisible] = useState(false);
   const mascot = useRef<HTMLButtonElement>(null);
+  // Chỉ hiện mascot khi phần tử đủ lọt vào màn hình, tránh gây rối ở bố cục cuộn.
   useEffect(() => {
     if (!mascot.current || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(([entry]) => setMascotVisible(entry.intersectionRatio >= .6), { threshold: .6 });
     observer.observe(mascot.current);
     return () => observer.disconnect();
   }, []);
+  // Trạng thái tìm kiếm, cá nhân hóa danh sách việc làm và bộ lọc người dùng.
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [manageAlert] = useState(() => /^#(confirm|stop)=/.test(window.location.hash));
   const [keyword, changeKeyword] = useState('');
@@ -173,6 +183,7 @@ export const LandingPage: React.FC = () => {
     else localStorage.removeItem('pi-interest');
   },[interest,personalize]);
   const [experienceLevel, setExperienceLevel] = useState('');
+  // Tin đã lưu chỉ nằm trong trình duyệt; đọc có kiểm tra để chịu được dữ liệu lỗi/cũ.
   const [savedJobIds, setSavedJobIds] = useState<string[]>(() => {
     try {
       const parsed = JSON.parse(window.localStorage.getItem('peopleinsight-career-saved-jobs') || '[]');
@@ -186,6 +197,7 @@ export const LandingPage: React.FC = () => {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareNotice, setCompareNotice] = useState('');
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
+  // Trạng thái biểu mẫu ứng tuyển nhiều bước và dữ liệu ứng viên đang nhập.
   const [applicationOpen, setApplicationOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [fullName, setFullName] = useState(user?.fullName || '');
@@ -217,6 +229,7 @@ export const LandingPage: React.FC = () => {
   const heroSceneRef = useRef<HTMLDivElement | null>(null);
   const smartFillRequest = useRef<AbortController | null>(null);
 
+  // Hủy yêu cầu đọc CV đang chạy và xóa toàn bộ gợi ý cũ trước khi đổi tệp/đóng form.
   const resetSmartFill = useCallback(() => {
     smartFillRequest.current?.abort();
     smartFillRequest.current = null;
@@ -228,6 +241,7 @@ export const LandingPage: React.FC = () => {
 
   useEffect(() => () => smartFillRequest.current?.abort(), []);
 
+  // Không cho đóng biểu mẫu giữa lúc gửi; khi đóng thì dọn trạng thái đọc CV tạm.
   const closeApplication = useCallback(() => {
     if (submissionInFlight.current) return;
     resetSmartFill();
@@ -239,6 +253,7 @@ export const LandingPage: React.FC = () => {
   const applicationDialogRef = useDialogA11y<HTMLElement>(applicationOpen, closeApplication);
   const previousStep = useRef<number | null>(null);
 
+  // Sau khi chuyển bước, đưa tiêu điểm tới nội dung mới để bàn phím và trình đọc màn hình theo kịp.
   useEffect(() => {
     if (applicationOpen && previousStep.current !== null) {
       const dialog = applicationDialogRef.current;
@@ -248,6 +263,7 @@ export const LandingPage: React.FC = () => {
     previousStep.current = applicationOpen ? step : null;
   }, [applicationOpen, step, applicationMessage, applicationDialogRef]);
 
+  // Tạo URL xem trước PDF tạm thời và thu hồi URL khi người dùng đổi hoặc bỏ tệp.
   useEffect(() => {
     if (!cvFile || !/\.pdf$/i.test(cvFile.name)) { setCvPreviewUrl(''); return; }
     const objectUrl = URL.createObjectURL(cvFile);
@@ -255,10 +271,12 @@ export const LandingPage: React.FC = () => {
     return () => URL.revokeObjectURL(objectUrl);
   }, [cvFile]);
 
+  // Lưu danh sách tin đã đánh dấu trong localStorage; nếu trình duyệt chặn lưu thì trang vẫn dùng được.
   useEffect(() => {
     try { window.localStorage.setItem('peopleinsight-career-saved-jobs', JSON.stringify(savedJobIds)); } catch { /* Saving jobs remains available for this page session when storage is disabled. */ }
   }, [savedJobIds]);
 
+  // Bỏ khỏi danh sách đã lưu những tin không còn mở, chỉ sau khi tải danh sách thành công.
   useEffect(() => {
     if (loading || loadError) return;
     const openJobIds = new Set(jobs.map((job) => job._id));
@@ -268,6 +286,7 @@ export const LandingPage: React.FC = () => {
     });
   }, [jobs, loading, loadError]);
 
+  // Tải tin tuyển dụng, địa điểm và nội dung CMS song song khi vào trang.
   useEffect(() => {
     let cancelled = false;
     Promise.all([
@@ -299,6 +318,7 @@ export const LandingPage: React.FC = () => {
     return () => { cancelled = true; };
   }, []);
 
+  // Chọn dữ liệu trình bày: địa điểm chính, vùng tour và ảnh đã được quản trị duyệt.
   const primaryLocation = locations.find((location) => location.isPrimary) || locations[0];
   const activeOfficeZone = officeWorldZones.find((zone) => zone.id === activeOfficeZoneId) || officeWorldZones[0];
   const approvedGalleryItems = careerContent?.mediaGallery?.filter((item) => item.category === activeGalleryCategory) || [];
@@ -307,6 +327,7 @@ export const LandingPage: React.FC = () => {
     ? allGalleryItems.slice(0, 6)
     : allGalleryItems;
 
+  // Áp dụng đồng thời bộ lọc nhóm, từ khóa, sở thích, kinh nghiệm và tin đã lưu.
   const visibleJobs = useMemo(() => jobs.filter((job) => {
     const matchesCategory = category === 'ALL' || classifyJob(job) === category;
     const matchesKeyword = rankedIds ? rankedIds.includes(job._id) : matchesSearch(job, keyword);
@@ -319,6 +340,7 @@ export const LandingPage: React.FC = () => {
 
   const comparedJobs = jobs.filter((job) => compareIds.includes(job._id));
 
+  // Gom các vị trí theo phòng ban để tạo thẻ khám phá đội ngũ.
   const departmentGroups = useMemo(() => {
     const grouped = new Map<string, { job: JobPosting; count: number }>();
     jobs.forEach((job) => {
@@ -330,6 +352,7 @@ export const LandingPage: React.FC = () => {
     return [...grouped.entries()];
   }, [jobs]);
 
+  // Khởi tạo biểu mẫu cho tin được chọn và khôi phục bản nháp trong tab hiện tại nếu có.
   const openApplication = useCallback((job: JobPosting) => {
     rememberRole(job._id);
     setSelectedJob(job);
@@ -368,6 +391,7 @@ export const LandingPage: React.FC = () => {
     setApplicationOpen(true);
   }, [user?.email, user?.fullName]);
 
+  // Hỗ trợ mở thẳng biểu mẫu ứng tuyển từ đường dẫn có tham số ?apply=ID.
   useEffect(() => {
     const applyJobId = searchParams.get('apply');
     if (!applyJobId || !jobs.length) return;
@@ -379,6 +403,7 @@ export const LandingPage: React.FC = () => {
     setSearchParams(nextParams, { replace: true });
   }, [jobs, openApplication, searchParams, setSearchParams]);
 
+  // Lưu nội dung biểu mẫu vào sessionStorage; tệp CV cục bộ không bị lưu vào trình duyệt.
   const saveDraft = () => {
     if (!selectedJob) return;
     try {
@@ -391,6 +416,7 @@ export const LandingPage: React.FC = () => {
     }
   };
 
+  // Kiểm tra định dạng và dung lượng CV trước khi cho phép xem trước hoặc gửi lên máy chủ.
   const selectCvFile = (file?: File) => {
     if (!file) return;
     resetSmartFill();
@@ -407,6 +433,7 @@ export const LandingPage: React.FC = () => {
     }
   };
 
+  // Gửi CV tới API trích xuất thông tin; hỗ trợ hủy yêu cầu khi người dùng đổi tệp/đóng form.
   const runSmartFill = async () => {
     if (!selectedJob || !cvFile || smartFillLoading) return;
     setSmartFillLoading(true);
@@ -436,6 +463,7 @@ export const LandingPage: React.FC = () => {
     }
   };
 
+  // Chép các gợi ý đọc được từ CV vào form; người ứng tuyển vẫn phải tự kiểm tra lại.
   const applySmartFill = () => {
     if (!smartFillSuggestions) return;
     if (smartFillSuggestions.fullName) setFullName(smartFillSuggestions.fullName);
@@ -447,6 +475,7 @@ export const LandingPage: React.FC = () => {
     setDraftNotice("Đã áp dụng gợi ý. Hãy kiểm tra và chỉnh sửa thông tin trước khi gửi.");
   };
 
+  // Chỉ chấp nhận liên kết HTTPS và từ chối URL có nhúng tên đăng nhập/mật khẩu.
   const isValidHttpsUrl = (value: string) => {
     try {
       const parsed = new URL(value);
@@ -456,11 +485,13 @@ export const LandingPage: React.FC = () => {
     }
   };
 
+  // Tính điều kiện hợp lệ cho bước thông tin liên hệ, đường dẫn CV và các liên kết portfolio.
   const step1Valid = !!fullName.trim() && /^\S+@\S+\.\S+$/.test(email) && (!cvUrl || isValidHttpsUrl(cvUrl));
   const portfolioLinksValid = portfolioLinks.every((link) => link.label.trim() && isValidHttpsUrl(link.url));
   const canSubmit = step1Valid && portfolioLinksValid && !!(cvFile || cvUrl) && !cvError;
   const canContinue = step === 1 ? step1Valid : canSubmit;
 
+  // Gửi hồ sơ chỉ khi đang ở bước cuối, đủ dữ liệu và chưa có lần gửi nào chạy song song.
   const submitApplication = async () => {
     if (submissionInFlight.current || !selectedJob || step !== 3 || !canSubmit) return;
     submissionInFlight.current = true;
@@ -496,6 +527,7 @@ export const LandingPage: React.FC = () => {
     }
   };
 
+  // Nút tiếp tục chỉ chuyển bước khi dữ liệu hợp lệ; bước cuối mới gọi API nộp hồ sơ.
   const handleApplicationSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (step < 3) {
@@ -505,6 +537,7 @@ export const LandingPage: React.FC = () => {
     void submitApplication();
   };
 
+  // Cho phép so sánh tối đa ba vị trí để bảng so sánh vẫn dễ đọc.
   const toggleCompare = (jobId: string) => {
     if (compareIds.includes(jobId)) {
       setCompareIds((current) => current.filter((id) => id !== jobId));
@@ -519,6 +552,7 @@ export const LandingPage: React.FC = () => {
     setCompareNotice('');
   };
 
+  // Nội dung năm chương của câu chuyện thương hiệu hiển thị tại phần giới thiệu.
   const chapters = [
     {
       label: "Khởi nguồn",
@@ -578,6 +612,7 @@ export const LandingPage: React.FC = () => {
   ];
   const currentChapter = chapters[activeChapter] || chapters[0];
 
+  // Cập nhật hiệu ứng sáng theo cuộn trang, đồng thời tôn trọng tùy chọn giảm chuyển động.
   useEffect(() => {
     const scene = heroSceneRef.current;
     if (!scene) return;
@@ -622,6 +657,7 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-[100svh] bg-bg text-fg selection:bg-primary/20">
+      {/* Thanh điều hướng công khai: thương hiệu, liên kết nội dung, đăng nhập và menu điện thoại. */}
       <header className="career-header sticky top-0 z-40 bg-surface">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
           <a href="#top" className="flex min-w-0 shrink items-center gap-2" aria-label={`${careerContent?.companyName || 'PeopleInsight AI'}, đầu trang`}>
@@ -659,8 +695,10 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
+      {/* Nội dung chính của trang nghề nghiệp, mỗi section tương ứng một nhóm thông tin. */}
       <main id="top" className="scroll-mt-20">
         {manageAlert && <div className="mx-auto max-w-4xl p-4"><JobAlert /></div>}
+        {/* Hero lấy nội dung CMS nếu có; nếu chưa cấu hình thì dùng nội dung dự phòng. */}
         <section className="career-intro" aria-labelledby="career-heading" style={{ '--career-accent': careerContent?.brand?.accentColor || 'var(--primary)' } as React.CSSProperties}>
           <div className="mx-auto grid max-w-7xl items-center gap-9 px-5 py-10 sm:px-6 sm:py-14 md:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:px-8 lg:py-20">
             <div className="min-w-0 [overflow-wrap:anywhere]">
@@ -719,6 +757,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {/* Câu chuyện thương hiệu cho phép chuyển chương, đọc toàn màn hình và duyệt bằng phím mũi tên. */}
         <section id="story" aria-labelledby="story-title" className="scroll-mt-24 bg-surface py-14 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
@@ -834,6 +873,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {/* Phần văn hóa và hoạt động đội ngũ; ảnh ưu tiên nội dung CMS đã duyệt. */}
         <section id="culture" aria-labelledby="culture-title" className="scroll-mt-24 bg-[#10132B] py-20 text-white sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-7 lg:grid-cols-[.75fr_1.25fr] lg:items-end">
@@ -870,6 +910,7 @@ export const LandingPage: React.FC = () => {
             <blockquote className="text-2xl leading-relaxed">{team.memberStory}</blockquote></div>
           </figure>)}
         <Workday />
+        {/* Thẻ phòng ban được tổng hợp từ các tin tuyển dụng đang mở. */}
         <section id="teams" className="scroll-mt-24 bg-surface py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h2 className="font-display text-4xl font-semibold tracking-tight">Khám phá đội nhóm</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Các nhóm được lấy từ những tin tuyển dụng đang công khai. Hồ sơ cá nhân chỉ hiển thị khi được công ty cho phép.</p></div><span className="text-xs text-muted">Thông tin theo tin tuyển dụng hiện có</span></div>
@@ -919,6 +960,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
+        {/* Danh sách vị trí: bộ lọc, lưu tin, so sánh tối đa ba tin và mở biểu mẫu ứng tuyển. */}
         <section id="jobs" className="scroll-mt-24 py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -1080,6 +1122,7 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
+      {/* Chân trang công khai chứa thông tin doanh nghiệp và các liên kết điều hướng. */}
       <footer className="bg-surface-2 text-sm text-muted">
         <div className="mx-auto max-w-7xl px-5 pb-36 pt-12 sm:px-6 sm:pb-10 lg:px-8">
           <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.15fr_.75fr_1.1fr] lg:gap-12">
@@ -1146,6 +1189,7 @@ export const LandingPage: React.FC = () => {
       }} />}
       {applicationOpen && selectedJob && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeApplication(); }}>
+          {/* Hộp thoại ứng tuyển nhiều bước: thông tin cá nhân, CV/portfolio và xác nhận gửi. */}
           <section ref={applicationDialogRef} role="dialog" aria-modal="true" aria-labelledby="application-title" className="max-h-[94svh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-surface p-5 sm:rounded-3xl sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div><p className="text-sm font-semibold text-primary">Application Studio</p><h2 id="application-title" className="mt-2 text-2xl font-semibold">{selectedJob.title}</h2></div>

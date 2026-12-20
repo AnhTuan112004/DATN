@@ -1,0 +1,41 @@
+{
+  "short_name": "PeopleInsight",
+  "id": "/",
+  "name": "PeopleInsight AI — Quản Trị Nhân Sự & Chấm Công Sinh Trắc Học",
+  "description": "Nền tảng Quản trị Nhân sự & Chấm công Sinh trắc học Đa doanh nghiệp",
+  "icons": [
+    {
+      "src": "/icons/peopleinsight-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/peopleinsight-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/peopleinsight-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/peopleinsight-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "start_url": "/login",
+  "scope": "/",
+  "lang": "vi",
+  "categories": ["business", "productivity"],
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait"
+}

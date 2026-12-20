@@ -155,7 +155,7 @@ export class EmailService {
   static async verifyTransport() {
     if (!this.isCandidatePortalDeliveryConfigured()) return { ok: false, reason: 'EMAIL_DELIVERY_UNAVAILABLE' };
     if (getEmailProvider() === 'resend') {
-      // Do not send a real email or require a full-access API key just to check local configuration.
+      // Chỉ kiểm tra cấu hình cục bộ, không gửi thư thật và không yêu cầu khóa API có toàn quyền.
       return { ok: true, provider: 'resend', reason: 'CONFIG_PRESENT_NOT_VERIFIED' };
     }
     try {

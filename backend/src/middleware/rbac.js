@@ -333,7 +333,7 @@ export const authorize = (resource, action, getContext = null) => {
         return res.status(401).json({ success: false, error: 'Unauthorized: User context missing' });
       }
 
-      // Xây dựng context từ request
+      // Tạo ngữ cảnh phân quyền từ thông tin của yêu cầu hiện tại.
       let context = {};
       if (typeof getContext === 'function') {
         context = await getContext(req);

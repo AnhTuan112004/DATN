@@ -4,6 +4,7 @@
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+// Chỉ tải thư viện trích xuất đặc trưng khi mở quy trình đăng ký khuôn mặt.
 const loadFaceApi = () => import('@vladmandic/face-api');
 import {
   X,
@@ -46,6 +47,7 @@ interface FaceFrameQuality {
   guidance: string;
 }
 
+// Kiểm tra khung hình trước khi lưu mẫu: mặt đủ lớn, đủ sáng và đủ nét.
 const inspectFaceFrame = (
   video: HTMLVideoElement,
   box: { x: number; y: number; width: number; height: number }
@@ -53,8 +55,8 @@ const inspectFaceFrame = (
   if (!video.videoWidth || !video.videoHeight) return { acceptable: false, guidance: 'Đang chờ hình ảnh từ camera.' };
   if (box.height / video.videoHeight < 0.22) return { acceptable: false, guidance: 'Hãy tiến gần camera hơn để khuôn mặt rõ hơn.' };
 
-  // Measure the detected face itself. Including the dark room behind it made
-  // the average brightness too low on front cameras, especially on phones.
+  // Đo độ sáng trên vùng khuôn mặt đã phát hiện; không tính nền tối phía sau,
+  // vì nền có thể làm độ sáng trung bình thấp giả, nhất là với camera trước điện thoại.
   const insetX = box.width * 0.06;
   const insetY = box.height * 0.04;
   const sourceWidth = Math.max(1, Math.min(video.videoWidth - box.x - insetX, box.width - insetX * 2));
@@ -69,6 +71,7 @@ const inspectFaceFrame = (
 
   context.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, 64, 64);
   const { data } = context.getImageData(0, 0, 64, 64);
+  // Thu nhỏ vùng mặt về 64×64 để đo sáng và độ nét với chi phí xử lý thấp.
   const luminance = new Float32Array(64 * 64);
   let totalLight = 0;
   for (let i = 0; i < luminance.length; i += 1) {
@@ -81,6 +84,7 @@ const inspectFaceFrame = (
   if (averageLight < 48) return { acceptable: false, guidance: 'Khuôn mặt còn tối. Hãy quay mặt về phía đèn hoặc cửa sổ rồi chờ camera tự điều chỉnh.' };
   if (averageLight > 245) return { acceptable: false, guidance: 'Khuôn mặt bị lóa. Hãy tránh để đèn chiếu thẳng vào camera.' };
 
+  // Phương sai Laplacian ước lượng độ nét; giá trị thấp thường là ảnh bị nhòe.
   let laplacianTotal = 0;
   let laplacianSquaredTotal = 0;
   let samples = 0;
@@ -105,6 +109,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   onEnrollmentSuccess,
 }) => {
   const { user: currentUser } = useAuth();
+  // HR/CEO đăng ký trực tiếp; nhân viên tự gửi yêu cầu cần người HR chứng kiến và duyệt.
   const isHrOrCeo = ['CEO', 'HR_MANAGER'].includes(currentUser?.role || '');
   const isSelfSubmission = currentUser?._id === user?._id && !isHrOrCeo;
 
@@ -114,6 +119,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   // Consent checkbox
   const [hasSubjectConsent, setHasSubjectConsent] = useState(false);
   const [hasHrWitnessedConsent, setHasHrWitnessedConsent] = useState(false);
+  // Chỉ cho thu mẫu khi có đồng ý của chủ thể và đủ điều kiện chứng kiến theo vai trò.
   const hasAgreedConsent = hasSubjectConsent && (isSelfSubmission || hasHrWitnessedConsent);
 
   // Model loading & Camera states
@@ -223,8 +229,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         throw new Error('CAMERA_UNAVAILABLE');
       }
 
-      // Ask for camera permission immediately from the employee's tap. Loading
-      // the face models first can make mobile browsers lose the permission flow.
+      // Xin quyền camera ngay sau thao tác chạm của nhân viên; tải mô hình trước
+      // có thể làm trình duyệt di động mất ngữ cảnh xin quyền.
       const cameraPromise = navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 1280 },
@@ -244,8 +250,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         await videoRef.current.play();
       }
 
-      // Start model downloads only after the permission prompt has been shown
-      // and the live preview is available to the employee.
+      // Chỉ tải mô hình sau khi đã hiện yêu cầu cấp quyền và khung xem trực tiếp sẵn sàng.
       if (!modelsLoaded) {
         const faceapi = await loadFaceApi();
         await Promise.all([
