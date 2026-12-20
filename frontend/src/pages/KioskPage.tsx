@@ -678,6 +678,7 @@ export const KioskPage: React.FC = () => {
             completedFaceDescriptorRef.current = null;
             completedFaceMissingFramesRef.current = 0;
             setWaitingForExit(false);
+            setFaceNotice(null);
             if (count === 1) targetDetection = detections[0];
           }
         } else if (!waitingForExit && count === 1) {
