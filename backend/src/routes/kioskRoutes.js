@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { authenticateKioskDevice } from '../middleware/kioskAuth.js';
 import { kioskLimiter } from '../middleware/rateLimiter.js';
 import { createKioskChallenge } from '../services/kioskChallengeService.js';
-import { processKioskFaceCheckIn } from '../services/kioskAttendanceService.js';
+import { identifyKioskFace, processKioskFaceCheckIn } from '../services/kioskAttendanceService.js';
 import { verifyAndProcessQrScan } from '../services/qrAttendanceService.js';
 import { AuditLog, User } from '../models/index.js';
 import { AUDIT_ACTIONS } from '../config/constants.js';
@@ -24,6 +24,10 @@ const kioskCheckInSchema = z.object({
   referenceDate: z.string().optional(),
   mode: z.enum(['AUTO', 'CHECK_IN', 'CHECK_OUT']).optional(),
   faceCount: z.number().int().min(0).max(20).optional(),
+}).strict();
+
+const kioskIdentifySchema = z.object({
+  descriptor: z.array(z.number().finite()).length(128, 'Vector khuôn mặt phải có 128 chiều'),
 }).strict();
 
 const kioskFaceFeedbackSchema = z.object({
@@ -68,6 +72,33 @@ router.get('/challenge', kioskLimiter, authenticateKioskDevice, (req, res) => {
     success: true,
     data: challenge,
   });
+});
+
+/**
+ * POST /api/kiosk/identify
+ * Tìm nhân viên đã đăng ký trước khi chạy PAD; tuyệt đối không ghi chấm công.
+ */
+router.post('/identify', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+  try {
+    const { descriptor } = kioskIdentifySchema.parse(req.body);
+    const employee = await identifyKioskFace({ companyId: req.kiosk.companyId, descriptor });
+    return res.status(200).json({ success: true, data: { employee } });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, code: 'INVALID_FACE_DESCRIPTOR', message: 'Vector khuôn mặt không hợp lệ.' });
+    }
+    if (['NO_TEMPLATES_FOUND', 'NO_MATCH_FOUND', 'AMBIGUOUS_MATCH'].includes(error.code)) {
+      return res.status(error.statusCode || 404).json({
+        success: false,
+        code: error.code,
+        message: error.code === 'NO_MATCH_FOUND' || error.code === 'NO_TEMPLATES_FOUND'
+          ? 'Khuôn mặt này chưa được đăng ký FaceID.'
+          : error.message,
+        fallbackTo1To1: Boolean(error.fallbackTo1To1),
+      });
+    }
+    return next(error);
+  }
 });
 
 /**

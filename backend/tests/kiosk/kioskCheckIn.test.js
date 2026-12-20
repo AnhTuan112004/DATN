@@ -111,6 +111,33 @@ describe('Kiosk FaceID Tầng 2: Điểm Danh 1:N & Ghi Nhận AttendanceLogs', 
     await mongoose.connection.close();
   });
 
+  it('Kiosk xác định người đã đăng ký trước PAD nhưng chưa ghi chấm công', async () => {
+    const descriptor = baseVectorUser1.map((value) => Number((value + 0.002).toFixed(4)));
+    const res = await request(app)
+      .post('/api/kiosk/identify')
+      .set('x-kiosk-token', rawKioskToken)
+      .send({ descriptor });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.employee.employeeCode).toBe('NV_REAL_01');
+    const logCount = await AttendanceLog.collection.countDocuments({ companyId: testCompany._id, userId: user1._id });
+    expect(logCount).toBe(0);
+  });
+
+  it('Kiosk báo chưa đăng ký khi vector không khớp, trước khi bắt đầu PAD', async () => {
+    const descriptor = Array(128).fill(0.5);
+    const res = await request(app)
+      .post('/api/kiosk/identify')
+      .set('x-kiosk-token', rawKioskToken)
+      .send({ descriptor });
+
+    expect(res.status).toBe(404);
+    expect(res.body.code).toBe('NO_MATCH_FOUND');
+    expect(res.body.message).toMatch(/chưa được đăng ký/i);
+    const logCount = await AttendanceLog.collection.countDocuments({ companyId: testCompany._id });
+    expect(logCount).toBe(0);
+  });
+
   it('1. Điểm danh lần đầu trong ngày: Nhận diện đúng User 1 và ghi nhận CHECK_IN vào AttendanceLog', async () => {
     // Lấy Nonce thử thách
     const challenge = createKioskChallenge(testCompany._id, deviceId, 'BLINK');

@@ -10,6 +10,52 @@ import { verifyLivenessContinuity, matchFace1ToN } from './faceMatchingService.j
 import { ATTENDANCE_METHODS, ATTENDANCE_STATUS } from '../config/constants.js';
 
 /**
+ * Đối chiếu khuôn mặt trước khi chạy PAD để Kiosk phân biệt người chưa đăng ký.
+ * Hàm chỉ nhận diện, không tạo hay cập nhật bản ghi chấm công.
+ */
+export const identifyKioskFace = async ({ companyId, descriptor }) => {
+  if (!Array.isArray(descriptor) || descriptor.length !== 128 || descriptor.some((value) => !Number.isFinite(value))) {
+    const error = new Error('Vector khuôn mặt không hợp lệ.');
+    error.statusCode = 400;
+    error.code = 'INVALID_FACE_DESCRIPTOR';
+    throw error;
+  }
+
+  const templates = await FaceTemplate.find({ companyId, hasConsent: true }).select('+descriptors');
+  if (!templates?.length) {
+    const error = new Error('Khuôn mặt này chưa được đăng ký FaceID.');
+    error.statusCode = 404;
+    error.code = 'NO_TEMPLATES_FOUND';
+    throw error;
+  }
+
+  const match = matchFace1ToN(descriptor, templates);
+  if (!match.success) {
+    const error = new Error(match.message);
+    error.statusCode = match.reason === 'AMBIGUOUS_MATCH' ? 409 : 404;
+    error.code = match.reason;
+    error.fallbackTo1To1 = match.fallbackTo1To1 || false;
+    throw error;
+  }
+
+  const employee = await User.findOne({ _id: match.userId, companyId, isActive: true })
+    .select('_id fullName employeeCode role');
+  if (!employee) {
+    const error = new Error('Hồ sơ khuôn mặt chưa gắn với nhân viên đang hoạt động.');
+    error.statusCode = 404;
+    error.code = 'NO_MATCH_FOUND';
+    throw error;
+  }
+
+  return {
+    userId: employee._id,
+    fullName: employee.fullName,
+    employeeCode: employee.employeeCode,
+    role: employee.role,
+  };
+};
+
+/**
  * Xử lý luồng Chấm Công Kiosk FaceID Tầng 2
  * @param {object} params
  * @param {string} params.companyId

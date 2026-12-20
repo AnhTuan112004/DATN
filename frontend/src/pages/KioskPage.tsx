@@ -689,7 +689,7 @@ export const KioskPage: React.FC = () => {
           faceapi.draw.drawDetections(canvas, resized);
           faceapi.draw.drawFaceLandmarks(canvas, resized);
 
-          // Khi mặt ổn định, yêu cầu thử thách chớp mắt dùng một lần từ máy chủ.
+          // Ưu tiên tìm nhân viên đã đăng ký trước; chỉ người đã khớp mới chạy PAD.
           if (!waitingForExit && !isVerifying && !attendanceResult && !checkInError && !faceNotice) {
             stableFramesRef.current += 1;
             const pct = Math.min(100, Math.round((stableFramesRef.current / 6) * 100));
@@ -697,17 +697,29 @@ export const KioskPage: React.FC = () => {
 
             if (stableFramesRef.current >= 6 && !challengeRef.current && !requestingChallengeRef.current) {
               requestingChallengeRef.current = true;
-              setStatusMessage('Đang khởi động kiểm tra người thật...');
-              axios.get('/api/kiosk/challenge?challengeType=PASSIVE_PAD', {
+              const startVector = Array.from(targetDetection.descriptor);
+              setStatusMessage('Đang kiểm tra khuôn mặt đã đăng ký…');
+              axios.post('/api/kiosk/identify', { descriptor: startVector }, {
                 headers: { 'x-kiosk-token': kioskToken },
                 timeout: 10000,
               })
-                .then(({ data }) => {
+                .then(({ data: identityData }) => {
+                  const matchedEmployee = identityData?.data?.employee;
+                  if (!identityData?.success || !matchedEmployee?.userId) {
+                    throw new Error('Khuôn mặt này chưa được đăng ký FaceID.');
+                  }
+                  setStatusMessage(`Đã tìm thấy hồ sơ ${matchedEmployee.fullName}. Đang kiểm tra người thật…`);
+                  return axios.get('/api/kiosk/challenge?challengeType=PASSIVE_PAD', {
+                    headers: { 'x-kiosk-token': kioskToken },
+                    timeout: 10000,
+                  }).then(({ data }) => ({ data, matchedEmployee }));
+                })
+                .then(({ data, matchedEmployee }) => {
                   const challenge = data?.data;
                   if (!challenge?.nonce) throw new Error('Không nhận được thử thách xác thực.');
                   challengeRef.current = {
                     nonce: challenge.nonce,
-                    startVector: Array.from(targetDetection.descriptor),
+                    startVector,
                     liveFrames: 0,
                     spoofFrames: 0,
                     uncertainFrames: 0,
@@ -717,12 +729,22 @@ export const KioskPage: React.FC = () => {
                   challengeFaceBoxRef.current = targetBox;
                   // Không bắt nhân viên chớp mắt theo yêu cầu; tự lấy mẫu ổn định tiếp theo.
                   setLiveInstruction('');
-                  setStatusMessage('Đang tự kiểm tra người thật và đối chiếu danh tính…');
+                  setStatusMessage(`Đang kiểm tra người thật của ${matchedEmployee.fullName}…`);
                 })
                 .catch((error) => {
                   requestingChallengeRef.current = false;
                   stableFramesRef.current = 0;
-                  setStatusMessage(error.response?.data?.message || error.message || 'Không thể bắt đầu thử thách xác thực.');
+                  const errorCode = error.response?.data?.code;
+                  if (errorCode === 'NO_MATCH_FOUND' || errorCode === 'NO_TEMPLATES_FOUND' || /chưa được đăng ký/i.test(error.message || '')) {
+                    setFaceNotice('Khuôn mặt này chưa được đăng ký FaceID. Chưa ghi nhận chấm công.');
+                    setStatusMessage('Không tìm thấy khuôn mặt đã đăng ký.');
+                    setCheckInError(null);
+                  } else if (errorCode === 'AMBIGUOUS_MATCH') {
+                    setFaceNotice('Chưa thể xác định chắc chắn hồ sơ khuôn mặt này. Không ghi công; HR cần kiểm tra.');
+                    setStatusMessage('Có nhiều hồ sơ khuôn mặt gần giống nhau.');
+                  } else {
+                    setStatusMessage(error.response?.data?.message || error.message || 'Không thể bắt đầu xác thực FaceID.');
+                  }
                 });
             }
 
