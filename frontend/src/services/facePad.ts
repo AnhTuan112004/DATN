@@ -1,4 +1,6 @@
 import * as ort from 'onnxruntime-web/wasm';
+import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import wasmModuleUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 
 /** Kết quả kiểm tra PAD trên khung hình camera hiện tại. */
 export type FacePadResult = {
@@ -20,7 +22,9 @@ let modelsPromise: Promise<PadModel[]> | null = null;
 
 const loadModels = (): Promise<PadModel[]> => {
   if (!modelsPromise) {
-    ort.env.wasm.wasmPaths = '/models/pad/';
+    // Let Vite emit version-matched runtime files as assets. Pointing wasmPaths
+    // at /public makes Vite dev try to transform the .mjs worker and fail.
+    ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: wasmModuleUrl };
     modelsPromise = Promise.all(MODEL_PATHS.map(async ({ path, scale }) => ({
       session: await ort.InferenceSession.create(path, {
         executionProviders: ['wasm'],
