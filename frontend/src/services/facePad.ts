@@ -76,9 +76,11 @@ const makeInput = (
   for (let index = 0; index < planeSize; index += 1) {
     const rgbaIndex = index * 4;
     // Mô hình được huấn luyện với BGR từ OpenCV, không phải RGB.
-    tensorData[index] = pixels[rgbaIndex + 2];
-    tensorData[planeSize + index] = pixels[rgbaIndex + 1];
-    tensorData[planeSize * 2 + index] = pixels[rgbaIndex];
+    // MiniFASNet nhận ảnh BGR dạng float trong khoảng 0..1, giống pipeline OpenCV.
+    // Nếu để nguyên 0..255, logits bị bão hòa và camera thật thường bị báo không chắc chắn.
+    tensorData[index] = pixels[rgbaIndex + 2] / 255;
+    tensorData[planeSize + index] = pixels[rgbaIndex + 1] / 255;
+    tensorData[planeSize * 2 + index] = pixels[rgbaIndex] / 255;
   }
   return new ort.Tensor('float32', tensorData, [1, 3, IMAGE_SIZE, IMAGE_SIZE]);
 };

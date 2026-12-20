@@ -100,6 +100,7 @@ export const KioskPage: React.FC = () => {
     expiresAt: number;
   } | null>(null);
   const requestingChallengeRef = useRef(false);
+  const automaticRetryCountRef = useRef(0);
 
   // Trạng thái Điểm danh (Server-side 1:N Matching & AttendanceLog)
   const [attendanceResult, setAttendanceResult] = useState<{
@@ -469,6 +470,7 @@ export const KioskPage: React.FC = () => {
           setWaitingForExit(true);
           setAttendanceResult(result);
           setFaceNotice(null);
+          automaticRetryCountRef.current = 0;
           setMismatchFeedback('idle');
           challengeRef.current = null;
           requestingChallengeRef.current = false;
@@ -508,8 +510,8 @@ export const KioskPage: React.FC = () => {
         console.error('Lỗi điểm danh Kiosk FaceID:', err);
         const errorData = err.response?.data;
         const errorCode = errorData?.code;
-        if (['NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED', 'NO_MATCH_FOUND'].includes(errorCode)) {
-          setFaceNotice('Khuôn mặt này chưa được đăng ký');
+        if (['NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED'].includes(errorCode)) {
+          setFaceNotice('Công ty chưa có mẫu khuôn mặt FaceID được đăng ký');
           setCheckInError(null);
           setIsVerifying(false);
           stableFramesRef.current = 0;
@@ -519,6 +521,24 @@ export const KioskPage: React.FC = () => {
           challengeFaceBoxRef.current = null;
           requestingChallengeRef.current = false;
           setLiveInstruction('');
+          return;
+        }
+        if (errorCode === 'NO_MATCH_FOUND' || errorData?.fallbackTo1To1) {
+          automaticRetryCountRef.current += 1;
+          setCheckInError(null);
+          setIsVerifying(false);
+          stableFramesRef.current = 0;
+          setScanProgress(0);
+          challengeRef.current = null;
+          challengeFaceBoxRef.current = null;
+          requestingChallengeRef.current = false;
+          setLiveInstruction('');
+          if (automaticRetryCountRef.current <= 3) {
+            setStatusMessage(`Chưa khớp đủ chắc chắn. Kiosk đang tự quét lại (${automaticRetryCountRef.current}/3)…`);
+          } else {
+            setFaceNotice('Chưa khớp chắc chắn với hồ sơ FaceID. Không ghi công; HR cần kiểm tra đăng ký.');
+            setStatusMessage('Kiosk đã tự thử lại 3 lần nhưng chưa xác minh được.');
+          }
           return;
         }
         const fallback = errorData?.fallbackTo1To1 || false;
@@ -743,11 +763,19 @@ export const KioskPage: React.FC = () => {
                     challengeFaceBoxRef.current = null;
                     stableFramesRef.current = 0;
                     setScanProgress(0);
-                    setCheckInError({
-                      message: challenge.spoofFrames >= 2
-                        ? 'PAD nghi ngờ ảnh hoặc video đang được đưa trước camera. Không ghi công; hãy thử lại bằng camera trực tiếp hoặc liên hệ HR xác minh.'
-                        : 'PAD chưa thể xác nhận người thật. Hãy thử lại ở nơi đủ sáng hoặc liên hệ HR xác minh.',
-                    });
+                    if (challenge.spoofFrames >= 2) {
+                      automaticRetryCountRef.current = 0;
+                      setFaceNotice('Nghi phát hiện ảnh hoặc video trước camera. Không ghi công; hãy liên hệ HR nếu đây là nhận nhầm.');
+                      setStatusMessage('PAD nghi ngờ phương tiện giả mạo; chấm công bị từ chối.');
+                    } else {
+                      automaticRetryCountRef.current += 1;
+                      if (automaticRetryCountRef.current <= 3) {
+                        setStatusMessage(`PAD chưa đủ chắc chắn. Kiosk đang tự kiểm tra lại (${automaticRetryCountRef.current}/3)…`);
+                      } else {
+                        setFaceNotice('Chưa thể xác nhận người thật sau 3 lần tự kiểm tra. Không ghi công; HR cần xác minh.');
+                        setStatusMessage('PAD chưa thể xác nhận người thật sau khi tự thử lại.');
+                      }
+                    }
                   } else if (challenge.liveFrames >= 3) {
                     challengeRef.current = null;
                     performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count);
@@ -767,6 +795,7 @@ export const KioskPage: React.FC = () => {
           }
         } else {
           setFaceNotice(null);
+          automaticRetryCountRef.current = 0;
           setSelectedFaceRect(null);
           stableFramesRef.current = 0;
           setScanProgress(0);
