@@ -480,9 +480,9 @@ export const KioskPage: React.FC = () => {
           requestingChallengeRef.current = false;
           setLiveInstruction('');
           setStatusMessage(
-            `Nhận diện thành công: ${result.employee.fullName} (${
-              result.actionType === 'CHECK_IN' ? 'VÀO CA' : 'TAN CA'
-            })`
+            result.actionType === 'CHECK_IN'
+              ? `Đã ghi giờ vào ca cho ${result.employee.fullName} lúc ${result.attendance.checkInTime || result.attendance.time}. Rời camera không kết thúc ca; hãy nhận diện lại lúc tan ca.`
+              : `Đã ghi giờ tan ca cho ${result.employee.fullName} lúc ${result.attendance.checkOutTime || result.attendance.time}.`
           );
 
           // Ghi nhận vào lịch sử gần đây của Kiosk
@@ -1081,7 +1081,7 @@ export const KioskPage: React.FC = () => {
           </div>
 
           <div className="text-xs text-slate-400 hidden sm:block">
-            {attendanceMode === 'AUTO' && '💡 Nhận diện thông minh: Tự động đối chiếu ca làm việc'}
+            {attendanceMode === 'AUTO' && '💡 Lần đầu ghi giờ vào; rời camera không kết thúc ca. Nhận diện lại lúc tan ca để ghi giờ ra.'}
             {attendanceMode === 'CHECK_IN' && '🟢 Đang cố định: Chấm công vào ca'}
             {attendanceMode === 'CHECK_OUT' && '🔵 Đang cố định: Chấm công tan ca'}
           </div>
