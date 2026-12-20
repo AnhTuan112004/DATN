@@ -77,6 +77,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const [revokingConsent, setRevokingConsent] = useState(false);
   const [revokeSuccessMsg, setRevokeSuccessMsg] = useState<string | null>(null);
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
+  const [reviewingFaceRequest, setReviewingFaceRequest] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
 
   // Department & Manager transfer state
@@ -322,6 +323,21 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
       alert(errMsg);
     } finally {
       setRevokingConsent(false);
+    }
+  };
+
+  const handleReviewFaceRequest = async (decision: 'APPROVE' | 'REJECT') => {
+    if (!user || !isCeoOrHr || reviewingFaceRequest) return;
+    setReviewingFaceRequest(true);
+    try {
+      const result = await faceApi.reviewEnrollment(user._id, decision);
+      setRevokeSuccessMsg(result.message);
+      await loadFaceStatus();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Không xử lý được yêu cầu FaceID.';
+      setFaceError(message);
+    } finally {
+      setReviewingFaceRequest(false);
     }
   };
 
@@ -1819,9 +1835,28 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   <span>{faceError}</span>
                   <button onClick={loadFaceStatus} className="ml-auto underline cursor-pointer">Thử lại</button>
                 </div>
+              ) : faceStatus?.pendingRequest && !faceStatus.hasFaceRegistered ? (
+                <div className="p-6 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-center space-y-3">
+                  <h4 className="font-bold text-amber-700 dark:text-amber-300">Yêu cầu FaceID đang chờ CEO/HR duyệt</h4>
+                  <p className="text-xs text-muted">Đã nhận {faceStatus.pendingRequest.sampleCount} mẫu đã mã hóa. Mẫu chưa được dùng để chấm công.</p>
+                  {isCeoOrHr && <div className="flex justify-center gap-2">
+                    <button type="button" disabled={reviewingFaceRequest} onClick={() => void handleReviewFaceRequest('APPROVE')} className="min-h-11 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white disabled:opacity-60">{reviewingFaceRequest ? 'Đang xử lý…' : 'Duyệt và kích hoạt'}</button>
+                    <button type="button" disabled={reviewingFaceRequest} onClick={() => void handleReviewFaceRequest('REJECT')} className="min-h-11 rounded-xl border border-rose-500/50 px-4 text-xs font-bold text-rose-700 dark:text-rose-300 disabled:opacity-60">Từ chối</button>
+                  </div>}
+                </div>
               ) : faceStatus?.hasFaceRegistered ? (
                 /* ĐÃ ĐĂNG KÝ MẪU */
                 <div className="space-y-5">
+                  {faceStatus.pendingRequest && (
+                    <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+                      <p className="font-bold text-amber-700 dark:text-amber-300">Có yêu cầu cập nhật FaceID đang chờ duyệt ({faceStatus.pendingRequest.sampleCount} mẫu).</p>
+                      {isCeoOrHr && <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" disabled={reviewingFaceRequest} onClick={() => void handleReviewFaceRequest('APPROVE')} className="min-h-11 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white disabled:opacity-60">{reviewingFaceRequest ? 'Đang xử lý…' : 'Duyệt và thay mẫu đang dùng'}</button>
+                        <button type="button" disabled={reviewingFaceRequest} onClick={() => void handleReviewFaceRequest('REJECT')} className="min-h-11 rounded-xl border border-rose-500/50 px-4 text-xs font-bold text-rose-700 dark:text-rose-300 disabled:opacity-60">Từ chối</button>
+                      </div>}
+                      {!isCeoOrHr && <p className="mt-1 text-xs text-muted">Mẫu mới chưa được dùng để chấm công cho đến khi CEO/HR duyệt.</p>}
+                    </div>
+                  )}
                   <div className="p-5 rounded-2xl bg-surface border border-line relative overflow-hidden shadow-xs text-fg">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
@@ -1852,6 +1887,11 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             className="min-h-11 flex-1 sm:flex-none px-4 py-2 text-sm font-bold text-fg bg-surface-2 hover:bg-surface border border-line rounded-xl shadow-xs transition cursor-pointer"
                           >
                             Lấy mẫu lại
+                          </button>
+                        )}
+                        {isSelf && !isCeoOrHr && (
+                          <button type="button" disabled={Boolean(faceStatus.pendingRequest)} onClick={() => setEnrollModalOpen(true)} className="min-h-11 flex-1 sm:flex-none px-4 py-2 text-sm font-bold text-fg bg-surface-2 hover:bg-surface border border-line rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50">
+                            {faceStatus.pendingRequest ? 'Đang chờ HR duyệt' : 'Gửi yêu cầu cập nhật FaceID'}
                           </button>
                         )}
                         {(isSelf || isCeoOrHr) && (
@@ -1926,9 +1966,17 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                       <span>Bắt đầu Lấy mẫu có HR giám sát (BVDLCN)</span>
                     </button>
                   ) : (
-                    <div className="p-3 rounded-xl bg-surface-2 border border-line text-xs text-muted inline-block font-medium">
-                      💡 Vui lòng liên hệ Bộ phận Nhân sự (HR) để thực hiện thủ tục lấy mẫu trực tiếp tại văn phòng.
-                    </div>
+                    isSelf ? (
+                      <div className="space-y-3">
+                        {faceStatus?.pendingRequest ? (
+                          <p className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300">Yêu cầu đăng ký đã gửi, đang chờ CEO/HR duyệt.</p>
+                        ) : (
+                          <button type="button" onClick={() => setEnrollModalOpen(true)} className="min-h-12 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white">Gửi mẫu khuôn mặt để HR duyệt</button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="p-3 rounded-xl bg-surface-2 border border-line text-xs text-muted inline-block font-medium">💡 Nhân viên cần tự gửi mẫu FaceID từ hồ sơ cá nhân. Chỉ CEO/HR được lấy mẫu cho người khác.</div>
+                    )
                   )}
                 </div>
               )}

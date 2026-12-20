@@ -24,13 +24,19 @@ export interface FaceStatusResponse {
   modelName?: string;
   modelVersion?: string;
   consent: FaceConsentInfo | null;
+  pendingRequest?: {
+    status: 'PENDING';
+    sampleCount: number;
+    requestedAt: string;
+    requestedBy: string | null;
+  } | null;
 }
 
 export interface EnrollFacePayload {
   descriptors: number[][];
   hasConsent: true;
   subjectConsentConfirmed: true;
-  hrWitnessConfirmed: true;
+  hrWitnessConfirmed: boolean;
   consentPolicyVersion?: string;
   modelName?: string;
   modelVersion?: string;
@@ -44,5 +50,6 @@ export interface EnrollFaceResponse {
     sampleCount: number;
     consentPolicyVersion: string;
     registeredAt: string;
+    pendingApproval?: boolean;
   };
 }

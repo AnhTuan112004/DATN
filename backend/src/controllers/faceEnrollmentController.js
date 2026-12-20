@@ -2,7 +2,7 @@
  * [Chấm công & FaceID Kiosk] Xử lý API HR lấy 3–5 mẫu khuôn mặt tại văn phòng và xóa vĩnh viễn mẫu sinh trắc học khi nhân viên rút đồng ý.
  * @author nat
  */
-import { getFaceStatus, enrollFace, revokeFaceConsent } from '../services/faceEnrollmentService.js';
+import { getFaceStatus, enrollFace, reviewFaceEnrollment, revokeFaceConsent } from '../services/faceEnrollmentService.js';
 
 // [nat] Lấy dữ liệu khuôn mặt trạng thái handler (getFaceStatusHandler)
 export const getFaceStatusHandler = async (req, res, next) => {
@@ -26,6 +26,25 @@ export const getFaceStatusHandler = async (req, res, next) => {
       success: true,
       data: result,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reviewFaceEnrollmentHandler = async (req, res, next) => {
+  try {
+    if (!['CEO', 'HR_MANAGER'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Chỉ CEO hoặc HR mới được duyệt đăng ký FaceID.' });
+    }
+    const { decision } = req.body || {};
+    if (!['APPROVE', 'REJECT'].includes(decision)) {
+      return res.status(400).json({ success: false, message: 'Quyết định phải là APPROVE hoặc REJECT.' });
+    }
+    const result = await reviewFaceEnrollment(req.user.companyId, req.params.id, req.user, decision, {
+      ip: req.ip || req.headers['x-forwarded-for'],
+      userAgent: req.headers['user-agent'],
+    });
+    res.json(result);
   } catch (error) {
     next(error);
   }

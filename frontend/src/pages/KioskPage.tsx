@@ -443,6 +443,8 @@ export const KioskPage: React.FC = () => {
             headers: {
               'x-kiosk-token': kioskToken,
             },
+            // Ngăn Kiosk mắc kẹt vô hạn khi API hoặc kết nối mạng không phản hồi.
+            timeout: 15000,
           }
         );
 
@@ -503,7 +505,7 @@ export const KioskPage: React.FC = () => {
         const friendlyMessage = fallback
           ? 'Khuôn mặt chưa đủ rõ để xác minh chắc chắn.'
           : /liveness|continuity|challenge|thử thách|chớp mắt/.test(normalizedMessage)
-            ? 'Chưa hoàn tất bước xác minh. Hãy nhìn vào camera và chớp mắt tự nhiên một lần.'
+            ? 'Chưa xác minh được người thật hoặc khuôn mặt chưa đủ rõ. Hãy nhìn camera tự nhiên, đủ sáng rồi thử lại.'
             : /khuôn mặt|face|match|nhận diện/.test(normalizedMessage)
               ? 'Camera chưa nhận diện rõ khuôn mặt. Hãy đứng gần hơn, nhìn thẳng và chọn nơi đủ sáng.'
               : 'Chưa thể ghi nhận công lúc này. Vui lòng thử lại hoặc nhờ HR hỗ trợ.';
@@ -512,6 +514,10 @@ export const KioskPage: React.FC = () => {
           message: friendlyMessage,
           fallbackTo1To1: fallback,
         });
+        // Luôn mở khóa vòng quét kể cả khi server trả lỗi hoặc request hết thời gian chờ.
+        setIsVerifying(false);
+        stableFramesRef.current = 0;
+        setScanProgress(0);
         setStatusMessage(`Nhận diện thất bại: ${msg}`);
         challengeRef.current = null;
         challengeFaceBoxRef.current = null;
@@ -646,7 +652,10 @@ export const KioskPage: React.FC = () => {
             if (stableFramesRef.current >= 6 && !challengeRef.current && !requestingChallengeRef.current) {
               requestingChallengeRef.current = true;
               setStatusMessage('Đang chuẩn bị thử thách xác thực...');
-              axios.get('/api/kiosk/challenge?challengeType=BLINK', { headers: { 'x-kiosk-token': kioskToken } })
+              axios.get('/api/kiosk/challenge?challengeType=BLINK', {
+                headers: { 'x-kiosk-token': kioskToken },
+                timeout: 10000,
+              })
                 .then(({ data }) => {
                   const challenge = data?.data;
                   if (!challenge?.nonce) throw new Error('Không nhận được thử thách xác thực.');
@@ -657,8 +666,10 @@ export const KioskPage: React.FC = () => {
                     expiresAt: Date.now() + 55_000,
                   };
                   challengeFaceBoxRef.current = targetBox;
-                  setLiveInstruction(challenge.instruction || 'Vui lòng chớp mắt một lần.');
-                  setStatusMessage(challenge.instruction || 'Vui lòng chớp mắt một lần.');
+                  // Liveness được kiểm tra thụ động từ lần chớp mắt tự nhiên; không yêu cầu
+                  // nhân viên làm theo một thử thách hiển thị trên màn hình.
+                  setLiveInstruction('');
+                  setStatusMessage('Đang tự xác minh khuôn mặt…');
                 })
                 .catch((error) => {
                   requestingChallengeRef.current = false;

@@ -105,6 +105,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   onEnrollmentSuccess,
 }) => {
   const { user: currentUser } = useAuth();
+  const isHrOrCeo = ['CEO', 'HR_MANAGER'].includes(currentUser?.role || '');
+  const isSelfSubmission = currentUser?._id === user?._id && !isHrOrCeo;
 
   // Stepper state
   const [step, setStep] = useState<EnrollmentStep>('CONSENT');
@@ -112,7 +114,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   // Consent checkbox
   const [hasSubjectConsent, setHasSubjectConsent] = useState(false);
   const [hasHrWitnessedConsent, setHasHrWitnessedConsent] = useState(false);
-  const hasAgreedConsent = hasSubjectConsent && hasHrWitnessedConsent;
+  const hasAgreedConsent = hasSubjectConsent && (isSelfSubmission || hasHrWitnessedConsent);
 
   // Model loading & Camera states
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -471,7 +473,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         descriptors: payloadDescriptors,
         hasConsent: true,
         subjectConsentConfirmed: true,
-        hrWitnessConfirmed: true,
+        hrWitnessConfirmed: isHrOrCeo,
         consentPolicyVersion: 'v2026.1',
         modelName: 'face-api-ssd-mobilenetv1',
         modelVersion: '1.0',
@@ -665,10 +667,10 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   <input type="checkbox" checked={hasSubjectConsent} onChange={(event) => setHasSubjectConsent(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime" />
                   <span className="text-sm leading-relaxed text-fg">Tôi đồng ý cho PeopleInsight AI sử dụng dữ liệu đặc trưng khuôn mặt để xác minh chấm công theo nội dung ở trên. Tôi có thể yêu cầu rút lại sự đồng ý.</span>
                 </label>
-                <label className="flex min-h-11 items-start gap-3 cursor-pointer py-1">
+                {!isSelfSubmission && <label className="flex min-h-11 items-start gap-3 cursor-pointer py-1">
                   <input type="checkbox" checked={hasHrWitnessedConsent} onChange={(event) => setHasHrWitnessedConsent(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime" />
                   <span className="text-sm leading-relaxed text-fg">Tôi, {currentUser?.fullName || 'cán bộ nhân sự'}, xác nhận đã giải thích mục đích và trực tiếp chứng kiến nhân viên xác nhận.</span>
-                </label>
+                </label>}
               </div>
 
               <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-sky-950" role="note">
@@ -704,12 +706,14 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
           {/* ===================== STEP 2: CAMERA CAPTURE ===================== */}
           {step === 'CAPTURE' && (
             <div className="space-y-4">
-              {/* Cảnh báo an ninh HR giám sát */}
+              {/* Hướng dẫn lấy mẫu trực tiếp */}
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-amber-400/20 border border-line text-xs text-fg font-bold shadow-sm">
                 <div className="flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-amber-700 shrink-0" />
                   <span>
-                    <strong>HR GIÁM SÁT TRỰC TIẾP:</strong> Lấy mẫu bằng camera trực tiếp tại văn phòng. Có thể dùng máy tính hoặc điện thoại do HR hỗ trợ; không tải ảnh lên hay gửi ảnh từ xa.
+                    {isSelfSubmission
+                      ? 'YÊU CẦU CHỜ DUYỆT: Mẫu được mã hóa và gửi CEO/HR xem xét; chưa dùng để chấm công cho đến khi được duyệt.'
+                      : 'HR GIÁM SÁT TRỰC TIẾP: Lấy mẫu bằng camera tại văn phòng; không tải ảnh lên hay gửi ảnh từ xa.'}
                   </span>
                 </div>
                 <span className="px-2.5 py-1 rounded-xl bg-surface border border-line text-fg font-mono font-black text-xs shadow-sm">
@@ -969,10 +973,10 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
               <div>
                 <h3 className="text-xl font-black text-fg font-display">
-                  Đăng Ký Sinh Trắc Học Thành Công!
+                  {isSelfSubmission ? 'Đã Gửi Yêu Cầu Đăng Ký FaceID' : 'Đăng Ký Sinh Trắc Học Thành Công!'}
                 </h3>
                 <p className="text-xs text-muted mt-1 max-w-md mx-auto font-medium">
-                  Đã thu thập 3 mẫu khuôn mặt cho nhân sự{' '}
+                  {isSelfSubmission ? 'Đã thu thập 3 mẫu khuôn mặt cho' : 'Đã thu thập 3 mẫu khuôn mặt cho nhân sự'}{' '}
                   <span className="text-fg font-bold">{user.fullName}</span>, hoàn tất mã hóa bảo mật và lưu hồ sơ theo quy định.
                 </p>
               </div>
@@ -987,8 +991,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   <span className="font-bold text-emerald-600">Đã mã hóa an toàn</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted font-bold">Cán bộ HR giám sát lấy mẫu:</span>
-                  <span className="font-black text-fg">{currentUser?.fullName}</span>
+                  <span className="text-muted font-bold">Trạng thái duyệt:</span>
+                  <span className="font-black text-fg">{isSelfSubmission ? 'Đang chờ CEO/HR duyệt' : `Đã duyệt bởi ${currentUser?.fullName || 'quản trị viên'}`}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted font-bold">Phiên bản điều khoản BVDLCN:</span>
@@ -996,7 +1000,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted font-bold">Khả năng chấm công FaceID:</span>
-                  <span className="font-black text-emerald-600">Sẵn sàng tại Kiosk văn phòng</span>
+                  <span className={`font-black ${isSelfSubmission ? 'text-amber-600' : 'text-emerald-600'}`}>{isSelfSubmission ? 'Chưa kích hoạt — chờ duyệt' : 'Sẵn sàng tại Kiosk văn phòng'}</span>
                 </div>
               </div>
 

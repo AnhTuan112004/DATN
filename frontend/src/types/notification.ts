@@ -10,7 +10,8 @@ export type NotificationType =
   | 'CONTRACT_EXPIRY'
   | 'PAYROLL_READY'
   | 'ROLE_PROPOSAL'
-  | 'TRANSFER_PROPOSAL';
+  | 'TRANSFER_PROPOSAL'
+  | 'FACE_ENROLLMENT_REQUEST';
 
 export interface NotificationItem {
   _id: string;

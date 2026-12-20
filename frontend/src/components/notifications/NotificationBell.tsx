@@ -20,6 +20,7 @@ import {
   Star,
   AlarmClock,
   CalendarDays,
+  ScanFace,
 } from 'lucide-react';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
@@ -109,6 +110,8 @@ export const NotificationBell: React.FC = () => {
         return <Shield className="w-4 h-4 text-accent" />;
       case 'TRANSFER_PROPOSAL':
         return <Building className="w-4 h-4 text-emerald-600" />;
+      case 'FACE_ENROLLMENT_REQUEST':
+        return <ScanFace className="w-4 h-4 text-primary" />;
       default:
         return <Info className="w-4 h-4 text-muted" />;
     }
@@ -148,6 +151,8 @@ export const NotificationBell: React.FC = () => {
     } else if (item.type === 'PAYROLL_READY') {
       navigate('/payrolls');
     } else if (item.type === 'ROLE_PROPOSAL' || item.data?.type === 'ROLE_PROPOSAL') {
+      navigate('/users');
+    } else if (item.type === 'FACE_ENROLLMENT_REQUEST') {
       navigate('/users');
     }
   };

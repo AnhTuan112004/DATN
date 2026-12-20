@@ -23,6 +23,13 @@ export const faceApi = {
     return res.data;
   },
 
+  reviewEnrollment: async (userId: string, decision: 'APPROVE' | 'REJECT'): Promise<{ success: boolean; decision: string; message: string }> => {
+    const res = await apiClient.post<{ success: boolean; decision: string; message: string }>(
+      `/users/${userId}/face-enrollment/review`, { decision }
+    );
+    return res.data;
+  },
+
   /**
    * Rút lại sự đồng ý & Xóa vĩnh viễn dữ liệu khuôn mặt theo Khoản 2 Điều 14 Luật BVDLCN 91/2025/QH15
    */

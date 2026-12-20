@@ -81,6 +81,16 @@ const FaceTemplateSchema = new Schema({
   // Chuỗi mã hóa AES-256-GCM bảo vệ vector at-rest
   encryptedPayload: { type: String, default: null },
 
+  // Mẫu đăng ký lại đang chờ CEO/HR duyệt; không được dùng để nhận diện trước khi duyệt.
+  pendingEncryptedPayload: { type: String, default: null, select: false },
+  pendingSampleCount: { type: Number, default: 0, min: 0, max: 5 },
+  pendingRequestedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  pendingRequestedAt: { type: Date, default: null },
+  pendingConsentTimestamp: { type: Date, default: null },
+  pendingConsentPolicyVersion: { type: String, default: null },
+  pendingModelName: { type: String, default: null },
+  pendingModelVersion: { type: String, default: null },
+
   // Tuân thủ Luật BVDLCN 91/2025/QH15 & Quy trình lấy mẫu trực tiếp có HR giám sát
   hasConsent: { type: Boolean, required: true, default: false },
   consentTimestamp: { type: Date, default: null },

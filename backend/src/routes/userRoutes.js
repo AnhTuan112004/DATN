@@ -35,6 +35,7 @@ import {
 import {
   getFaceStatusHandler,
   enrollFaceHandler,
+  reviewFaceEnrollmentHandler,
   revokeFaceConsentHandler,
 } from '../controllers/faceEnrollmentController.js';
 import {
@@ -164,9 +165,11 @@ router.get('/:id/face-status', getFaceStatusHandler);
 // 2. Lấy mẫu khuôn mặt trực tiếp có HR giám sát tại văn phòng (Chỉ CEO & HR Manager)
 router.post(
   '/:id/face-enrollment',
-  requireRoles(ROLES.CEO, ROLES.HR_MANAGER),
   enrollFaceHandler
 );
+
+// 2b. Nhân viên được gửi yêu cầu cho chính mình; CEO/HR có thể lấy mẫu trực tiếp.
+router.post('/:id/face-enrollment/review', reviewFaceEnrollmentHandler);
 
 // 3. Rút lại sự đồng ý & Xóa vĩnh viễn dữ liệu sinh trắc học theo Khoản 2 Điều 14 Luật BVDLCN
 router.delete('/:id/face-template', revokeFaceConsentHandler);

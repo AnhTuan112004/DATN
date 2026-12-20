@@ -16,7 +16,7 @@ const NotificationSchema = new Schema({
   message: { type: String, required: true }, // Nội dung chi tiết thông báo
   type: {                                    // Phân loại thông báo theo nghiệp vụ
     type: String,
-    enum: ['SYSTEM', 'LEAVE_REQUEST', 'ATTENDANCE_ALERT', 'CONTRACT_EXPIRY', 'PAYROLL_READY', 'ROLE_PROPOSAL', 'TRANSFER_PROPOSAL', 'INTERVIEW_RESPONSE'],
+    enum: ['SYSTEM', 'LEAVE_REQUEST', 'ATTENDANCE_ALERT', 'CONTRACT_EXPIRY', 'PAYROLL_READY', 'ROLE_PROPOSAL', 'TRANSFER_PROPOSAL', 'INTERVIEW_RESPONSE', 'FACE_ENROLLMENT_REQUEST'],
     default: 'SYSTEM',
   },
 
