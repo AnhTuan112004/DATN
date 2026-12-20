@@ -36,6 +36,7 @@ import { useAuth } from '../context/AuthContext';
 
 import { BrandWallpaper } from '../components/common/BrandWallpaper';
 import { attendanceApi } from '../api/attendance';
+import { checkFacePresentation } from '../services/facePad';
 
 // [nat] Component giao diện KioskPage (máy chấm công Kiosk trang giao diện)
 export const KioskPage: React.FC = () => {
@@ -90,7 +91,15 @@ export const KioskPage: React.FC = () => {
   const [mismatchFeedback, setMismatchFeedback] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [scanProgress, setScanProgress] = useState<number>(0);
   const [liveInstruction, setLiveInstruction] = useState('');
-  const challengeRef = useRef<{ nonce: string; startVector: number[]; framesObserved: number; expiresAt: number } | null>(null);
+  const challengeRef = useRef<{
+    nonce: string;
+    startVector: number[];
+    liveFrames: number;
+    spoofFrames: number;
+    uncertainFrames: number;
+    lastPadAt: number;
+    expiresAt: number;
+  } | null>(null);
   const requestingChallengeRef = useRef(false);
 
   // Trạng thái Điểm danh (Server-side 1:N Matching & AttendanceLog)
@@ -652,8 +661,8 @@ export const KioskPage: React.FC = () => {
 
             if (stableFramesRef.current >= 6 && !challengeRef.current && !requestingChallengeRef.current) {
               requestingChallengeRef.current = true;
-              setStatusMessage('Đang chuẩn bị thử thách xác thực...');
-              axios.get('/api/kiosk/challenge?challengeType=BLINK', {
+              setStatusMessage('Đang khởi động kiểm tra người thật...');
+              axios.get('/api/kiosk/challenge?challengeType=PASSIVE_PAD', {
                 headers: { 'x-kiosk-token': kioskToken },
                 timeout: 10000,
               })
@@ -663,13 +672,16 @@ export const KioskPage: React.FC = () => {
                   challengeRef.current = {
                     nonce: challenge.nonce,
                     startVector: Array.from(targetDetection.descriptor),
-                    framesObserved: 0,
+                    liveFrames: 0,
+                    spoofFrames: 0,
+                    uncertainFrames: 0,
+                    lastPadAt: 0,
                     expiresAt: Date.now() + 55_000,
                   };
                   challengeFaceBoxRef.current = targetBox;
                   // Không bắt nhân viên chớp mắt theo yêu cầu; tự lấy mẫu ổn định tiếp theo.
                   setLiveInstruction('');
-                  setStatusMessage('Đang tự xác minh khuôn mặt…');
+                  setStatusMessage('Đang tự kiểm tra người thật và đối chiếu danh tính…');
                 })
                 .catch((error) => {
                   requestingChallengeRef.current = false;
@@ -687,12 +699,52 @@ export const KioskPage: React.FC = () => {
                 setLiveInstruction('');
                 setStatusMessage('Thử thách đã hết hạn. Đang chuẩn bị lượt mới...');
               } else {
-              // Chờ ba mẫu bổ sung để máy chủ kiểm tra cùng một khuôn mặt xuyên suốt.
-              // Không yêu cầu thao tác chớp mắt vì xử lý từng khung hình có thể bỏ lỡ chớp mắt.
-              challenge.framesObserved += 1;
-              if (challenge.framesObserved >= 3) {
-                challengeRef.current = null;
-                performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count);
+              // PAD chạy thụ động trên các khung hình camera, không yêu cầu nhân viên làm động tác.
+              if (Date.now() - challenge.lastPadAt >= 350) {
+                challenge.lastPadAt = Date.now();
+                try {
+                  const pad = await checkFacePresentation(video, targetBox);
+                  if (pad.isLive) {
+                    challenge.liveFrames += 1;
+                    challenge.spoofFrames = 0;
+                    challenge.uncertainFrames = 0;
+                    setStatusMessage(`Đã xác nhận người thật (${Math.round(pad.realScore * 100)}%). Đang đối chiếu danh tính…`);
+                  } else if (pad.isSpoof) {
+                    challenge.liveFrames = 0;
+                    challenge.spoofFrames += 1;
+                    challenge.uncertainFrames = 0;
+                    setStatusMessage('Phát hiện ảnh hoặc màn hình trước camera. Chấm công chưa được ghi.');
+                  } else {
+                    challenge.liveFrames = 0;
+                    challenge.spoofFrames = 0;
+                    challenge.uncertainFrames += 1;
+                    setStatusMessage('PAD chưa đủ chắc chắn. Hãy nhìn thẳng camera và đảm bảo đủ sáng…');
+                  }
+
+                  if (challenge.spoofFrames >= 2 || challenge.uncertainFrames >= 6) {
+                    challengeRef.current = null;
+                    requestingChallengeRef.current = false;
+                    challengeFaceBoxRef.current = null;
+                    stableFramesRef.current = 0;
+                    setScanProgress(0);
+                    setCheckInError({
+                      message: challenge.spoofFrames >= 2
+                        ? 'PAD nghi ngờ ảnh hoặc video đang được đưa trước camera. Không ghi công; hãy thử lại bằng camera trực tiếp hoặc liên hệ HR xác minh.'
+                        : 'PAD chưa thể xác nhận người thật. Hãy thử lại ở nơi đủ sáng hoặc liên hệ HR xác minh.',
+                    });
+                  } else if (challenge.liveFrames >= 3) {
+                    challengeRef.current = null;
+                    performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count);
+                  }
+                } catch (padError) {
+                  console.error('Không chạy được kiểm tra PAD:', padError);
+                  challengeRef.current = null;
+                  requestingChallengeRef.current = false;
+                  challengeFaceBoxRef.current = null;
+                  stableFramesRef.current = 0;
+                  setScanProgress(0);
+                  setCheckInError({ message: 'Không tải được mô hình chống giả mạo. Chấm công FaceID đã bị khóa; hãy thử lại hoặc liên hệ HR.' });
+                }
               }
               }
             }

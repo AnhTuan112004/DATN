@@ -30,6 +30,7 @@ export default defineConfig({
     ],
   },
   resolve: {
+    conditions: ['onnxruntime-web-use-extern-wasm'],
     dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
     alias: {
       '@vladmandic/face-api': path.resolve(__dirname, '../node_modules/@vladmandic/face-api/dist/face-api.esm-nobundle.js'),

@@ -11,6 +11,11 @@ import crypto from 'crypto';
 
 // Danh sách các thử thách Liveness Tầng 1
 export const LIVENESS_CHALLENGES = {
+  PASSIVE_PAD: {
+    type: 'PASSIVE_PAD',
+    instruction: 'Kiểm tra PAD thụ động trên luồng camera kiosk',
+    description: 'Kiosk phân loại người thật, ảnh giấy và hình ảnh trên màn hình bằng nhiều khung hình liên tiếp',
+  },
   BLINK: {
     type: 'BLINK',
     instruction: 'Vui lòng chớp mắt 1 lần trước ống kính',

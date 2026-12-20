@@ -18,6 +18,7 @@
     "lottie-web": "^5.13.0",
     "lucide-react": "^0.453.0",
     "marked": "^18.1.1",
+    "onnxruntime-web": "^1.31.1",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
