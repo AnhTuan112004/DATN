@@ -167,6 +167,16 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
         code: error.code,
       });
     }
+    // Kiosk cần nhận diện xung đột ca đã ghi nhận để tự chuyển sang chờ
+    // người hiện tại rời khung hình, thay vì hiện hộp thoại lỗi thao tác.
+    if (error.code === 'ATTENDANCE_CONFLICT') {
+      return res.status(error.statusCode || 409).json({
+        success: false,
+        error: error.message,
+        message: error.message,
+        code: error.code,
+      });
+    }
     next(error);
   }
 });
