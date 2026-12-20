@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Clock,
   Building2,
-  CheckCircle2,
   Lock,
   ArrowLeft,
   Settings,
@@ -127,6 +126,8 @@ export const KioskPage: React.FC = () => {
     message: string;
     fallbackTo1To1?: boolean;
   } | null>(null);
+  // Kết quả chưa đăng ký được ghim dưới khung mặt đến khi người đó rời camera.
+  const [faceNotice, setFaceNotice] = useState<string | null>(null);
 
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
 
@@ -432,7 +433,7 @@ export const KioskPage: React.FC = () => {
         setStatusMessage('Chưa thể chấm công bằng Kiosk. Hãy cấu hình thiết bị hoặc chuyển sang GPS.');
         return;
       }
-      if (isVerifying || attendanceResult || checkInError) return;
+      if (isVerifying || attendanceResult || checkInError || faceNotice) return;
 
       try {
         setIsVerifying(true);
@@ -467,6 +468,7 @@ export const KioskPage: React.FC = () => {
           challengeFaceBoxRef.current = null;
           setWaitingForExit(true);
           setAttendanceResult(result);
+          setFaceNotice(null);
           setMismatchFeedback('idle');
           challengeRef.current = null;
           requestingChallengeRef.current = false;
@@ -505,6 +507,20 @@ export const KioskPage: React.FC = () => {
       } catch (err: any) {
         console.error('Lỗi điểm danh Kiosk FaceID:', err);
         const errorData = err.response?.data;
+        const errorCode = errorData?.code;
+        if (['NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED', 'NO_MATCH_FOUND'].includes(errorCode)) {
+          setFaceNotice('Khuôn mặt này chưa được đăng ký');
+          setCheckInError(null);
+          setIsVerifying(false);
+          stableFramesRef.current = 0;
+          setScanProgress(0);
+          setStatusMessage('Khuôn mặt chưa được đăng ký FaceID. Chấm công chưa được ghi.');
+          challengeRef.current = null;
+          challengeFaceBoxRef.current = null;
+          requestingChallengeRef.current = false;
+          setLiveInstruction('');
+          return;
+        }
         const fallback = errorData?.fallbackTo1To1 || false;
         const msg =
           errorData?.error ||
@@ -537,7 +553,7 @@ export const KioskPage: React.FC = () => {
         // Giữ lỗi cho đến khi nhân viên chủ động thử lại hoặc chọn GPS.
       }
     },
-    [isConnected, isVerifying, attendanceResult, checkInError, kioskToken, attendanceMode, connection]
+    [isConnected, isVerifying, attendanceResult, checkInError, faceNotice, kioskToken, attendanceMode, connection]
   );
 
   const reportIncorrectMatch = async () => {
@@ -654,7 +670,7 @@ export const KioskPage: React.FC = () => {
           faceapi.draw.drawFaceLandmarks(canvas, resized);
 
           // Khi mặt ổn định, yêu cầu thử thách chớp mắt dùng một lần từ máy chủ.
-          if (!waitingForExit && !isVerifying && !attendanceResult && !checkInError) {
+          if (!waitingForExit && !isVerifying && !attendanceResult && !checkInError && !faceNotice) {
             stableFramesRef.current += 1;
             const pct = Math.min(100, Math.round((stableFramesRef.current / 6) * 100));
             setScanProgress(pct);
@@ -750,6 +766,7 @@ export const KioskPage: React.FC = () => {
             }
           }
         } else {
+          setFaceNotice(null);
           setSelectedFaceRect(null);
           stableFramesRef.current = 0;
           setScanProgress(0);
@@ -772,7 +789,7 @@ export const KioskPage: React.FC = () => {
       stopped = true;
       cancelAnimationFrame(animId);
     };
-  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isMirrored, isVerifying, attendanceResult, checkInError, performDirectCheckIn, kioskToken]);
+  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isMirrored, isVerifying, attendanceResult, checkInError, faceNotice, performDirectCheckIn, kioskToken]);
 
   // 7. Khởi động camera tự động ĐÚNG 1 LẦN khi nạp xong model lần đầu (Tránh tự bật lại khi bấm tắt)
   const hasAutoStartedRef = useRef<boolean>(false);
@@ -1112,97 +1129,36 @@ export const KioskPage: React.FC = () => {
             </div>
           )}
 
-          {/* THÔNG BÁO KẾT QUẢ ĐIỂM DANH: Giao diện thẻ holographic sang trọng */}
-          {attendanceResult && (
-            <div className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-slate-950/95 backdrop-blur-xl border border-emerald-500/70 rounded-2xl p-4 shadow-[0_0_30px_rgba(16,185,129,0.3)] z-30 animate-fade-in">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/30">
-                  <CheckCircle2 className="w-7 h-7 text-emerald-400" />
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shadow-sm ${
-                        attendanceResult.actionType === 'CHECK_IN'
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                      }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping" />
-                      {attendanceResult.actionType === 'CHECK_IN'
-                        ? 'ĐÃ CHẤM CÔNG VÀO CA'
-                        : 'ĐÃ CHẤM CÔNG RA VỀ'}
-                    </span>
-                    <span className="text-sm font-semibold text-emerald-300">
-                      {attendanceResult.attendance.time || currentTime}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-300">Đã ghi nhận cho</p>
-                  <div className="flex items-baseline gap-2 flex-wrap">
-                    <h3 className="text-xl sm:text-2xl font-bold text-white truncate">
-                      {attendanceResult.employee.fullName}
-                    </h3>
-                    <span className="text-[11px] text-slate-400 font-mono">
-                      ({attendanceResult.employee.employeeCode})
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
-                    {attendanceResult.employee.role && (
-                      <span className="font-semibold text-teal-300">
-                        {attendanceResult.employee.role === 'CEO' ? 'Tổng Giám đốc' :
-                          attendanceResult.employee.role === 'HR_MANAGER' ? 'Trưởng phòng Nhân sự' :
-                            attendanceResult.employee.role === 'MANAGER' ? 'Quản lý' : 'Nhân viên'}
-                      </span>
-                    )}
-                    {attendanceResult.employee.departmentName && (
-                      <span className="text-slate-400">• {attendanceResult.employee.departmentName}</span>
-                    )}
-                    {attendanceResult.actionType === 'CHECK_IN' ? (
-                      attendanceResult.attendance.isLate ? (
-                        <span className="text-amber-400 font-semibold flex items-center gap-1">
-                          <AlertTriangle className="w-3 h-3" />
-                          Đi muộn {attendanceResult.attendance.lateMinutes || 0} phút
-                        </span>
-                      ) : (
-                        <span className="text-emerald-400 font-medium">Đúng giờ quy định ✓</span>
-                      )
-                    ) : (
-                      <span className="text-sky-400 font-mono">
-                        Thời gian làm: {Math.floor((attendanceResult.attendance.workDurationMinutes || 0) / 60)}h{' '}
-                        {(attendanceResult.attendance.workDurationMinutes || 0) % 60}m
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                <span className="flex items-center gap-1.5 text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Chấm công đã được lưu.
-                </span>
-                <span className="text-slate-300">{faceCount > 1 ? 'Người tiếp theo vui lòng chờ sau vạch.' : 'Mời người tiếp theo.'}</span>
-              </div>
-              <div className="mt-2 flex items-center justify-end gap-2">
-                {mismatchFeedback === 'sent' ? (
-                  <p role="status" className="text-xs text-emerald-300">Đã ghi vào nhật ký để quản trị viên đối soát. Bản ghi công chưa tự thay đổi.</p>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={reportIncorrectMatch}
-                    disabled={mismatchFeedback === 'sending'}
-                    className="inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-semibold text-amber-200 underline underline-offset-2 disabled:opacity-60"
-                  >
-                    {mismatchFeedback === 'sending' ? 'Đang gửi phản hồi…' : mismatchFeedback === 'failed' ? 'Gửi lại báo cáo nhận diện nhầm' : 'Sai người? Báo quản trị viên'}
-                  </button>
-                )}
+          {/* Kết quả nhận diện hiển thị gọn ngay dưới khuôn mặt */}
+          {attendanceResult && selectedFaceRect && (
+            <div
+              role="status"
+              className="absolute z-30 max-w-[82%] -translate-x-1/2 rounded-lg border border-emerald-400/60 bg-slate-950/90 px-2.5 py-1.5 text-center text-[10px] leading-snug text-white shadow-lg backdrop-blur-sm"
+              style={{
+                left: `${Math.min(82, Math.max(18, selectedFaceRect.left + selectedFaceRect.width / 2))}%`,
+                top: `${Math.min(88, selectedFaceRect.top + selectedFaceRect.height + 1)}%`,
+              }}
+            >
+              <span className="font-bold text-emerald-300">{attendanceResult.employee.fullName}</span>
+              {attendanceResult.employee.role && <span className="text-slate-300"> · {attendanceResult.employee.role === 'CEO' ? 'Tổng Giám đốc' : attendanceResult.employee.role === 'HR_MANAGER' ? 'Trưởng phòng Nhân sự' : attendanceResult.employee.role === 'MANAGER' ? 'Quản lý' : 'Nhân viên'}</span>}
+              <span className="text-slate-300"> · {attendanceResult.actionType === 'CHECK_IN' ? (attendanceResult.attendance.isLate ? `Vào ca muộn ${attendanceResult.attendance.lateMinutes || 0} phút` : 'Đã vào ca đúng giờ') : 'Đã tan ca'} · {attendanceResult.attendance.time || currentTime}</span>
+              <div className="mt-0.5">
+                {mismatchFeedback === 'sent' ? <span className="text-emerald-300">Đã gửi cho quản trị viên kiểm tra</span> : <button type="button" onClick={reportIncorrectMatch} disabled={mismatchFeedback === 'sending'} className="min-h-6 text-amber-200 underline underline-offset-2 disabled:opacity-60">{mismatchFeedback === 'sending' ? 'Đang gửi…' : mismatchFeedback === 'failed' ? 'Gửi lại báo cáo sai người' : 'Sai người? Báo quản trị viên'}</button>}
               </div>
             </div>
           )}
-
+          {faceNotice && selectedFaceRect && cameraActive && (
+            <div
+              role="status"
+              className="absolute z-30 pointer-events-none max-w-[82%] -translate-x-1/2 rounded-lg border border-amber-400/60 bg-slate-950/90 px-2.5 py-1.5 text-center text-[10px] font-semibold leading-snug text-amber-200 shadow-lg backdrop-blur-sm"
+              style={{
+                left: `${Math.min(82, Math.max(18, selectedFaceRect.left + selectedFaceRect.width / 2))}%`,
+                top: `${Math.min(88, selectedFaceRect.top + selectedFaceRect.height + 1)}%`,
+              }}
+            >
+              {faceNotice}
+            </div>
+          )}
           {/* THÔNG BÁO THẤT BẠI */}
           {checkInError && (
             <div role="alert" className="absolute bottom-4 inset-x-4 max-w-xl mx-auto bg-slate-950/95 backdrop-blur-xl border border-rose-500/70 rounded-2xl p-4 shadow-[0_0_30px_rgba(244,63,94,0.3)] z-30 animate-fade-in">

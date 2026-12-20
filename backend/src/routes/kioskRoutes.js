@@ -118,6 +118,16 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
         console.error('Không ghi được chẩn đoán nhận diện kiosk:', auditError);
       }
     }
+    // Trả mã chẩn đoán kiosk theo allowlist để giao diện phân biệt mặt chưa đăng ký
+    // với lỗi camera/PAD; không để lộ mã lỗi nội bộ khác.
+    if (['NO_MATCH_FOUND', 'NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED'].includes(error.code)) {
+      return res.status(error.statusCode || 422).json({
+        success: false,
+        error: error.message,
+        message: error.message,
+        code: error.code,
+      });
+    }
     next(error);
   }
 });
