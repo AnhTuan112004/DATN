@@ -119,11 +119,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   // Model loading & Camera states
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const detectionFailedRef = useRef(false);
 
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [loadingModels, setLoadingModels] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [detectionError, setDetectionError] = useState<string | null>(null);
 
   // Realtime Detection metrics
   const [facesCount, setFacesCount] = useState<number>(0);
@@ -199,6 +201,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       setPoseProgress(0);
       setSubmitError(null);
       setCameraError(null);
+      setDetectionError(null);
     } else {
       stopCamera();
     }
@@ -208,6 +211,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   const startCameraAndModels = useCallback(async () => {
     setLoadingModels(true);
     setCameraError(null);
+    setDetectionError(null);
+    detectionFailedRef.current = false;
     let acquiredStream: MediaStream | null = null;
 
     try {
@@ -237,7 +242,6 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
-        setCameraActive(true);
       }
 
       // Start model downloads only after the permission prompt has been shown
@@ -246,11 +250,14 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
         const faceapi = await loadFaceApi();
         await Promise.all([
           faceapi.nets.ssdMobilenetv1.loadFromUri('/models'),
+          faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
           faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
           faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
         ]);
         setModelsLoaded(true);
       }
+      setDetectionError(null);
+      setCameraActive(true);
     } catch (err: unknown) {
       console.error('Lỗi khởi động camera hoặc nạp model FaceAPI:', err);
       if (streamRef.current || acquiredStream) stopCamera();
@@ -319,7 +326,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
     const detectLoop = async () => {
       if (
+        modelsLoaded &&
         cameraActive &&
+        !detectionFailedRef.current &&
         videoRef.current &&
         !videoRef.current.paused &&
         !videoRef.current.ended &&
@@ -331,14 +340,22 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             const video = videoRef.current;
             if (!video) return;
             const faceapi = await loadFaceApi();
-            const detections = await faceapi
-              .detectAllFaces(
+            let faceTasks = faceapi.detectAllFaces(
+              video,
+              new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 })
+            );
+            let faceDetections = await faceTasks;
+            // Dùng TinyFaceDetector dự phòng cho webcam độ nét thấp.
+            if (faceDetections.length === 0) {
+              faceTasks = faceapi.detectAllFaces(
                 video,
-                new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 })
-              )
-              .withFaceLandmarks()
-              .withFaceDescriptors();
+                new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.25 })
+              );
+              faceDetections = await faceTasks;
+            }
+            const detections = await faceTasks.withFaceLandmarks().withFaceDescriptors();
 
+            setDetectionError(null);
             setFacesCount(detections.length);
 
             if (detections.length === 1) {
@@ -382,6 +399,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             }
           } catch (e) {
             console.error('Lỗi vòng lặp phát hiện khuôn mặt:', e);
+            detectionFailedRef.current = true;
+            setDetectionError('Bộ nhận diện khuôn mặt chưa phản hồi. Hãy đóng form, mở lại và thử camera lần nữa.');
           } finally {
             isDetecting = false;
           }
@@ -390,14 +409,14 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       animationFrameId = requestAnimationFrame(detectLoop);
     };
 
-    if (cameraActive && step === 'CAPTURE') {
+    if (modelsLoaded && cameraActive && step === 'CAPTURE') {
       detectLoop();
     }
 
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [cameraActive, step, samples.length, recordSample]);
+  }, [cameraActive, modelsLoaded, step, samples.length, recordSample]);
 
   // Dọn dẹp stream khi unmount
   useEffect(() => {
@@ -732,6 +751,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   >
                     Thử lại
                   </button>
+                </div>
+              )}
+
+              {detectionError && (
+                <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-line text-rose-700 text-xs flex items-center gap-2 font-bold">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span>{detectionError}</span>
                 </div>
               )}
 
