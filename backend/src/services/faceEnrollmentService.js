@@ -355,7 +355,15 @@ export const reviewFaceEnrollment = async (companyId, targetUserId, reviewer, de
     action: AUDIT_ACTIONS.ENROLL_BIOMETRIC_FACE,
     ipAddress: reqInfo.ip || null,
     userAgent: reqInfo.userAgent || null,
-    details: { targetUserId, targetEmployeeCode: targetUser.employeeCode, decision, reviewedBy: reviewer.userId || reviewer._id, sampleCount: template.pendingSampleCount },
+    details: {
+      targetUserId,
+      targetEmployeeCode: targetUser.employeeCode,
+      decision,
+      reviewedBy: reviewer.userId || reviewer._id,
+      sampleCount: template.pendingSampleCount,
+      subjectConsentConfirmed: Boolean(template.pendingConsentTimestamp),
+      legalBasis: 'Luật BVDLCN 91/2025/QH15',
+    },
   });
   await createAndSendNotification({
     companyId,

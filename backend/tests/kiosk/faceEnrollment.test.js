@@ -141,7 +141,7 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
     expect(res.body.data.consent).toBeNull();
   });
 
-  it('2. Từ chối nhân viên thường tự lấy mẫu từ xa (Cấm Remote Self-Enrollment, chỉ HR trực tiếp giám sát)', async () => {
+  it('2. Nhân viên gửi yêu cầu đăng ký; mẫu phải chờ CEO/HR duyệt mới được dùng', async () => {
     const res = await request(app)
       .post(`/api/users/${employeeUserA._id}/face-enrollment`)
       .set('Authorization', `Bearer ${employeeTokenA}`)
@@ -153,8 +153,16 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
         consentPolicyVersion: 'v2026.1',
       });
 
-    expect(res.status).toBe(403);
-    expect(res.body.error || res.body.message).toMatch(/Forbidden|không có quyền/i);
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.pendingApproval).toBe(true);
+    expect(res.body.data.hasFaceRegistered).toBe(false);
+
+    const status = await request(app)
+      .get(`/api/users/${employeeUserA._id}/face-status`)
+      .set('Authorization', `Bearer ${employeeTokenA}`);
+    expect(status.body.data.hasFaceRegistered).toBe(false);
+    expect(status.body.data.pendingRequest.status).toBe('PENDING');
   });
 
   it('3. Từ chối Manager lấy mẫu khuôn mặt (Chỉ CEO & HR Manager)', async () => {
@@ -225,24 +233,16 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
     expect(res2.body.message).toMatch(/128 chiều/i);
   });
 
-  it('6. HR Manager lấy mẫu trực tiếp tại văn phòng thành công (Mã hóa AES-256-GCM & Ghi AuditLog)', async () => {
+  it('6. HR duyệt mẫu đang chờ; mẫu được kích hoạt, mã hóa và ghi AuditLog', async () => {
     const res = await request(app)
-      .post(`/api/users/${employeeUserA._id}/face-enrollment`)
+      .post(`/api/users/${employeeUserA._id}/face-enrollment/review`)
       .set('Authorization', `Bearer ${hrTokenA}`)
-      .send({
-        descriptors: validDescriptors,
-        hasConsent: true,
-        subjectConsentConfirmed: true,
-        hrWitnessConfirmed: true,
-        consentPolicyVersion: 'v2026.1',
-        modelName: 'face-api-ssd-mobilenetv1',
-        modelVersion: '1.0',
-      });
+      .send({ decision: 'APPROVE' });
 
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.hasFaceRegistered).toBe(true);
-    expect(res.body.data.sampleCount).toBe(3);
+    expect(res.body.decision).toBe('APPROVE');
+    expect(res.body.message).toMatch(/kích hoạt mẫu khuôn mặt/i);
 
     // Kiểm tra trong database: encryptedPayload tồn tại (Mã hóa AES-256-GCM)
     await tenantStore.run({ companyId: companyA._id.toString() }, async () => {
@@ -264,6 +264,7 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
         companyId: companyA._id,
         action: AUDIT_ACTIONS.ENROLL_BIOMETRIC_FACE,
         'details.targetUserId': employeeUserA._id.toString(),
+        'details.decision': 'APPROVE',
       });
 
       expect(audit).toBeDefined();
