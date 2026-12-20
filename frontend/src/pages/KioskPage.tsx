@@ -512,6 +512,29 @@ export const KioskPage: React.FC = () => {
         console.error('Lỗi điểm danh Kiosk FaceID:', err);
         const errorData = err.response?.data;
         const errorCode = errorData?.code;
+        // Máy chủ chặn ghi trùng là điều đúng; Kiosk không được biến việc đó
+        // thành hộp thoại bắt nhân viên bấm nút. Ghim trạng thái cho khuôn mặt
+        // hiện tại và tự chờ họ rời camera trước khi nhận lượt tiếp theo.
+        if (errorCode === 'ATTENDANCE_CONFLICT') {
+          const message = String(errorData?.error || errorData?.message || '').toLowerCase();
+          completedFaceBoxRef.current = faceBox;
+          completedFaceDescriptorRef.current = descriptor;
+          completedFaceMissingFramesRef.current = 0;
+          setWaitingForExit(true);
+          setFaceNotice(message.includes('đã vào ca')
+            ? 'Ca làm đã được ghi nhận. Vui lòng rời khung hình để người tiếp theo chấm công.'
+            : 'Ca làm hôm nay đã hoàn tất. Vui lòng rời khung hình để người tiếp theo chấm công.');
+          setCheckInError(null);
+          setIsVerifying(false);
+          stableFramesRef.current = 0;
+          setScanProgress(0);
+          setStatusMessage('Lượt chấm công này đã có trên hệ thống; đang chờ người tiếp theo.');
+          challengeRef.current = null;
+          challengeFaceBoxRef.current = null;
+          requestingChallengeRef.current = false;
+          setLiveInstruction('');
+          return;
+        }
         if (['NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED'].includes(errorCode)) {
           setFaceNotice('Công ty chưa có mẫu khuôn mặt FaceID được đăng ký');
           setCheckInError(null);
