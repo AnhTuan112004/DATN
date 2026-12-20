@@ -6,9 +6,8 @@ import wasmModuleUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 export type FacePadResult = {
   isLive: boolean;
   isSpoof: boolean;
-  paperScore: number;
   realScore: number;
-  screenScore: number;
+  spoofScore: number;
 };
 
 type PadModel = { session: ort.InferenceSession; scale: number };
@@ -95,7 +94,8 @@ const softmax = (logits: ArrayLike<number>): [number, number, number] => {
 
 /**
  * Chạy ensemble PAD trên một khung hình trong RAM của trình duyệt.
- * Nhãn đầu ra: 0 ảnh giấy, 1 người thật, 2 ảnh/video trên màn hình.
+ * MiniFASNet gốc dùng lớp 1 cho người thật; lớp 0 và 2 là nhóm giả mạo.
+ * Không suy diễn lớp 0/2 riêng thành ảnh giấy hay video nếu model không công bố nhãn đó.
  */
 export const checkFacePresentation = async (
   video: HTMLVideoElement,
@@ -109,17 +109,14 @@ export const checkFacePresentation = async (
   }));
 
   const average = (index: number) => results.reduce((sum, scores) => sum + scores[index], 0) / results.length;
-  const paperScore = average(0);
   const realScore = average(1);
-  const screenScore = average(2);
-  const strongestSpoofScore = Math.max(paperScore, screenScore);
+  const spoofScore = average(0) + average(2);
 
   // Ngưỡng khởi đầu bảo thủ; phải hiệu chỉnh bằng thử nghiệm camera/ảnh/video tại nơi triển khai.
   return {
-    isLive: realScore >= 0.82 && realScore - strongestSpoofScore >= 0.25,
-    isSpoof: strongestSpoofScore >= 0.82 && strongestSpoofScore - realScore >= 0.25,
-    paperScore,
+    isLive: realScore >= 0.82 && realScore - spoofScore >= 0.25,
+    isSpoof: spoofScore >= 0.82 && spoofScore - realScore >= 0.25,
     realScore,
-    screenScore,
+    spoofScore,
   };
 };
