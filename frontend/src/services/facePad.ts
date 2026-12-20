@@ -111,11 +111,16 @@ export const checkFacePresentation = async (
   const average = (index: number) => results.reduce((sum, scores) => sum + scores[index], 0) / results.length;
   const realScore = average(1);
   const spoofScore = average(0) + average(2);
+  const modelsAgreeOnSpoof = results.length === MODEL_PATHS.length && results.every((scores) => {
+    const modelSpoofScore = scores[0] + scores[2];
+    return modelSpoofScore >= 0.95 && modelSpoofScore - scores[1] >= 0.55;
+  });
 
-  // Ngưỡng khởi đầu bảo thủ; phải hiệu chỉnh bằng thử nghiệm camera/ảnh/video tại nơi triển khai.
+  // Chỉ coi là tấn công khi cả hai model cùng có điểm giả mạo rất cao.
+  // Khi model bất đồng/điểm trung gian, trả về trạng thái chưa chắc chắn để Kiosk tự thử lại.
   return {
     isLive: realScore >= 0.82 && realScore - spoofScore >= 0.25,
-    isSpoof: spoofScore >= 0.82 && spoofScore - realScore >= 0.25,
+    isSpoof: modelsAgreeOnSpoof,
     realScore,
     spoofScore,
   };

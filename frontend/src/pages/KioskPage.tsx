@@ -749,7 +749,7 @@ export const KioskPage: React.FC = () => {
                     challenge.liveFrames = 0;
                     challenge.spoofFrames += 1;
                     challenge.uncertainFrames = 0;
-                    setStatusMessage('Phát hiện ảnh hoặc màn hình trước camera. Chấm công chưa được ghi.');
+                    setStatusMessage('PAD đang kiểm tra thêm tín hiệu chưa khớp…');
                   } else {
                     challenge.liveFrames = 0;
                     challenge.spoofFrames = 0;
@@ -757,16 +757,16 @@ export const KioskPage: React.FC = () => {
                     setStatusMessage('PAD chưa đủ chắc chắn. Hãy nhìn thẳng camera và đảm bảo đủ sáng…');
                   }
 
-                  if (challenge.spoofFrames >= 2 || challenge.uncertainFrames >= 6) {
+                  if (challenge.spoofFrames >= 3 || challenge.uncertainFrames >= 6) {
                     challengeRef.current = null;
                     requestingChallengeRef.current = false;
                     challengeFaceBoxRef.current = null;
                     stableFramesRef.current = 0;
                     setScanProgress(0);
-                    if (challenge.spoofFrames >= 2) {
+                    if (challenge.spoofFrames >= 3) {
                       automaticRetryCountRef.current = 0;
-                      setFaceNotice('Nghi phát hiện ảnh hoặc video trước camera. Không ghi công; hãy liên hệ HR nếu đây là nhận nhầm.');
-                      setStatusMessage('PAD nghi ngờ phương tiện giả mạo; chấm công bị từ chối.');
+                      setFaceNotice('Hai mô hình liên tục nghi ngờ ảnh hoặc video trước camera. Không ghi công; nếu đây là nhận nhầm, HR cần kiểm tra thiết bị.');
+                      setStatusMessage('PAD cần HR kiểm tra lại vì tín hiệu giả mạo lặp lại.');
                     } else {
                       automaticRetryCountRef.current += 1;
                       if (automaticRetryCountRef.current <= 3) {
