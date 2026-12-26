@@ -23,9 +23,9 @@ export const faceApi = {
     return res.data;
   },
 
-  reviewEnrollment: async (userId: string, decision: 'APPROVE' | 'REJECT'): Promise<{ success: boolean; decision: string; message: string }> => {
+  reviewEnrollment: async (userId: string, decision: 'APPROVE' | 'REJECT', requestId: string): Promise<{ success: boolean; decision: string; message: string }> => {
     const res = await apiClient.post<{ success: boolean; decision: string; message: string }>(
-      `/users/${userId}/face-enrollment/review`, { decision }
+      `/users/${userId}/face-enrollment/review`, { decision, requestId }
     );
     return res.data;
   },

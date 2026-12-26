@@ -104,7 +104,7 @@ export const verifyAndConsumeNonce = (nonce, companyId, deviceId) => {
 
   const stored = activeNonceMap.get(nonce);
   if (!stored) {
-    throw new Error('EXPIRED_OR_REUSED_NONCE: Thử thách đã hết hạn hoặc đã được sử dụng trước đó (Chống Replay Attack)');
+    throw Object.assign(new Error('EXPIRED_OR_REUSED_NONCE: Thử thách đã hết hạn hoặc đã được sử dụng trước đó (Chống Replay Attack)'), { statusCode: 422 });
   }
 
   // Tiêu hủy Nonce ngay lập tức khỏi bộ nhớ
@@ -112,12 +112,12 @@ export const verifyAndConsumeNonce = (nonce, companyId, deviceId) => {
 
   // Kiểm tra thời hạn hiệu lực
   if (Date.now() > stored.expiresAt) {
-    throw new Error('CHALLENGE_TIMEOUT: Thử thách đã quá thời gian 60 giây, vui lòng lấy thử thách mới');
+    throw Object.assign(new Error('CHALLENGE_TIMEOUT: Thử thách đã quá thời gian 60 giây, vui lòng lấy thử thách mới'), { statusCode: 422 });
   }
 
   // Kiểm tra tenant và device khớp
   if (stored.companyId !== companyId.toString() || stored.deviceId !== deviceId.toString()) {
-    throw new Error('DEVICE_MISMATCH: Thử thách này không thuộc về thiết bị hoặc công ty hiện tại');
+    throw Object.assign(new Error('DEVICE_MISMATCH: Thử thách này không thuộc về thiết bị hoặc công ty hiện tại'), { statusCode: 422 });
   }
 
   return stored;

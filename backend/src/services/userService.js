@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
 import { Department } from '../models/Department.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { withFaceWriteLock } from './faceWriteLock.js';
 import { FaceTemplate } from '../models/FaceTemplate.js';
 import { ROLES, AUDIT_ACTIONS } from '../config/constants.js';
 import { uploadAvatarToCloudinary } from '../config/cloudinary.js';
@@ -261,6 +262,7 @@ export const createUser = async (data, actor) => {
   const newUser = await User.create({
     fullName: data.fullName,
     email: data.email.toLowerCase(),
+    personalEmail: data.personalEmail || null,
     employeeCode,
     phone: data.phone || null,
     departmentId: data.departmentId || null,
@@ -858,14 +860,11 @@ export const deleteUser = async (id, actor, { reason } = {}) => {
     throw error;
   }
 
-  const updated = await User.findOneAndUpdate(
-    { _id: id },
-    { $set: { isActive: false } },
-    { new: true }
-  );
-
-  // Xóa vĩnh viễn dữ liệu sinh trắc học FaceID khi nhân sự nghỉ việc theo Luật BVDLCN
-  await FaceTemplate.deleteOne({ companyId: updated.companyId, userId: id });
+  const updated = await withFaceWriteLock(target.companyId, async () => {
+    const inactive = await User.findOneAndUpdate({ _id: id }, { $set: { isActive: false } }, { new: true });
+    await FaceTemplate.deleteOne({ companyId: target.companyId, userId: id });
+    return inactive;
+  });
 
   if (actor) {
     await AuditLog.create({

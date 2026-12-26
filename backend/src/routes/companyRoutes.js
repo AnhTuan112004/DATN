@@ -13,6 +13,7 @@ import {
   getCompanyProfile,
   updateCompanyProfile,
   getCompanySettings,
+  manageKioskDevice,
   updateCompanySettings,
   getCareerContent,
   getEmployeeHub,
@@ -47,6 +48,9 @@ router.patch('/profile', requireRoles(ROLES.CEO), updateCompanyProfile);
 router.get('/settings', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCompanySettings);
 // [nat] API PATCH /settings
 router.patch('/settings', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), updateCompanySettings);
+
+router.post('/kiosk-devices', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), manageKioskDevice);
+router.patch('/kiosk-devices/:deviceId', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), manageKioskDevice);
 
 // Careers CMS & Newsroom (nội dung chỉ công khai sau khi được HR/CEO xuất bản)
 router.get('/career-content', requireRoles(ROLES.CEO, ROLES.HR_MANAGER), getCareerContent);

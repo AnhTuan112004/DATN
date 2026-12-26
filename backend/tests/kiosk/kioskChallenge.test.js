@@ -104,7 +104,7 @@ describe('Kiosk FaceID Tầng 1: Challenge Nonce, Device Auth & AES-256 Encrypti
     expect(res.body.success).toBe(true);
     expect(res.body.data.nonce).toBeDefined();
     expect(typeof res.body.data.nonce).toBe('string');
-    expect(['BLINK', 'SMILE', 'TURN_LEFT', 'TURN_RIGHT']).toContain(res.body.data.challengeType);
+    expect(res.body.data.challengeType).toBe('PASSIVE_PAD');
     expect(res.body.data.expiresIn).toBe(60);
     expect(res.body.data.instruction).toBeDefined();
   });

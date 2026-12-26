@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.5. Tra cứu dữ liệu qua trợ lý nhân sự
+left to right direction
+actor "Nhân viên" as E
+rectangle "PeopleInsight AI" {
+usecase "Tra cứu qua trợ lý" as U1
+usecase "Xác định yêu cầu" as U2
+usecase "Kiểm tra quyền" as U3
+usecase "Tra cứu dữ liệu được phép" as U4
+usecase "Trình bày kết quả" as U5
+}
+E -- U1
+U1 ..> U2 : <<include>>
+U1 ..> U3 : <<include>>
+U1 ..> U4 : <<include>>
+U1 ..> U5 : <<include>>
+@enduml

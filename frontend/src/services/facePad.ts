@@ -4,6 +4,7 @@ import wasmModuleUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 
 /** Kết quả kiểm tra PAD trên khung hình camera hiện tại. */
 export type FacePadResult = {
+  crops: string[];
   isLive: boolean;
   isSpoof: boolean;
   realScore: number;
@@ -111,8 +112,9 @@ export const checkFacePresentation = async (
   face: { x: number; y: number; width: number; height: number },
 ): Promise<FacePadResult> => {
   const models = await loadModels();
-  const results = await Promise.all(models.map(async ({ session, scale }) => {
-    const input = makeInput(video, face, scale);
+  const inputs = models.map(({ scale }) => makeInput(video, face, scale));
+  const results = await Promise.all(models.map(async ({ session }, index) => {
+    const input = inputs[index];
     const output = await session.run({ [session.inputNames[0]]: input });
     return softmax(output[session.outputNames[0]].data as ArrayLike<number>);
   }));
@@ -128,6 +130,7 @@ export const checkFacePresentation = async (
   // Chỉ coi là tấn công khi cả hai model cùng có điểm giả mạo rất cao.
   // Khi model bất đồng/điểm trung gian, trả về trạng thái chưa chắc chắn để Kiosk tự thử lại.
   return {
+    crops: inputs.map(input => btoa(String.fromCharCode(...(input.data as Float32Array)))),
     isLive: realScore >= 0.82 && realScore - spoofScore >= 0.25,
     isSpoof: modelsAgreeOnSpoof,
     realScore,

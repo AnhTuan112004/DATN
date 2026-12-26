@@ -36,6 +36,9 @@ const AttendanceLogSchema = new Schema({
     index: true,
   },
 
+  // Tra cứu lượt Kiosk khi thiết bị mất phản hồi. Không lưu nonce gốc hay mẫu ảnh.
+  kioskInReceipt: { type: String, select: false },
+  kioskOutReceipt: { type: String, select: false },
   deviceId: { type: String, default: null },           // Mã thiết bị Kiosk hoặc trình duyệt
   location: {                                          // Thông tin vị trí GPS khi chấm công
     latitude: { type: Number, default: null },
@@ -47,6 +50,7 @@ const AttendanceLogSchema = new Schema({
   workDurationMinutes: { type: Number, default: 0 },   // Tổng số phút làm việc thực tế trong ngày
   overtimeMinutes: { type: Number, default: 0 },       // Số phút làm thêm giờ (OT)
   nightShiftMinutes: { type: Number, default: 0 },     // Số phút làm ca đêm (22h - 06h)
+  lateMinutes: { type: Number, default: 0, min: 0 },
   isLate: { type: Boolean, default: false },           // Đánh dấu đi muộn (sau 08:45)
   isEarlyLeave: { type: Boolean, default: false },     // Đánh dấu về sớm
 

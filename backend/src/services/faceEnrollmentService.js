@@ -2,6 +2,7 @@
  * [Chấm công & FaceID Kiosk] Mã hóa/giải mã AES-256-GCM vector khuôn mặt, lưu phiên bản model/chính sách đồng ý và xóa sạch mẫu sinh trắc học.
  * @author nat
  */
+import { withFaceWriteLock } from './faceWriteLock.js';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 import { FaceTemplate, User, AuditLog } from '../models/index.js';
@@ -9,6 +10,43 @@ import { decryptDescriptors, encryptDescriptors } from '../models/FaceTemplate.j
 import { AUDIT_ACTIONS } from '../config/constants.js';
 import { calculateCosineDistance, calculateEuclideanDistance, MATCHING_THRESHOLDS } from './faceMatchingService.js';
 import { createAndSendNotification } from './notificationService.js';
+
+async function checkOtherFaces(companyId, targetUserId, samples) {
+  assertConsistentSamples(samples);
+  const others = await FaceTemplate.find({ companyId, userId: mongoose.trusted({ $ne: targetUserId }) })
+    .select('userId encryptedPayload +descriptors +pendingEncryptedPayload');
+  for (const template of others) {
+    const active = template.getDecryptedDescriptors() || [];
+    const pending = template.pendingEncryptedPayload ? decryptDescriptors(template.pendingEncryptedPayload) : [];
+    for (const stored of [...active, ...pending]) {
+      if (samples.some(sample =>
+        calculateEuclideanDistance(sample, stored) <= MATCHING_THRESHOLDS.EUCLIDEAN_MAX &&
+        calculateCosineDistance(sample, stored) <= MATCHING_THRESHOLDS.COSINE_MAX)) {
+        throw Object.assign(new Error('Khuôn mặt này đã được đăng ký cho một tài khoản khác.'), {
+          statusCode: 409, code: 'DUPLICATE_FACE_TEMPLATE',
+        });
+      }
+    }
+  }
+}
+
+function assertConsistentSamples(samples) {
+  for (const [i, sample] of samples.entries()) {
+    for (const other of samples.slice(i + 1)) {
+      if (sample.every((value, index) => value === other[index])) {
+        throw Object.assign(new Error('Có mẫu khuôn mặt trùng hệt nhau. Hãy chụp lại ở các góc khác nhau.'), {
+          statusCode: 422, code: 'REPEATED_FACE_SAMPLE',
+        });
+      }
+      if (!(calculateEuclideanDistance(sample, other) <= MATCHING_THRESHOLDS.EUCLIDEAN_MAX &&
+            calculateCosineDistance(sample, other) <= MATCHING_THRESHOLDS.COSINE_MAX)) {
+        throw Object.assign(new Error('Các mẫu khuôn mặt không khớp. Vui lòng lấy lại toàn bộ mẫu của cùng một người.'), {
+          statusCode: 422, code: 'INCONSISTENT_FACE_SAMPLES',
+        });
+      }
+    }
+  }
+}
 
 // Schema xác thực dữ liệu lấy mẫu sinh trắc học theo Luật BVDLCN 91/2025/QH15
 export const enrollFaceSchema = z.object({
@@ -45,7 +83,7 @@ export const getFaceStatus = async (companyId, targetUserId) => {
   }
 
   const template = await FaceTemplate.findOne({ companyId, userId: targetUserId })
-    .select('companyId userId descriptors encryptedPayload sampleCount vectorDimension modelName modelVersion hasConsent consentTimestamp consentWitnessedBy consentWitnessedAt consentPolicyVersion registeredAt enrolledBy pendingSampleCount pendingRequestedBy pendingRequestedAt')
+    .select('companyId userId descriptors encryptedPayload sampleCount vectorDimension modelName modelVersion hasConsent consentTimestamp consentWitnessedBy consentWitnessedAt consentPolicyVersion registeredAt enrolledBy pendingSampleCount pendingRequestedBy pendingRequestId pendingRequestedAt')
     .select('+descriptors')
     .lean();
 
@@ -72,6 +110,8 @@ export const getFaceStatus = async (companyId, targetUserId) => {
     modelName: template.modelName || 'face-api-ssd-mobilenetv1',
     modelVersion: template.modelVersion || '1.0',
     pendingRequest: template.pendingRequestedAt ? {
+      // Hồ sơ chờ từ trước khi có mã yêu cầu dùng ID của bản ghi cho lần duyệt này.
+      requestId: String(template.pendingRequestId ?? template._id),
       status: 'PENDING',
       sampleCount: template.pendingSampleCount || 0,
       requestedAt: template.pendingRequestedAt,
@@ -100,7 +140,11 @@ export const getFaceStatus = async (companyId, targetUserId) => {
  * Thực hiện lấy mẫu trực tiếp có HR giám sát tại văn phòng
  * Mã hóa AES-256-GCM lưu trữ tại FaceTemplate, ghi AuditLog bảo mật
  */
-export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqInfo = {}) => {
+export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqInfo = {}) =>
+  withFaceWriteLock(companyId, assertLease =>
+    enrollLocked(companyId, targetUserId, payload, hrUser, reqInfo, assertLease));
+
+async function enrollLocked(companyId, targetUserId, payload, hrUser, reqInfo, assertLease) {
   const validated = enrollFaceSchema.parse(payload);
   const actorId = hrUser.userId || hrUser._id;
   const isHrOrCeo = ['CEO', 'HR_MANAGER'].includes(hrUser.role);
@@ -116,7 +160,7 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
     throw error;
   }
 
-  const targetUser = await User.findOne({ _id: targetUserId, companyId });
+  const targetUser = await User.findOne({ _id: targetUserId, companyId, isActive: true });
   if (!targetUser) {
     const error = new Error('Không tìm thấy nhân viên trong công ty');
     error.statusCode = 404;
@@ -124,32 +168,7 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
     throw error;
   }
 
-  // So sánh mọi mẫu mới với mẫu đang hoạt động và yêu cầu đang chờ duyệt trong cùng công ty.
-  // Ngưỡng dùng cùng tiêu chuẩn FaceID để tránh cho một khuôn mặt gắn với hai tài khoản.
-  const existingTemplates = await FaceTemplate.find({ companyId })
-    .select('userId encryptedPayload pendingSampleCount +descriptors +pendingEncryptedPayload');
-  for (const existing of existingTemplates) {
-    const descriptorSets = [existing.getDecryptedDescriptors(), existing.pendingEncryptedPayload
-      ? decryptDescriptors(existing.pendingEncryptedPayload)
-      : []];
-    for (const incoming of validated.descriptors) {
-      for (const storedSet of descriptorSets) {
-        for (const stored of storedSet || []) {
-          const euclidean = calculateEuclideanDistance(incoming, stored);
-          const cosine = calculateCosineDistance(incoming, stored);
-          if (euclidean <= MATCHING_THRESHOLDS.EUCLIDEAN_MAX && cosine <= MATCHING_THRESHOLDS.COSINE_MAX) {
-            const sameUser = String(existing.userId) === String(targetUserId);
-            const error = new Error(sameUser
-              ? 'Khuôn mặt này đã được đăng ký cho tài khoản này. Hệ thống không tạo bản đăng ký trùng.'
-              : 'Khuôn mặt này đã được đăng ký cho một tài khoản khác. Không thể gắn cùng khuôn mặt với hai nhân viên.');
-            error.statusCode = 409;
-            error.code = 'DUPLICATE_FACE_TEMPLATE';
-            throw error;
-          }
-        }
-      }
-    }
-  }
+  await checkOtherFaces(companyId, targetUserId, validated.descriptors);
 
   // Mã hóa vector embedding tại tầng ứng dụng bằng AES-256-GCM.
   const encryptedPayload = encryptDescriptors(validated.descriptors);
@@ -170,12 +189,14 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
       error.statusCode = 503;
       throw error;
     }
+    assertLease();
     await FaceTemplate.findOneAndUpdate(
       { companyId, userId: targetUserId },
       { $set: {
         pendingEncryptedPayload: encryptedPayload,
         pendingSampleCount: validated.descriptors.length,
         pendingRequestedBy: actorId,
+        pendingRequestId: new mongoose.Types.ObjectId(),
         pendingRequestedAt: now,
         pendingConsentTimestamp: now,
         pendingConsentPolicyVersion: validated.consentPolicyVersion,
@@ -214,6 +235,7 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
   }
 
   // Lưu hoặc cập nhật FaceTemplate của nhân viên
+  assertLease();
   const template = await FaceTemplate.findOneAndUpdate(
     { companyId, userId: targetUserId },
     {
@@ -232,6 +254,7 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
         pendingEncryptedPayload: null,
         pendingSampleCount: 0,
         pendingRequestedBy: null,
+        pendingRequestId: null,
         pendingRequestedAt: null,
         pendingConsentTimestamp: null,
         pendingConsentPolicyVersion: null,
@@ -277,38 +300,36 @@ export const enrollFace = async (companyId, targetUserId, payload, hrUser, reqIn
 };
 
 /** CEO/HR duyệt hoặc từ chối yêu cầu FaceID do nhân viên tự gửi. */
-export const reviewFaceEnrollment = async (companyId, targetUserId, reviewer, decision, reqInfo = {}) => {
-  const targetUser = await User.findOne({ _id: targetUserId, companyId }).select('_id fullName employeeCode');
+export const reviewFaceEnrollment = async (companyId, targetUserId, reviewer, decision, reqInfo = {}) =>
+  withFaceWriteLock(companyId, assertLease =>
+    reviewLocked(companyId, targetUserId, reviewer, decision, reqInfo, assertLease));
+
+async function reviewLocked(companyId, targetUserId, reviewer, decision, reqInfo, assertLease) {
+  const targetUser = await User.findOne({ _id: targetUserId, companyId, isActive: true }).select('_id fullName employeeCode');
   const template = await FaceTemplate.findOne({ companyId, userId: targetUserId })
-    .select('+pendingEncryptedPayload pendingSampleCount pendingRequestedBy pendingRequestedAt pendingConsentTimestamp pendingConsentPolicyVersion pendingModelName pendingModelVersion');
+    .select('+pendingEncryptedPayload pendingSampleCount pendingRequestedBy pendingRequestId pendingRequestedAt pendingConsentTimestamp pendingConsentPolicyVersion pendingModelName pendingModelVersion');
   if (!targetUser || !template?.pendingRequestedAt || !template.pendingEncryptedPayload) {
     const error = new Error('Không tìm thấy yêu cầu FaceID đang chờ duyệt');
     error.statusCode = 404;
     throw error;
   }
 
+  if (reqInfo.requestId !== String(template.pendingRequestId ?? template._id)) {
+    throw Object.assign(new Error('Yêu cầu FaceID đã thay đổi. Hãy tải lại hồ sơ trước khi duyệt.'), {
+      statusCode: 409, code: 'STALE_FACE_REQUEST',
+    });
+  }
+  const pendingFilter = {
+    _id: template._id, companyId, pendingRequestId: template.pendingRequestId ?? null,
+    pendingRequestedAt: template.pendingRequestedAt,
+  };
+
   if (decision === 'APPROVE') {
     const pendingEncryptedPayload = template.pendingEncryptedPayload;
     const pendingDescriptors = decryptDescriptors(pendingEncryptedPayload);
-    const otherTemplates = await FaceTemplate.find({ companyId, userId: mongoose.trusted({ $ne: targetUserId }) })
-      .select('userId +descriptors +pendingEncryptedPayload');
-    for (const other of otherTemplates) {
-      const sets = [other.getDecryptedDescriptors(), other.pendingEncryptedPayload ? decryptDescriptors(other.pendingEncryptedPayload) : []];
-      for (const incoming of pendingDescriptors) {
-        for (const storedSet of sets) {
-          for (const stored of storedSet || []) {
-            if (calculateEuclideanDistance(incoming, stored) <= MATCHING_THRESHOLDS.EUCLIDEAN_MAX
-              && calculateCosineDistance(incoming, stored) <= MATCHING_THRESHOLDS.COSINE_MAX) {
-              const error = new Error('Mẫu này trùng với khuôn mặt đã thuộc tài khoản khác. Không thể duyệt đăng ký.');
-              error.statusCode = 409;
-              error.code = 'DUPLICATE_FACE_TEMPLATE';
-              throw error;
-            }
-          }
-        }
-      }
-    }
-    const updateResult = await FaceTemplate.updateOne({ _id: template._id, companyId, pendingRequestedAt: template.pendingRequestedAt }, {
+    await checkOtherFaces(companyId, targetUserId, pendingDescriptors);
+    assertLease();
+    const updateResult = await FaceTemplate.updateOne(pendingFilter, {
       $set: {
         encryptedPayload: pendingEncryptedPayload,
         sampleCount: template.pendingSampleCount,
@@ -325,7 +346,7 @@ export const reviewFaceEnrollment = async (companyId, targetUserId, reviewer, de
       },
       $unset: {
         pendingEncryptedPayload: 1, pendingSampleCount: 1, pendingRequestedBy: 1,
-        pendingRequestedAt: 1, pendingConsentTimestamp: 1, pendingConsentPolicyVersion: 1,
+        pendingRequestId: 1, pendingRequestedAt: 1, pendingConsentTimestamp: 1, pendingConsentPolicyVersion: 1,
         pendingModelName: 1, pendingModelVersion: 1,
       },
     });
@@ -335,10 +356,11 @@ export const reviewFaceEnrollment = async (companyId, targetUserId, reviewer, de
       throw error;
     }
   } else {
-    const updateResult = await FaceTemplate.updateOne({ _id: template._id, companyId, pendingRequestedAt: template.pendingRequestedAt }, {
+    assertLease();
+    const updateResult = await FaceTemplate.updateOne(pendingFilter, {
       $unset: {
         pendingEncryptedPayload: 1, pendingSampleCount: 1, pendingRequestedBy: 1,
-        pendingRequestedAt: 1, pendingConsentTimestamp: 1, pendingConsentPolicyVersion: 1,
+        pendingRequestId: 1, pendingRequestedAt: 1, pendingConsentTimestamp: 1, pendingConsentPolicyVersion: 1,
         pendingModelName: 1, pendingModelVersion: 1,
       },
     });
@@ -359,6 +381,7 @@ export const reviewFaceEnrollment = async (companyId, targetUserId, reviewer, de
       targetUserId,
       targetEmployeeCode: targetUser.employeeCode,
       decision,
+      requestId: reqInfo.requestId,
       reviewedBy: reviewer.userId || reviewer._id,
       sampleCount: template.pendingSampleCount,
       subjectConsentConfirmed: Boolean(template.pendingConsentTimestamp),
@@ -390,7 +413,7 @@ export const revokeFaceConsent = async (companyId, targetUserId, currentUser, re
   }
 
   // Xóa vĩnh viễn document trong collection faceTemplates
-  const result = await FaceTemplate.deleteOne({ companyId, userId: targetUserId });
+  const result = await withFaceWriteLock(companyId, () => FaceTemplate.deleteOne({ companyId, userId: targetUserId }));
 
   // Ghi AuditLog thu hồi đồng ý
   await AuditLog.create({

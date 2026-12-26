@@ -3,6 +3,7 @@
  * @author nat
  */
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { isAxiosError } from 'axios';
 import { createPortal } from 'react-dom';
 // Chỉ tải thư viện trích xuất đặc trưng khi mở quy trình đăng ký khuôn mặt.
 const loadFaceApi = () => import('@vladmandic/face-api');
@@ -124,6 +125,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
   // Model loading & Camera states
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraGeneration = useRef(0);
+  const startTimer = useRef<number | undefined>(undefined);
   const streamRef = useRef<MediaStream | null>(null);
   const detectionFailedRef = useRef(false);
 
@@ -140,6 +143,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   const [faceQuality, setFaceQuality] = useState<FaceFrameQuality>({ acceptable: false, guidance: 'Đưa khuôn mặt vào giữa khung hình.' });
   const [currentFaceBox, setCurrentFaceBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const [poseProgress, setPoseProgress] = useState(0);
+  const currentSideRef = useRef(0);
   const poseSideRef = useRef<number>(0);
   const poseStableFramesRef = useRef(0);
   const autoCapturedStageRef = useRef(-1);
@@ -154,6 +158,9 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
   // Dừng camera và giải phóng toàn bộ MediaStream tracks
   const stopCamera = useCallback(() => {
+    cameraGeneration.current++;
+    window.clearTimeout(startTimer.current);
+    setLoadingModels(false);
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => {
         try {
@@ -215,11 +222,13 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
   // Khởi động Camera & Nạp Models FaceAPI
   const startCameraAndModels = useCallback(async () => {
+    stopCamera();
+    const generation = cameraGeneration.current;
     setLoadingModels(true);
     setCameraError(null);
     setDetectionError(null);
     detectionFailedRef.current = false;
-    let acquiredStream: MediaStream | null = null;
+
 
     try {
       if (!window.isSecureContext) {
@@ -231,24 +240,22 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
 
       // Xin quyền camera ngay sau thao tác chạm của nhân viên; tải mô hình trước
       // có thể làm trình duyệt di động mất ngữ cảnh xin quyền.
-      const cameraPromise = navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 1280 },
           height: { ideal: 720 },
           facingMode: { ideal: 'user' },
         },
         audio: false,
-      }).then((stream) => {
-        acquiredStream = stream;
-        return stream;
       });
-
-      const stream = await cameraPromise;
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      if (generation !== cameraGeneration.current || !videoRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
       }
+      streamRef.current = stream;
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+      if (generation !== cameraGeneration.current) return;
 
       // Chỉ tải mô hình sau khi đã hiện yêu cầu cấp quyền và khung xem trực tiếp sẵn sàng.
       if (!modelsLoaded) {
@@ -259,13 +266,15 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
           faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
           faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
         ]);
+        if (generation !== cameraGeneration.current) return;
         setModelsLoaded(true);
       }
       setDetectionError(null);
       setCameraActive(true);
     } catch (err: unknown) {
+      if (generation !== cameraGeneration.current) return;
       console.error('Lỗi khởi động camera hoặc nạp model FaceAPI:', err);
-      if (streamRef.current || acquiredStream) stopCamera();
+      stopCamera();
       const errorName = err instanceof Error ? err.name : '';
       const errorMessage = err instanceof Error ? err.message : '';
       const friendlyMessage = errorMessage === 'INSECURE_CONTEXT'
@@ -283,11 +292,12 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                   : 'Chưa mở được camera. Hãy thử Safari hoặc Chrome, kiểm tra quyền Camera và đóng ứng dụng khác đang dùng camera.';
       setCameraError(friendlyMessage);
     } finally {
-      setLoadingModels(false);
+      if (generation === cameraGeneration.current) setLoadingModels(false);
     }
   }, [modelsLoaded, stopCamera]);
 
   const recordSample = useCallback((descriptor: Float32Array, sampleIndex: number, faceBox: { x: number; y: number; width: number; height: number }) => {
+    if (sampleIndex === 1) poseSideRef.current = currentSideRef.current;
     poseStableFramesRef.current = 0;
     setPoseReady(false);
     setCurrentFaceDescriptor(null);
@@ -328,6 +338,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   useEffect(() => {
     let animationFrameId: number;
     let isDetecting = false;
+    let stopped = false;
 
     const detectLoop = async () => {
       if (
@@ -360,6 +371,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
             }
             const detections = await faceTasks.withFaceLandmarks().withFaceDescriptors();
 
+            if (stopped) return;
             setDetectionError(null);
             setFacesCount(detections.length);
 
@@ -374,21 +386,20 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               const eyeCenter = (points[36].x + points[39].x + points[42].x + points[45].x) / 4;
               const eyeWidth = (Math.abs(points[39].x - points[36].x) + Math.abs(points[45].x - points[42].x)) / 2;
               const yaw = eyeWidth > 0 ? (points[30].x - eyeCenter) / eyeWidth : 0;
-              // [nat] Ngưỡng nghiêng nhẹ 0.13 và giảm dần 1 bậc khi rung tay để tự chụp mượt trên cả điện thoại
+              const side = Math.abs(yaw) >= 0.18 ? Math.sign(yaw) : 0;
               const poseAligned = samples.length === 0
-                ? Math.abs(yaw) < 0.18
+                ? Math.abs(yaw) < 0.13
                 : samples.length === 1
-                  ? Math.abs(yaw) > 0.13
-                  : poseSideRef.current !== 0
-                    ? yaw * poseSideRef.current < -0.13
-                    : Math.abs(yaw) > 0.13;
+                  ? side !== 0
+                  : samples.length === 2 && side !== 0 && side === -poseSideRef.current;
+              if (currentSideRef.current !== side) poseStableFramesRef.current = 0;
+              currentSideRef.current = side;
               const ready = poseAligned && quality.acceptable;
-              if (samples.length === 1 && ready && poseSideRef.current === 0) poseSideRef.current = Math.sign(yaw);
               setPoseReady(ready);
               const requiredFrames = 3;
               poseStableFramesRef.current = ready
                 ? poseStableFramesRef.current + 1
-                : Math.max(0, poseStableFramesRef.current - 1);
+                : 0;
               setPoseProgress(Math.min(100, Math.round((poseStableFramesRef.current / requiredFrames) * 100)));
               if (ready && poseStableFramesRef.current >= requiredFrames && autoCapturedStageRef.current !== samples.length) {
                 autoCapturedStageRef.current = samples.length;
@@ -403,6 +414,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               setPoseProgress(0);
             }
           } catch (e) {
+            if (stopped) return;
             console.error('Lỗi vòng lặp phát hiện khuôn mặt:', e);
             detectionFailedRef.current = true;
             setDetectionError('Bộ nhận diện khuôn mặt chưa phản hồi. Hãy đóng form, mở lại và thử camera lần nữa.');
@@ -419,44 +431,24 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
     }
 
     return () => {
+      stopped = true;
       cancelAnimationFrame(animationFrameId);
     };
   }, [cameraActive, modelsLoaded, step, samples.length, recordSample]);
-
-  // Dọn dẹp stream khi unmount
-  useEffect(() => {
-    return () => {
-      stopCamera();
-    };
-  }, [stopCamera]);
-
-  // Đồng bộ luồng camera vào thẻ video bất cứ khi nào video element sẵn sàng
-  useEffect(() => {
-    if (step === 'CAPTURE' && videoRef.current && streamRef.current) {
-      if (videoRef.current.srcObject !== streamRef.current) {
-        videoRef.current.srcObject = streamRef.current;
-        videoRef.current
-          .play()
-          .then(() => setCameraActive(true))
-          .catch((e) => console.warn('Lỗi video play khi sync:', e));
-      }
-    }
-  }, [step, loadingModels]);
 
   // Chuyển sang bước lấy mẫu sau khi đồng ý
   const handleProceedToCapture = async () => {
     if (!hasAgreedConsent) return;
     setStep('CAPTURE');
     // Chờ 1 tick để DOM mount thẻ video trước khi nạp model và stream
-    setTimeout(() => {
-      startCameraAndModels();
-    }, 100);
+    window.clearTimeout(startTimer.current);
+    startTimer.current = window.setTimeout(startCameraAndModels, 0);
   };
 
   // Chụp mẫu khuôn mặt hiện tại
-  const handleCaptureSample = (allowAnyPose = false) => {
+  const handleCaptureSample = () => {
     if (!currentFaceDescriptor || !currentFaceBox || facesCount !== 1 || !faceQuality.acceptable) return;
-    if (!allowAnyPose && !poseReady) return;
+    if (!poseReady || submitting || autoCapturedStageRef.current === samples.length) return;
     if (samples.length >= targetSampleCount) return;
     autoCapturedStageRef.current = samples.length;
     recordSample(currentFaceDescriptor, samples.length, currentFaceBox);
@@ -475,6 +467,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
   };
 
   const handleRetakeSample = (index: number) => {
+    setSubmitError(null);
     setSamples((previous) => previous.slice(0, index));
     if (index <= 1) poseSideRef.current = 0;
     poseStableFramesRef.current = 0;
@@ -507,12 +500,8 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
       setStep('SUCCESS');
       onEnrollmentSuccess();
     } catch (err: unknown) {
-      console.error('Lỗi gửi API lấy mẫu FaceID:', err);
-      const errMsg =
-        err instanceof Error
-          ? err.message
-          : 'Không thể lưu trữ mẫu sinh trắc học vào hệ thống';
-      setSubmitError(errMsg);
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined;
+      setSubmitError(message || 'Không thể lưu mẫu khuôn mặt. Vui lòng thử lại.');
     } finally {
       setSubmitting(false);
     }
@@ -915,17 +904,6 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
               {/* Action Buttons */}
               <div className="grid grid-cols-2 gap-2 border-t border-line pt-3 sm:flex sm:items-center sm:justify-between">
                 <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:items-center">
-                  {samples.length < targetSampleCount && (
-                    <button
-                      type="button"
-                      onClick={() => handleCaptureSample(true)}
-                      disabled={!currentFaceDescriptor || facesCount !== 1 || !faceQuality.acceptable || submitting}
-                      className="col-span-2 min-h-11 px-3.5 text-xs font-bold text-white bg-primary border border-line rounded-xl shadow-sm transition cursor-pointer disabled:opacity-40 sm:col-span-1 flex items-center justify-center gap-1.5"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Chụp mẫu #{samples.length + 1} ngay</span>
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={handleResetSamples}
@@ -952,7 +930,7 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                       type="button"
                       disabled={facesCount !== 1 || !currentFaceDescriptor || !poseReady}
                       onClick={() => handleCaptureSample()}
-                      className={`min-h-11 px-3 py-2.5 text-xs font-black rounded-xl border border-line flex items-center justify-center gap-2 transition cursor-pointer uppercase tracking-wider ${facesCount === 1 && currentFaceDescriptor && faceQuality.acceptable && !poseReady ? 'col-span-1' : 'col-span-2'} sm:col-span-1 ${
+                      className={`min-h-11 px-3 py-2.5 text-xs font-black rounded-xl border border-line flex items-center justify-center gap-2 transition cursor-pointer uppercase tracking-wider col-span-2 sm:col-span-1 ${
                         facesCount === 1 && currentFaceDescriptor && poseReady
                           ? 'bg-primary text-white shadow-sm'
                           : 'bg-surface-2 text-muted border-line/50 cursor-not-allowed opacity-50'
@@ -979,15 +957,6 @@ export const FaceEnrollmentModal: React.FC<FaceEnrollmentModalProps> = ({
                           Hoàn tất Đăng ký & Mã hóa Dữ liệu
                         </>
                       )}
-                    </button>
-                  )}
-                  {samples.length < targetSampleCount && facesCount === 1 && currentFaceDescriptor && faceQuality.acceptable && !poseReady && (
-                    <button
-                      type="button"
-                      onClick={() => handleCaptureSample(true)}
-                      className="min-h-11 px-2 text-xs font-semibold text-fg underline underline-offset-2 cursor-pointer"
-                    >
-                      Chụp thủ công
                     </button>
                   )}
                 </div>

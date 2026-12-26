@@ -1,3 +1,5 @@
+import { enrollFace, getFaceStatus, reviewFaceEnrollment } from '../../src/services/faceEnrollmentService.js';
+import { encryptDescriptors } from '../../src/models/FaceTemplate.js';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
@@ -141,6 +143,22 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
     expect(res.body.data.consent).toBeNull();
   });
 
+  it('Từ chối ngay cả khi chỉ hai trong ba mẫu giống hệt nhau', async () => {
+    const descriptors = [validDescriptors[0], validDescriptors[1], validDescriptors[0]];
+    await request(app).post('/api/users/' + employeeUserA._id + '/face-enrollment')
+      .set('Authorization', 'Bearer ' + employeeTokenA)
+      .send({ descriptors, hasConsent: true, subjectConsentConfirmed: true, hrWitnessConfirmed: false })
+      .expect(422);
+  });
+
+  it('Từ chối một bộ mẫu có khuôn mặt không nhất quán', async () => {
+    const descriptors = [...validDescriptors.slice(0, 2), Array(128).fill(-0.2)];
+    await request(app).post('/api/users/' + employeeUserA._id + '/face-enrollment')
+      .set('Authorization', 'Bearer ' + employeeTokenA)
+      .send({ descriptors, hasConsent: true, subjectConsentConfirmed: true, hrWitnessConfirmed: false })
+      .expect(422);
+  });
+
   it('2. Nhân viên gửi yêu cầu đăng ký; mẫu phải chờ CEO/HR duyệt mới được dùng', async () => {
     const res = await request(app)
       .post(`/api/users/${employeeUserA._id}/face-enrollment`)
@@ -234,10 +252,15 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
   });
 
   it('6. HR duyệt mẫu đang chờ; mẫu được kích hoạt, mã hóa và ghi AuditLog', async () => {
+    const status = await request(app).get('/api/users/' + employeeUserA.id + '/face-status')
+      .set('Authorization', 'Bearer ' + hrTokenA).expect(200);
+    const requestId = status.body.data.pendingRequest.requestId;
+    await request(app).post('/api/users/' + employeeUserA.id + '/face-enrollment/review')
+      .set('Authorization', 'Bearer ' + hrTokenA).send({ decision: 'APPROVE' }).expect(400);
     const res = await request(app)
-      .post(`/api/users/${employeeUserA._id}/face-enrollment/review`)
+      .post('/api/users/' + employeeUserA.id + '/face-enrollment/review')
       .set('Authorization', `Bearer ${hrTokenA}`)
-      .send({ decision: 'APPROVE' });
+      .send({ decision: 'APPROVE', requestId });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -335,4 +358,72 @@ describe('Biometric Face Enrollment & Consent (Luật BVDLCN 91/2025/QH15)', () 
     // Bị 404 hoặc 403 do tenant cách ly fail-closed
     expect([403, 404]).toContain(res.status);
   });
+  const withinCompany = fn => tenantStore.run({ companyId: companyA.id }, fn);
+  const currentRequest = async user => ({
+    requestId: (await getFaceStatus(companyA.id, user.id)).pendingRequest.requestId,
+  });
+  const makeEmployee = code => User.create({
+    companyId: companyA.id, employeeCode: code, role: 'EMPLOYEE', fullName: 'Test ' + code,
+    email: code + '@example.invalid', passwordHash: 'dummy',
+  });
+  const samples = value => ({
+    descriptors: [0, .01, .02].map(delta => Array(128).fill(value + delta)),
+    hasConsent: true, subjectConsentConfirmed: true, hrWitnessConfirmed: true,
+  });
+
+  it('Chỉ một tài khoản được đăng ký cùng một khuôn mặt khi gửi đồng thời', () => withinCompany(async () => {
+    const users = await Promise.all(['RACE1', 'RACE2'].map(makeEmployee));
+    const results = await Promise.allSettled(users.map(user =>
+      enrollFace(companyA.id, user.id, samples(-.1), hrUserA)));
+    expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find(result => result.status === 'rejected').reason.code).toBe('DUPLICATE_FACE_TEMPLATE');
+  }));
+
+  it('Cho phép cập nhật mẫu cùng người và giữ mẫu cũ cho đến khi duyệt', () => withinCompany(async () => {
+    const user = await makeEmployee('UPDATE');
+    await enrollFace(companyA.id, user.id, samples(.5), hrUserA);
+    await enrollFace(companyA.id, user.id, samples(.505), user);
+    const read = () => FaceTemplate.findOne({ userId: user.id });
+    expect((await read()).getDecryptedDescriptors()).toEqual(samples(.5).descriptors);
+    await reviewFaceEnrollment(companyA.id, user.id, hrUserA, 'APPROVE', await currentRequest(user));
+    expect((await read()).getDecryptedDescriptors()).toEqual(samples(.505).descriptors);
+  }));
+
+  it('Từ chối duyệt mẫu chờ trùng với mẫu đang hoạt động đã mã hóa', () => withinCompany(async () => {
+    const owner = await makeEmployee('OWNER');
+    const other = await makeEmployee('OTHER');
+    await enrollFace(companyA.id, owner.id, samples(.7), hrUserA);
+    await FaceTemplate.create({
+      companyId: companyA.id, userId: other.id, hasConsent: false,
+      pendingEncryptedPayload: encryptDescriptors(samples(.7).descriptors),
+      pendingSampleCount: 3, pendingRequestedBy: other.id, pendingRequestedAt: new Date(),
+    });
+    await expect(reviewFaceEnrollment(companyA.id, other.id, hrUserA, 'APPROVE', await currentRequest(other)))
+      .rejects.toMatchObject({ code: 'DUPLICATE_FACE_TEMPLATE' });
+    expect((await FaceTemplate.findOne({ userId: other.id })).hasConsent).toBe(false);
+  }));
+
+  it('Không cho màn hình cũ duyệt hoặc từ chối yêu cầu mới', () => withinCompany(async () => {
+    const user = await makeEmployee('STALE');
+    await enrollFace(companyA.id, user.id, samples(-.4), user);
+    const old = await currentRequest(user);
+    await reviewFaceEnrollment(companyA.id, user.id, hrUserA, 'REJECT', old);
+    await enrollFace(companyA.id, user.id, samples(-.42), user);
+    const latest = await currentRequest(user);
+    expect(latest.requestId).not.toBe(old.requestId);
+    for (const decision of ['APPROVE', 'REJECT']) {
+      await request(app).post('/api/users/' + user.id + '/face-enrollment/review')
+        .set('Authorization', 'Bearer ' + hrTokenA).send({ decision, ...old }).expect(409);
+      expect(await currentRequest(user)).toEqual(latest);
+    }
+    await reviewFaceEnrollment(companyA.id, user.id, hrUserA, 'APPROVE', latest);
+  }));
+
+  it('Không lấy mẫu hay duyệt cho tài khoản ngừng hoạt động', () => withinCompany(async () => {
+    const user = await makeEmployee('INACTIVE');
+    await enrollFace(companyA.id, user.id, samples(.9), user);
+    await User.updateOne({ _id: user.id }, { $set: { isActive: false } });
+    await expect(enrollFace(companyA.id, user.id, samples(.9), hrUserA)).rejects.toMatchObject({ statusCode: 404 });
+    await expect(reviewFaceEnrollment(companyA.id, user.id, hrUserA, 'APPROVE', await currentRequest(user))).rejects.toMatchObject({ statusCode: 404 });
+  }));
 });

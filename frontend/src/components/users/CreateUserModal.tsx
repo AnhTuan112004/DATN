@@ -31,6 +31,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
   const [form, setForm] = useState({
     fullName: '',
     email: '',
+    personalEmail: '',
     employeeCode: '',
     phone: '',
     departmentId: '',
@@ -56,6 +57,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
       const payload: Record<string, unknown> = {
         fullName: form.fullName.trim(),
         email: form.email.trim().toLowerCase(),
+        personalEmail: form.personalEmail.trim().toLowerCase() || undefined,
         password: form.password,
         phone: form.phone.trim() || undefined,
         departmentId: form.departmentId ? form.departmentId : null,
@@ -152,6 +154,17 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
                   placeholder="an.nguyen@company.vn"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-fg font-bold mb-1">Email cá nhân</label>
+                <input
+                  type="email"
+                  placeholder="an.nguyen@gmail.com"
+                  value={form.personalEmail}
+                  onChange={(e) => setForm({ ...form, personalEmail: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-surface-2 border border-line rounded-xl text-fg placeholder:text-muted focus:outline-none focus:border-accent font-medium shadow-sm"
                 />
               </div>

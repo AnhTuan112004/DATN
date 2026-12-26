@@ -2,6 +2,7 @@
  * [Chấm công & FaceID Kiosk] Xử lý API HR lấy 3–5 mẫu khuôn mặt tại văn phòng và xóa vĩnh viễn mẫu sinh trắc học khi nhân viên rút đồng ý.
  * @author nat
  */
+import { z } from 'zod';
 import { getFaceStatus, enrollFace, reviewFaceEnrollment, revokeFaceConsent } from '../services/faceEnrollmentService.js';
 
 // [nat] Lấy dữ liệu khuôn mặt trạng thái handler (getFaceStatusHandler)
@@ -36,11 +37,15 @@ export const reviewFaceEnrollmentHandler = async (req, res, next) => {
     if (!['CEO', 'HR_MANAGER'].includes(req.user.role)) {
       return res.status(403).json({ success: false, message: 'Chỉ CEO hoặc HR mới được duyệt đăng ký FaceID.' });
     }
-    const { decision } = req.body || {};
-    if (!['APPROVE', 'REJECT'].includes(decision)) {
-      return res.status(400).json({ success: false, message: 'Quyết định phải là APPROVE hoặc REJECT.' });
+    const parsed = z.object({
+      decision: z.enum(['APPROVE', 'REJECT']),
+      requestId: z.string().regex(/^[a-f0-9]{24}$/),
+    }).strict().safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, message: 'Thông tin xét duyệt không hợp lệ. Hãy tải lại hồ sơ.' });
     }
-    const result = await reviewFaceEnrollment(req.user.companyId, req.params.id, req.user, decision, {
+    const result = await reviewFaceEnrollment(req.user.companyId, req.params.id, req.user, parsed.data.decision, {
+      requestId: parsed.data.requestId,
       ip: req.ip || req.headers['x-forwarded-for'],
       userAgent: req.headers['user-agent'],
     });

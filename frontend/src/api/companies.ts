@@ -59,7 +59,21 @@ export interface UpdateLocationInput {
   radiusMeters?: number;
 }
 
+export type KioskDevice = { deviceId: string; description?: string; isActive: boolean };
+export type KioskOperation = 'LOCK' | 'UNLOCK' | 'ROTATE';
+type KioskResponse = { data: { device: KioskDevice; token?: string } };
+
 export const companiesApi = {
+  async createKiosk(description: string) {
+    const response = await apiClient.post<KioskResponse>('/companies/kiosk-devices', { description });
+    return response.data.data;
+  },
+  async changeKiosk(deviceId: string, operation: KioskOperation) {
+    const response = await apiClient.patch<KioskResponse>(
+      '/companies/kiosk-devices/' + encodeURIComponent(deviceId), { operation }
+    );
+    return response.data.data;
+  },
   getEmployeeHub: async (): Promise<{ success: boolean; data: EmployeeHubData }> => {
     const res = await apiClient.get<{ success: boolean; data: EmployeeHubData }>('/companies/employee-hub');
     return res.data;

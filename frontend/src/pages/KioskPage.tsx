@@ -39,6 +39,35 @@ import { BrandWallpaper } from '../components/common/BrandWallpaper';
 import { attendanceApi } from '../api/attendance';
 import { checkFacePresentation } from '../services/facePad';
 
+const pendingPunchKey = 'kiosk_pending_punch';
+
+const resolutions = [
+  { width: 640, height: 480, label: '640x480 (VGA)' },
+  { width: 1280, height: 720, label: '1280x720 (HD)' },
+  { width: 1920, height: 1080, label: '1920x1080 (FHD)' },
+];
+
+function matchesPreviousFace(descriptor: Float32Array, previous: Float32Array) {
+  const distanceSquared = descriptor.reduce((sum, value, index) => sum + (value - previous[index]) ** 2, 0);
+  return distanceSquared <= 0.60 ** 2;
+}
+
+function readCameraConfig() {
+  const defaults = { deviceId: '', resolution: resolutions[0], isMirrored: true, minConfidence: 0.5 };
+  try {
+    const saved = JSON.parse(localStorage.getItem('kiosk_camera') || '{}');
+    return {
+      deviceId: typeof saved.deviceId === 'string' ? saved.deviceId as string : '',
+      resolution: resolutions.find(item => item.width === saved.resolution?.width) ?? defaults.resolution,
+      isMirrored: typeof saved.isMirrored === 'boolean' ? saved.isMirrored as boolean : true,
+      minConfidence: Number.isFinite(saved.minConfidence) && saved.minConfidence >= 0.3 && saved.minConfidence <= 0.8
+        ? saved.minConfidence as number : defaults.minConfidence,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
 // [nat] Component giao diện KioskPage (máy chấm công Kiosk trang giao diện)
 export const KioskPage: React.FC = () => {
   const navigate = useNavigate();
@@ -68,27 +97,29 @@ export const KioskPage: React.FC = () => {
   // Camera Customization Settings (Dành riêng cho CEO & HR Manager)
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
-  const [resolution, setResolution] = useState<{ width: number; height: number; label: string }>({
-    width: 640,
-    height: 480,
-    label: 'VGA (640x480) — Tối ưu độ mượt',
-  });
-  const [isMirrored, setIsMirrored] = useState<boolean>(true);
-  const [minConfidence, setMinConfidence] = useState<number>(0.5);
-  const [tokenInput, setTokenInput] = useState<string>(kioskToken);
+  const [cameraConfig, setCameraConfig] = useState(readCameraConfig);
+  const [draft, setDraft] = useState(cameraConfig);
+  const { isMirrored, minConfidence, deviceId, resolution } = cameraConfig;
+  const [cameraWanted, setCameraWanted] = useState(() => !isMobileKioskDevice());
+  const cameraGeneration = useRef(0);
+  const [recheck, setRecheck] = useState(0);
+  const [tokenInput, setTokenInput] = useState('');
   const [attendanceMode, setAttendanceMode] = useState<'AUTO' | 'CHECK_IN' | 'CHECK_OUT'>('AUTO');
 
   // Direct Face Recognition & Scanning States
   const [waitingForExit, setWaitingForExit] = useState(false);
   const emptyFrames = useRef(0);
+  const [recoveryMessage, setRecoveryMessage] = useState('');
   const completedFaceBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
+  const scanDescriptorRef = useRef<Float32Array | null>(null);
+  const changedFaceFramesRef = useRef(0);
   const completedFaceDescriptorRef = useRef<Float32Array | null>(null);
   const completedFaceMissingFramesRef = useRef(0);
   const challengeFaceBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const stableFramesRef = useRef<number>(0);
   const [faceCount, setFaceCount] = useState<number>(0);
   const faceCountRef = useRef<number>(0);
+  const retryAfterRef = useRef(0);
   const faceScanEpochRef = useRef<number>(0);
   const [selectedFaceRect, setSelectedFaceRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [mismatchFeedback, setMismatchFeedback] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
@@ -97,7 +128,7 @@ export const KioskPage: React.FC = () => {
   const challengeRef = useRef<{
     nonce: string;
     startVector: number[];
-    liveFrames: number;
+    padFrames: string[][];
     spoofFrames: number;
     uncertainFrames: number;
     lastPadAt: number;
@@ -204,29 +235,49 @@ export const KioskPage: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
+  const pauseOnConnectionError = useCallback((error: unknown) => {
+    if (!axios.isAxiosError(error)) return false;
+    const status = error.response?.status;
+    const denied = status === 401 || status === 403;
+    if (status && !denied && status < 500) return false;
+    setConnection(denied ? 'denied' : 'offline');
+    setActiveLocation(null);
+    setStatusMessage(denied
+      ? 'Mã Kiosk bị từ chối. Kiểm tra mã hoặc trạng thái thiết bị.'
+      : 'Mất kết nối máy chủ. Kiosk tạm dừng và sẽ tự kết nối lại.');
+    return true;
+  }, []);
+
   // 1.5. Đồng bộ thông tin Kiosk & Địa điểm hiện tại từ máy chủ
   useEffect(() => {
-    setActiveLocation(null);
-    setConnection('checking');
     if (!kioskToken) {
       setConnection('denied');
       setStatusMessage('Thiết bị Kiosk chưa được cấu hình. Hãy cài mã thiết bị hoặc dùng chấm công GPS.');
       return;
     }
     const controller = new AbortController();
+    let version = 0;
+    const offline = () => {
+      version++;
+      setConnection('offline');
+      setActiveLocation(null);
+      setStatusMessage('Mất kết nối. Kiosk đã tạm dừng và sẽ tự kiểm tra lại.');
+    };
     const fetchKioskInfo = async () => {
+      if (!navigator.onLine) return offline();
+      const request = ++version;
       try {
         const { data } = await axios.get('/api/kiosk/info', {
           headers: { 'x-kiosk-token': kioskToken },
           signal: controller.signal,
           timeout: 10000,
         });
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || request !== version) return;
         if (!data.success || !data.data) throw new Error('Invalid kiosk response');
         setActiveLocation(data.data.activeLocation ?? null);
         setConnection('online');
       } catch (error) {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || request !== version) return;
         const status = axios.isAxiosError(error) ? error.response?.status : undefined;
         setActiveLocation(null);
         setConnection(status === 401 || status === 403 ? 'denied' : 'offline');
@@ -236,12 +287,16 @@ export const KioskPage: React.FC = () => {
       }
     };
     void fetchKioskInfo();
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', fetchKioskInfo);
     const timer = setInterval(fetchKioskInfo, 20000);
     return () => {
       controller.abort();
+      window.removeEventListener('offline', offline);
+      window.removeEventListener('online', fetchKioskInfo);
       clearInterval(timer);
     };
-  }, [kioskToken]);
+  }, [kioskToken, recheck]);
 
   // Fullscreen Listener
   useEffect(() => {
@@ -270,13 +325,38 @@ export const KioskPage: React.FC = () => {
       const devices = await navigator.mediaDevices.enumerateDevices();
       const cameras = devices.filter((d) => d.kind === 'videoinput');
       setVideoDevices(cameras);
-      if (cameras.length > 0 && !selectedDeviceId) {
-        setSelectedDeviceId(cameras[0].deviceId);
-      }
     } catch (err: any) {
       console.warn('Không thể liệt kê danh sách camera:', err.message);
     }
-  }, [selectedDeviceId]);
+  }, []);
+
+  const cancelScan = useCallback(() => {
+    faceScanEpochRef.current += 1;
+    scanDescriptorRef.current = null;
+    changedFaceFramesRef.current = 0;
+    stableFramesRef.current = 0;
+    challengeRef.current = null;
+    challengeFaceBoxRef.current = null;
+    requestingChallengeRef.current = false;
+    setScanProgress(0);
+    automaticRetryCountRef.current = 0;
+    setLiveInstruction('');
+    if (!waitingForExit) setFaceNotice(null);
+  }, [waitingForExit]);
+
+  const changeMode = (mode: typeof attendanceMode) => {
+    if (isVerifying || mode === attendanceMode) return;
+    cancelScan();
+    setAttendanceMode(mode);
+    if (cameraActive && !waitingForExit) setStatusMessage('Đã đổi chế độ. Vui lòng nhìn vào camera để quét lại.');
+  };
+
+  const openSettings = useCallback(() => {
+    cancelScan();
+    setDraft(cameraConfig);
+    setIsSettingsOpen(true);
+    void enumerateCameras();
+  }, [cameraConfig, enumerateCameras, cancelScan]);
 
   // 3. Tải model nhận diện khuôn mặt cục bộ từ /models
   useEffect(() => {
@@ -327,33 +407,39 @@ export const KioskPage: React.FC = () => {
       const ctx = canvasRef.current.getContext('2d');
       if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
     }
+    cameraGeneration.current += 1;
+    faceScanEpochRef.current += 1;
+    scanDescriptorRef.current = null;
+    changedFaceFramesRef.current = 0;
+    stableFramesRef.current = 0;
+    challengeFaceBoxRef.current = null;
+    setSelectedFaceRect(null);
+    setFaceNotice(null);
+    setCheckInError(null);
+    setIsVerifying(false);
+    setAttendanceResult(null);
+    setWaitingForExit(false);
+    completedFaceBoxRef.current = null;
+    completedFaceDescriptorRef.current = null;
+    faceCountRef.current = 0;
     setFaceCount(0);
     setScanProgress(0);
     challengeRef.current = null;
     requestingChallengeRef.current = false;
     setLiveInstruction('');
+    setRecoveryMessage('');
+    emptyFrames.current = 0;
     setCameraActive(false);
   }, []);
 
-  useEffect(() => {
-    if (connection === 'denied') stopCamera();
-  }, [connection, stopCamera]);
-
-  // Tự động tắt Camera khi rời khỏi trang Kiosk
-  useEffect(() => {
-    return () => {
-      stopCamera();
-    };
-  }, [stopCamera]);
-
-  // 4. Khởi động WebRTC Camera với cấu hình tùy chỉnh
   const startCamera = useCallback(
-    async (deviceId?: string, width = resolution.width, height = resolution.height) => {
+    async () => {
+      const generation = ++cameraGeneration.current;
+      const { width, height } = resolution;
       try {
         setCameraAccessError(null);
         if (!window.isSecureContext) throw new Error('INSECURE_CONTEXT');
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('CAMERA_UNAVAILABLE');
-        stopCamera();
 
         const videoConstraints: MediaTrackConstraints = {
           width: { ideal: width },
@@ -367,14 +453,40 @@ export const KioskPage: React.FC = () => {
           audio: false,
         });
 
+        if (generation !== cameraGeneration.current || !videoRef.current) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          videoRef.current.play();
+          await videoRef.current.play();
+          if (generation !== cameraGeneration.current) return;
+          // Tra cứu trước khi bật vòng nhận diện. Không gửi lại thao tác AUTO khi chưa biết kết quả.
+          const nonce = sessionStorage.getItem(pendingPunchKey);
+          if (nonce) {
+            setStatusMessage('Đang kiểm tra kết quả lượt chấm công trước…');
+            const { data } = await axios.post('/api/kiosk/receipt', { nonce }, {
+              headers: { 'x-kiosk-token': kioskToken }, timeout: 10000,
+            });
+            if (generation !== cameraGeneration.current) return;
+            const receipt = data?.data;
+            const result = receipt?.time
+              ? 'Đã ghi ' + (receipt.actionType === 'CHECK_IN' ? 'vào ca' : 'tan ca') + ' lúc ' +
+                new Date(receipt.time).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) + '.'
+              : 'Chưa xác nhận được lượt trước. Hãy kiểm tra bảng công trước khi quét lại.';
+            setRecoveryMessage(result + ' Vui lòng rời khung hình.');
+            setStatusMessage(result);
+          } else {
+            setStatusMessage('Camera sẵn sàng. Vui lòng nhìn thẳng vào ống kính.');
+          }
           setCameraActive(true);
           await enumerateCameras();
         }
       } catch (err: any) {
+        if (generation !== cameraGeneration.current) return;
+        if (pauseOnConnectionError(err)) return;
+        setCameraWanted(false);
         console.error('Lỗi mở camera:', err);
         const message = err?.message === 'INSECURE_CONTEXT'
           ? 'Camera cần trang HTTPS. Hãy mở đường dẫn bảo mật của hệ thống.'
@@ -382,6 +494,8 @@ export const KioskPage: React.FC = () => {
             ? 'Trình duyệt này không hỗ trợ camera. Hãy dùng Safari hoặc Chrome đầy đủ.'
             : err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError'
               ? 'Camera chưa được cấp quyền. Hãy mở bằng Safari hoặc Chrome, cho phép Camera trong cài đặt trang web rồi thử lại.'
+              : err?.name === 'OverconstrainedError'
+                ? 'Camera đã lưu không còn khả dụng. Hãy mở Cài đặt cam để chọn lại.'
               : err?.name === 'NotFoundError'
                 ? 'Không tìm thấy camera trên thiết bị này.'
                 : err?.name === 'NotReadableError'
@@ -390,26 +504,25 @@ export const KioskPage: React.FC = () => {
         setCameraAccessError(message);
       }
     },
-    [resolution, enumerateCameras, stopCamera]
+    [resolution, deviceId, enumerateCameras, kioskToken, pauseOnConnectionError]
   );
 
-  // 4.5. Bật / Tắt Camera thủ công
+  // Giữ ý định bật/tắt của người dùng qua các lần mất mạng và khóa thiết bị.
+  useEffect(() => {
+    if (!isConnected || !modelsLoaded || !cameraWanted) return;
+    void startCamera();
+    return stopCamera;
+  }, [isConnected, modelsLoaded, cameraWanted, startCamera, stopCamera]);
+
   const toggleCamera = useCallback(() => {
     if (!isConnected) {
-      setIsSettingsOpen(true);
-      setStatusMessage(!kioskToken
-        ? 'Hãy nhập mã thiết bị Kiosk do quản trị viên cung cấp.'
-        : 'Đang kiểm tra kết nối thiết bị Kiosk.');
+      if (!kioskToken || connection === 'denied') openSettings();
+      else setRecheck(n => n + 1);
       return;
     }
-    if (cameraActive) {
-      stopCamera();
-      setStatusMessage('Camera đang tạm tắt');
-    } else {
-      startCamera(selectedDeviceId, resolution.width, resolution.height);
-      setStatusMessage('Hệ thống camera sẵn sàng nhận diện!');
-    }
-  }, [cameraActive, stopCamera, startCamera, selectedDeviceId, resolution, isConnected, kioskToken]);
+    setCameraWanted(!cameraWanted);
+    if (cameraWanted) setStatusMessage('Camera đang tạm tắt');
+  }, [cameraWanted, isConnected, connection, kioskToken, openSettings]);
 
   // Phím tắt C trên bàn phím để bật / tắt Camera nhanh
   useEffect(() => {
@@ -428,7 +541,7 @@ export const KioskPage: React.FC = () => {
 
   // 5. Hàm Chấm công Trực tiếp theo Khuôn mặt (Tự động nhận diện khi người đứng trước cam)
   const performDirectCheckIn = useCallback(
-    async (nonce: string, vStart: number[], descriptor: Float32Array, faceBox: { x: number; y: number; width: number; height: number }, detectedFaceCount: number) => {
+    async (nonce: string, vStart: number[], descriptor: Float32Array, faceBox: { x: number; y: number; width: number; height: number }, detectedFaceCount: number, padFrames: string[][]) => {
       if (!isConnected) {
         setCheckInError({
           message: !kioskToken
@@ -442,11 +555,14 @@ export const KioskPage: React.FC = () => {
       }
       if (isVerifying || attendanceResult || checkInError || faceNotice) return;
 
+      const generation = cameraGeneration.current;
       try {
         setIsVerifying(true);
         setStatusMessage('Đang so khớp danh tính và ghi nhận giờ ra vào...');
 
         const vecArray = Array.from(descriptor);
+        // Chỉ giữ mã lượt trong tab, không lưu ảnh hoặc vector khuôn mặt.
+        sessionStorage.setItem(pendingPunchKey, nonce);
 
         const res = await axios.post(
           '/api/kiosk/check-in',
@@ -456,6 +572,7 @@ export const KioskPage: React.FC = () => {
             vEnd: vecArray,
             mode: attendanceMode,
             faceCount: detectedFaceCount,
+            padFrames,
           },
           {
             headers: {
@@ -466,6 +583,7 @@ export const KioskPage: React.FC = () => {
           }
         );
 
+        if (generation !== cameraGeneration.current) return;
         if (res.data.success) {
           const result = res.data.data;
           emptyFrames.current = 0;
@@ -506,6 +624,7 @@ export const KioskPage: React.FC = () => {
 
           // Giữ kết quả đủ lâu để nhân viên đọc, sau đó sẵn sàng lượt kế tiếp
           setTimeout(() => {
+            if (generation !== cameraGeneration.current) return;
             setAttendanceResult(null);
             setIsVerifying(false);
             stableFramesRef.current = 0;
@@ -513,32 +632,35 @@ export const KioskPage: React.FC = () => {
           }, 5000);
         }
       } catch (err: any) {
-        console.error('Lỗi điểm danh Kiosk FaceID:', err);
+        if (generation !== cameraGeneration.current) return;
+        if (err.response?.status !== 403 && pauseOnConnectionError(err)) return;
+        if (err.response?.status >= 400 && err.response.status < 500) {
+          sessionStorage.removeItem(pendingPunchKey);
+        }
         const errorData = err.response?.data;
         const errorCode = errorData?.code;
         // Máy chủ chặn ghi trùng là điều đúng; Kiosk không được biến việc đó
         // thành hộp thoại bắt nhân viên bấm nút. Ghim trạng thái cho khuôn mặt
         // hiện tại và tự chờ họ rời camera trước khi nhận lượt tiếp theo.
         if (errorCode === 'ATTENDANCE_CONFLICT') {
-          const message = String(errorData?.error || errorData?.message || '').toLowerCase();
+          const message = errorData?.message || errorData?.error || 'Vui lòng kiểm tra lại ca làm việc.';
           completedFaceBoxRef.current = faceBox;
           completedFaceDescriptorRef.current = descriptor;
           completedFaceMissingFramesRef.current = 0;
           setWaitingForExit(true);
-          setFaceNotice(message.includes('đã vào ca')
-            ? 'Ca làm đã được ghi nhận. Vui lòng rời khung hình để người tiếp theo chấm công.'
-            : 'Ca làm hôm nay đã hoàn tất. Vui lòng rời khung hình để người tiếp theo chấm công.');
+          setFaceNotice(message);
           setCheckInError(null);
           setIsVerifying(false);
           stableFramesRef.current = 0;
           setScanProgress(0);
-          setStatusMessage('Lượt chấm công này đã có trên hệ thống; đang chờ người tiếp theo.');
+          setStatusMessage(message);
           challengeRef.current = null;
           challengeFaceBoxRef.current = null;
           requestingChallengeRef.current = false;
           setLiveInstruction('');
           return;
         }
+        scanDescriptorRef.current = descriptor;
         if (['NO_TEMPLATES_FOUND', 'NO_TEMPLATES_REGISTERED'].includes(errorCode)) {
           setFaceNotice('Công ty chưa có mẫu khuôn mặt FaceID được đăng ký');
           setCheckInError(null);
@@ -602,7 +724,7 @@ export const KioskPage: React.FC = () => {
         // Giữ lỗi cho đến khi nhân viên chủ động thử lại hoặc chọn GPS.
       }
     },
-    [isConnected, isVerifying, attendanceResult, checkInError, faceNotice, kioskToken, attendanceMode, connection]
+    [pauseOnConnectionError, isConnected, isVerifying, attendanceResult, checkInError, faceNotice, kioskToken, attendanceMode, connection]
   );
 
   const reportIncorrectMatch = async () => {
@@ -624,7 +746,7 @@ export const KioskPage: React.FC = () => {
 
   // Mỗi khung hình tìm khuôn mặt, áp dụng giới hạn một người và giữ lượt quét cho đến khi người cũ rời khung.
   useEffect(() => {
-    if (!modelsLoaded || !cameraActive) return;
+    if (!isConnected || !modelsLoaded || !cameraActive || isSettingsOpen) return;
 
     let animId: number;
     let stopped = false;
@@ -645,6 +767,43 @@ export const KioskPage: React.FC = () => {
         faceCountRef.current = count;
         setFaceCount(count);
 
+        if (recoveryMessage) {
+          emptyFrames.current = count === 0 ? emptyFrames.current + 1 : 0;
+          if (emptyFrames.current >= 3) {
+            sessionStorage.removeItem(pendingPunchKey);
+            setRecoveryMessage('');
+            setStatusMessage('Sẵn sàng cho lượt tiếp theo.');
+          }
+          if (!stopped) animId = requestAnimationFrame(loop);
+          return;
+        }
+
+        // Khi người lạ rời đi, nhân viên tiếp theo có thể đứng ngay cùng vị trí.
+        // Chờ ba khung để tránh đặt lại lượt do một khung hình nhiễu.
+        const previousScan = scanDescriptorRef.current;
+        if (count !== 1 || waitingForExit) {
+          scanDescriptorRef.current = null;
+          changedFaceFramesRef.current = 0;
+        } else if (!isVerifying && previousScan && !matchesPreviousFace(detections[0].descriptor, previousScan)) {
+          changedFaceFramesRef.current += 1;
+          if (changedFaceFramesRef.current >= 3) {
+            faceScanEpochRef.current += 1;
+            scanDescriptorRef.current = null;
+            changedFaceFramesRef.current = 0;
+            challengeRef.current = null;
+            challengeFaceBoxRef.current = null;
+            requestingChallengeRef.current = false;
+            stableFramesRef.current = 0;
+            automaticRetryCountRef.current = 0;
+            setFaceNotice(null);
+            setScanProgress(0);
+            setLiveInstruction('');
+            setStatusMessage('Đang nhận diện người tiếp theo…');
+          }
+        } else {
+          changedFaceFramesRef.current = 0;
+        }
+
         // Không tự chọn mặt lớn nhất trong khung hình đông người: đó có thể là
         // người lạ đứng gần camera, khiến kết quả của nhân viên bị ghim sai.
         // Từ chối khung có nhiều mặt để không gán nhầm giờ công cho người đứng gần camera hơn.
@@ -663,23 +822,13 @@ export const KioskPage: React.FC = () => {
         let targetDetection: (typeof detections)[number] | undefined;
         // Sau khi ghi nhận, đợi mặt cũ rời khung; chỉ bắt đầu lượt tiếp theo khi đã vắng vài frame.
         if (waitingForExit && completedFaceBoxRef.current) {
-          const previous = completedFaceBoxRef.current;
-          const samePersonStillVisible = detections.some(({ detection, descriptor }) => {
-            const box = detection.box;
-            const oldCenterX = previous.x + previous.width / 2;
-            const oldCenterY = previous.y + previous.height / 2;
-            const newCenterX = box.x + box.width / 2;
-            const newCenterY = box.y + box.height / 2;
-            const scale = Math.max(previous.width, previous.height, box.width, box.height);
-            const samePosition = Math.hypot(oldCenterX - newCenterX, oldCenterY - newCenterY) / Math.max(scale, 1) < 0.45;
+          const samePersonStillVisible = detections.some(({ descriptor }) => {
             const previousDescriptor = completedFaceDescriptorRef.current;
-            const descriptorDistance = previousDescriptor
-              ? Math.sqrt(descriptor.reduce((sum, value, index) => sum + (value - previousDescriptor[index]) ** 2, 0))
-              : Number.POSITIVE_INFINITY;
-            return samePosition || descriptorDistance < 0.5;
+            return previousDescriptor && matchesPreviousFace(descriptor, previousDescriptor);
           });
           completedFaceMissingFramesRef.current = samePersonStillVisible ? 0 : completedFaceMissingFramesRef.current + 1;
           if (completedFaceMissingFramesRef.current >= 3) {
+            sessionStorage.removeItem(pendingPunchKey);
             completedFaceBoxRef.current = null;
             completedFaceDescriptorRef.current = null;
             completedFaceMissingFramesRef.current = 0;
@@ -688,7 +837,7 @@ export const KioskPage: React.FC = () => {
             if (count === 1) targetDetection = detections[0];
           }
         } else if (!waitingForExit && count === 1) {
-          targetDetection = [...detections].sort((a, b) => b.detection.box.width * b.detection.box.height - a.detection.box.width * a.detection.box.height)[0];
+          targetDetection = detections[0];
         }
 
         const displaySize = { width: video.videoWidth, height: video.videoHeight };
@@ -738,7 +887,7 @@ export const KioskPage: React.FC = () => {
           faceapi.draw.drawFaceLandmarks(canvas, resized);
 
           // Ưu tiên tìm nhân viên đã đăng ký trước; chỉ người đã khớp mới chạy PAD.
-          if (!waitingForExit && !isVerifying && !attendanceResult && !checkInError && !faceNotice) {
+          if (changedFaceFramesRef.current === 0 && !waitingForExit && !isVerifying && !attendanceResult && !checkInError && !faceNotice && Date.now() >= retryAfterRef.current) {
             stableFramesRef.current += 1;
             const pct = Math.min(100, Math.round((stableFramesRef.current / 6) * 100));
             setScanProgress(pct);
@@ -746,6 +895,7 @@ export const KioskPage: React.FC = () => {
             if (stableFramesRef.current >= 6 && !challengeRef.current && !requestingChallengeRef.current) {
               requestingChallengeRef.current = true;
               const scanEpoch = faceScanEpochRef.current;
+              scanDescriptorRef.current = targetDetection.descriptor;
               const startVector = Array.from(targetDetection.descriptor);
               setStatusMessage('Đang kiểm tra khuôn mặt đã đăng ký…');
               axios.post('/api/kiosk/identify', { descriptor: startVector }, {
@@ -769,12 +919,13 @@ export const KioskPage: React.FC = () => {
                   }).then(({ data }) => ({ data, matchedEmployee }));
                 })
                 .then(({ data, matchedEmployee }) => {
+                  if (scanEpoch !== faceScanEpochRef.current || faceCountRef.current !== 1) return;
                   const challenge = data?.data;
                   if (!challenge?.nonce) throw new Error('Không nhận được thử thách xác thực.');
                   challengeRef.current = {
                     nonce: challenge.nonce,
                     startVector,
-                    liveFrames: 0,
+                    padFrames: [],
                     spoofFrames: 0,
                     uncertainFrames: 0,
                     lastPadAt: 0,
@@ -789,8 +940,12 @@ export const KioskPage: React.FC = () => {
                   if ((error as Error & { code?: string }).code === 'FACE_SCAN_CANCELLED' || scanEpoch !== faceScanEpochRef.current) return;
                   requestingChallengeRef.current = false;
                   stableFramesRef.current = 0;
+                  if (pauseOnConnectionError(error)) return;
                   const errorCode = error.response?.data?.code;
-                  if (errorCode === 'NO_MATCH_FOUND' || errorCode === 'NO_TEMPLATES_FOUND' || /chưa được đăng ký/i.test(error.message || '')) {
+                  if (error.response?.status === 429) {
+                    retryAfterRef.current = Date.now() + (Number(error.response.headers?.['retry-after']) || 60) * 1000;
+                    setStatusMessage(error.response.data?.message || error.response.data?.error || 'Kiosk tạm khóa. Vui lòng đợi.');
+                  } else if (errorCode === 'NO_MATCH_FOUND' || errorCode === 'NO_TEMPLATES_FOUND' || /chưa được đăng ký/i.test(error.message || '')) {
                     setFaceNotice('Khuôn mặt này chưa được đăng ký FaceID. Chưa ghi nhận chấm công.');
                     setStatusMessage('Không tìm thấy khuôn mặt đã đăng ký.');
                     setCheckInError(null);
@@ -817,18 +972,19 @@ export const KioskPage: React.FC = () => {
                 challenge.lastPadAt = Date.now();
                 try {
                   const pad = await checkFacePresentation(video, targetBox);
+                  if (stopped || challengeRef.current !== challenge) return;
                   if (pad.isLive) {
-                    challenge.liveFrames += 1;
+                    challenge.padFrames.push(pad.crops);
                     challenge.spoofFrames = 0;
                     challenge.uncertainFrames = 0;
                     setStatusMessage(`Đã xác nhận người thật (${Math.round(pad.realScore * 100)}%). Đang đối chiếu danh tính…`);
                   } else if (pad.isSpoof) {
-                    challenge.liveFrames = 0;
+                    challenge.padFrames = [];
                     challenge.spoofFrames += 1;
                     challenge.uncertainFrames = 0;
                     setStatusMessage('PAD đang kiểm tra thêm tín hiệu chưa khớp…');
                   } else {
-                    challenge.liveFrames = 0;
+                    challenge.padFrames = [];
                     challenge.spoofFrames = 0;
                     challenge.uncertainFrames += 1;
                     setStatusMessage('PAD chưa đủ chắc chắn. Hãy nhìn thẳng camera và đảm bảo đủ sáng…');
@@ -841,6 +997,9 @@ export const KioskPage: React.FC = () => {
                     stableFramesRef.current = 0;
                     setScanProgress(0);
                     if (challenge.spoofFrames >= 3) {
+                      void axios.post('/api/kiosk/pad-failed', { nonce: challenge.nonce }, {
+                        headers: { 'x-kiosk-token': kioskToken }, timeout: 5000,
+                      }).catch(() => setStatusMessage('Không gửi được kết quả PAD. Lượt này không ghi công.'));
                       automaticRetryCountRef.current = 0;
                       setFaceNotice('Hai mô hình liên tục nghi ngờ ảnh hoặc video trước camera. Không ghi công; nếu đây là nhận nhầm, HR cần kiểm tra thiết bị.');
                       setStatusMessage('PAD cần HR kiểm tra lại vì tín hiệu giả mạo lặp lại.');
@@ -853,11 +1012,12 @@ export const KioskPage: React.FC = () => {
                         setStatusMessage('PAD chưa thể xác nhận người thật sau khi tự thử lại.');
                       }
                     }
-                  } else if (challenge.liveFrames >= 3) {
+                  } else if (challenge.padFrames.length >= 3) {
                     challengeRef.current = null;
-                    performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count);
+                    performDirectCheckIn(challenge.nonce, challenge.startVector, targetDetection.descriptor, targetBox, count, challenge.padFrames);
                   }
                 } catch (padError) {
+                  if (stopped || challengeRef.current !== challenge) return;
                   console.error('Không chạy được kiểm tra PAD:', padError);
                   challengeRef.current = null;
                   requestingChallengeRef.current = false;
@@ -871,7 +1031,8 @@ export const KioskPage: React.FC = () => {
             }
           }
         } else {
-          setFaceNotice(null);
+          if (count === 0) faceScanEpochRef.current += 1;
+          if (!waitingForExit) setFaceNotice(null);
           automaticRetryCountRef.current = 0;
           setSelectedFaceRect(null);
           stableFramesRef.current = 0;
@@ -895,27 +1056,22 @@ export const KioskPage: React.FC = () => {
       stopped = true;
       cancelAnimationFrame(animId);
     };
-  }, [waitingForExit, modelsLoaded, cameraActive, minConfidence, isMirrored, isVerifying, attendanceResult, checkInError, faceNotice, performDirectCheckIn, kioskToken]);
+  }, [recoveryMessage, pauseOnConnectionError, isConnected, isSettingsOpen, waitingForExit, modelsLoaded, cameraActive, minConfidence, isMirrored, isVerifying, attendanceResult, checkInError, faceNotice, performDirectCheckIn, kioskToken]);
 
-  // 7. Khởi động camera tự động ĐÚNG 1 LẦN khi nạp xong model lần đầu (Tránh tự bật lại khi bấm tắt)
-  const hasAutoStartedRef = useRef<boolean>(false);
-  useEffect(() => {
-    if (modelsLoaded && !hasAutoStartedRef.current) {
-      if (isMobileKioskDevice() || !isConnected) return;
-      hasAutoStartedRef.current = true;
-      startCamera();
-    }
-  }, [modelsLoaded, startCamera, isConnected]);
-
-  // Lưu cấu hình Camera
   const handleSaveCameraConfig = () => {
-    const nextToken = tokenInput.trim();
+    const nextToken = tokenInput.trim() || kioskToken;
+    localStorage.setItem('kiosk_camera', JSON.stringify(draft));
     localStorage.setItem('kiosk_token', nextToken);
+    setCameraConfig(draft);
+    setTokenInput('');
+    if (nextToken !== kioskToken || !isConnected) {
+      setConnection(nextToken ? 'checking' : 'denied');
+      setStatusMessage(nextToken ? 'Đang kiểm tra mã thiết bị…' : 'Chưa nhập mã thiết bị Kiosk.');
+      setActiveLocation(null);
+      retryAfterRef.current = 0;
+    }
     setKioskToken(nextToken);
-    setConnection(nextToken ? 'checking' : 'denied');
-    setStatusMessage(nextToken
-      ? 'Đang kiểm tra mã thiết bị với máy chủ…'
-      : 'Chưa nhập mã thiết bị Kiosk. Bạn có thể dùng chấm công GPS.');
+    setRecheck(n => n + 1);
     setIsSettingsOpen(false);
   };
 
@@ -1002,7 +1158,7 @@ export const KioskPage: React.FC = () => {
             <button
               type="button"
               aria-label="Cài đặt camera Kiosk"
-              onClick={() => setIsSettingsOpen(true)}
+              onClick={openSettings}
               className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-md shadow-teal-700/20 transition hover:bg-teal-800"
             >
               <Settings className="w-3.5 h-3.5" />
@@ -1049,7 +1205,8 @@ export const KioskPage: React.FC = () => {
             <div className="flex w-full items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shadow-sm sm:w-auto">
               <button
                 type="button"
-                onClick={() => setAttendanceMode('AUTO')}
+                disabled={isVerifying}
+                onClick={() => changeMode('AUTO')}
                 className={`min-h-11 flex-1 justify-center px-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 sm:flex-none sm:px-3 ${
                   attendanceMode === 'AUTO'
                     ? 'bg-teal-700 text-white shadow-sm'
@@ -1060,7 +1217,8 @@ export const KioskPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setAttendanceMode('CHECK_IN')}
+                disabled={isVerifying}
+                onClick={() => changeMode('CHECK_IN')}
                 className={`min-h-11 flex-1 justify-center px-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 sm:flex-none sm:px-3 ${
                   attendanceMode === 'CHECK_IN'
                     ? 'bg-emerald-600 text-white shadow-sm'
@@ -1072,7 +1230,8 @@ export const KioskPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setAttendanceMode('CHECK_OUT')}
+                disabled={isVerifying}
+                onClick={() => changeMode('CHECK_OUT')}
                 className={`min-h-11 flex-1 justify-center px-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 sm:flex-none sm:px-3 ${
                   attendanceMode === 'CHECK_OUT'
                     ? 'bg-sky-600 text-white shadow-sm'
@@ -1086,12 +1245,15 @@ export const KioskPage: React.FC = () => {
           </div>
 
           <div className="text-xs text-slate-400 hidden sm:block">
-            {attendanceMode === 'AUTO' && '💡 Lần đầu ghi giờ vào; rời camera không kết thúc ca. Nhận diện lại lúc tan ca để ghi giờ ra.'}
+            {attendanceMode === 'AUTO' && '💡 Quét lại khi hết ca để ghi giờ ra. Nếu về sớm, chọn Tan Ca.'}
             {attendanceMode === 'CHECK_IN' && '🟢 Đang cố định: Chấm công vào ca'}
             {attendanceMode === 'CHECK_OUT' && '🔵 Đang cố định: Chấm công tan ca'}
           </div>
         </div>
 
+        <p className="text-xs text-slate-400 text-center">
+          Kiosk gửi vùng ảnh 80×80 đến máy chủ để kiểm tra người thật. Ảnh chỉ được xử lý trong bộ nhớ.
+        </p>
         {/* Khung quét Camera Lớn chiếm trọn trung tâm */}
         <div
           className={`relative w-full max-w-4xl aspect-[16/10] sm:aspect-[16/9] ${!cameraActive ? 'min-h-72' : ''} rounded-3xl overflow-hidden bg-slate-900 border-2 transition-all duration-300 shadow-2xl flex items-center justify-center ${
@@ -1110,7 +1272,11 @@ export const KioskPage: React.FC = () => {
               </div>
               <h3 className="text-lg font-bold text-white mb-1.5">Camera đang tạm tắt</h3>
               <p className="text-xs text-slate-400 max-w-sm mb-5 leading-relaxed">
-                Máy chấm công đã tạm dừng truyền hình ảnh camera. Bấm nút bên dưới (hoặc phím C) để mở lại camera và bắt đầu điểm danh.
+                {connection === 'offline'
+                  ? 'Mất kết nối. Kiosk sẽ tự kiểm tra lại khi có mạng.'
+                  : connection === 'denied'
+                    ? 'Hãy kiểm tra mã Kiosk hoặc nhờ quản trị viên mở khóa thiết bị.'
+                    : cameraWanted ? 'Đang chuẩn bị camera…' : 'Bấm nút bên dưới hoặc phím C để mở lại camera.'}
               </p>
               {cameraAccessError && <p role="alert" className="mb-4 max-w-sm rounded-xl border border-rose-700 bg-rose-950/70 p-3 text-left text-xs leading-relaxed text-rose-100">{cameraAccessError}</p>}
               <button
@@ -1119,7 +1285,7 @@ export const KioskPage: React.FC = () => {
                 className="min-h-12 rounded-2xl bg-emerald-600 px-6 py-3 text-white text-sm font-bold shadow-xl shadow-emerald-600/30 transition flex items-center gap-2.5 cursor-pointer ring-4 ring-emerald-500/20"
               >
                 <Camera className="w-5 h-5" />
-                Bật Camera Ngay (Phím C)
+                {connection === 'offline' ? 'Kết nối lại' : connection === 'denied' ? 'Cài đặt cam' : 'Bật Camera Ngay (Phím C)'}
               </button>
               <button
                 type="button"
@@ -1210,7 +1376,7 @@ export const KioskPage: React.FC = () => {
             <div className="absolute top-6 inset-x-0 mx-auto w-fit z-20 pointer-events-none">
               <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950/85 backdrop-blur-md border border-slate-700/80 text-slate-200 text-xs font-medium shadow-2xl">
                 <UserCheck className="w-4 h-4 text-emerald-400" />
-                <span>{waitingForExit ? (faceCount > 1 ? 'Đã ghi nhận người gần camera. Người đó vui lòng bước ra để đến lượt tiếp theo.' : 'Đã ghi nhận. Vui lòng rời khung hình để đón lượt tiếp theo.') : faceCount > 1 ? `Đang xác minh người gần camera nhất · ${faceCount - 1} người chờ lượt` : 'Vui lòng nhìn thẳng vào ống kính để ghi nhận công'}</span>
+                <span>{recoveryMessage || (waitingForExit ? (faceNotice || 'Vui lòng rời khung hình để đón lượt tiếp theo.') : faceCount > 1 ? 'Tạm dừng quét. Mỗi lượt chỉ một người trước camera.' : 'Vui lòng nhìn thẳng vào ống kính để ghi nhận công')}</span>
               </div>
             </div>
           )}
@@ -1428,7 +1594,7 @@ export const KioskPage: React.FC = () => {
                 </div>
               </div>
               <button
-                onClick={() => setIsSettingsOpen(false)}
+                onClick={() => { setTokenInput(''); setIsSettingsOpen(false); }}
                 className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1443,12 +1609,15 @@ export const KioskPage: React.FC = () => {
                   Chọn Thiết Bị Camera:
                 </label>
                 <select
-                  value={selectedDeviceId}
-                  onChange={(e) => setSelectedDeviceId(e.target.value)}
+                  value={draft.deviceId}
+                  onChange={(e) => setDraft({ ...draft, deviceId: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 focus:outline-none focus:border-teal-500 cursor-pointer"
                 >
-                  {videoDevices.length === 0 && <option value="">Đang dò tìm camera...</option>}
-                  {videoDevices.map((d, idx) => (
+                  <option value="">Camera mặc định</option>
+                  {draft.deviceId && !videoDevices.some(d => d.deviceId === draft.deviceId) && (
+                    <option value={draft.deviceId}>Camera đã lưu (không tìm thấy)</option>
+                  )}
+                  {videoDevices.filter(d => d.deviceId).map((d, idx) => (
                     <option key={d.deviceId || idx} value={d.deviceId}>
                       {d.label || `Camera ${idx + 1}`}
                     </option>
@@ -1462,17 +1631,13 @@ export const KioskPage: React.FC = () => {
                   Độ Phân Giải Thu Hình:
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { width: 640, height: 480, label: '640x480 (VGA)' },
-                    { width: 1280, height: 720, label: '1280x720 (HD)' },
-                    { width: 1920, height: 1080, label: '1920x1080 (FHD)' },
-                  ].map((res) => (
+                  {resolutions.map((res) => (
                     <button
                       key={res.label}
                       type="button"
-                      onClick={() => setResolution(res)}
+                      onClick={() => setDraft({ ...draft, resolution: res })}
                       className={`p-2.5 rounded-xl border text-center transition cursor-pointer ${
-                        resolution.width === res.width
+                        draft.resolution.width === res.width
                           ? 'border-indigo-500 bg-indigo-500/20 text-teal-300 font-bold'
                           : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
                       }`}
@@ -1491,8 +1656,8 @@ export const KioskPage: React.FC = () => {
                 </div>
                 <input
                   type="checkbox"
-                  checked={isMirrored}
-                  onChange={(e) => setIsMirrored(e.target.checked)}
+                  checked={draft.isMirrored}
+                  onChange={(e) => setDraft({ ...draft, isMirrored: e.target.checked })}
                   className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 bg-slate-800 border-slate-700 cursor-pointer"
                 />
               </div>
@@ -1501,15 +1666,15 @@ export const KioskPage: React.FC = () => {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <span className="font-semibold text-slate-300">Độ Nhạy Nhận Diện (minConfidence):</span>
-                  <span className="font-mono text-teal-400 font-bold">{minConfidence}</span>
+                  <span className="font-mono text-teal-400 font-bold">{draft.minConfidence}</span>
                 </div>
                 <input
                   type="range"
                   min="0.3"
                   max="0.8"
                   step="0.05"
-                  value={minConfidence}
-                  onChange={(e) => setMinConfidence(parseFloat(e.target.value))}
+                  value={draft.minConfidence}
+                  onChange={(e) => setDraft({ ...draft, minConfidence: parseFloat(e.target.value) })}
                   className="w-full accent-teal-500 cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
@@ -1526,14 +1691,16 @@ export const KioskPage: React.FC = () => {
                   Mã Bí Mật Kiosk Device (Token):
                 </label>
                 <input
-                  type="text"
+                  type="password"
+                  autoComplete="new-password"
+                  aria-label="Mã thiết bị Kiosk"
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
-                  placeholder="Nhập mã token thiết bị kiosk..."
+                  placeholder={kioskToken ? 'Để trống để giữ mã hiện tại' : 'Dán mã thiết bị Kiosk'}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 font-mono focus:outline-none focus:border-teal-500"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">
-                  Mã này dùng để gửi trong Header <code className="text-teal-400">x-kiosk-token</code> khi gọi API máy chủ.
+                  CEO hoặc HR Manager cấp mã tại <a href="/settings?tab=kiosk" className="text-teal-300 underline">Cấu hình Tham số → Thiết bị Kiosk</a>. Mỗi máy dùng một mã riêng.
                 </p>
               </div>
             </div>
@@ -1541,7 +1708,7 @@ export const KioskPage: React.FC = () => {
             <div className="flex items-center justify-end gap-3 mt-8 pt-4 border-t border-slate-800">
               <button
                 type="button"
-                onClick={() => setIsSettingsOpen(false)}
+                onClick={() => { setTokenInput(''); setIsSettingsOpen(false); }}
                 className="px-4 py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-300 text-xs font-semibold transition cursor-pointer"
               >
                 Hủy

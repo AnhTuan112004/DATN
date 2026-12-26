@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.4. Tính lương và khóa kỳ
+left to right direction
+actor "Trưởng phòng nhân sự" as H
+actor "Giám đốc" as D
+rectangle "PeopleInsight AI" {
+usecase "Tính lương" as U1
+usecase "Tổng hợp công và làm thêm" as U2
+usecase "Tính bảo hiểm và thuế" as U3
+usecase "Khóa kỳ lương" as U4
+usecase "Lưu chính sách áp dụng" as U5
+}
+H -- U1
+H -- U4
+D -- U1
+D -- U4
+U1 ..> U2 : <<include>>
+U1 ..> U3 : <<include>>
+U4 ..> U5 : <<include>>
+@enduml

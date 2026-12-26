@@ -2,7 +2,7 @@
  * [Quản trị Doanh nghiệp] Nghiệp vụ cập nhật cấu hình công ty 2026, địa điểm GPS, nội dung Cổng nhân viên, tiến độ học tập và khảo sát.
  * @author nat
  */
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { Company } from '../models/Company.js';
 import { User } from '../models/User.js';
@@ -365,6 +365,34 @@ export const seedDefenseLocation = async (companyId, currentUser) => {
   return defenseLocation;
 };
 
+const publicDevice = ({ deviceId, description, isActive }) => ({ deviceId, description, isActive });
+
+export async function manageKioskDevice(user, id, { description, operation = 'CREATE' }) {
+  const { companyId, userId } = user;
+  const deviceId = id || 'kiosk_' + randomUUID();
+  const filter = { _id: companyId };
+  let update;
+  let token;
+  if (operation === 'CREATE' || operation === 'ROTATE') {
+    token = randomBytes(32).toString('base64url');
+    const kioskSecretTokenHash = createHash('sha256').update(token).digest('hex');
+    update = operation === 'CREATE'
+      ? { $push: { 'settings.devices': { deviceId, description, kioskSecretTokenHash, isActive: true } } }
+      : { $set: { 'settings.devices.$.kioskSecretTokenHash': kioskSecretTokenHash } };
+  } else {
+    update = { $set: { 'settings.devices.$.isActive': operation === 'UNLOCK' } };
+  }
+  if (operation !== 'CREATE') filter['settings.devices.deviceId'] = deviceId;
+  const company = await Company.findOneAndUpdate(filter, update, { new: true, runValidators: true })
+    .select('settings.devices.deviceId settings.devices.description settings.devices.isActive').lean();
+  if (!company) throw Object.assign(new Error('Không tìm thấy công ty hoặc thiết bị Kiosk.'), { statusCode: 404 });
+  await AuditLog.create({
+    companyId, userId, action: AUDIT_ACTIONS.UPDATE_COMPANY_SETTINGS,
+    details: { operation: 'KIOSK_' + operation, deviceId },
+  });
+  return { device: publicDevice(company.settings.devices.find(d => d.deviceId === deviceId)), token };
+}
+
 /**
  * Lấy toàn bộ tham số cấu hình hệ thống (Thuế, Bảo hiểm, OT, Ca làm việc)
  * Ẩn thông tin mật của thiết bị Kiosk (kioskSecretTokenHash)
@@ -385,7 +413,7 @@ export const getCompanySettings = async (companyId) => {
     settings: {
       ...safeSettings,
       devices: Array.isArray(devices)
-        ? devices.map(({ kioskSecretTokenHash, ...rest }) => rest)
+        ? devices.map(publicDevice)
         : [],
     },
   };

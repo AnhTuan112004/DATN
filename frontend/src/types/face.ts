@@ -25,6 +25,7 @@ export interface FaceStatusResponse {
   modelVersion?: string;
   consent: FaceConsentInfo | null;
   pendingRequest?: {
+    requestId: string;
     status: 'PENDING';
     sampleCount: number;
     requestedAt: string;

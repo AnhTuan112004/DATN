@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.2. Chấm công bằng khuôn mặt
+left to right direction
+actor "Nhân viên" as E
+actor "Thiết bị kiosk" as K
+rectangle "PeopleInsight AI" {
+usecase "Chấm công khuôn mặt" as U1
+usecase "Xác thực thiết bị" as U2
+usecase "Đối chiếu mẫu đăng ký" as U3
+usecase "Kiểm tra người thật" as U4
+usecase "Xác định giờ vào hoặc ra" as U5
+}
+E -- U1
+K -- U1
+U1 ..> U2 : <<include>>
+U1 ..> U3 : <<include>>
+U1 ..> U4 : <<include>>
+U1 ..> U5 : <<include>>
+@enduml

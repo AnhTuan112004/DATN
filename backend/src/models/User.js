@@ -107,6 +107,7 @@ const UserSchema = new Schema({
   employeeCode: { type: String, required: true, trim: true },
   fullName: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  personalEmail: { type: String, default: null, lowercase: true, trim: true },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: Object.values(ROLES), default: ROLES.EMPLOYEE, index: true },
 

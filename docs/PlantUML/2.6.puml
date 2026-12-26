@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.6. Dự báo nguy cơ thôi việc
+left to right direction
+actor "Trưởng phòng nhân sự" as H
+actor "Giám đốc" as D
+rectangle "PeopleInsight AI" {
+usecase "Xem nguy cơ nghỉ việc" as U1
+usecase "Chuẩn bị sáu đặc trưng" as U2
+usecase "Tính điểm nguy cơ" as U3
+usecase "Phân nhóm nguy cơ" as U4
+usecase "Hiển thị yếu tố ảnh hưởng" as U5
+}
+H -- U1
+D -- U1
+U1 ..> U2 : <<include>>
+U1 ..> U3 : <<include>>
+U1 ..> U4 : <<include>>
+U1 ..> U5 : <<include>>
+@enduml

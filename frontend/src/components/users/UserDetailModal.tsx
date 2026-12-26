@@ -3,6 +3,7 @@
  * @author nat
  */
 import React, { useState, useEffect } from 'react';
+import { isAxiosError } from 'axios';
 import { createPortal } from 'react-dom';
 import {
   X,
@@ -332,14 +333,16 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
   // HR/CEO duyệt hoặc từ chối yêu cầu FaceID; trạng thái sinh trắc học được tải lại sau quyết định.
   const handleReviewFaceRequest = async (decision: 'APPROVE' | 'REJECT') => {
-    if (!user || !isCeoOrHr || reviewingFaceRequest) return;
+    const requestId = faceStatus?.pendingRequest?.requestId;
+    if (!user || !requestId || !isCeoOrHr || reviewingFaceRequest) return;
     setReviewingFaceRequest(true);
     try {
-      const result = await faceApi.reviewEnrollment(user._id, decision);
-      setRevokeSuccessMsg(result.message);
+      const result = await faceApi.reviewEnrollment(user._id, decision, requestId);
       await loadFaceStatus();
+      setRevokeSuccessMsg(result.message);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Không xử lý được yêu cầu FaceID.';
+      const message = isAxiosError(err) && err.response?.data?.message
+        ? err.response.data.message : 'Không xử lý được yêu cầu FaceID. Hãy tải lại hồ sơ.';
       setFaceError(message);
     } finally {
       setReviewingFaceRequest(false);

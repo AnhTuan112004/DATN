@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.1. Sơ đồ Use Case tổng quát hệ thống PeopleInsight AI
+left to right direction
+actor "Nhân viên" as E
+actor "Trưởng bộ phận" as M
+actor "Trưởng phòng nhân sự" as H
+actor "Giám đốc" as D
+actor "Thiết bị kiosk" as K
+actor "Ứng viên" as C
+rectangle "PeopleInsight AI" {
+usecase "Xem hồ sơ cá nhân" as U1
+usecase "Chấm công GPS" as U2
+usecase "Chấm công khuôn mặt" as U3
+usecase "Gửi đơn" as U4
+usecase "Xem phiếu lương" as U5
+usecase "Hỏi trợ lý nhân sự" as U6
+usecase "Theo dõi công phòng ban" as U7
+usecase "Duyệt đơn" as U8
+usecase "Quản lý hồ sơ và mẫu mặt" as U9
+usecase "Tính và khóa lương" as U10
+usecase "Phân tích nguy cơ nghỉ việc" as U11
+usecase "Quản lý tuyển dụng" as U12
+usecase "Xem tin và nộp CV" as U13
+usecase "Cấu hình doanh nghiệp" as U14
+}
+E -- U1
+E -- U2
+E -- U3
+E -- U4
+E -- U5
+E -- U6
+M -- U7
+M -- U8
+H -- U8
+H -- U9
+H -- U10
+H -- U11
+H -- U12
+D -- U10
+D -- U11
+D -- U12
+D -- U14
+K -- U3
+C -- U13
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.7. Tiếp nhận hồ sơ và mời phỏng vấn
+left to right direction
+actor "Ứng viên" as C
+actor "Trưởng phòng nhân sự" as H
+actor "Giám đốc" as D
+rectangle "PeopleInsight AI" {
+usecase "Xem tin" as U1
+usecase "Nộp hồ sơ" as U2
+usecase "Đối chiếu kỹ năng" as U3
+usecase "Xem xét hồ sơ" as U4
+usecase "Đặt lịch phỏng vấn" as U5
+usecase "Gửi thư mời" as U6
+}
+C -- U1
+C -- U2
+H -- U4
+H -- U5
+D -- U4
+D -- U5
+U2 ..> U3 : <<include>>
+U5 ..> U4 : <<extend>>\n[hồ sơ phù hợp]
+U5 ..> U6 : <<include>>
+@enduml

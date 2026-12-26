@@ -126,16 +126,13 @@ export const aiChatLimiter = createRateLimiter({
 
 /**
  * 4. Kiosk Challenge Rate Limiter (Chống Spam FaceID Check-in):
- * Tối đa 30 requests / 1 phút per Kiosk Device Token
+ * Mỗi bước có hạn mức riêng theo thiết bị đã xác thực.
  */
 export const kioskLimiter = createRateLimiter({
-  windowMs: 60 * 1000,
-  max: 30,
-  keyGenerator: (req) => req.headers['x-kiosk-token'] || req.ip,
+  windowMs: 60_000,
+  max: 60,
+  keyGenerator: (req) => JSON.stringify([req.kiosk.companyId, req.kiosk.deviceId, req.path]),
   message: 'Kiosk đang gửi quá nhiều yêu cầu. Vui lòng thử lại sau 1 phút.',
-  skip: (req) =>
-    (process.env.NODE_ENV === 'test' && !req.headers['x-enable-rate-limit-test']) ||
-    req.headers['x-load-test'] === 'k6-load-test-2026',
 });
 
 export const candidatePortalRequestLimiter = createRateLimiter({

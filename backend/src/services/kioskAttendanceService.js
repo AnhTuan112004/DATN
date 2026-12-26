@@ -2,12 +2,29 @@
  * [Chấm công & FaceID Kiosk] Nghiệp vụ đối khớp 1:N khuôn mặt bằng 2 vector (V_start, V_end), kiểm tra biên an toàn 0.15 và khóa tạm sau 5 lần sai.
  * @author nat
  */
+import { createHash } from 'node:crypto';
+import { kioskPad } from './kioskPad.js';
 import { shiftTiming, ATTENDANCE_ZONE } from './attendanceClock.js';
 import { attendanceConflict, finishShift } from './attendanceTransition.js';
 import { Company, User, FaceTemplate, AttendanceLog, Department } from '../models/index.js';
 import { verifyAndConsumeNonce } from './kioskChallengeService.js';
 import { verifyLivenessContinuity, matchFace1ToN } from './faceMatchingService.js';
 import { ATTENDANCE_METHODS, ATTENDANCE_STATUS } from '../config/constants.js';
+
+function receiptFor(companyId, deviceId, nonce) {
+  return createHash('sha256').update(JSON.stringify([String(companyId), deviceId, nonce])).digest('hex');
+}
+
+export async function getKioskReceipt({ companyId, deviceId }, nonce) {
+  const key = receiptFor(companyId, deviceId, nonce);
+  const log = await AttendanceLog.findOne({
+    companyId, $or: [{ kioskInReceipt: key }, { kioskOutReceipt: key }],
+  }).select('checkInTime checkOutTime kioskInReceipt').lean();
+  if (!log) return null;
+  const isIn = log.kioskInReceipt === key;
+  const time = isIn ? log.checkInTime : log.checkOutTime;
+  return time ? { actionType: isIn ? 'CHECK_IN' : 'CHECK_OUT', time } : null;
+}
 
 /**
  * Đối chiếu khuôn mặt trước khi chạy PAD để Kiosk phân biệt người chưa đăng ký.
@@ -63,7 +80,7 @@ export const identifyKioskFace = async ({ companyId, descriptor }) => {
  * @param {string} params.nonce
  * @param {number[]} params.vStart Vector 128D ban đầu
  * @param {number[]} params.vEnd Vector 128D kết thúc thử thách
- * @param {Date} params.referenceDate
+ * @param {string[][]} params.padFrames
  */
 export const processKioskFaceCheckIn = async ({
   companyId,
@@ -72,7 +89,7 @@ export const processKioskFaceCheckIn = async ({
   vStart,
   vEnd,
   faceCount = 1,
-  referenceDate = new Date(),
+  padFrames,
   mode = 'AUTO',
 }) => {
   if (Number.isFinite(faceCount) && faceCount > 1) {
@@ -81,19 +98,20 @@ export const processKioskFaceCheckIn = async ({
     error.code = 'MULTIPLE_FACES_DETECTED';
     throw error;
   }
-  const checkTime = new Date(referenceDate);
+  const checkTime = new Date(Date.now());
 
-  // 1. Xác thực Nonce một lần; chỉ luồng direct/simulated cũ mới được bỏ qua challenge.
+  // Mỗi lượt phải hoàn tất thử thách PAD do máy chủ cấp.
   if (!nonce || nonce.startsWith('direct_') || nonce.startsWith('simulated_')) {
     const error = new Error('Cần hoàn tất thử thách xác thực khuôn mặt trước khi chấm công.');
     error.statusCode = 422;
     error.code = 'LIVENESS_CHALLENGE_REQUIRED';
     throw error;
   }
-  verifyAndConsumeNonce(nonce, companyId, deviceId);
+  const challenge = verifyAndConsumeNonce(nonce, companyId, deviceId);
+  if (challenge.challengeType !== 'PASSIVE_PAD' || checkTime.getTime() - challenge.createdAt < 700) {
+    throw Object.assign(new Error('Thử thách PAD chưa hoàn tất.'), { statusCode: 422, code: 'PAD_FAILED' });
+  }
 
-  // Chỉ nhận hai vector 128 chiều; luồng này không nhận/lưu tệp ảnh camera.
-  // Kiosk tự lấy mẫu liên tiếp; máy chủ kiểm tra nonce dùng một lần và độ liên tục vector.
   if (!Array.isArray(vStart) || !Array.isArray(vEnd) || vStart.length !== 128 || vEnd.length !== 128) {
     const error = new Error('Cần gửi hai vector khuôn mặt hợp lệ cho thử thách.');
     error.statusCode = 422;
@@ -106,6 +124,12 @@ export const processKioskFaceCheckIn = async ({
     error.statusCode = 422;
     error.code = 'LIVENESS_CONTINUITY_FAILED';
     throw error;
+  }
+
+  if (!await kioskPad.verify(padFrames)) {
+    throw Object.assign(new Error('Không xác minh được người thật. Vui lòng thử lại.'), {
+      statusCode: 422, code: 'PAD_FAILED',
+    });
   }
 
   // 3. Lấy toàn bộ mẫu khuôn mặt của công ty (chỉ lấy mẫu có đồng ý BVDLCN)
@@ -131,6 +155,13 @@ export const processKioskFaceCheckIn = async ({
     error.code = matchResult.reason;
     error.data = matchResult;
     throw error;
+  }
+
+  const initial = matchFace1ToN(vStart, faceTemplates);
+  if (!initial.success || String(initial.userId) !== String(matchResult.userId)) {
+    throw Object.assign(new Error('Danh tính thay đổi trong khi quét. Vui lòng thử lại.'), {
+      statusCode: 422, code: 'LIVENESS_CONTINUITY_FAILED',
+    });
   }
 
   // 5. Lấy thông tin chi tiết nhân sự được nhận diện
@@ -179,21 +210,19 @@ export const processKioskFaceCheckIn = async ({
     date: todayStr,
   });
 
-  let actionType = 'CHECK_IN';
+  const actionType = mode === 'AUTO'
+    ? (attendanceLog?.checkInTime ? 'CHECK_OUT' : 'CHECK_IN')
+    : mode;
   let workDurationMinutes = 0;
-
-  // Quyết định actionType theo mode
-  if (mode === 'CHECK_IN') {
-    actionType = 'CHECK_IN';
-  } else if (mode === 'CHECK_OUT') {
-    actionType = 'CHECK_OUT';
-  } else {
-    // Mode 'AUTO': chưa có log -> CHECK_IN; đã có log -> CHECK_OUT
-    actionType = !attendanceLog ? 'CHECK_IN' : 'CHECK_OUT';
-  }
 
   if (attendanceLog?.checkOutTime || (actionType === 'CHECK_IN' && attendanceLog?.checkInTime)) {
     throw attendanceConflict(attendanceLog.checkOutTime ? 'Ca làm đã kết thúc.' : 'Bạn đã vào ca.');
+  }
+  if (mode === 'AUTO' && attendanceLog?.checkInTime) {
+    const [hour, minute] = (defaultShift.endTime || '17:30').split(':').map(Number);
+    if (checkTime - attendanceLog.checkInTime < 5 * 60_000 || currentMinutes < hour * 60 + minute) {
+      throw attendanceConflict('Bạn đã vào ca. Nếu muốn ra ca ngay, hãy chọn chế độ Tan ca rồi quét lại.');
+    }
   }
   const kioskLocationData = activeLocation
     ? {
@@ -205,35 +234,38 @@ export const processKioskFaceCheckIn = async ({
     : undefined;
 
   if (actionType === 'CHECK_IN') {
-    const lateMinutes = isLate ? Math.max(0, currentMinutes - shiftStartMinutes) : 0;
+    const entry = {
+      kioskInReceipt: receiptFor(companyId, deviceId, nonce),
+      checkInTime: checkTime,
+      checkOutTime: null,
+      method: ATTENDANCE_METHODS.FACE,
+      status: ATTENDANCE_STATUS.VALID,
+      deviceId,
+      location: kioskLocationData,
+      isLate,
+      lateMinutes: isLate ? Math.max(0, currentMinutes - shiftStartMinutes) : 0,
+      workDurationMinutes: 0,
+    };
     if (!attendanceLog) {
-      attendanceLog = await AttendanceLog.create({
-        companyId,
-        userId: user._id,
-        date: todayStr,
-        checkInTime: checkTime,
-        checkOutTime: null,
-        method: ATTENDANCE_METHODS.FACE,
-        status: ATTENDANCE_STATUS.VALID,
-        deviceId,
-        location: kioskLocationData,
-        isLate,
-        lateMinutes,
-        workDurationMinutes: 0,
-      });
-    } else {
-      // Đã có bản ghi nhưng đang ở chế độ Check-In -> cập nhật lại giờ checkIn nếu chưa có hoặc giữ nguyên
-      if (!attendanceLog.checkInTime) {
-        attendanceLog.checkInTime = checkTime;
-        attendanceLog.isLate = isLate;
-        attendanceLog.lateMinutes = lateMinutes;
-        if (kioskLocationData) attendanceLog.location = kioskLocationData;
-        await attendanceLog.save();
+      try {
+        attendanceLog = await AttendanceLog.create({ companyId, userId: user._id, date: todayStr, ...entry });
+      } catch (error) {
+        if (error.code === 11000) throw attendanceConflict('Đã có lượt chấm công khác. Hãy kiểm tra lại giờ vào.');
+        throw error;
       }
+    } else {
+      // Chỉ thay bản ghi vắng trống. Không ghi đè điều chỉnh của HR hay một lượt vừa ghi ở máy khác.
+      attendanceLog = await AttendanceLog.findOneAndUpdate({
+        _id: attendanceLog._id, companyId, userId: user._id, date: todayStr,
+        status: ATTENDANCE_STATUS.ABSENT, checkInTime: null, checkOutTime: null, adjustedBy: null,
+      }, { $set: { ...entry, adjustmentReason: null } }, { new: true, runValidators: true });
+      if (!attendanceLog) throw attendanceConflict('Bản ghi đã thay đổi hoặc cần HR đối soát.');
     }
   } else {
-    attendanceLog = await finishShift(attendanceLog, checkTime,
-      kioskLocationData && !attendanceLog?.location?.latitude ? { location: kioskLocationData } : {});
+    attendanceLog = await finishShift(attendanceLog, checkTime, {
+      kioskOutReceipt: receiptFor(companyId, deviceId, nonce),
+      ...(kioskLocationData && attendanceLog?.location?.latitude == null ? { location: kioskLocationData } : {}),
+    });
     workDurationMinutes = attendanceLog.workDurationMinutes;
   }
 
@@ -254,8 +286,6 @@ export const processKioskFaceCheckIn = async ({
       })
     : null;
 
-  const lateMinutes = isLate ? Math.max(0, currentMinutes - shiftStartMinutes) : 0;
-
   return {
     success: true,
     actionType,
@@ -272,8 +302,8 @@ export const processKioskFaceCheckIn = async ({
       time: formattedTime,
       checkInTime: formatAttendanceClock(attendanceLog.checkInTime),
       checkOutTime: formatAttendanceClock(attendanceLog.checkOutTime),
-      isLate: actionType === 'CHECK_IN' ? isLate : attendanceLog.isLate,
-      lateMinutes: actionType === 'CHECK_IN' ? lateMinutes : (attendanceLog.lateMinutes || 0),
+      isLate: attendanceLog.isLate,
+      lateMinutes: attendanceLog.lateMinutes || 0,
       workDurationMinutes,
       method: ATTENDANCE_METHODS.FACE,
       deviceId,

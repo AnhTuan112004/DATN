@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #225070
+skinparam BackgroundColor white
+skinparam usecaseBackgroundColor #D7EFFB
+skinparam classBackgroundColor #D7EFFB
+title Hình 2.3. Nộp và phê duyệt đơn nghỉ phép
+left to right direction
+actor "Nhân viên" as E
+actor "Trưởng bộ phận" as M
+actor "Trưởng phòng nhân sự" as H
+rectangle "PeopleInsight AI" {
+usecase "Nộp đơn" as U1
+usecase "Kiểm tra thông tin đơn" as U2
+usecase "Duyệt cấp bộ phận" as U3
+usecase "Duyệt cấp nhân sự" as U4
+usecase "Cập nhật phép năm" as U5
+}
+E -- U1
+M -- U3
+H -- U4
+U1 ..> U2 : <<include>>
+U5 ..> U4 : <<extend>>\n[duyệt nghỉ phép năm]
+@enduml

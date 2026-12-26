@@ -258,6 +258,10 @@ const EmployeeHubSchema = new Schema({
 // Schema chính của collection 'companies' (lưu thông tin doanh nghiệp và toàn bộ cấu hình)
 // Lưu ý: Collection này KHÔNG gắn tenantPlugin vì chính nó là gốc định danh từng công ty (tenant)
 const CompanySchema = new Schema({
+  faceWriteLease: {
+    type: new Schema({ owner: String, until: Date }, { _id: false }),
+    select: false, default: undefined,
+  },
   jobAlerts: {
     select: false, default: undefined,
     type: [new Schema({

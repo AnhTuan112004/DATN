@@ -6,11 +6,13 @@ import express from 'express';
 import { z } from 'zod';
 import { authenticateKioskDevice } from '../middleware/kioskAuth.js';
 import { kioskLimiter } from '../middleware/rateLimiter.js';
-import { createKioskChallenge } from '../services/kioskChallengeService.js';
-import { identifyKioskFace, processKioskFaceCheckIn } from '../services/kioskAttendanceService.js';
+import { createKioskChallenge, verifyAndConsumeNonce } from '../services/kioskChallengeService.js';
+import { getKioskReceipt, identifyKioskFace, processKioskFaceCheckIn } from '../services/kioskAttendanceService.js';
 import { verifyAndProcessQrScan } from '../services/qrAttendanceService.js';
 import { AuditLog, User } from '../models/index.js';
 import { AUDIT_ACTIONS } from '../config/constants.js';
+
+import { checkKioskLock, recordFaceResult } from '../middleware/kioskAttempts.js';
 
 const router = express.Router();
 
@@ -19,11 +21,11 @@ const router = express.Router();
  */
 const kioskCheckInSchema = z.object({
   nonce: z.string().min(1, 'Nonce thử thách là bắt buộc'),
-  vStart: z.array(z.number()).length(128, 'vStart bắt buộc phải là vector embedding 128 chiều'),
-  vEnd: z.array(z.number()).length(128, 'vEnd bắt buộc phải là vector embedding 128 chiều'),
-  referenceDate: z.string().optional(),
+  vStart: z.array(z.number().finite()).length(128, 'vStart bắt buộc phải là vector embedding 128 chiều'),
+  vEnd: z.array(z.number().finite()).length(128, 'vEnd bắt buộc phải là vector embedding 128 chiều'),
+  padFrames: z.array(z.array(z.string().length(25600).regex(/^[A-Za-z0-9+/]+$/)).length(2)).length(3),
   mode: z.enum(['AUTO', 'CHECK_IN', 'CHECK_OUT']).optional(),
-  faceCount: z.number().int().min(0).max(20).optional(),
+  faceCount: z.number().int().min(1).max(20),
 }).strict();
 
 const kioskIdentifySchema = z.object({
@@ -60,12 +62,11 @@ router.get('/info', authenticateKioskDevice, (req, res) => {
  * GET /api/kiosk/challenge
  * Cấp Nonce ngẫu nhiên kèm thử thách sinh trắc học Tầng 1 (TTL 60s)
  */
-router.get('/challenge', kioskLimiter, authenticateKioskDevice, (req, res) => {
-  const preferredChallenge = req.query?.challengeType || null;
+router.get('/challenge', authenticateKioskDevice, kioskLimiter, checkKioskLock, (req, res) => {
   const challenge = createKioskChallenge(
     req.kiosk.companyId,
     req.kiosk.deviceId,
-    preferredChallenge
+    'PASSIVE_PAD'
   );
 
   res.status(200).json({
@@ -78,12 +79,13 @@ router.get('/challenge', kioskLimiter, authenticateKioskDevice, (req, res) => {
  * POST /api/kiosk/identify
  * Tìm nhân viên đã đăng ký trước khi chạy PAD; tuyệt đối không ghi chấm công.
  */
-router.post('/identify', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+router.post('/identify', authenticateKioskDevice, kioskLimiter, checkKioskLock, async (req, res, next) => {
   try {
     const { descriptor } = kioskIdentifySchema.parse(req.body);
     const employee = await identifyKioskFace({ companyId: req.kiosk.companyId, descriptor });
     return res.status(200).json({ success: true, data: { employee } });
   } catch (error) {
+    recordFaceResult(req.kiosk, error);
     if (error instanceof z.ZodError) {
       return res.status(400).json({ success: false, code: 'INVALID_FACE_DESCRIPTOR', message: 'Vector khuôn mặt không hợp lệ.' });
     }
@@ -101,11 +103,28 @@ router.post('/identify', kioskLimiter, authenticateKioskDevice, async (req, res,
   }
 });
 
+// Kiosk từ chối tại camera cũng kết thúc một lượt thử, dù không gửi ảnh lên.
+router.post('/pad-failed', authenticateKioskDevice, kioskLimiter, checkKioskLock, (req, res) => {
+  const parsed = z.object({ nonce: z.string().length(48) }).strict().safeParse(req.body);
+  if (!parsed.success) return res.sendStatus(400);
+  verifyAndConsumeNonce(parsed.data.nonce, req.kiosk.companyId, req.kiosk.deviceId);
+  recordFaceResult(req.kiosk, { code: 'PAD_FAILED' });
+  return res.sendStatus(204);
+});
+
+// Chỉ đọc kết quả đã ghi bằng đúng thiết bị. Không xác thực lại hoặc chuyển ca.
+router.post('/receipt', authenticateKioskDevice, kioskLimiter, async (req, res) => {
+  const parsed = z.object({ nonce: z.string().regex(/^[a-f0-9]{48}$/) }).strict().safeParse(req.body);
+  if (!parsed.success) return res.sendStatus(400);
+  const data = await getKioskReceipt(req.kiosk, parsed.data.nonce);
+  res.set('Cache-Control', 'no-store').json({ success: true, data });
+});
+
 /**
  * POST /api/kiosk/check-in
  * Điểm danh FaceID Tầng 2: So khớp 1:N & ghi nhận AttendanceLog
  */
-router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+router.post('/check-in', authenticateKioskDevice, kioskLimiter, checkKioskLock, async (req, res, next) => {
   let detectedFaceCount = null;
   try {
     const validatedData = kioskCheckInSchema.parse(req.body);
@@ -125,16 +144,18 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
       vStart: validatedData.vStart,
       vEnd: validatedData.vEnd,
       faceCount: validatedData.faceCount ?? 1,
-      referenceDate: validatedData.referenceDate ? new Date(validatedData.referenceDate) : new Date(),
+      padFrames: validatedData.padFrames,
       mode: validatedData.mode || 'AUTO',
     });
 
+    recordFaceResult(req.kiosk);
     res.status(200).json({
       success: true,
       message: `Xác thực sinh trắc học thành công! Ghi nhận ${result.actionType} cho ${result.employee.fullName}`,
       data: result,
     });
   } catch (error) {
+    recordFaceResult(req.kiosk, error);
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         success: false,
@@ -181,7 +202,7 @@ router.post('/check-in', kioskLimiter, authenticateKioskDevice, async (req, res,
   }
 });
 
-router.post('/feedback', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+router.post('/feedback', authenticateKioskDevice, kioskLimiter, async (req, res, next) => {
   try {
     const { eventId, employeeId, faceCount } = kioskFaceFeedbackSchema.parse(req.body);
     const employeeExists = await User.exists({ _id: employeeId, companyId: req.kiosk.companyId, isActive: true });
@@ -204,7 +225,7 @@ router.post('/feedback', kioskLimiter, authenticateKioskDevice, async (req, res,
  * POST /api/kiosk/qr-check-in
  * Điểm danh Kiosk bằng cách quét mã QR Động của nhân viên
  */
-router.post('/qr-check-in', kioskLimiter, authenticateKioskDevice, async (req, res, next) => {
+router.post('/qr-check-in', authenticateKioskDevice, kioskLimiter, async (req, res, next) => {
   try {
     const { qrData, referenceDate } = req.body;
     if (!qrData) {

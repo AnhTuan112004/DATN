@@ -8,6 +8,7 @@ import { ROLES } from '../config/constants.js';
 export const createUserSchema = z.object({
   fullName: z.string().trim().min(2, { message: 'Họ và tên phải có tối thiểu 2 ký tự' }),
   email: z.string().trim().toLowerCase().email({ message: 'Email không hợp lệ' }),
+  personalEmail: z.union([z.string().trim().toLowerCase().email({ message: 'Email cá nhân không hợp lệ' }), z.literal('')]).optional(),
   employeeCode: z.string().trim().optional(),
   phone: z.string().trim().optional().default(''),
   departmentId: z.string().nullable().optional(),

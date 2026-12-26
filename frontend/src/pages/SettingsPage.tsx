@@ -4,6 +4,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import {
+  Monitor,
   SlidersHorizontal,
   Save,
   RefreshCw,
@@ -17,14 +18,21 @@ import {
 import { companiesApi } from '../api/companies';
 import { useAuth } from '../context/AuthContext';
 
-type ParamCategory = 'ALL' | 'TAX' | 'INSURANCE' | 'ATTENDANCE_OT';
+import { KioskDevices } from '../components/KioskDevices';
+import type { KioskDevice } from '../api/companies';
+
+type ParamCategory = 'ALL' | 'TAX' | 'INSURANCE' | 'ATTENDANCE_OT' | 'KIOSK';
 
 // [nat] Component giao diện SettingsPage (cấu hình hệ thống trang giao diện)
 export const SettingsPage: React.FC = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [savingKey, setSavingKey] = useState<string | null>(null);
-  const [category, setCategory] = useState<ParamCategory>('ALL');
+  const [category, setCategory] = useState<ParamCategory>(
+    new URLSearchParams(window.location.search).get('tab') === 'kiosk' ? 'KIOSK' : 'ALL'
+  );
+  const [devices, setDevices] = useState<KioskDevice[]>([]);
+  const [deviceBusy, setDeviceBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,6 +66,7 @@ export const SettingsPage: React.FC = () => {
     try {
       const res = await companiesApi.getSettings();
       const s = res.data?.settings || {};
+      setDevices(s.devices || []);
       if (s.region) setRegion(s.region);
 
       // Danh sách chính sách được lưu theo thời điểm; phần tử cuối cùng là phiên bản mới nhất.
@@ -125,6 +134,7 @@ export const SettingsPage: React.FC = () => {
     { id: 'ALL', label: 'Tất cả Tham số', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
     { id: 'TAX', label: 'Thuế TNCN 2026', icon: <Receipt className="w-3.5 h-3.5" /> },
     { id: 'INSURANCE', label: 'Bảo hiểm & Lương vùng', icon: <Shield className="w-3.5 h-3.5" /> },
+    { id: 'KIOSK', label: 'Thiết bị Kiosk', icon: <Monitor className="w-3.5 h-3.5" /> },
     { id: 'ATTENDANCE_OT', label: 'Ca làm việc & OT', icon: <Clock className="w-3.5 h-3.5" /> },
   ];
 
@@ -161,7 +171,7 @@ export const SettingsPage: React.FC = () => {
 
         <button
           onClick={fetchSettings}
-          disabled={loading}
+          disabled={loading || deviceBusy}
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-surface-2 text-xs font-semibold text-fg transition cursor-pointer shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-primary' : ''}`} />
@@ -176,6 +186,7 @@ export const SettingsPage: React.FC = () => {
           return (
             <button
               key={t.id}
+              disabled={deviceBusy}
               onClick={() => setCategory(t.id)}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
                 active
@@ -195,6 +206,11 @@ export const SettingsPage: React.FC = () => {
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
+      )}
+
+      {(category === 'KIOSK' || category === 'ALL') && (
+        <KioskDevices devices={devices} disabled={loading || deviceBusy} setBusy={setDeviceBusy}
+          onChange={device => setDevices(previous => [device, ...previous.filter(d => d.deviceId !== device.deviceId)])} />
       )}
 
       {/* Lưới thẻ tham số */}

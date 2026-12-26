@@ -10,6 +10,19 @@ import { locationSchema, updateLocationSchema } from '../validations/companyVali
 import { config } from '../config/env.js';
 import { isBundledConceptAsset } from '../validations/assetSources.js';
 
+const createKioskSchema = z.object({ description: z.string().trim().min(1).max(100) }).strict();
+const changeKioskSchema = z.object({ operation: z.enum(['ROTATE', 'LOCK', 'UNLOCK']) }).strict();
+
+export const manageKioskDevice = async (req, res) => {
+  const creating = req.method === 'POST';
+  const parsed = (creating ? createKioskSchema : changeKioskSchema).safeParse(req.body);
+  if (!parsed.success || (!creating && !/^[a-zA-Z0-9_-]{1,128}$/.test(req.params.deviceId))) {
+    return res.status(400).json({ success: false, message: 'Thông tin thiết bị Kiosk không hợp lệ.' });
+  }
+  const data = await companyService.manageKioskDevice(req.user, req.params.deviceId, parsed.data);
+  res.set('Cache-Control', 'no-store').status(creating ? 201 : 200).json({ success: true, data });
+};
+
 const SURVEY_VOTER_COOKIE = 'employeeHubSurveyVoter';
 const getSurveyVoterNonce = (req, res) => {
   const token = req.cookies?.[SURVEY_VOTER_COOKIE];

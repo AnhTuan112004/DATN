@@ -85,6 +85,7 @@ const FaceTemplateSchema = new Schema({
   pendingEncryptedPayload: { type: String, default: null, select: false },
   pendingSampleCount: { type: Number, default: 0, min: 0, max: 5 },
   pendingRequestedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  pendingRequestId: { type: Schema.Types.ObjectId, default: null },
   pendingRequestedAt: { type: Date, default: null },
   pendingConsentTimestamp: { type: Date, default: null },
   pendingConsentPolicyVersion: { type: String, default: null },

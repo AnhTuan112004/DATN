@@ -78,6 +78,7 @@ export interface UserItem {
   employeeCode: string;
   fullName: string;
   email: string;
+  personalEmail?: string | null;
   role: Role;
   roleProposal?: RoleProposal | null;
   avatarUrl?: string | null;
@@ -115,6 +116,7 @@ export interface CreateUserInput {
   employeeCode?: string;
   fullName: string;
   email: string;
+  personalEmail?: string;
   password?: string;
   role?: Role;
   phone?: string;
